@@ -26,8 +26,15 @@ String fixture(String name) =>
     File('test/fixtures/google/$name').readAsStringSync();
 
 class FakeScraper implements WebScraperService {
+  FakeScraper({this.onScrape});
+
+  final void Function(String url)? onScrape;
+
   @override
-  Future<String> scrapeContent(String url) async => 'Content   of\n$url';
+  Future<String> scrapeContent(String url) async {
+    onScrape?.call(url);
+    return 'Content   of\n$url';
+  }
 }
 
 class FakeGroq extends Fake implements GroqApiService {
@@ -350,6 +357,56 @@ void main() {
       expect(await search, isNull);
       expect(errors, isEmpty);
     });
+
+    for (final provider in SearchProviderType.values) {
+      testWidgets(
+          'a ${provider.name} search the user left is not read or summarized',
+          (tester) async {
+        SharedPreferences.setMockInitialValues(
+            {'searchProvider': provider.name, 'braveApiKey': 'brave-key'});
+        final context = await openLoadingScreen(tester);
+        final pages = <String>[];
+        final resultCache =
+            TtlCache<String, List<SearchResult>>(ttl: const Duration(minutes: 10));
+
+        // All in real time, as Google pages are parsed in an isolate.
+        final result = await tester.runAsync(() async {
+          final asked = Completer<void>();
+          final reply = Completer<http.Response>();
+          final client = MockClient((_) {
+            asked.complete();
+            return reply.future;
+          });
+          final search = SearchService(
+            httpClient: client,
+            googleSearchService: GoogleSearchService(client: client),
+            webScraperService: FakeScraper(onScrape: pages.add),
+            summarizer: Summarizer(
+              createProvider: (_) async => GroqProvider(api: groq),
+            ),
+            resultCache: resultCache,
+            showError: errors.add,
+          ).performSearch(context, 'flutter');
+
+          await asked.future;
+          await tester.pumpWidget(const SizedBox());
+          expect(context.mounted, isFalse);
+          reply.complete(http.Response(
+              provider == SearchProviderType.google
+                  ? googlePage
+                  : jsonEncode(braveWebBody),
+              200,
+              headers: {'content-type': 'text/html; charset=utf-8'}));
+          return search;
+        });
+
+        expect(resultCache.length, 1, reason: 'the search itself succeeded');
+        expect(result, isNull);
+        expect(pages, isEmpty);
+        expect(groq.query, isNull);
+        expect(errors, isEmpty);
+      });
+    }
 
     test('validateBraveApiKey uses the injected client', () async {
       expect(await buildService().validateBraveApiKey('brave-key'), isTrue);

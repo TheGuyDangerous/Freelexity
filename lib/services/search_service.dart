@@ -145,6 +145,9 @@ class SearchService {
         }
         return null;
       }
+      // The user left while the search was running or waiting to try again:
+      // do not load the pages and pay for a summary that nobody will see.
+      if (!context.mounted) return null;
 
       final processedResults = await Future.wait(
         searchResults.take(5).map((result) async {
@@ -209,6 +212,7 @@ class SearchService {
       timeInSecForIosWeb: 4,
       backgroundColor: Colors.red,
       textColor: Colors.white,
+      fontSize: 16.0,
     );
   }
 
