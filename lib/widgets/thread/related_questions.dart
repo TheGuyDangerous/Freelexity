@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 
 class RelatedQuestions extends StatelessWidget {
   final List<String> questions;
@@ -30,7 +31,7 @@ class RelatedQuestions extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           child: Text(
-            'Related',
+            context.l10n.threadRelated,
             style: theme.textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
             ),

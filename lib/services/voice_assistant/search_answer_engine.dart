@@ -1,6 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
+import '../../utils/constants.dart';
 import '../groq_api_service.dart';
 import '../search_provider_preference.dart';
 import '../search_service.dart';
@@ -39,11 +41,14 @@ class SearchAnswerEngine implements AnswerEngine {
   /// summarised from its search snippet instead.
   final Duration pageTimeout;
 
-  static const missingSearchKeyMessage =
-      'Add a Brave Search API key or choose Google as the search provider in '
-      'Freelexity settings.';
-  static const missingGroqKeyMessage =
-      'Add a Groq API key in Freelexity settings to get spoken answers.';
+  /// What the assistant says when Brave is chosen without a key, in the
+  /// app's language.
+  static String get missingSearchKeyMessage =>
+      L10n.current.assistantNeedsSearchKey(AppConstants.appName);
+
+  /// What the assistant says when there is no Groq key for the summary.
+  static String get missingGroqKeyMessage =>
+      L10n.current.assistantNeedsGroqKey(AppConstants.appName);
 
   /// What [WebScraperService.scrapeContent] returns instead of page text.
   static final _scrapeFailure =
@@ -56,10 +61,10 @@ class SearchAnswerEngine implements AnswerEngine {
     final braveApiKey = prefs.getString('braveApiKey') ?? '';
     final groqApiKey = prefs.getString('groqApiKey') ?? '';
     if (provider.requiresApiKey && braveApiKey.isEmpty) {
-      throw const AnswerEngineNotConfiguredException(missingSearchKeyMessage);
+      throw AnswerEngineNotConfiguredException(missingSearchKeyMessage);
     }
     if (groqApiKey.isEmpty) {
-      throw const AnswerEngineNotConfiguredException(missingGroqKeyMessage);
+      throw AnswerEngineNotConfiguredException(missingGroqKeyMessage);
     }
 
     final results = await _searchService.getBasicSearchResults(query);

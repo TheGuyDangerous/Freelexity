@@ -7,6 +7,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
+
 Map<String, String?> image(String name, {String? websiteName, String? favicon}) {
   return {
     'url': 'https://img.example/$name.jpg',
@@ -122,5 +124,23 @@ void main() {
     final fullScreen = tester.widget<FullScreenImage>(find.byType(FullScreenImage));
     expect(fullScreen.websiteName, 'Unknown');
     expect(fullScreen.favicon, isNull);
+  });
+
+  testWidgets('names an image of an unknown site in the app language', (tester) async {
+    await tester.pumpWidget(ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: localizedApp(
+        locale: const Locale('es'),
+        home: Scaffold(body: ImageSection(images: [image('a')])),
+      ),
+    ));
+    await tester.pump();
+
+    await tester.tap(find.byType(Image));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final viewer = tester.widget<FullScreenImage>(find.byType(FullScreenImage));
+    expect(viewer.websiteName, 'Desconocido');
   });
 }

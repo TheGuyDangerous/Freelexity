@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../../../l10n/l10n.dart';
 import '../summarization_provider.dart';
 import 'model_catalog.dart';
 
@@ -123,11 +124,11 @@ class ModelStore {
   }) async {
     final source = File(sourcePath);
     if (!await source.exists()) {
-      throw const SummarizationException('The chosen file no longer exists.');
+      throw SummarizationException(L10n.current.modelFileGone);
     }
     if (!await isGguf(source)) {
       throw SummarizationException(
-          '${p.basename(sourcePath)} is not a GGUF model file.');
+          L10n.current.modelNotGguf(p.basename(sourcePath)));
     }
 
     final dir = await directory();
@@ -149,7 +150,7 @@ class ModelStore {
     } on FileSystemException catch (e) {
       if (await temporary.exists()) await temporary.delete();
       throw SummarizationException(
-          'Could not copy the model: ${e.osError?.message ?? e.message}. Is there enough free storage?');
+          L10n.current.modelCopyFailed(e.osError?.message ?? e.message));
     }
     if (deleteSource) {
       try {

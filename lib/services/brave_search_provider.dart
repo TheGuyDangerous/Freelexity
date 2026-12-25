@@ -77,9 +77,8 @@ class BraveSearchProvider implements SearchProvider {
       final favicon = result['favicon'] ?? (metaUrl is Map ? metaUrl['favicon'] : null);
       images.add(ImageResult(
         url: url,
-        websiteName: result['source'] is String
-            ? result['source'] as String
-            : 'Unknown',
+        websiteName:
+            result['source'] is String ? result['source'] as String : null,
         favicon: favicon is String ? favicon : null,
       ));
       if (images.length >= maxResults) break;

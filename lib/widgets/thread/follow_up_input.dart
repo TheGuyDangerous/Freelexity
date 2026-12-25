@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 
 class FollowUpInput extends StatelessWidget {
   final TextEditingController controller;
@@ -31,7 +32,7 @@ class FollowUpInput extends StatelessWidget {
               controller: controller,
               style: TextStyle(color: theme.colorScheme.onSurface),
               decoration: InputDecoration(
-                hintText: 'Ask follow-up...',
+                hintText: context.l10n.threadFollowUpHint,
                 hintStyle: TextStyle(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),

@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/widgets/assistant/assistant_answer_card.dart';
 
+import '../../helpers/l10n.dart';
+
 void main() {
   VoiceAnswer answerWith(int sourceCount) => VoiceAnswer(
         query: 'How fast is a cheetah?',
@@ -64,5 +66,17 @@ void main() {
     await tester.tap(find.text('Open in app'));
 
     expect(opened, 1);
+  });
+
+  testWidgets('offers to open the answer in the app language', (tester) async {
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('es'),
+      home: Scaffold(
+        body: AssistantAnswerCard(answer: answerWith(1), onOpenInApp: () {}),
+      ),
+    ));
+
+    expect(find.text('Abrir en la app'), findsOneWidget);
+    expect(find.text('Open in app'), findsNothing);
   });
 }

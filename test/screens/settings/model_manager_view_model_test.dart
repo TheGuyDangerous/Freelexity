@@ -13,6 +13,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_local_llm_runtime.dart';
+import '../../helpers/l10n.dart';
 import '../../helpers/model_manager_fakes.dart';
 
 const _gb = 1000 * 1000 * 1000;
@@ -266,5 +267,20 @@ void main() {
 
     expect(await store.partialBytes(model.fileName), 500);
     await server.body!.close();
+  });
+
+  test('writes its messages in the app language', () async {
+    useLocale('es');
+    final model = fakeCuratedModel();
+
+    await vm.download(model);
+    expect(vm.takeMessage(), '${model.name} está listo.');
+
+    final stored = vm.storedFor(model)!;
+    await vm.load(stored);
+    expect(vm.takeMessage(), '${stored.displayName} está cargado.');
+    await vm.unload();
+    expect(vm.takeMessage(),
+        'Modelo liberado; su memoria vuelve a estar disponible.');
   });
 }

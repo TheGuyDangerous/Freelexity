@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/utils/clipboard_helper.dart';
 
 import '../helpers/plugin_mocks.dart';
+import '../helpers/l10n.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -52,5 +53,14 @@ void main() {
       final args = toasts.single.arguments as Map<Object?, Object?>;
       expect(args['msg'], 'Link copied');
     });
+  });
+
+  test('confirms in the app language', () async {
+    useLocale('es');
+
+    await copyToClipboard('anything');
+
+    final args = toasts.single.arguments as Map<Object?, Object?>;
+    expect(args['msg'], 'Copiado al portapapeles');
   });
 }

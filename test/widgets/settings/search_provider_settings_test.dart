@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/models/search_result.dart';
 import 'package:freelexity/widgets/settings/search_provider_settings.dart';
+
+import '../../helpers/l10n.dart';
 
 void main() {
   /// Hosts the picker with its own state, like the settings screen does.
@@ -9,10 +12,12 @@ void main() {
     WidgetTester tester, {
     SearchProviderType initial = SearchProviderType.brave,
     bool hasBraveApiKey = false,
+    Locale locale = L10n.fallbackLocale,
   }) async {
     final changes = <SearchProviderType>[];
     var provider = initial;
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(localizedApp(
+      locale: locale,
       home: Scaffold(
         body: StatefulBuilder(
           builder: (context, setState) => SearchProviderSettings(
@@ -39,8 +44,13 @@ void main() {
     expect(find.text('Brave'), findsOneWidget);
     expect(find.text('Google'), findsOneWidget);
     expect(picker(tester).selected, {SearchProviderType.brave});
-    expect(find.text(SearchProviderSettings.descriptionFor(SearchProviderType.brave)),
-        findsOneWidget);
+    expect(
+      find.text(SearchProviderSettings.descriptionFor(
+        SearchProviderType.brave,
+        L10n.fallback,
+      )),
+      findsOneWidget,
+    );
     expect(find.byKey(const Key('googleSlowHint')), findsNothing);
   });
 
@@ -53,10 +63,11 @@ void main() {
 
     expect(changes, [SearchProviderType.google]);
     expect(picker(tester).selected, {SearchProviderType.google});
-    expect(find.text(SearchProviderSettings.googleSlowHint), findsOneWidget);
+    expect(find.text(L10n.fallback.settingsGoogleSlowHint), findsOneWidget);
     expect(
       find.text(SearchProviderSettings.switchMessage(
         SearchProviderType.google,
+        L10n.fallback,
         hasBraveApiKey: false,
       )),
       findsOneWidget,
@@ -101,4 +112,39 @@ void main() {
     expect(changes, isEmpty);
     expect(find.byType(SnackBar), findsNothing);
   });
+
+  for (final locale in translatedLocales) {
+    testWidgets('speaks ${locale.languageCode} and fits a phone',
+        (tester) async {
+      usePhoneSize(tester);
+      final strings = stringsFor(locale.languageCode);
+      await pumpPicker(tester, locale: locale);
+
+      expect(find.text(strings.settingsSearchProvider), findsOneWidget);
+      expect(find.text('Search provider'), findsNothing);
+      expect(find.text(strings.settingsBraveDescription), findsOneWidget);
+
+      await tester.tap(find.text('Google'));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.settingsGoogleDescription), findsOneWidget);
+      expect(find.text(strings.settingsGoogleSlowHint), findsOneWidget);
+      expect(find.text(strings.settingsSwitchedToGoogle), findsOneWidget);
+
+      await tester.tap(find.text('Brave'));
+      await tester.pumpAndSettle();
+      expect(
+          find.text(strings.settingsSwitchedToBraveNeedsKey), findsOneWidget);
+
+      await pumpPicker(
+        tester,
+        initial: SearchProviderType.google,
+        hasBraveApiKey: true,
+        locale: locale,
+      );
+      await tester.tap(find.text('Brave'));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.settingsSwitchedToBrave), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

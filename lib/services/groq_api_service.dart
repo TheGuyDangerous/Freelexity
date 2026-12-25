@@ -5,6 +5,8 @@ import 'dart:io' show SocketException;
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
+
 import 'llm/summarization_provider.dart';
 
 class GroqApiService {
@@ -42,8 +44,7 @@ class GroqApiService {
     final groqApiKey = prefs.getString('groqApiKey') ?? '';
 
     if (groqApiKey.isEmpty) {
-      throw const SummarizationException(
-          'Groq API key is not set. Please add it in the settings.');
+      throw SummarizationException(L10n.current.groqNoKey);
     }
 
     final http.Response response;
@@ -62,28 +63,24 @@ class GroqApiService {
         'temperature': 0.2,
       });
     } on TimeoutException {
-      throw SummarizationException(
-          'Groq did not answer within ${timeout.inSeconds} seconds. Please try again.');
+      throw SummarizationException(L10n.current
+          .groqTimeout(L10n.current.durationSeconds(timeout.inSeconds)));
     } on SocketException {
-      throw const SummarizationException(
-          'Could not reach Groq. Please check your internet connection.');
+      throw SummarizationException(L10n.current.groqUnreachable);
     } on http.ClientException {
-      throw const SummarizationException(
-          'Could not reach Groq. Please check your internet connection.');
+      throw SummarizationException(L10n.current.groqUnreachable);
     }
 
     switch (response.statusCode) {
       case 200:
         return _readSummary(response.body);
       case 401:
-        throw const SummarizationException(
-            'Invalid API key. Please check your Groq API key in the settings.');
+        throw SummarizationException(L10n.current.groqInvalidKey);
       case 429:
-        throw const SummarizationException(
-            'Rate limit exceeded. Please try again later.');
+        throw SummarizationException(L10n.current.groqRateLimited);
       default:
-        throw SummarizationException(
-            'Failed to summarize content: ${response.statusCode} - ${_shorten(response.body)}');
+        throw SummarizationException(L10n.current
+            .groqFailed('${response.statusCode}', _shorten(response.body)));
     }
   }
 
@@ -95,14 +92,13 @@ class GroqApiService {
           as Map<String, dynamic>;
       final summary = message['content'] as String?;
       if (summary == null || summary.trim().isEmpty) {
-        throw const SummarizationException('Groq returned an empty summary.');
+        throw SummarizationException(L10n.current.groqEmptySummary);
       }
       return summary;
     } on SummarizationException {
       rethrow;
     } catch (_) {
-      throw const SummarizationException(
-          'Groq sent a response the app could not read.');
+      throw SummarizationException(L10n.current.groqUnreadable);
     }
   }
 

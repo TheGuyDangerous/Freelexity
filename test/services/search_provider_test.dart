@@ -1,6 +1,25 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/search_provider.dart';
 
+import '../helpers/l10n.dart';
+
+/// One failure of every kind, and every reason Google blocks a search.
+const _failures = <SearchException>[
+  SearchMissingApiKeyException(SearchProviderType.brave),
+  SearchInvalidApiKeyException(SearchProviderType.brave),
+  SearchRateLimitException(SearchProviderType.google),
+  SearchRateLimitException(SearchProviderType.brave),
+  SearchBlockedException(SearchProviderType.google, SearchBlockReason.captcha),
+  SearchBlockedException(
+      SearchProviderType.google, SearchBlockReason.unusualTraffic),
+  SearchBlockedException(SearchProviderType.google, SearchBlockReason.consent),
+  SearchBlockedException(
+      SearchProviderType.google, SearchBlockReason.unsupportedClient),
+  SearchHttpException(SearchProviderType.google, 503),
+  SearchNetworkException(SearchProviderType.google),
+  SearchResponseException(SearchProviderType.brave),
+];
+
 void main() {
   group('SearchException messages', () {
     test('every block reason has its own message pointing to Brave', () {
@@ -52,6 +71,37 @@ void main() {
         const SearchResponseException(SearchProviderType.brave).userMessage,
         startsWith('Brave Search sent a response'),
       );
+    });
+
+    test('every message is in the app language', () {
+      final english = [for (final failure in _failures) failure.userMessage];
+      expect(english.toSet(), hasLength(_failures.length));
+
+      for (final locale in translatedLocales) {
+        useLocale(locale.languageCode);
+        final translated = [
+          for (final failure in _failures) failure.userMessage,
+        ];
+        expect(translated.toSet(), hasLength(_failures.length),
+            reason: locale.languageCode);
+        for (var i = 0; i < _failures.length; i++) {
+          expect(translated[i], isNot(english[i]),
+              reason: '${_failures[i].runtimeType} in ${locale.languageCode}');
+          // Product names stay as they are.
+          expect(translated[i], contains(_failures[i].provider.shortLabel),
+              reason: '${_failures[i].runtimeType} in ${locale.languageCode}');
+        }
+      }
+    });
+
+    test('a message follows the language chosen after the failure', () {
+      const failure = SearchHttpException(SearchProviderType.google, 503);
+      useLocale('es');
+      expect(failure.userMessage,
+          'Google Search devolvió un error (503). Inténtalo de nuevo.');
+      useLocale('fr');
+      expect(failure.userMessage,
+          'Google Search a renvoyé une erreur (503). Réessayez.');
     });
 
     test('toString carries the type and provider for logs', () {

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/library/incognito_message.dart';
 
 import '../../helpers/fake_home_screen.dart';
+import '../../helpers/l10n.dart';
 
 void main() {
   testWidgets('explains that history is not kept in incognito mode', (tester) async {
@@ -34,5 +35,15 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('explains incognito mode in Spanish', (tester) async {
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('es'),
+      home: const Scaffold(body: IncognitoMessage()),
+    ));
+
+    expect(find.text('Modo incógnito activado'), findsOneWidget);
+    expect(find.text('Ir a Ajustes'), findsOneWidget);
   });
 }

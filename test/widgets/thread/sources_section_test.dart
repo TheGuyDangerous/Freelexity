@@ -4,6 +4,8 @@ import 'package:freelexity/widgets/thread/sources_section.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
+import '../../helpers/l10n.dart';
+
 /// Stands in for the url_launcher plugin and records what it was asked to open.
 class FakeUrlLauncher extends Fake
     with MockPlatformInterfaceMixin
@@ -157,6 +159,77 @@ void main() {
     final physics = BouncyScrollBehavior().getScrollPhysics(_FakeContext());
 
     expect(physics, isA<BouncingScrollPhysics>());
+  });
+
+  testWidgets('shows the sources and the details sheet in Spanish', (tester) async {
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('es'),
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: SourcesSection(searchResults: [
+            {'url': 'https://example.com/page'},
+          ]),
+        ),
+      ),
+    ));
+    expect(find.text('Fuentes'), findsOneWidget);
+
+    await tester.tap(find.text('Fuentes'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('example.com'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sin título'), findsOneWidget);
+    expect(find.text('Visitar sitio web'), findsOneWidget);
+  });
+
+  testWidgets('keeps page titles and text in other scripts and accents', (tester) async {
+    await tester.pumpWidget(sources([
+      {
+        'title': 'भारत का  इतिहास\u200B',
+        'url': 'https://hi.wikipedia.org/wiki/x',
+        'scrapedContent': 'Les élèves\u0007 étudient.',
+      },
+    ]));
+    await tester.tap(find.text('Sources'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('hi.wikipedia.org'));
+    await tester.pumpAndSettle();
+
+    final sheet = find.byType(BottomSheet);
+    expect(find.descendant(of: sheet, matching: find.text('भारत का इतिहास')), findsOneWidget);
+    expect(find.descendant(of: sheet, matching: find.text('Les élèves étudient.')), findsOneWidget);
+  });
+
+  testWidgets('says in the app language when a page could not be read', (tester) async {
+    usePhoneSize(tester);
+    // What the scraper stores for a page that refused it.
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('fr'),
+      home: const Scaffold(
+        body: SingleChildScrollView(
+          child: SourcesSection(searchResults: [
+            {
+              'title': 'Le jaguar',
+              'url': 'https://example.com/page',
+              'scrapedContent': 'Failed to load page: 403',
+            },
+          ]),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('Sources'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('example.com'));
+    await tester.pumpAndSettle();
+
+    final sheet = find.byType(BottomSheet);
+    expect(
+        find.descendant(
+            of: sheet,
+            matching: find.text('Impossible de charger le texte de cette page.')),
+        findsOneWidget);
+    expect(find.textContaining('Failed to load page'), findsNothing);
   });
 }
 

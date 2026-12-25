@@ -5,7 +5,8 @@ enum SearchProviderType {
 
   const SearchProviderType(this.label, this.shortLabel);
 
-  /// Full name, used in messages ("Brave Search returned an error").
+  /// Full product name, the same in every language, used in messages
+  /// ("Brave Search returned an error").
   final String label;
 
   /// Compact name, used where space is tight (the provider picker).
@@ -65,15 +66,16 @@ class SearchResult {
 class ImageResult {
   const ImageResult({
     required this.url,
-    required this.websiteName,
+    this.websiteName,
     this.favicon,
   });
 
   /// Image (or thumbnail) URL.
   final String url;
 
-  /// Where the image was found, usually a host name.
-  final String websiteName;
+  /// Where the image was found, usually a host name. Null when unknown; the
+  /// image viewer names it in the app's language.
+  final String? websiteName;
   final String? favicon;
 
   Map<String, String?> toMap() => {

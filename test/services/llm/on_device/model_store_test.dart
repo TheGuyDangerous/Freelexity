@@ -6,6 +6,8 @@ import 'package:freelexity/services/llm/on_device/model_store.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../helpers/l10n.dart';
+
 const _gguf = [0x47, 0x47, 0x55, 0x46, 1, 2, 3, 4];
 
 void main() {
@@ -142,5 +144,21 @@ void main() {
     expect(await ModelStore.isGguf(good), isTrue);
     expect(await ModelStore.isGguf(short), isFalse);
     expect(await ModelStore.isGguf(File(p.join(root.path, 'none'))), isFalse);
+  });
+
+  test('rejects a file that is not GGUF in the app language', () async {
+    useLocale('es');
+    final dir = Directory.systemTemp.createTempSync('model_store_l10n');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final store = ModelStore(
+        directory: () async => Directory(p.join(dir.path, 'models')));
+    final path = p.join(dir.path, 'photo.gguf');
+    File(path).writeAsBytesSync([0x89, 0x50, 0x4e, 0x47, 0]);
+
+    await expectLater(
+      store.import(path),
+      throwsA(isA<SummarizationException>().having((e) => e.message, 'message',
+          'photo.gguf no es un archivo de modelo GGUF.')),
+    );
   });
 }

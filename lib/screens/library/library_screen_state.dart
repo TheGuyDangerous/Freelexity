@@ -11,6 +11,8 @@ import 'library_screen.dart';
 import '../thread/thread_screen.dart';
 import '../thread/thread_loading_screen.dart';
 import '../../services/llm/summary_cache.dart';
+import '../../l10n/l10n.dart';
+import '../../utils/number_formatter.dart';
 
 const int maxHistoryItems = 50;
 
@@ -162,19 +164,20 @@ class LibraryScreenState extends State<LibraryScreen> {
   void _showFilterOptions() {
     // Placeholder for filter functionality
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Filter options coming soon')),
+      SnackBar(content: Text(context.l10n.libraryFilterSoon)),
     );
   }
 
   void _showExportImportOptions() {
     // Placeholder for export/import functionality
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Export/Import options coming soon')),
+      SnackBar(content: Text(context.l10n.libraryExportSoon)),
     );
   }
 
   void _showStats() {
     // Placeholder for stats functionality
+    final l10n = context.l10n;
     final totalSaved = _searchHistory.where((item) => item['isSaved'] == true).length;
     final totalHistory = _searchHistory.length - totalSaved;
     
@@ -186,12 +189,15 @@ class LibraryScreenState extends State<LibraryScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Library Statistics', 
+            Text(l10n.libraryStatsTitle,
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 20),
-            _buildStatRow('Total Items', '${_searchHistory.length}'),
-            _buildStatRow('Saved Threads', '$totalSaved'),
-            _buildStatRow('History Items', '$totalHistory'),
+            _buildStatRow(l10n.libraryStatsTotal,
+                formatNumber(_searchHistory.length, l10n)),
+            _buildStatRow(
+                l10n.libraryStatsSaved, formatNumber(totalSaved, l10n)),
+            _buildStatRow(
+                l10n.libraryStatsHistory, formatNumber(totalHistory, l10n)),
           ],
         ),
       ),
@@ -225,13 +231,20 @@ class LibraryScreenState extends State<LibraryScreen> {
               child: Row(
                 children: [
                   if (!_showSearch) ...[
-                    Text(
-                      'Library',
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
+                    // Shrinks a long translation of the title so the
+                    // buttons still fit on a narrow phone.
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          context.l10n.libraryTitle,
+                          style: theme.textTheme.headlineMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     IconButton(
                       icon: const Icon(Iconsax.chart),
                       onPressed: _showStats,
@@ -250,7 +263,7 @@ class LibraryScreenState extends State<LibraryScreen> {
                         controller: _searchController,
                         autofocus: true,
                         decoration: InputDecoration(
-                          hintText: 'Search saved arguments...',
+                          hintText: context.l10n.librarySearchHint,
                           border: InputBorder.none,
                           prefixIcon: const Icon(Iconsax.search_normal),
                           suffixIcon: IconButton(

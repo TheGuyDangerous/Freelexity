@@ -1,4 +1,6 @@
+import '../l10n/l10n.dart';
 import '../models/search_result.dart';
+import '../utils/constants.dart';
 
 export '../models/search_result.dart';
 
@@ -35,7 +37,8 @@ enum SearchBlockReason {
   unsupportedClient,
 }
 
-/// A search failure with a message that can be shown to the user as is.
+/// A search failure with a message, in the app's language, that can be shown
+/// to the user as is.
 sealed class SearchException implements Exception {
   const SearchException(this.provider);
 
@@ -53,9 +56,7 @@ final class SearchMissingApiKeyException extends SearchException {
   const SearchMissingApiKeyException(super.provider);
 
   @override
-  String get userMessage =>
-      'Add your ${provider.label} API key in Settings, or choose Google as '
-      'the search provider.';
+  String get userMessage => L10n.current.searchMissingApiKey(provider.label);
 }
 
 /// The provider rejected the saved API key.
@@ -65,8 +66,7 @@ final class SearchInvalidApiKeyException extends SearchException {
   final int? statusCode;
 
   @override
-  String get userMessage =>
-      '${provider.label} rejected your API key. Check it in Settings.';
+  String get userMessage => L10n.current.searchInvalidApiKey(provider.label);
 }
 
 /// Too many requests, even after waiting and retrying.
@@ -75,11 +75,8 @@ final class SearchRateLimitException extends SearchException {
 
   @override
   String get userMessage => switch (provider) {
-        SearchProviderType.google =>
-          'Google is limiting searches right now. Wait a minute and try '
-              'again, or switch to Brave Search in Settings.',
-        SearchProviderType.brave =>
-          'Brave Search rate limit reached. Wait a moment and try again.',
+        SearchProviderType.google => L10n.current.searchGoogleRateLimited,
+        SearchProviderType.brave => L10n.current.searchBraveRateLimited,
       };
 }
 
@@ -92,18 +89,13 @@ final class SearchBlockedException extends SearchException {
   @override
   String get userMessage => switch (reason) {
         SearchBlockReason.captcha =>
-          'Google wants to check that you are not a robot (CAPTCHA), which '
-              'Freelexity cannot do for you. Try again later or switch to '
-              'Brave Search in Settings.',
+          L10n.current.searchBlockedCaptcha(AppConstants.appName),
         SearchBlockReason.unusualTraffic =>
-          'Google has paused searches from your network because of unusual '
-              'traffic. Try again later or switch to Brave Search in Settings.',
+          L10n.current.searchBlockedUnusualTraffic,
         SearchBlockReason.consent =>
-          'Google is asking for cookie consent, which Freelexity cannot give '
-              'for you. Switch to Brave Search in Settings to keep searching.',
+          L10n.current.searchBlockedConsent(AppConstants.appName),
         SearchBlockReason.unsupportedClient =>
-          'Google only shows results to full web browsers right now. Switch to '
-              'Brave Search in Settings to keep searching.',
+          L10n.current.searchBlockedUnsupportedClient,
       };
 }
 
@@ -115,7 +107,7 @@ final class SearchHttpException extends SearchException {
 
   @override
   String get userMessage =>
-      '${provider.label} returned an error ($statusCode). Please try again.';
+      L10n.current.searchHttpError(provider.label, '$statusCode');
 }
 
 /// The provider could not be reached (offline, DNS, timeout).
@@ -125,9 +117,7 @@ final class SearchNetworkException extends SearchException {
   final Object? cause;
 
   @override
-  String get userMessage =>
-      'Could not reach ${provider.label}. Check your internet connection and '
-      'try again.';
+  String get userMessage => L10n.current.searchUnreachable(provider.label);
 }
 
 /// The provider answered, but not in a format we understand.
@@ -138,6 +128,5 @@ final class SearchResponseException extends SearchException {
 
   @override
   String get userMessage =>
-      '${provider.label} sent a response Freelexity could not read. Please '
-      'try again.';
+      L10n.current.searchUnreadable(provider.label, AppConstants.appName);
 }

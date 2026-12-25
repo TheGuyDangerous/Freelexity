@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../l10n/l10n.dart';
 import '../../models/disambiguation_option_model.dart';
 import '../../models/ambiguity_detection_model.dart';
 
@@ -43,7 +44,7 @@ class AmbiguityResolutionWidget extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  'Your query could have multiple meanings',
+                  context.l10n.ambiguityQuestion,
                   style: theme.textTheme.titleMedium!.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -53,7 +54,7 @@ class AmbiguityResolutionWidget extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Did you mean:',
+            context.l10n.ambiguityDidYouMean,
             style: theme.textTheme.bodyMedium!.copyWith(
               color: theme.colorScheme.onSurface.withOpacity(0.7),
             ),
@@ -79,7 +80,7 @@ class AmbiguityResolutionWidget extends StatelessWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      'Continue with original search',
+                      context.l10n.ambiguityContinueOriginal,
                       style: theme.textTheme.bodyMedium!.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),

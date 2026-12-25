@@ -19,6 +19,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/l10n.dart';
+
 String fixture(String name) =>
     File('test/fixtures/google/$name').readAsStringSync();
 
@@ -80,9 +82,10 @@ const _toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
 /// Answers Brave search, the result pages and a local LLM server, and
 /// records every request, so a search runs end to end without a network.
 class _FakeInternet {
-  _FakeInternet({this.chatStatus = 200});
+  _FakeInternet({this.chatStatus = 200, this.braveStatus = 200});
 
   final int chatStatus;
+  final int braveStatus;
   final List<http.Request> requests = [];
 
   Iterable<http.Request> get chatRequests =>
@@ -92,6 +95,7 @@ class _FakeInternet {
     requests.add(request);
     final url = request.url;
     if (url.host == 'api.search.brave.com') {
+      if (braveStatus != 200) return http.Response('', braveStatus);
       return http.Response(
         jsonEncode({
           'web': {
@@ -591,6 +595,34 @@ void main() {
       expect(toasts.single, contains('model "llama3.2:1b" not found'));
       expect(find.text('loading'), findsNothing);
       expect(find.text('home'), findsOneWidget);
+    });
+
+    testWidgets('asks for the missing key in the app language',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final strings = useLocale('hi');
+      final context = await openLoadingScreen(tester);
+
+      final result = await search(tester, context, _FakeInternet());
+
+      expect(result, isNull);
+      expect(toasts, [strings.searchMissingApiKey('Brave Search')]);
+      expect(toasts.single, contains('Brave Search API कुंजी'));
+      expectBackHome();
+    });
+
+    testWidgets('reports a failed Brave search in the app language',
+        (tester) async {
+      final strings = useLocale('fr');
+      final internet = _FakeInternet(braveStatus: 500);
+      final context = await openLoadingScreen(tester);
+
+      final result = await search(tester, context, internet);
+
+      expect(result, isNull);
+      expect(toasts, [strings.searchHttpError('Brave Search', '500')]);
+      expect(toasts.single, contains('a renvoyé une erreur (500)'));
+      expectBackHome();
     });
   });
 }

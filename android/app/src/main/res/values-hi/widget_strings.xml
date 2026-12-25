@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_search_bar_label">सर्च बार</string>
+    <string name="widget_search_bar_description">होम स्क्रीन से ही कुछ भी पूछें।</string>
+    <string name="widget_search_hint">कुछ भी पूछें...</string>
+    <string name="widget_quick_actions_label">क्विक ऐक्शन</string>
+    <string name="widget_quick_actions_description">कैमरे, फ़ोटो, अपनी आवाज़ से या टाइप करके खोजें।</string>
+    <string name="widget_action_camera">कैमरे से खोजें</string>
+    <string name="widget_action_gallery">फ़ोटो से खोजें</string>
+    <string name="widget_action_voice">आवाज़ से खोजें</string>
+    <string name="widget_action_text">सवाल टाइप करें</string>
+</resources>

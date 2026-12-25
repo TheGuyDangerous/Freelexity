@@ -5,6 +5,8 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../l10n/l10n.dart';
+
 /// Thrown when a photo search needs Groq but no Groq API key is saved.
 class MissingGroqApiKeyException implements Exception {
   const MissingGroqApiKeyException();
@@ -14,7 +16,7 @@ class MissingGroqApiKeyException implements Exception {
 }
 
 /// A photo could not be turned into a search query. [message] is meant for
-/// the user.
+/// the user, in the app's language.
 class ImageQueryException implements Exception {
   const ImageQueryException(this.message);
 
@@ -112,11 +114,9 @@ class ImageQueryService {
           .post(endpoint, headers: headers, body: body)
           .timeout(timeout);
     } on TimeoutException {
-      throw const ImageQueryException(
-          'Groq took too long to answer. Try again in a moment.');
+      throw ImageQueryException(L10n.current.photoSearchTimeout);
     } on Exception {
-      throw const ImageQueryException(
-          'Could not reach Groq. Check your connection and try again.');
+      throw ImageQueryException(L10n.current.photoSearchUnreachable);
     } finally {
       if (_client == null) client.close();
     }
@@ -125,23 +125,19 @@ class ImageQueryService {
       case 200:
         break;
       case 401:
-        throw const ImageQueryException(
-            'Groq rejected your API key. Check it in Settings.');
+        throw ImageQueryException(L10n.current.photoSearchKeyRejected);
       case 413:
-        throw const ImageQueryException(
-            'That image is too large. Try a smaller one.');
+        throw ImageQueryException(L10n.current.photoSearchTooLarge);
       case 429:
-        throw const ImageQueryException(
-            'Groq is rate limiting requests. Try again in a moment.');
+        throw ImageQueryException(L10n.current.photoSearchRateLimited);
       default:
         throw ImageQueryException(
-            'Groq could not read the image (error ${response.statusCode}).');
+            L10n.current.photoSearchUnreadable('${response.statusCode}'));
     }
 
     final query = cleanQuery(_content(response.body));
     if (query.isEmpty) {
-      throw const ImageQueryException(
-          'Could not find anything to search for in that image.');
+      throw ImageQueryException(L10n.current.photoSearchNothingFound);
     }
     return query;
   }

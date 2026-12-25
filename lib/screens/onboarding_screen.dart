@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:liquid_swipe/liquid_swipe.dart';
 import 'package:lottie/lottie.dart';
 import 'package:iconsax/iconsax.dart';
+import '../l10n/l10n.dart';
 import '../utils/constants.dart';
 
 class OnboardingScreen extends StatelessWidget {
@@ -9,27 +10,28 @@ class OnboardingScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final pages = [
       _buildPage(
         context,
-        title: 'Welcome to ${AppConstants.appName}',
-        subtitle: 'Discover a new way to search',
+        title: l10n.onboardingWelcomeTitle(AppConstants.appName),
+        subtitle: l10n.onboardingWelcomeBody,
         animationPath: 'assets/animations/freelexity-lightgrey.json',
         backgroundColor: Color.fromRGBO(17, 20, 25, 1),
         contentColor: Colors.white,
       ),
       _buildPage(
         context,
-        title: 'Setup your API keys',
-        subtitle: 'In the settings page, and start searching',
+        title: l10n.onboardingKeysTitle,
+        subtitle: l10n.onboardingKeysBody,
         animationPath: 'assets/animations/freelexity-lightgrey.json',
         backgroundColor: Color.fromRGBO(26, 17, 18, 1),
         contentColor: Colors.white,
       ),
       _buildPage(
         context,
-        title: 'Powered by AI',
-        subtitle: 'Search for anything and everything',
+        title: l10n.onboardingAiTitle,
+        subtitle: l10n.onboardingAiBody,
         animationPath: 'assets/animations/freelexity-lightgrey.json',
         backgroundColor: Color.fromRGBO(15, 21, 19, 1),
         contentColor: Colors.white,

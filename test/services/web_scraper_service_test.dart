@@ -158,4 +158,33 @@ void main() {
       expect(text, 'Default client');
     });
   });
+
+  group('WebScraperService.isFailure', () {
+    test('recognises every placeholder scrapeContent returns', () async {
+      final placeholders = [
+        await scraperReturning('Not here', status: 403)
+            .scrapeContent('https://example.com'),
+        await WebScraperService(
+          client: MockClient((_) async => throw const SocketException('offline')),
+        ).scrapeContent('https://example.com'),
+        await scraperReturning(
+                '<html><frameset><frame src="a.html"></frameset></html>')
+            .scrapeContent('https://example.com'),
+      ];
+
+      for (final text in placeholders) {
+        expect(WebScraperService.isFailure(text), isTrue, reason: text);
+      }
+    });
+
+    test('does not mistake page text for a placeholder', () async {
+      final text = await scraperReturning(
+              '<p>The page could not be loaded? No content found here.</p>')
+          .scrapeContent('https://example.com');
+
+      expect(WebScraperService.isFailure(text), isFalse);
+      expect(WebScraperService.isFailure('The jaguar is a large cat.'), isFalse);
+      expect(WebScraperService.isFailure(''), isFalse);
+    });
+  });
 }

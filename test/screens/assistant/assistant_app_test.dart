@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/l10n.dart';
+import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:freelexity/main.dart' as app;
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/screens/assistant/assistant_app.dart';
@@ -43,7 +45,8 @@ void main() {
 
   tearDown(() => output.finish());
 
-  Future<void> showApp(WidgetTester tester, AssistantLaunch launch) async {
+  Future<void> showApp(WidgetTester tester, AssistantLaunch launch,
+      {Locale? locale}) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       platformCalls.add(call.method);
@@ -53,8 +56,11 @@ void main() {
         .instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, null));
 
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => LocaleProvider(locale)),
+      ],
       child: AssistantApp(
         launch: launch,
         controller: controller,
@@ -201,5 +207,30 @@ void main() {
     final screen = tester.widget<AssistantScreen>(find.byType(AssistantScreen));
     expect(screen.autoListen, isFalse);
     expect(screen.controller.status, VoiceAssistantStatus.idle);
+  });
+
+  testWidgets('the overlay is shown in the language picked in the app',
+      (tester) async {
+    addTearDown(() => L10n.current = L10n.fallback);
+    await showApp(tester, assist, locale: const Locale('es'));
+
+    final context = tester.element(find.byType(AssistantScreen));
+    expect(Localizations.localeOf(context), const Locale('es'));
+    expect(L10n.current.localeName, 'es');
+  });
+
+  testWidgets('assistantMain reads the saved language', (tester) async {
+    addTearDown(() => L10n.current = L10n.fallback);
+    SharedPreferences.setMockInitialValues({LocaleProvider.prefsKey: 'hi'});
+    tester.platformDispatcher.defaultRouteNameTestValue =
+        '/assistant?source=assist&input=keyboard';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+
+    app.assistantMain();
+    await tester.pump();
+    await tester.pump();
+
+    final context = tester.element(find.byType(AssistantScreen));
+    expect(Localizations.localeOf(context), const Locale('hi'));
   });
 }

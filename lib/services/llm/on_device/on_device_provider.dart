@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import '../../../l10n/l10n.dart';
 import '../summarization_provider.dart';
 import 'on_device_model_host.dart';
 
@@ -43,12 +44,11 @@ class OnDeviceProvider implements SummarizationProvider {
   }) async {
     final path = modelPath;
     if (path == null || path.isEmpty) {
-      throw const SummarizationException(
-          'No on-device model is selected. Download or import one in Settings > Summarization.');
+      throw SummarizationException(L10n.current.onDeviceNoModel);
     }
     if (!await File(path).exists()) {
       throw SummarizationException(
-          'The model file ${p.basename(path)} is missing. Download or import it again in Settings > Summarization.');
+          L10n.current.onDeviceModelMissing(p.basename(path)));
     }
 
     final reply = await _host.generate(
@@ -64,8 +64,7 @@ class OnDeviceProvider implements SummarizationProvider {
 
     final summary = SummarizationPrompt.cleanReply(reply);
     if (summary.isEmpty) {
-      throw const SummarizationException(
-          'The on-device model returned an empty summary.');
+      throw SummarizationException(L10n.current.onDeviceEmptySummary);
     }
     return summary;
   }

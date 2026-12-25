@@ -169,7 +169,7 @@ List<ImageResult> _imageResults(Document document, int maxResults) {
       if (site.isEmpty) site = hostWithoutWww(imageUrl);
       results.add(ImageResult(
         url: imageUrl,
-        websiteName: site,
+        websiteName: site.isEmpty ? null : site,
         favicon: faviconFor(site),
       ));
     }

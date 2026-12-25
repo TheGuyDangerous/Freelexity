@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
+import '../../l10n/l10n.dart';
 import '../../models/search_suggestion.dart';
 import 'grid_background.dart';
 import 'sparkle_logo.dart';
@@ -118,36 +119,37 @@ class _InfiniteScrollRowState extends State<_InfiniteScrollRow> {
 class SearchInitialView extends StatelessWidget {
   const SearchInitialView({super.key});
 
-  List<SearchSuggestion> get _suggestions => const [
+  List<SearchSuggestion> _suggestions(AppLocalizations l10n) => [
         // First Row
-        SearchSuggestion(text: "What is love hormone?", emoji: "💝"),
-        SearchSuggestion(text: "Who owns Antarctica?", emoji: "🌏"),
-        SearchSuggestion(text: "Tallest building in world", emoji: "🏢"),
-        SearchSuggestion(text: "How do planes fly?", emoji: "✈️"),
-        SearchSuggestion(text: "Why is sky blue?", emoji: "🌤"),
-        SearchSuggestion(text: "Deep ocean creatures", emoji: "🦑"),
-        SearchSuggestion(text: "Space exploration history", emoji: "🚀"),
-        SearchSuggestion(text: "How do rainbows form?", emoji: "🌈"),
+        SearchSuggestion(text: l10n.suggestionLoveHormone, emoji: "💝"),
+        SearchSuggestion(text: l10n.suggestionAntarctica, emoji: "🌏"),
+        SearchSuggestion(text: l10n.suggestionTallestBuilding, emoji: "🏢"),
+        SearchSuggestion(text: l10n.suggestionPlanes, emoji: "✈️"),
+        SearchSuggestion(text: l10n.suggestionBlueSky, emoji: "🌤"),
+        SearchSuggestion(text: l10n.suggestionDeepOcean, emoji: "🦑"),
+        SearchSuggestion(text: l10n.suggestionSpaceHistory, emoji: "🚀"),
+        SearchSuggestion(text: l10n.suggestionRainbows, emoji: "🌈"),
 
         // Second Row
-        SearchSuggestion(text: "How did pagers work?", emoji: "📟"),
-        SearchSuggestion(text: "iPhone 16 rumors", emoji: "📱"),
-        SearchSuggestion(text: "Ancient Egypt facts", emoji: "🔮"),
-        SearchSuggestion(text: "How do bees make honey?", emoji: "🐝"),
-        SearchSuggestion(text: "Volcanic eruptions", emoji: "🌋"),
-        SearchSuggestion(text: "Northern lights explained", emoji: "✨"),
-        SearchSuggestion(text: "How do vaccines work?", emoji: "💉"),
-        SearchSuggestion(text: "World's fastest animals", emoji: "🐆"),
+        SearchSuggestion(text: l10n.suggestionPagers, emoji: "📟"),
+        SearchSuggestion(text: l10n.suggestionIphoneRumors, emoji: "📱"),
+        SearchSuggestion(text: l10n.suggestionAncientEgypt, emoji: "🔮"),
+        SearchSuggestion(text: l10n.suggestionBees, emoji: "🐝"),
+        SearchSuggestion(text: l10n.suggestionVolcanoes, emoji: "🌋"),
+        SearchSuggestion(text: l10n.suggestionNorthernLights, emoji: "✨"),
+        SearchSuggestion(text: l10n.suggestionVaccines, emoji: "💉"),
+        SearchSuggestion(text: l10n.suggestionFastestAnimals, emoji: "🐆"),
       ];
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final suggestions = _suggestions;
+    final l10n = context.l10n;
+    final suggestions = _suggestions(l10n);
     final firstRowSuggestions = suggestions.sublist(0, 8);
     final secondRowSuggestions = suggestions.sublist(8);
-    final thirdRowSuggestions = const [
-      SearchSuggestion(text: "What's open source?", emoji: "🔓"),
+    final thirdRowSuggestions = [
+      SearchSuggestion(text: l10n.suggestionOpenSource, emoji: "🔓"),
     ];
 
     return Stack(
@@ -183,11 +185,22 @@ class SearchInitialView extends StatelessWidget {
                               color: const Color(0xFF7EB6FF),
                             ),
                             const SizedBox(height: 16),
-                            Text(
-                              'Where knowledge begins',
-                              textAlign: TextAlign.center,
-                              style: theme.textTheme.headlineSmall?.copyWith(
-                                color: theme.colorScheme.onSurface.withOpacity(0.8),
+                            // One line in every language: a longer
+                            // translation shrinks instead of wrapping.
+                            Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 24),
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Text(
+                                  l10n.searchTagline,
+                                  textAlign: TextAlign.center,
+                                  style:
+                                      theme.textTheme.headlineSmall?.copyWith(
+                                    color: theme.colorScheme.onSurface
+                                        .withOpacity(0.8),
+                                  ),
+                                ),
                               ),
                             ),
                           ],
@@ -212,12 +225,19 @@ class SearchInitialView extends StatelessWidget {
                       const SizedBox(height: 12),
                       SizedBox(
                         height: 48,
-                        child: Center(
-                          child: _SuggestionChip(
-                            suggestion: thirdRowSuggestions[0],
-                            onTap: () {
-                              // TODO: Handle suggestion tap
-                            },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          // Shrinks a suggestion that is too long for the
+                          // screen in some languages instead of letting it
+                          // overflow.
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: _SuggestionChip(
+                              suggestion: thirdRowSuggestions[0],
+                              onTap: () {
+                                // TODO: Handle suggestion tap
+                              },
+                            ),
                           ),
                         ),
                       ),

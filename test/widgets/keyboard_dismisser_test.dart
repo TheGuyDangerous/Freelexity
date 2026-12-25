@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/widgets/keyboard_dismisser.dart';
 
 void main() {
@@ -15,7 +16,11 @@ void main() {
   tearDown(() => controller.dispose());
 
   /// A screen with a field in the middle and a button at the top.
-  Future<void> pumpApp(WidgetTester tester) => tester.pumpWidget(MaterialApp(
+  Future<void> pumpApp(WidgetTester tester, {Locale? locale}) =>
+      tester.pumpWidget(MaterialApp(
+        locale: locale,
+        localizationsDelegates: L10n.delegates,
+        supportedLocales: L10n.supportedLocales,
         builder: (context, child) => KeyboardDismisser(child: child!),
         home: Scaffold(
           body: Column(
@@ -165,6 +170,16 @@ void main() {
   });
 
   group('the hide keyboard button', () {
+    testWidgets('is named in the app language', (tester) async {
+      await pumpApp(tester, locale: const Locale('fr'));
+      await openKeyboard(tester);
+      setKeyboardHeight(tester, 300);
+      await tester.pump();
+
+      expect(find.bySemanticsLabel('Masquer le clavier'), findsOneWidget);
+      expect(hideButton(), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
     testWidgets('sits above the keyboard and closes it', (tester) async {
       await pumpApp(tester);
       await openKeyboard(tester);

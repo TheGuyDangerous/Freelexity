@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
+import '../../utils/constants.dart';
 import '../../widgets/assistant/assistant_answer_card.dart';
 import '../../widgets/assistant/voice_circle.dart';
 import 'voice_assistant_controller.dart';
@@ -155,7 +157,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
           const SizedBox(height: 8),
           IconButton(
             key: const ValueKey('assistant-close'),
-            tooltip: 'Close',
+            tooltip: context.l10n.dialogClose,
             color: Colors.white70,
             icon: const Icon(Icons.close),
             onPressed: _dismiss,
@@ -172,23 +174,23 @@ class _StatusText extends StatelessWidget {
 
   final VoiceAssistantController controller;
 
-  String? _hint() {
+  String? _hint(AppLocalizations l10n) {
     switch (controller.status) {
       case VoiceAssistantStatus.idle:
-        return controller.answer == null
-            ? 'Tap the circle and ask anything'
-            : null;
+        return controller.answer == null ? l10n.assistantHintIdle : null;
       case VoiceAssistantStatus.listening:
-        return controller.transcript.isEmpty ? 'Listening…' : null;
+        return controller.transcript.isEmpty
+            ? l10n.assistantHintListening
+            : null;
       case VoiceAssistantStatus.processing:
         switch (controller.processingStep) {
           case ProcessingStep.transcribing:
-            return 'Got it…';
+            return l10n.assistantHintTranscribing;
           case ProcessingStep.summarizing:
-            return 'Putting the answer together…';
+            return l10n.assistantHintSummarizing;
           case ProcessingStep.searching:
           case null:
-            return 'Searching the web…';
+            return l10n.assistantHintSearching;
         }
       case VoiceAssistantStatus.responding:
       case VoiceAssistantStatus.error:
@@ -201,7 +203,7 @@ class _StatusText extends StatelessWidget {
     final theme = Theme.of(context);
     final transcript = controller.transcript;
     final showTranscript = transcript.isNotEmpty && controller.answer == null;
-    final hint = _hint();
+    final hint = _hint(context.l10n);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -247,13 +249,17 @@ class _ErrorCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final (String label, VoidCallback? action) = switch (error.kind) {
       VoiceAssistantErrorKind.permissionDenied => (
-          'Open settings',
+          l10n.assistantOpenSettings,
           onOpenPermissionSettings
         ),
-      VoiceAssistantErrorKind.notConfigured => ('Open Freelexity', onOpenApp),
-      _ => ('Try again', onRetry),
+      VoiceAssistantErrorKind.notConfigured => (
+          l10n.assistantOpenApp(AppConstants.appName),
+          onOpenApp
+        ),
+      _ => (l10n.assistantTryAgain, onRetry),
     };
 
     return Material(

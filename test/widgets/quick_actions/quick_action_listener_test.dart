@@ -10,7 +10,10 @@ import 'package:freelexity/widgets/quick_actions/quick_action_host.dart';
 import 'package:freelexity/widgets/quick_actions/quick_action_listener.dart';
 import 'package:http/http.dart' as http;
 
+import '../../helpers/l10n.dart';
 import 'fakes.dart';
+
+final _en = stringsFor('en');
 
 void main() {
   late FakeQuickActionSource source;
@@ -30,8 +33,9 @@ void main() {
   /// A search screen in miniature: a search field and a listener wired the
   /// way SearchScreen wires it.
   Future<void> pumpSearch(WidgetTester tester,
-      {required ImageSearchService imageSearch}) async {
-    await tester.pumpWidget(MaterialApp(
+      {required ImageSearchService imageSearch, Locale? locale}) async {
+    await tester.pumpWidget(localizedApp(
+      locale: locale ?? const Locale('en'),
       home: QuickActionHost(
         source: source,
         imageSearch: imageSearch,
@@ -97,7 +101,7 @@ void main() {
     await send(tester, QuickAction.camera);
 
     expect(picker.sources, [ImagePickSource.camera]);
-    expect(find.text(QuickActionListener.readingPhotoMessage), findsOneWidget);
+    expect(find.text(_en.photoSearchReading), findsOneWidget);
     expect(queries, isEmpty);
 
     groqAnswer.complete();
@@ -109,7 +113,7 @@ void main() {
     expect(body['messages'][0]['content'][1]['image_url']['url'],
         startsWith('data:image/jpeg;base64,'));
     await tester.pumpAndSettle();
-    expect(find.text(QuickActionListener.readingPhotoMessage), findsNothing);
+    expect(find.text(_en.photoSearchReading), findsNothing);
   });
 
   testWidgets('searches with a photo from the gallery', (tester) async {
@@ -134,7 +138,7 @@ void main() {
 
     await send(tester, QuickAction.camera);
 
-    expect(find.text(QuickActionListener.missingKeyMessage), findsOneWidget);
+    expect(find.text(_en.photoSearchNeedsKey), findsOneWidget);
     expect(picker.sources, isEmpty);
     expect(queries, isEmpty);
     await dismissSnackBars(tester);
@@ -178,7 +182,7 @@ void main() {
 
     expect(find.text('Groq rejected your API key. Check it in Settings.'),
         findsOneWidget);
-    expect(find.text(QuickActionListener.readingPhotoMessage), findsNothing);
+    expect(find.text(_en.photoSearchReading), findsNothing);
     expect(queries, isEmpty);
     await dismissSnackBars(tester);
   });
@@ -191,7 +195,7 @@ void main() {
 
     await send(tester, QuickAction.gallery);
 
-    expect(find.text(QuickActionListener.failedMessage), findsOneWidget);
+    expect(find.text(_en.photoSearchFailed), findsOneWidget);
     await dismissSnackBars(tester);
   });
 
@@ -228,5 +232,55 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(focusNode.hasFocus, isFalse);
+  });
+
+  group('in the app language', () {
+    testWidgets('asks for a Groq key in Spanish', (tester) async {
+      await pumpSearch(tester,
+          locale: const Locale('es'),
+          imageSearch: fakeImageSearch(
+              picker: FakeImagePicker(image: testPhoto),
+              groq: fakeGroq(apiKey: null)));
+
+      await send(tester, QuickAction.camera);
+
+      expect(
+          find.text(
+              'Añade tu clave de API de Groq en Ajustes para buscar con una foto.'),
+          findsOneWidget);
+      await dismissSnackBars(tester);
+    });
+
+    testWidgets('says in French why Groq could not read the photo',
+        (tester) async {
+      await pumpSearch(tester,
+          locale: const Locale('fr'),
+          imageSearch: fakeImageSearch(groq: fakeGroq(status: 401)));
+
+      await send(tester, QuickAction.gallery);
+      await tester.pumpAndSettle();
+
+      expect(
+          find.text(
+              "Groq a refusé votre clé d'API. Vérifiez-la dans les paramètres."),
+          findsOneWidget);
+      await dismissSnackBars(tester);
+    });
+
+    testWidgets('looks at the photo in Hindi', (tester) async {
+      final groqAnswer = Completer<void>();
+      await pumpSearch(tester,
+          locale: const Locale('hi'),
+          imageSearch: fakeImageSearch(
+              picker: FakeImagePicker(image: testPhoto),
+              groq: fakeGroq(hold: groqAnswer.future)));
+
+      await send(tester, QuickAction.gallery);
+
+      expect(find.text('आपकी फ़ोटो देखी जा रही है...'), findsOneWidget);
+      groqAnswer.complete();
+      await tester.pumpAndSettle();
+      expect(queries, ['Golden Gate Bridge history']);
+    });
   });
 }

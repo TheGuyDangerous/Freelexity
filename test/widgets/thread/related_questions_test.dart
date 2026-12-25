@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/thread/related_questions.dart';
 
+import '../../helpers/l10n.dart';
+
 Widget related(List<String> questions, {void Function(String)? onSelected}) {
   return MaterialApp(
     home: Scaffold(
@@ -45,5 +47,20 @@ void main() {
     await tester.tap(find.text('Where do jaguars live?'));
 
     expect(selected, ['Where do jaguars live?']);
+  });
+
+  testWidgets('shows the related heading in French', (tester) async {
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('fr'),
+      home: Scaffold(
+        body: SingleChildScrollView(
+          child: RelatedQuestions(
+              questions: const ['Pourquoi ?'], onQuestionSelected: (_) {}),
+        ),
+      ),
+    ));
+
+    expect(find.text('Questions associées'), findsOneWidget);
+    expect(find.text('Related'), findsNothing);
   });
 }

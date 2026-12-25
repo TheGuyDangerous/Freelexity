@@ -33,6 +33,14 @@ This section guides you through submitting an enhancement suggestion for Freelex
 - Follow the Flutter/Dart styleguides.
 - End all files with a newline
 
+### Translations
+
+Freelexity is available in English, Spanish, French and Hindi. Its text lives in `lib/l10n`: `app_en.arb` is the template, with a description of every message for translators, and `app_es.arb`, `app_fr.arb` and `app_hi.arb` hold the translations. `flutter pub get` generates the `AppLocalizations` class from them.
+
+- To add text, add the message and its `@` description to `app_en.arb`, translate it in the other ARB files, and read it with `context.l10n` in widgets or `L10n.current` outside them.
+- To add a language, add an `app_<code>.arb` file with every message, `android/app/src/main/res/values-<code>/widget_strings.xml` for the home screen widgets, and `ios/Runner/<code>.lproj/InfoPlist.strings` for the iOS permission prompts; list the language under `CFBundleLocalizations` in `ios/Runner/Info.plist` and add the strings file to the `InfoPlist.strings` group in Xcode.
+- `test/l10n/arb_parity_test.dart` checks that every language has every message with the same placeholders, and `test/l10n/hardcoded_strings_test.dart` that no widget shows a hard-coded string.
+
 ## Styleguides
 
 ### Git Commit Messages

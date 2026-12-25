@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/thread/summary_card.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../../helpers/l10n.dart';
+
 Widget card({required bool isSpeaking, void Function(String)? onSpeakPressed}) {
   return MaterialApp(
     home: Scaffold(
@@ -40,5 +42,17 @@ void main() {
     await tester.tap(find.byType(IconButton));
 
     expect(spoken, ['Jaguars are big cats native to the Americas.']);
+  });
+
+  testWidgets('shows the answer heading in Spanish', (tester) async {
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('es'),
+      home: Scaffold(
+        body: SummaryCard(summary: 'Resumen', isSpeaking: false, onSpeakPressed: (_) {}),
+      ),
+    ));
+
+    expect(find.text('Respuesta'), findsOneWidget);
+    expect(find.text('Answer'), findsNothing);
   });
 }

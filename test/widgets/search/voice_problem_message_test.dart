@@ -1,0 +1,57 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/screens/search/voice_input_controller.dart';
+import 'package:freelexity/widgets/search/voice_problem_message.dart';
+
+import '../../helpers/l10n.dart';
+
+void main() {
+  Future<int> pumpMessage(WidgetTester tester, VoiceInputProblem problem,
+      {Locale locale = const Locale('en')}) async {
+    var dismissed = 0;
+    await tester.pumpWidget(localizedApp(
+      locale: locale,
+      home: Scaffold(
+        body: VoiceProblemMessage(
+          problem: problem,
+          onDismissed: () => dismissed++,
+        ),
+      ),
+    ));
+    await tester.tap(find.byType(IconButton));
+    return dismissed;
+  }
+
+  testWidgets('says what went wrong and can be dismissed', (tester) async {
+    final dismissed = await pumpMessage(tester, VoiceInputProblem.nothingHeard);
+
+    expect(find.text('Did not hear anything. Tap the microphone to try again.'),
+        findsOneWidget);
+    expect(find.byTooltip('Dismiss'), findsOneWidget);
+    expect(dismissed, 1);
+  });
+
+  for (final locale in translatedLocales) {
+    testWidgets('explains every problem in ${locale.languageCode}',
+        (tester) async {
+      final strings = stringsFor(locale.languageCode);
+      for (final problem in VoiceInputProblem.values) {
+        await pumpMessage(tester, problem, locale: locale);
+
+        final text = VoiceProblemMessage.textFor(problem, strings);
+        expect(find.text(text), findsOneWidget, reason: '$problem');
+        expect(
+            text, isNot(VoiceProblemMessage.textFor(problem, stringsFor('en'))),
+            reason: '$problem is still in English');
+      }
+      expect(find.byTooltip(strings.messageDismiss), findsOneWidget);
+    });
+  }
+
+  test('names the app in the permission message', () {
+    expect(
+        VoiceProblemMessage.textFor(
+            VoiceInputProblem.permissionDenied, stringsFor('hi')),
+        startsWith('Freelexity के लिए माइक्रोफ़ोन बंद है।'));
+  });
+}

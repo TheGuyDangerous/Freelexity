@@ -4,9 +4,12 @@ import 'dart:io' show SocketException, TlsException;
 
 import 'package:http/http.dart' as http;
 
+import '../../l10n/l10n.dart';
+
 import 'summarization_provider.dart';
 
-/// What a connection test found, written for the settings screen.
+/// What a connection test found, written for the settings screen in the
+/// app's language.
 class ConnectionTestResult {
   const ConnectionTestResult({
     required this.success,
@@ -100,8 +103,8 @@ class LocalServerProvider implements SummarizationProvider {
     final base = tryNormalizeEndpoint(endpoint);
     if (base == null) {
       throw SummarizationException(endpoint.trim().isEmpty
-          ? 'Enter the local server address in Settings, for example http://192.168.1.10:11434.'
-          : '"$endpoint" is not a valid server address. Use http://<computer IP>:<port>.');
+          ? L10n.current.localServerNoAddress
+          : L10n.current.localServerBadAddress(endpoint));
     }
     return base;
   }
@@ -124,13 +127,11 @@ class LocalServerProvider implements SummarizationProvider {
       return await send(client).timeout(timeout);
     } on TimeoutException {
       throw SummarizationException(
-          '$base did not answer within ${_describe(timeout)}.');
+          L10n.current.localServerTimeout('$base', _describe(timeout)));
     } on TlsException {
       // http.Client passes TLS failures through unwrapped. The usual cause
       // is an https:// address for a server that only speaks plain HTTP.
-      throw SummarizationException(
-          'Could not open a secure connection to $base. Local servers '
-          'usually use plain HTTP, so try http:// instead of https://.');
+      throw SummarizationException(L10n.current.localServerTls('$base'));
     } on SocketException {
       throw SummarizationException(_unreachable(base));
     } on http.ClientException {
@@ -141,13 +142,11 @@ class LocalServerProvider implements SummarizationProvider {
   }
 
   static String _unreachable(Uri base) =>
-      'Could not reach the local server at $base. Make sure it is running and '
-      'listening on your network (for Ollama, set OLLAMA_HOST=0.0.0.0), and use '
-      'the computer\'s LAN address, not localhost.';
+      L10n.current.localServerUnreachable('$base');
 
   static String _describe(Duration duration) => duration.inSeconds >= 60
-      ? '${duration.inMinutes} min'
-      : '${duration.inSeconds} seconds';
+      ? L10n.current.durationMinutes(duration.inMinutes)
+      : L10n.current.durationSeconds(duration.inSeconds);
 
   /// Lists the models the server offers. Tries the OpenAI `/v1/models`
   /// route first, then Ollama's `/api/tags`.
@@ -177,8 +176,7 @@ class LocalServerProvider implements SummarizationProvider {
     }
 
     throw SummarizationException(
-        '$base answered, but not with a model list (HTTP ${openAi.statusCode}). '
-        'Is it an Ollama, LM Studio or llama.cpp server?');
+        L10n.current.localServerNoModelList('$base', '${openAi.statusCode}'));
   }
 
   static List<String>? _readList(String body, String listKey, String field) {
@@ -209,7 +207,7 @@ class LocalServerProvider implements SummarizationProvider {
   static void _throwIfUnauthorized(http.Response response, Uri base) {
     if (response.statusCode == 401 || response.statusCode == 403) {
       throw SummarizationException(
-          'The server at $base refused the request (HTTP ${response.statusCode}). Check the API key.');
+          L10n.current.localServerRefused('$base', '${response.statusCode}'));
     }
   }
 
@@ -222,30 +220,27 @@ class LocalServerProvider implements SummarizationProvider {
       if (models.isEmpty) {
         return ConnectionTestResult(
           success: false,
-          message:
-              'Connected to $base, but it has no models. Pull or load one first.',
+          message: L10n.current.localServerNoModels('$base'),
         );
       }
       if (model.isNotEmpty && !_offers(models, model)) {
         return ConnectionTestResult(
           success: false,
           models: models,
-          message:
-              'Connected to $base, but it has no model named "$model". Pick one from the list.',
+          message: L10n.current.localServerModelMissing('$base', model),
         );
       }
-      final count = models.length == 1 ? '1 model' : '${models.length} models';
       return ConnectionTestResult(
         success: true,
         models: models,
-        message: 'Connected to $base ($count available).',
+        message: L10n.current.localServerConnected('$base', models.length),
       );
     } on SummarizationException catch (e) {
       return ConnectionTestResult(success: false, message: e.message);
     } catch (e) {
       // The settings screen waits on this result, so nothing may escape.
       return ConnectionTestResult(
-          success: false, message: 'The connection test failed: $e');
+          success: false, message: L10n.current.localServerTestFailed('$e'));
     }
   }
 
@@ -256,8 +251,7 @@ class LocalServerProvider implements SummarizationProvider {
   }) async {
     final base = _base;
     if (model.trim().isEmpty) {
-      throw const SummarizationException(
-          'Choose a model for the local server in Settings > Summarization.');
+      throw SummarizationException(L10n.current.localServerChooseModel);
     }
 
     final body = jsonEncode({
@@ -286,23 +280,21 @@ class LocalServerProvider implements SummarizationProvider {
 
     _throwIfUnauthorized(response, base);
     if (response.statusCode == 404) {
-      throw SummarizationException(
-          'The server at $base could not run model "$model": ${_errorText(response)}');
+      throw SummarizationException(L10n.current
+          .localServerCouldNotRun('$base', model, _errorText(response)));
     }
     if (response.statusCode != 200) {
-      throw SummarizationException(
-          'The local server failed (HTTP ${response.statusCode}): ${_errorText(response)}');
+      throw SummarizationException(L10n.current
+          .localServerFailed('${response.statusCode}', _errorText(response)));
     }
 
     final summary = _readCompletion(response.body);
     if (summary == null) {
-      throw const SummarizationException(
-          'The local server sent a response the app could not read.');
+      throw SummarizationException(L10n.current.localServerUnreadable);
     }
     final cleaned = SummarizationPrompt.cleanReply(summary);
     if (cleaned.isEmpty) {
-      throw const SummarizationException(
-          'The local model returned an empty summary.');
+      throw SummarizationException(L10n.current.localServerEmptySummary);
     }
     return cleaned;
   }
@@ -341,7 +333,7 @@ class LocalServerProvider implements SummarizationProvider {
       // Not JSON; fall through to the raw body.
     }
     final text = response.body.trim();
-    if (text.isEmpty) return 'no details given';
+    if (text.isEmpty) return L10n.current.localServerNoDetails;
     return text.length <= 200 ? text : '${text.substring(0, 200)}...';
   }
 }

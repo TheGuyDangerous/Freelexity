@@ -2,10 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 Future<void> copyToClipboard(String text, {String? message}) async {
   await Clipboard.setData(ClipboardData(text: text));
   Fluttertoast.showToast(
-    msg: message ?? "Copied to clipboard",
+    msg: message ?? L10n.current.copiedToClipboard,
     toastLength: Toast.LENGTH_SHORT,
     gravity: ToastGravity.BOTTOM,
     timeInSecForIosWeb: 1,

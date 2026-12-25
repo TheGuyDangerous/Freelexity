@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/l10n.dart';
 import '../services/web_scraper_service.dart';
 import '../services/llm/summarization_provider.dart';
 import '../services/llm/summarizer.dart';
@@ -183,8 +184,7 @@ class SearchService {
       return null;
     } catch (e) {
       if (context.mounted) {
-        _showErrorToast(
-            'An error occurred. Please check your internet connection and try again.');
+        _showErrorToast(L10n.current.searchConnectionError);
       }
       return null;
     }

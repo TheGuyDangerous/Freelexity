@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 
+import '../../../l10n/l10n.dart';
+
 /// A file the user picked to import.
 class PickedFile {
   const PickedFile({required this.path, required this.isTemporaryCopy});
@@ -30,7 +32,7 @@ class PlatformGgufFilePicker implements GgufFilePicker {
     // GGUF has no registered MIME type, so filtering by extension does not
     // work on Android; the model store checks the file header instead.
     final result = await FilePicker.pickFiles(
-      dialogTitle: 'Choose a GGUF model',
+      dialogTitle: L10n.current.modelsPickerTitle,
       type: FileType.any,
       onFileLoading: (status) =>
           onCopying?.call(status == FilePickerStatus.picking),

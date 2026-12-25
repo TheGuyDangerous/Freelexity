@@ -188,7 +188,8 @@ void main() {
         },
         {
           'url': 'https://imgs.search.brave.com/dart.png',
-          'websiteName': 'Unknown',
+          // The image viewer names it, in the app's language.
+          'websiteName': null,
           'favicon': 'https://dart.dev/favicon.ico',
         },
       ]);
