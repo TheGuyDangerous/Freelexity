@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' show parse;
 import 'package:html/dom.dart';
@@ -14,13 +16,29 @@ class WebScraperService {
       final get = _client?.get ?? http.get;
       final response = await get(Uri.parse(url));
       if (response.statusCode == 200) {
-        final document = parse(response.body);
+        final document = parse(_decodeBody(response));
         return _extractMainContent(document);
       } else {
         return 'Failed to load page: ${response.statusCode}';
       }
     } catch (e) {
       return 'Error scraping content: $e';
+    }
+  }
+
+  /// package:http decodes a body as latin1 when the Content-Type has no
+  /// charset, which garbles the many UTF-8 pages served as a bare
+  /// "text/html". In that case try UTF-8 first and keep latin1 as the
+  /// fallback for bytes that are not valid UTF-8.
+  String _decodeBody(http.Response response) {
+    final contentType = response.headers['content-type'] ?? '';
+    if (contentType.toLowerCase().contains('charset=')) {
+      return response.body;
+    }
+    try {
+      return utf8.decode(response.bodyBytes);
+    } on FormatException {
+      return response.body;
     }
   }
 
