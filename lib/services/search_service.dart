@@ -64,6 +64,11 @@ class SearchService {
     }
   }
 
+  /// Searches, reads the top results and summarizes them.
+  ///
+  /// On failure the error is shown and null is returned. This method does not
+  /// navigate: the caller decides what happens to its own screen. [context]
+  /// only tells whether the error is still worth showing.
   Future<Map<String, dynamic>?> performSearch(
       BuildContext context, String query) async {
     if (query.trim().isEmpty) {
@@ -87,7 +92,7 @@ class SearchService {
           searchResults = await _googleSearchService.search(query);
         } catch (e) {
           if (context.mounted) {
-            _handleApiError(context, L10n.current.searchGoogleFailed);
+            _showErrorToast(L10n.current.searchGoogleFailed);
           }
           return null;
         }
@@ -108,7 +113,7 @@ class SearchService {
             return performSearch(context, query);
           }
           if (context.mounted) {
-            _handleApiError(context, L10n.current.searchFailed);
+            _showErrorToast(L10n.current.searchFailed);
           }
           return null;
         }
@@ -147,12 +152,12 @@ class SearchService {
       };
     } on SummarizationException catch (e) {
       if (context.mounted) {
-        _handleApiError(context, e.message);
+        _showErrorToast(e.message);
       }
       return null;
     } catch (e) {
       if (context.mounted) {
-        _handleApiError(context, L10n.current.searchConnectionError);
+        _showErrorToast(L10n.current.searchConnectionError);
       }
       return null;
     }
@@ -169,21 +174,11 @@ class SearchService {
         msg: message,
         toastLength: Toast.LENGTH_LONG,
         gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 3,
+        // iOS ignores toastLength; four seconds are enough to read a sentence.
+        timeInSecForIosWeb: 4,
         backgroundColor: Colors.red,
         textColor: Colors.white,
         fontSize: 16.0);
-  }
-
-  void _handleApiError(BuildContext context, String message) {
-    Navigator.of(context).pop(); // Remove loading screen
-    Fluttertoast.showToast(
-      msg: message,
-      toastLength: Toast.LENGTH_LONG,
-      gravity: ToastGravity.BOTTOM,
-      backgroundColor: Colors.red,
-      textColor: Colors.white,
-    );
   }
 
   Future<bool> validateBraveApiKey(String apiKey) async {

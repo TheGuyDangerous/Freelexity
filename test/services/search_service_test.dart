@@ -142,7 +142,7 @@ void main() {
     expect(internet.chatRequests, hasLength(1));
   });
 
-  testWidgets('shows the summarizer error and leaves the loading page',
+  testWidgets('shows the summarizer error and leaves the screens to the caller',
       (tester) async {
     final internet = _FakeInternet(chatStatus: 404);
     final context = await pumpLoadingPage(tester);
@@ -152,8 +152,7 @@ void main() {
 
     expect(result, isNull);
     expect(toasts.single, contains('model "llama3.2:1b" not found'));
-    expect(find.text('loading'), findsNothing);
-    expect(find.text('home'), findsOneWidget);
+    expect(find.text('loading'), findsOneWidget);
   });
 
   testWidgets('asks for API keys in the app language', (tester) async {
