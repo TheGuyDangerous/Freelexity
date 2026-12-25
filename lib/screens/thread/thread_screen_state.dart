@@ -481,7 +481,11 @@ class ThreadScreenState extends State<ThreadScreen>
         icon: Icon(Iconsax.close_square),
         onPressed: () {
           _animationController.reverse().then((_) {
-            Navigator.of(context).pop();
+            // A swipe can have closed this screen by now. Another pop would
+            // then close the home screen.
+            if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+              Navigator.of(context).pop();
+            }
           });
         },
       ),

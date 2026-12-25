@@ -71,4 +71,27 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     await phone.closeApp();
   }, variant: iOS);
+
+  testWidgets('a swipe right after the close button only closes the answer',
+      (tester) async {
+    final phone = FakePhone(tester);
+    await phone.openApp();
+    tester
+        .state<NavigatorState>(find.byType(Navigator))
+        .push(MaterialPageRoute<void>(
+          builder: (_) => const ThreadScreen(
+              query: 'jaguar', searchResults: [], summary: 'A big cat.'),
+        ));
+    await phone.settle();
+
+    // The button fades the answer out before it closes it.
+    await tester.tap(find.byIcon(Iconsax.close_square));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    await swipeBack(phone);
+
+    expect(find.byType(ThreadScreen), findsNothing);
+    expect(find.byType(NavigationBar), findsOneWidget);
+    await phone.closeApp();
+  }, variant: iOS);
 }
