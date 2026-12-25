@@ -3,9 +3,16 @@ import 'package:html/parser.dart' show parse;
 import 'package:html/dom.dart';
 
 class WebScraperService {
+  /// [client] lets tests stub the network. Without it each request goes
+  /// through the top-level `http` functions, as before.
+  WebScraperService({http.Client? client}) : _client = client;
+
+  final http.Client? _client;
+
   Future<String> scrapeContent(String url) async {
     try {
-      final response = await http.get(Uri.parse(url));
+      final get = _client?.get ?? http.get;
+      final response = await get(Uri.parse(url));
       if (response.statusCode == 200) {
         final document = parse(response.body);
         return _extractMainContent(document);
