@@ -204,6 +204,19 @@ void main() {
       });
     }
 
+    testWidgets('translates the description of every curated model',
+        (tester) async {
+      await pumpScreen(tester, locale: const Locale('es'));
+
+      for (final model in curatedModels) {
+        final card = find.byKey(Key('curated-${model.id}'));
+        expect(
+            find.descendant(of: card, matching: find.text(model.description)),
+            findsNothing,
+            reason: '${model.id} has no translated description');
+      }
+    });
+
     testWidgets('writes sizes and RAM the French way', (tester) async {
       await pumpScreen(tester, locale: const Locale('fr'));
 
