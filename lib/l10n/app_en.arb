@@ -359,5 +359,301 @@
   "libraryAddedToSaved": "Added to saved items",
   "@libraryAddedToSaved": {
     "description": "Snack bar after the bookmark of a history item was tapped."
+  },
+  "dialogClose": "Close",
+  "@dialogClose": {
+    "description": "Button that closes an information dialog."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Heading of the settings screen."
+  },
+  "settingsSubtitle": "Customize your app experience",
+  "@settingsSubtitle": {
+    "description": "Under the settings heading."
+  },
+  "settingsApiKeysSection": "API Keys",
+  "@settingsApiKeysSection": {
+    "description": "Settings section with the API key fields."
+  },
+  "settingsBraveApiKey": "Brave API Key",
+  "@settingsBraveApiKey": {
+    "description": "Label of the field for the Brave Search API key."
+  },
+  "settingsGroqApiKey": "Groq API Key",
+  "@settingsGroqApiKey": {
+    "description": "Label of the field for the Groq API key."
+  },
+  "settingsSearchSection": "Search",
+  "@settingsSearchSection": {
+    "description": "Settings section about the search engine."
+  },
+  "settingsUseGoogle": "Use Google Search",
+  "@settingsUseGoogle": {
+    "description": "Switch: search with Google Search instead of Brave Search. Google Search and Brave Search are product names."
+  },
+  "settingsUseGoogleDescription": "Use Google Search instead of Brave",
+  "@settingsUseGoogleDescription": {
+    "description": "Under the Google Search switch."
+  },
+  "settingsGoogleDialogTitle": "Google Search",
+  "@settingsGoogleDialogTitle": {
+    "description": "Title of the dialog about Google Search (a product name)."
+  },
+  "settingsGoogleDialogBody": "The image search functionality is currently being tested and will not be available for now. Other search features will work as expected.",
+  "@settingsGoogleDialogBody": {
+    "description": "Dialog text about Google Search."
+  },
+  "settingsImageSearch": "Enable Image Search",
+  "@settingsImageSearch": {
+    "description": "Switch: show images in search results."
+  },
+  "settingsImageSearchDescription": "Show images in search results (Brave Search)",
+  "@settingsImageSearchDescription": {
+    "description": "Under the image search switch. Brave Search is a product name."
+  },
+  "settingsImageSearchDialogTitle": "Image Search",
+  "@settingsImageSearchDialogTitle": {
+    "description": "Title of the dialog about image search."
+  },
+  "settingsImageSearchDialogBody": "When enabled, relevant images will be displayed in search results using the Brave Search API.\n\nDisabling this feature will prevent images from being fetched and displayed, which can reduce data usage and improve load times.",
+  "@settingsImageSearchDialogBody": {
+    "description": "Dialog text about image search."
+  },
+  "settingsPrivacySection": "Privacy",
+  "@settingsPrivacySection": {
+    "description": "Settings section about privacy."
+  },
+  "settingsIncognito": "Incognito Mode",
+  "@settingsIncognito": {
+    "description": "Switch: incognito mode, in which no search history is kept."
+  },
+  "settingsIncognitoDescription": "Disable search history",
+  "@settingsIncognitoDescription": {
+    "description": "Under the incognito mode switch."
+  },
+  "settingsSummarizationSection": "Summarization",
+  "@settingsSummarizationSection": {
+    "description": "Settings section about what writes the answer summaries."
+  },
+  "settingsSpeechSection": "Speech Recognition",
+  "@settingsSpeechSection": {
+    "description": "Settings section about speech recognition."
+  },
+  "settingsWhisper": "Use OpenAI Whisper Model",
+  "@settingsWhisper": {
+    "description": "Switch: recognize speech with OpenAI's Whisper model instead of the phone's recognizer."
+  },
+  "settingsWhisperDescription": "For improved speech recognition",
+  "@settingsWhisperDescription": {
+    "description": "Under the Whisper switch."
+  },
+  "settingsWhisperDialogTitle": "OpenAI Whisper Model",
+  "@settingsWhisperDialogTitle": {
+    "description": "Title of the dialog about the Whisper model."
+  },
+  "settingsWhisperDialogBody": "The OpenAI Whisper model is a more advanced speech recognition system that can provide better accuracy, especially for non-English languages and accented speech. However, it requires an internet connection and may be slower than the device's built-in speech recognition.\n\nWhen enabled, the app will use the Whisper model through the Groq API for speech-to-text conversion instead of the device's built-in system.",
+  "@settingsWhisperDialogBody": {
+    "description": "Dialog text about the Whisper model."
+  },
+  "settingsThemeSection": "Theme",
+  "@settingsThemeSection": {
+    "description": "Settings section about the look of the app."
+  },
+  "settingsDarkMode": "Dark Mode",
+  "@settingsDarkMode": {
+    "description": "Switch: dark theme."
+  },
+  "settingsDarkModeDescription": "Toggle dark/light theme",
+  "@settingsDarkModeDescription": {
+    "description": "Under the dark mode switch."
+  },
+  "settingsAccentColor": "Accent Color",
+  "@settingsAccentColor": {
+    "description": "Settings entry that opens the accent color picker."
+  },
+  "settingsAccentColorDescription": "Choose app accent color",
+  "@settingsAccentColorDescription": {
+    "description": "Under the accent color entry."
+  },
+  "settingsAccentColorDialogTitle": "Choose Accent Color",
+  "@settingsAccentColorDialogTitle": {
+    "description": "Title of the accent color picker."
+  },
+  "settingsDisambiguationSection": "Query Disambiguation",
+  "@settingsDisambiguationSection": {
+    "description": "Settings section about clarifying searches that could mean several things."
+  },
+  "settingsAmbiguityDetection": "Enable ambiguity detection",
+  "@settingsAmbiguityDetection": {
+    "description": "Switch: detect searches that could mean several things."
+  },
+  "settingsAmbiguityDetectionDescription": "Detect and clarify ambiguous search queries",
+  "@settingsAmbiguityDetectionDescription": {
+    "description": "Under the ambiguity detection switch."
+  },
+  "settingsAmbiguityThreshold": "Ambiguity threshold",
+  "@settingsAmbiguityThreshold": {
+    "description": "Label of the slider that sets how sensitive ambiguity detection is."
+  },
+  "settingsThresholdLow": "Low",
+  "@settingsThresholdLow": {
+    "description": "Left end of the ambiguity threshold slider."
+  },
+  "settingsThresholdHigh": "High",
+  "@settingsThresholdHigh": {
+    "description": "Right end of the ambiguity threshold slider."
+  },
+  "settingsAmbiguityDialogTitle": "Query Ambiguity Detection",
+  "@settingsAmbiguityDialogTitle": {
+    "description": "Title of the dialog about ambiguity detection."
+  },
+  "settingsAmbiguityDialogBody": "This feature detects when your search query might have multiple meanings and helps you clarify what you're looking for.\n\nThe ambiguity threshold controls how sensitive the detection is. A higher value means more queries will be considered ambiguous.\n\nSetting the threshold to {max} will detect most ambiguities but may prompt for clarification more often. Setting it to {min} will effectively disable the feature.",
+  "@settingsAmbiguityDialogBody": {
+    "description": "Dialog text about ambiguity detection; max and min are threshold values, already formatted (1.0 and 0.0).",
+    "placeholders": {
+      "max": {
+        "type": "String",
+        "example": "1.0"
+      },
+      "min": {
+        "type": "String",
+        "example": "0.0"
+      }
+    }
+  },
+  "settingsAboutSection": "About",
+  "@settingsAboutSection": {
+    "description": "Settings section about the app."
+  },
+  "settingsAboutApp": "About {appName}",
+  "@settingsAboutApp": {
+    "description": "Settings entry that opens the app's license; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "settingsAboutAppDescription": "Learn more about the app",
+  "@settingsAboutAppDescription": {
+    "description": "Under the About entry."
+  },
+  "settingsUnsavedChanges": "You have unsaved changes",
+  "@settingsUnsavedChanges": {
+    "description": "Bar at the bottom of settings while changes are not saved."
+  },
+  "settingsSaveAndValidate": "Save & Validate",
+  "@settingsSaveAndValidate": {
+    "description": "Button that checks the API keys and saves the settings."
+  },
+  "settingsSaved": "Settings validated and saved successfully",
+  "@settingsSaved": {
+    "description": "Toast after the API keys were checked and the settings saved."
+  },
+  "settingsGroqKeyInvalid": "Groq API key is invalid",
+  "@settingsGroqKeyInvalid": {
+    "description": "Toast when Groq refused the API key."
+  },
+  "settingsApiKeysInvalid": "One or more API keys are invalid",
+  "@settingsApiKeysInvalid": {
+    "description": "Toast when Brave or Groq refused its API key."
+  },
+  "settingsValidationError": "Error validating API keys: {error}",
+  "@settingsValidationError": {
+    "description": "Toast when checking the API keys failed; error is the technical reason.",
+    "placeholders": {
+      "error": {
+        "type": "String",
+        "example": "SocketException"
+      }
+    }
+  },
+  "onboardingWelcomeTitle": "Welcome to {appName}",
+  "@onboardingWelcomeTitle": {
+    "description": "First onboarding page; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "onboardingWelcomeBody": "Discover a new way to search",
+  "@onboardingWelcomeBody": {
+    "description": "Under the first onboarding title."
+  },
+  "onboardingKeysTitle": "Setup your API keys",
+  "@onboardingKeysTitle": {
+    "description": "Second onboarding page: the user has to add API keys first."
+  },
+  "onboardingKeysBody": "In the settings page, and start searching",
+  "@onboardingKeysBody": {
+    "description": "Under the second onboarding title: where to add the keys."
+  },
+  "onboardingAiTitle": "Powered by AI",
+  "@onboardingAiTitle": {
+    "description": "Third onboarding page."
+  },
+  "onboardingAiBody": "Search for anything and everything",
+  "@onboardingAiBody": {
+    "description": "Under the third onboarding title."
+  },
+  "licenseTitle": "License",
+  "@licenseTitle": {
+    "description": "Title of the license page."
+  },
+  "licenseHeading": "{appName} License",
+  "@licenseHeading": {
+    "description": "Heading of the license text; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "licenseCopyright": "Copyright (c) {year} {holder}",
+  "@licenseCopyright": {
+    "description": "Copyright line of the license; year and holder are filled in by the app. Keep it the way copyright notices are written in the language.",
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2026"
+      },
+      "holder": {
+        "type": "String",
+        "example": "Sannidhya Dubey"
+      }
+    }
+  },
+  "licenseGrant": "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to use the Software for personal, non-commercial purposes only, subject to the following conditions:",
+  "@licenseGrant": {
+    "description": "License text: what the license allows."
+  },
+  "licenseCondition1": "1. The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+  "@licenseCondition1": {
+    "description": "License text: the first condition."
+  },
+  "licenseCondition2": "2. Commercial use of the Software is strictly prohibited without obtaining a separate commercial license from the copyright holder.",
+  "@licenseCondition2": {
+    "description": "License text: the second condition."
+  },
+  "licenseCondition3": "3. Redistribution of the Software is allowed only if it is for non-commercial purposes and includes this license and copyright notice.",
+  "@licenseCondition3": {
+    "description": "License text: the third condition."
+  },
+  "licenseDisclaimer": "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.",
+  "@licenseDisclaimer": {
+    "description": "License text: the warranty disclaimer, written in capitals in English."
+  },
+  "licenseContact": "For commercial licensing options, please contact:",
+  "@licenseContact": {
+    "description": "Above the e-mail address for commercial licenses."
+  },
+  "licenseTranslationNote": "Only the English text of this license is legally binding.",
+  "@licenseTranslationNote": {
+    "description": "Shown under a translated license only (never in English): the English original is the one that applies."
   }
 }

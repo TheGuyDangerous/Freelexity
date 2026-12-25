@@ -8,8 +8,11 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/widgets/settings/language_settings_tile.dart';
 import 'package:freelexity/widgets/settings/summarization_settings_tile.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/l10n.dart';
 
 const _toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
 
@@ -139,5 +142,85 @@ void main() {
     expect(toasts, ['Groq API key is invalid']);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('useGoogleSearch'), isNull);
+  });
+
+  group('in other languages', () {
+    for (final locale in translatedLocales) {
+      testWidgets('fits a phone in ${locale.languageCode}', (tester) async {
+        SharedPreferences.setMockInitialValues({});
+        final strings = stringsFor(locale.languageCode);
+        await ignoringListTileInk(() async {
+          await pumpSettings(tester, locale: locale);
+          // A 360 dp wide phone, tall enough to show every section.
+          tester.view.physicalSize = const Size(1080, 12000);
+          tester.view.devicePixelRatio = 3;
+          await tester.pumpAndSettle();
+        });
+
+        expect(find.text(strings.settingsTitle), findsOneWidget);
+        expect(find.text(strings.settingsApiKeysSection), findsOneWidget);
+        expect(find.text(strings.settingsBraveApiKey), findsOneWidget);
+        expect(find.text(strings.settingsUseGoogle), findsOneWidget);
+        expect(find.text(strings.settingsIncognito), findsOneWidget);
+        expect(find.text(strings.settingsWhisper), findsOneWidget);
+        expect(find.text(strings.settingsDarkMode), findsOneWidget);
+        expect(find.text(strings.settingsAmbiguityThreshold), findsOneWidget);
+        expect(
+            find.text(strings.settingsAboutApp('Freelexity')), findsOneWidget);
+        expect(find.text('API Keys'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('validates and reports in Spanish', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await ignoringListTileInk(() async {
+        await pumpSettings(tester, locale: const Locale('es'));
+        await tester.tap(find.text('Usar Google Search'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tienes cambios sin guardar'), findsOneWidget);
+        await tester.tap(find.text('Validar y guardar'));
+        await tester.pumpAndSettle();
+        await tester.pump(const Duration(seconds: 10));
+      });
+
+      expect(toasts, ['La clave de API de Groq no es válida']);
+    });
+
+    testWidgets('explains Whisper in a Hindi dialog', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await ignoringListTileInk(() async {
+        await pumpSettings(tester, locale: const Locale('hi'));
+        final whisperRow = find.ancestor(
+            of: find.text('OpenAI Whisper मॉडल इस्तेमाल करें'),
+            matching: find.byType(SwitchListTile));
+        await tester.tap(
+            find.descendant(of: whisperRow, matching: find.byType(IconButton)));
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.text('OpenAI Whisper मॉडल'), findsOneWidget);
+      expect(find.text(stringsFor('hi').settingsWhisperDialogBody),
+          findsOneWidget);
+      await tester.tap(find.text('बंद करें'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('writes the ambiguity threshold the French way',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await ignoringListTileInk(() async {
+        await pumpSettings(tester, locale: const Locale('fr'));
+        final slider = find.ancestor(
+            of: find.text("Seuil d'ambiguïté"), matching: find.byType(Column));
+        await tester.tap(find.descendant(
+            of: slider.first, matching: find.byIcon(Iconsax.info_circle)));
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.textContaining('Un seuil de 1,0 détecte'), findsOneWidget);
+      expect(find.textContaining('Un seuil de 0,0 revient'), findsOneWidget);
+    });
   });
 }

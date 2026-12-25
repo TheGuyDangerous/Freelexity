@@ -12,11 +12,12 @@ const _template = 'en';
 /// Messages that read the same in a language as in English: names and
 /// words the language borrows as they are.
 const _sameAsEnglish = <String, Set<String>>{
-  // Spanish and Hindi use the international unit symbols (KB, MB, GB).
-  'es': {'byteSize'},
+  // Spanish and Hindi use the international unit symbols (KB, MB, GB);
+  // "Google Search" is a product name; copyright notices keep "Copyright".
+  'es': {'byteSize', 'settingsGoogleDialogTitle', 'licenseCopyright'},
   // "Sources" is the French word too.
-  'fr': {'threadSources'},
-  'hi': {'byteSize'},
+  'fr': {'threadSources', 'settingsGoogleDialogTitle', 'licenseCopyright'},
+  'hi': {'byteSize', 'settingsGoogleDialogTitle'},
 };
 
 Map<String, dynamic> _readArb(String locale) =>
