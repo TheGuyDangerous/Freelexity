@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_search_bar_label">Search bar</string>
+    <string name="widget_search_bar_description">Ask anything straight from your home screen.</string>
+    <string name="widget_search_hint">Ask anything...</string>
+    <string name="widget_quick_actions_label">Quick actions</string>
+    <string name="widget_quick_actions_description">Search with your camera, a photo, your voice or by typing.</string>
+    <string name="widget_action_camera">Search with the camera</string>
+    <string name="widget_action_gallery">Search with a photo</string>
+    <string name="widget_action_voice">Search with your voice</string>
+    <string name="widget_action_text">Type a question</string>
+</resources>
