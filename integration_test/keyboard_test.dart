@@ -77,8 +77,8 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool('first_launch', false);
     app.main();
-    await waitUntil(
-        'the app starts', () => find.byType(CustomSearchBar).evaluate().isNotEmpty);
+    await waitUntil('the app starts',
+        () => find.byType(CustomSearchBar).evaluate().isNotEmpty);
     await show('1-start');
 
     await openKeyboard();

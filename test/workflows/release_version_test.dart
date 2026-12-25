@@ -14,7 +14,7 @@ void main() {
   YamlMap step(String job, String name) =>
       ((jobs[job] as YamlMap)['steps'] as YamlList)
           .cast<YamlMap>()
-      .singleWhere((step) => '${step['name']}'.contains(name));
+          .singleWhere((step) => '${step['name']}'.contains(name));
 
   late Directory temp;
   late String origin;

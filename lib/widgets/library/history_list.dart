@@ -71,7 +71,7 @@ class HistoryList extends StatelessWidget {
           .take(3)
           .toList();
     }
-    
+
     final bool isSaved = item['isSaved'] == true;
 
     return Dismissible(
@@ -127,7 +127,8 @@ class HistoryList extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  item['query'] as String? ?? context.l10n.libraryNoQuery,
+                                  item['query'] as String? ??
+                                      context.l10n.libraryNoQuery,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -143,7 +144,8 @@ class HistoryList extends StatelessWidget {
                             _truncateSummary(item['summary'] as String? ??
                                 context.l10n.libraryNoSummary),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.7),
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -175,9 +177,11 @@ class HistoryList extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      formatTimestamp(item['timestamp'] as String? ?? '', context.l10n),
+                      formatTimestamp(
+                          item['timestamp'] as String? ?? '', context.l10n),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                     Row(
@@ -186,19 +190,18 @@ class HistoryList extends StatelessWidget {
                           icon: Icon(
                             isSaved ? Iconsax.bookmark_2 : Iconsax.bookmark,
                             size: 20,
-                            color: isSaved 
-                                ? theme.colorScheme.primary 
-                                : theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: isSaved
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.7),
                           ),
                           onPressed: () {
                             // Placeholder for save/bookmark functionality
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(
-                                  isSaved 
-                                      ? context.l10n.libraryRemovedFromSaved
-                                      : context.l10n.libraryAddedToSaved
-                                ),
+                                content: Text(isSaved
+                                    ? context.l10n.libraryRemovedFromSaved
+                                    : context.l10n.libraryAddedToSaved),
                               ),
                             );
                           },
@@ -211,7 +214,8 @@ class HistoryList extends StatelessWidget {
                           icon: Icon(
                             Iconsax.trash,
                             size: 20,
-                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.7),
                           ),
                           onPressed: () => onDeleteItem(index),
                           visualDensity: VisualDensity.compact,

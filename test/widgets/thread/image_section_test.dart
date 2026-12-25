@@ -9,7 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/l10n.dart';
 
-Map<String, String?> image(String name, {String? websiteName, String? favicon}) {
+Map<String, String?> image(String name,
+    {String? websiteName, String? favicon}) {
   return {
     'url': 'https://img.example/$name.jpg',
     'websiteName': websiteName,
@@ -17,7 +18,8 @@ Map<String, String?> image(String name, {String? websiteName, String? favicon}) 
   };
 }
 
-Future<void> pumpImages(WidgetTester tester, List<Map<String, String?>> images) async {
+Future<void> pumpImages(
+    WidgetTester tester, List<Map<String, String?>> images) async {
   await tester.pumpWidget(ChangeNotifierProvider(
     create: (_) => ThemeProvider(),
     child: MaterialApp(home: Scaffold(body: ImageSection(images: images))),
@@ -51,17 +53,20 @@ void main() {
     expect(find.byType(GridView), findsNothing);
   });
 
-  testWidgets('shows one image large and fills the grid with placeholders', (tester) async {
+  testWidgets('shows one image large and fills the grid with placeholders',
+      (tester) async {
     await pumpImages(tester, [image('a')]);
 
     expect(imageUrls(tester), ['https://img.example/a.jpg']);
     expect(
-      find.descendant(of: find.byType(GridView), matching: find.byIcon(Iconsax.image)),
+      find.descendant(
+          of: find.byType(GridView), matching: find.byIcon(Iconsax.image)),
       findsNWidgets(4),
     );
   });
 
-  testWidgets('puts the first image large and the rest in the grid', (tester) async {
+  testWidgets('puts the first image large and the rest in the grid',
+      (tester) async {
     await pumpImages(tester, [image('a'), image('b'), image('c')]);
 
     expect(imageUrls(tester), [
@@ -70,18 +75,22 @@ void main() {
       'https://img.example/c.jpg',
     ]);
     final grid = tester.widget<GridView>(find.byType(GridView));
-    expect((grid.childrenDelegate as SliverChildListDelegate).children, hasLength(2));
-    final gridImages = find.descendant(of: find.byType(GridView), matching: find.byType(Image));
+    expect((grid.childrenDelegate as SliverChildListDelegate).children,
+        hasLength(2));
+    final gridImages = find.descendant(
+        of: find.byType(GridView), matching: find.byType(Image));
     expect(gridImages, findsNWidgets(2));
   });
 
-  testWidgets('swaps an image that fails to load for a placeholder', (tester) async {
+  testWidgets('swaps an image that fails to load for a placeholder',
+      (tester) async {
     // Network requests in widget tests answer 400, so the image cannot load.
     await pumpImages(tester, [image('a'), image('b')]);
     await tester.pump();
 
     final largeSlot = find.byType(ClipRRect).first;
-    expect(find.descendant(of: largeSlot, matching: find.byIcon(Iconsax.image)), findsOneWidget);
+    expect(find.descendant(of: largeSlot, matching: find.byIcon(Iconsax.image)),
+        findsOneWidget);
     expect(find.byIcon(Iconsax.image), findsNWidgets(2));
   });
 
@@ -98,35 +107,42 @@ void main() {
     expect(placeholderColor(tester), Colors.grey[200]);
   });
 
-  testWidgets('opens a tapped image full screen with its source', (tester) async {
+  testWidgets('opens a tapped image full screen with its source',
+      (tester) async {
     await pumpImages(tester, [
       image('a'),
-      image('b', websiteName: 'Wildlife Weekly', favicon: 'https://img.example/icon.png'),
+      image('b',
+          websiteName: 'Wildlife Weekly',
+          favicon: 'https://img.example/icon.png'),
     ]);
 
     await tester.tap(find.byType(Image).at(1));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    final fullScreen = tester.widget<FullScreenImage>(find.byType(FullScreenImage));
+    final fullScreen =
+        tester.widget<FullScreenImage>(find.byType(FullScreenImage));
     expect(fullScreen.imageUrl, 'https://img.example/b.jpg');
     expect(fullScreen.websiteName, 'Wildlife Weekly');
     expect(fullScreen.favicon, 'https://img.example/icon.png');
   });
 
-  testWidgets('calls an image\'s source "Unknown" when it has no name', (tester) async {
+  testWidgets('calls an image\'s source "Unknown" when it has no name',
+      (tester) async {
     await pumpImages(tester, [image('a')]);
 
     await tester.tap(find.byType(Image));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
-    final fullScreen = tester.widget<FullScreenImage>(find.byType(FullScreenImage));
+    final fullScreen =
+        tester.widget<FullScreenImage>(find.byType(FullScreenImage));
     expect(fullScreen.websiteName, 'Unknown');
     expect(fullScreen.favicon, isNull);
   });
 
-  testWidgets('names an image of an unknown site in the app language', (tester) async {
+  testWidgets('names an image of an unknown site in the app language',
+      (tester) async {
     await tester.pumpWidget(ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
       child: localizedApp(

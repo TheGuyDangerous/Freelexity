@@ -49,14 +49,15 @@ void main() {
 
     test('opens the running MainActivity instead of a second copy', () {
       final source = _read('$_widgets/QuickActionUris.kt');
-      final launch = RegExp(r'fun launch\([\s\S]*?\n    \}')
-          .firstMatch(source)
-          ?.group(0);
+      final launch =
+          RegExp(r'fun launch\([\s\S]*?\n    \}').firstMatch(source)?.group(0);
 
       expect(launch, isNotNull);
       // home_widget only hands URIs of its own launch action to Dart.
-      expect(launch,
-          contains('action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION'));
+      expect(
+          launch,
+          contains(
+              'action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION'));
       expect(launch, contains('Intent(context, MainActivity::class.java)'));
       // Without these a tap while a Custom Tab or the camera is on top of the
       // app starts a second app on top of it.

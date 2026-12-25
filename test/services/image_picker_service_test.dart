@@ -144,10 +144,10 @@ void main() {
       expect(mimeTypeForBytes(ascii('GIF89a')), 'image/gif');
       expect(mimeTypeForBytes(ascii('RIFF\x00\x00\x00\x00WEBPVP8 ')),
           'image/webp');
-      expect(mimeTypeForBytes(ascii('ftypheic', [0, 0, 0, 0x18])),
-          'image/heic');
-      expect(mimeTypeForBytes(ascii('ftypmif1', [0, 0, 0, 0x18])),
-          'image/heif');
+      expect(
+          mimeTypeForBytes(ascii('ftypheic', [0, 0, 0, 0x18])), 'image/heic');
+      expect(
+          mimeTypeForBytes(ascii('ftypmif1', [0, 0, 0, 0x18])), 'image/heif');
     });
 
     test('returns null for other or too short bytes', () {

@@ -22,12 +22,14 @@ void main() {
   group('QueryEnhancementService.enhanceQuery', () {
     test('uses the option\'s enhanced query when it adds something', () {
       expect(
-        service.enhanceQuery('jaguar speed', option(enhancedQuery: 'jaguar animal top speed')),
+        service.enhanceQuery(
+            'jaguar speed', option(enhancedQuery: 'jaguar animal top speed')),
         'jaguar animal top speed',
       );
     });
 
-    test('appends the display text when there is no enhanced query or context', () {
+    test('appends the display text when there is no enhanced query or context',
+        () {
       expect(
         service.enhanceQuery('jaguar speed', option()),
         'jaguar speed Jaguar (animal)',
@@ -59,7 +61,8 @@ void main() {
       const context = 'The car, from there: [about] {with} <what> big cats.';
 
       // Only "cats" is longer than three letters and not a stop word.
-      expect(service.enhanceQuery('jaguar', option(context: context)), 'jaguar cats');
+      expect(service.enhanceQuery('jaguar', option(context: context)),
+          'jaguar cats');
     });
 
     test('falls back to the display text when the context has no keywords', () {

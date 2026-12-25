@@ -31,7 +31,8 @@ void main() {
     continued = 0;
   });
 
-  Future<void> pumpOptions(WidgetTester tester, List<DisambiguationOption> options) {
+  Future<void> pumpOptions(
+      WidgetTester tester, List<DisambiguationOption> options) {
     return tester.pumpWidget(MaterialApp(
       home: Scaffold(
         body: AmbiguityResolutionWidget(
@@ -52,20 +53,25 @@ void main() {
   testWidgets('asks which meaning was intended', (tester) async {
     await pumpOptions(tester, [animal, car]);
 
-    expect(find.text('Your query could have multiple meanings'), findsOneWidget);
+    expect(
+        find.text('Your query could have multiple meanings'), findsOneWidget);
     expect(find.text('Did you mean:'), findsOneWidget);
     expect(find.text('Continue with original search'), findsOneWidget);
   });
 
-  testWidgets('lists every option, with its description when it has one', (tester) async {
+  testWidgets('lists every option, with its description when it has one',
+      (tester) async {
     await pumpOptions(tester, [animal, car]);
 
     expect(find.text('Jaguar (animal)'), findsOneWidget);
     expect(find.text('The big cat of the Americas'), findsOneWidget);
     expect(find.text('Jaguar Cars'), findsOneWidget);
 
-    final carTile = find.ancestor(of: find.text('Jaguar Cars'), matching: find.byType(Column)).first;
-    expect(find.descendant(of: carTile, matching: find.byType(Text)), findsOneWidget);
+    final carTile = find
+        .ancestor(of: find.text('Jaguar Cars'), matching: find.byType(Column))
+        .first;
+    expect(find.descendant(of: carTile, matching: find.byType(Text)),
+        findsOneWidget);
   });
 
   testWidgets('reports the option that was tapped', (tester) async {
@@ -86,7 +92,8 @@ void main() {
     expect(selected, isEmpty);
   });
 
-  testWidgets('still offers the original query without options', (tester) async {
+  testWidgets('still offers the original query without options',
+      (tester) async {
     await pumpOptions(tester, []);
 
     expect(find.text('Continue with original search'), findsOneWidget);
@@ -112,7 +119,8 @@ void main() {
       ),
     ));
 
-    expect(find.text('Votre recherche peut avoir plusieurs sens'), findsOneWidget);
+    expect(
+        find.text('Votre recherche peut avoir plusieurs sens'), findsOneWidget);
     expect(find.text('Vouliez-vous dire\u00A0:'), findsOneWidget);
     await tester.tap(find.text("Continuer avec la recherche d'origine"));
     expect(continued, 1);

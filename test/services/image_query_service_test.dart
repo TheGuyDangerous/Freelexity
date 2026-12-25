@@ -138,8 +138,8 @@ void main() {
 
       await expectLater(
         service.describe(image),
-        throwsA(isA<ImageQueryException>().having(
-            (e) => e.message, 'message', contains('took too long'))),
+        throwsA(isA<ImageQueryException>()
+            .having((e) => e.message, 'message', contains('took too long'))),
       );
     });
 
@@ -217,7 +217,11 @@ void main() {
     for (final (language, status, message) in [
       ('es', 413, 'La imagen es demasiado grande. Prueba con una más pequeña.'),
       ('fr', 500, "Groq n'a pas pu lire l'image (erreur 500)."),
-      ('hi', 429, 'Groq अभी अनुरोध सीमित कर रहा है। थोड़ी देर बाद फिर से कोशिश करें।'),
+      (
+        'hi',
+        429,
+        'Groq अभी अनुरोध सीमित कर रहा है। थोड़ी देर बाद फिर से कोशिश करें।'
+      ),
     ]) {
       test('turns HTTP $status into a $language message', () async {
         useLocale(language);

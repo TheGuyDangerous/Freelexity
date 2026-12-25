@@ -4,7 +4,7 @@ import '../../l10n/l10n.dart';
 
 class DisambiguationInfoWidget extends StatelessWidget {
   final Map<String, dynamic> disambiguationInfo;
-  
+
   const DisambiguationInfoWidget({
     super.key,
     required this.disambiguationInfo,
@@ -14,19 +14,21 @@ class DisambiguationInfoWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    
+
     // Skip if not disambiguated
-    if (!disambiguationInfo.containsKey('wasDisambiguated') || 
+    if (!disambiguationInfo.containsKey('wasDisambiguated') ||
         disambiguationInfo['wasDisambiguated'] != true) {
       return const SizedBox.shrink();
     }
-    
-    final String originalQuery = disambiguationInfo['originalQuery'] as String? ?? '';
-    final String ambiguityType = disambiguationInfo['ambiguityType'] as String? ?? 'unknown';
-    
+
+    final String originalQuery =
+        disambiguationInfo['originalQuery'] as String? ?? '';
+    final String ambiguityType =
+        disambiguationInfo['ambiguityType'] as String? ?? 'unknown';
+
     String ambiguityTypeDisplay = '';
     IconData ambiguityIcon = Icons.help_outline;
-    
+
     switch (ambiguityType) {
       case 'named_entity':
         ambiguityTypeDisplay = l10n.ambiguityTypeNamedEntity;
@@ -52,7 +54,7 @@ class DisambiguationInfoWidget extends StatelessWidget {
         ambiguityTypeDisplay = l10n.ambiguityTypeOther;
         ambiguityIcon = Icons.help_outline;
     }
-    
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(12),
@@ -88,7 +90,8 @@ class DisambiguationInfoWidget extends StatelessWidget {
                   Text(
                     l10n.ambiguityOriginalQuery(originalQuery),
                     style: theme.textTheme.bodySmall!.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer.withValues(alpha: 0.7),
+                      color: theme.colorScheme.onSecondaryContainer
+                          .withValues(alpha: 0.7),
                     ),
                   ),
                 ],
@@ -99,4 +102,4 @@ class DisambiguationInfoWidget extends StatelessWidget {
       ),
     );
   }
-} 
+}

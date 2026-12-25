@@ -119,7 +119,8 @@ class SourcesSectionState extends State<SourcesSection> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      Uri.parse(result['url'] as String? ?? '').host,
+                                      Uri.parse(result['url'] as String? ?? '')
+                                          .host,
                                       style:
                                           theme.textTheme.bodySmall?.copyWith(
                                         color: theme.colorScheme.onSurface
@@ -234,7 +235,8 @@ class SourcesSectionState extends State<SourcesSection> {
   Widget _buildPanel(BuildContext context, Map<String, dynamic> result) {
     final theme = Theme.of(context);
     final title = _cleanText(result['title'] as String? ?? '');
-    final String cleanTitle = title.isEmpty ? context.l10n.sourceNoTitle : title;
+    final String cleanTitle =
+        title.isEmpty ? context.l10n.sourceNoTitle : title;
     final content = _cleanText(result['scrapedContent'] as String? ?? '');
     // The scraper's note for a page it could not read is in English.
     final String cleanContent = WebScraperService.isFailure(content)

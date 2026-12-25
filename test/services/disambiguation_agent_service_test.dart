@@ -24,7 +24,8 @@ http.Response groqReply(String content, {int status = 200}) {
   );
 }
 
-AmbiguityDetectionResult ambiguous(String query, {String type = 'named_entity'}) {
+AmbiguityDetectionResult ambiguous(String query,
+    {String type = 'named_entity'}) {
   return AmbiguityDetectionResult(
     isAmbiguous: true,
     confidenceScore: 0.9,
@@ -34,10 +35,26 @@ AmbiguityDetectionResult ambiguous(String query, {String type = 'named_entity'})
 }
 
 const searchResults = [
-  {'title': 'Jaguar - Wikipedia', 'description': 'The big cat', 'url': 'https://en.wikipedia.org/wiki/Jaguar'},
-  {'title': 'Jaguar Cars', 'description': 'Luxury cars', 'url': 'https://www.jaguar.com'},
-  {'title': 'Jacksonville Jaguars', 'description': 'NFL team', 'url': 'https://www.jaguars.com'},
-  {'title': 'Fourth result', 'description': 'Should not be sent', 'url': 'https://fourth.example'},
+  {
+    'title': 'Jaguar - Wikipedia',
+    'description': 'The big cat',
+    'url': 'https://en.wikipedia.org/wiki/Jaguar'
+  },
+  {
+    'title': 'Jaguar Cars',
+    'description': 'Luxury cars',
+    'url': 'https://www.jaguar.com'
+  },
+  {
+    'title': 'Jacksonville Jaguars',
+    'description': 'NFL team',
+    'url': 'https://www.jaguars.com'
+  },
+  {
+    'title': 'Fourth result',
+    'description': 'Should not be sent',
+    'url': 'https://fourth.example'
+  },
 ];
 
 void main() {
@@ -59,7 +76,8 @@ void main() {
   });
 
   group('DisambiguationAgentService.generateOptions', () {
-    test('returns nothing for an unambiguous query without calling the API', () async {
+    test('returns nothing for an unambiguous query without calling the API',
+        () async {
       final service = serviceReplying(groqReply('[]'));
 
       final options = await service.generateOptions(
@@ -80,19 +98,23 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final service = serviceReplying(groqReply('[]'));
 
-      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults),
+          isEmpty);
       expect(requests, isEmpty);
     });
 
-    test('sends the query, its ambiguity type and the top three results', () async {
+    test('sends the query, its ambiguity type and the top three results',
+        () async {
       final service = serviceReplying(groqReply('[]'));
 
-      await service.generateOptions(ambiguous('jaguar', type: 'homonym'), searchResults);
+      await service.generateOptions(
+          ambiguous('jaguar', type: 'homonym'), searchResults);
 
       expect(requests, hasLength(1));
       final request = requests.single;
       expect(request.method, 'POST');
-      expect(request.url, Uri.parse('https://api.groq.com/openai/v1/chat/completions'));
+      expect(request.url,
+          Uri.parse('https://api.groq.com/openai/v1/chat/completions'));
       expect(request.headers['Authorization'], 'Bearer test-key');
 
       final body = jsonDecode(request.body) as Map<String, dynamic>;
@@ -101,7 +123,8 @@ void main() {
       expect(body['temperature'], 0.7);
       final messages =
           (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
-      expect(messages.first['content'], contains('ambiguous query of type: "homonym"'));
+      expect(messages.first['content'],
+          contains('ambiguous query of type: "homonym"'));
       final userMessage = messages.last['content'] as String;
       expect(userMessage, contains('Query: jaguar'));
       expect(userMessage, contains('Title: Jaguar - Wikipedia'));
@@ -120,9 +143,11 @@ void main() {
         ]
       '''));
 
-      final options = await service.generateOptions(ambiguous('jaguar'), searchResults);
+      final options =
+          await service.generateOptions(ambiguous('jaguar'), searchResults);
 
-      expect(options.map((o) => o.displayText), ['Jaguar (animal)', 'Jaguar Cars']);
+      expect(options.map((o) => o.displayText),
+          ['Jaguar (animal)', 'Jaguar Cars']);
       expect(options.first.description, 'The big cat');
       expect(options.first.context, 'wildlife');
       expect(options.last.enhancedQuery, 'Jaguar car brand');
@@ -130,7 +155,8 @@ void main() {
       expect(options.first.id, isNotEmpty);
     });
 
-    test('decodes the reply as UTF-8 when the server names no charset', () async {
+    test('decodes the reply as UTF-8 when the server names no charset',
+        () async {
       // Groq answers with a bare "application/json" content type. package:http
       // decodes that as latin1 unless the bytes are decoded explicitly.
       final body = jsonEncode({
@@ -138,7 +164,10 @@ void main() {
           {
             'message': {
               'content': jsonEncode([
-                {'displayText': 'Zürich weather', 'enhancedQuery': 'weather in Zürich – Switzerland'},
+                {
+                  'displayText': 'Zürich weather',
+                  'enhancedQuery': 'weather in Zürich – Switzerland'
+                },
               ]),
             },
           },
@@ -150,7 +179,8 @@ void main() {
         headers: {'content-type': 'application/json'},
       ));
 
-      final options = await service.generateOptions(ambiguous('weather in zurich'), searchResults);
+      final options = await service.generateOptions(
+          ambiguous('weather in zurich'), searchResults);
 
       expect(options.single.displayText, 'Zürich weather');
       expect(options.single.enhancedQuery, 'weather in Zürich – Switzerland');
@@ -159,7 +189,8 @@ void main() {
     test('fills in defaults for fields the model leaves out', () async {
       final service = serviceReplying(groqReply('[{}]'));
 
-      final options = await service.generateOptions(ambiguous('jaguar'), searchResults);
+      final options =
+          await service.generateOptions(ambiguous('jaguar'), searchResults);
 
       expect(options, hasLength(1));
       expect(options.single.displayText, 'Unknown option');
@@ -171,29 +202,39 @@ void main() {
     test('returns nothing when the reply is not a JSON list', () async {
       final service = serviceReplying(groqReply('{"displayText": "Jaguar"}'));
 
-      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults),
+          isEmpty);
     });
 
     test('returns nothing when the reply is not JSON at all', () async {
       final service = serviceReplying(groqReply('Here are some options: ...'));
 
-      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults),
+          isEmpty);
     });
 
     test('returns nothing when an option is not a JSON object', () async {
       final service = serviceReplying(
           groqReply('[{"displayText": "Jaguar (animal)"}, "Jaguar Cars"]'));
 
-      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults),
+          isEmpty);
     });
 
     test('returns nothing when a field of an option is not a string', () async {
-      for (final field in ['displayText', 'description', 'context', 'enhancedQuery']) {
+      for (final field in [
+        'displayText',
+        'description',
+        'context',
+        'enhancedQuery'
+      ]) {
         final service = serviceReplying(groqReply(jsonEncode([
           {'displayText': 'Jaguar (animal)', field: 7},
         ])));
 
-        expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty,
+        expect(
+            await service.generateOptions(ambiguous('jaguar'), searchResults),
+            isEmpty,
             reason: field);
       }
     });
@@ -202,25 +243,31 @@ void main() {
       final service = serviceReplying(http.Response(
         jsonEncode({
           'choices': [
-            {'message': {'role': 'assistant'}},
+            {
+              'message': {'role': 'assistant'}
+            },
           ],
         }),
         200,
       ));
 
-      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults),
+          isEmpty);
     });
 
-    test('returns nothing for a response that is not a chat completion', () async {
+    test('returns nothing for a response that is not a chat completion',
+        () async {
       final service = serviceReplying(http.Response('{"choices": []}', 200));
 
-      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults),
+          isEmpty);
     });
 
     test('returns nothing when the request fails', () async {
       final service = serviceReplying(http.Response('rate limited', 429));
 
-      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults),
+          isEmpty);
     });
 
     test('returns nothing on a network error', () async {
@@ -228,14 +275,16 @@ void main() {
         client: MockClient((_) async => throw const SocketException('offline')),
       );
 
-      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults),
+          isEmpty);
     });
 
     test('uses the default http client when none is injected', () async {
       // runWithClient hands this client to the top-level http functions,
       // which is what the app uses, as it never passes a client.
       final options = await http.runWithClient(
-        () => DisambiguationAgentService().generateOptions(ambiguous('jaguar'), searchResults),
+        () => DisambiguationAgentService()
+            .generateOptions(ambiguous('jaguar'), searchResults),
         () => MockClient((request) async {
           requests.add(request);
           return groqReply(jsonEncode([
@@ -244,7 +293,8 @@ void main() {
         }),
       );
 
-      expect(requests.single.url, Uri.parse('https://api.groq.com/openai/v1/chat/completions'));
+      expect(requests.single.url,
+          Uri.parse('https://api.groq.com/openai/v1/chat/completions'));
       expect(options.single.displayText, 'Jaguar Cars');
     });
   });
@@ -256,27 +306,34 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       final service = serviceReplying(groqReply('[]'));
 
-      final options = await service.generateOptions(ambiguous(query), searchResults);
+      final options =
+          await service.generateOptions(ambiguous(query), searchResults);
 
       expect(options.map((o) => o.displayText), [
         'Dr. Trapti Sharma - VIT Bhopal (PHD)',
         'Trapti Sharma - Senior System Engineer',
       ]);
-      expect(options.first.enhancedQuery, 'Dr. Trapti Sharma VIT Bhopal professor PhD');
+      expect(options.first.enhancedQuery,
+          'Dr. Trapti Sharma VIT Bhopal professor PhD');
       expect(requests, isEmpty);
     });
 
-    test('adds up to three new profiles from the API, skipping duplicates', () async {
+    test('adds up to three new profiles from the API, skipping duplicates',
+        () async {
       final service = serviceReplying(groqReply(jsonEncode([
         {'displayText': 'Trapti Sharma - Professor at VIT'},
         {'displayText': 'Trapti Sharma - LinkedIn Profile'},
-        {'displayText': 'Trapti Sharma - Cardiologist', 'enhancedQuery': 'Trapti Sharma cardiologist'},
+        {
+          'displayText': 'Trapti Sharma - Cardiologist',
+          'enhancedQuery': 'Trapti Sharma cardiologist'
+        },
         {'displayText': 'Trapti Sharma - Journalist'},
         {'displayText': 'Trapti Sharma - Architect'},
         {'displayText': 'Trapti Sharma - One too many'},
       ])));
 
-      final options = await service.generateOptions(ambiguous(query), searchResults);
+      final options =
+          await service.generateOptions(ambiguous(query), searchResults);
 
       expect(options.map((o) => o.displayText), [
         'Dr. Trapti Sharma - VIT Bhopal (PHD)',
@@ -291,11 +348,13 @@ void main() {
       final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
       final messages =
           (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
-      expect(messages.first['content'], contains('a person named "Trapti Sharma"'));
+      expect(messages.first['content'],
+          contains('a person named "Trapti Sharma"'));
       expect(messages.last['content'], contains('Title: Jaguar Cars'));
     });
 
-    test('decodes extra profiles as UTF-8 when the server names no charset', () async {
+    test('decodes extra profiles as UTF-8 when the server names no charset',
+        () async {
       final body = jsonEncode({
         'choices': [
           {
@@ -313,7 +372,8 @@ void main() {
         headers: {'content-type': 'application/json'},
       ));
 
-      final options = await service.generateOptions(ambiguous(query), searchResults);
+      final options =
+          await service.generateOptions(ambiguous(query), searchResults);
 
       expect(options.last.displayText, 'Trapti Sharma – Café owner');
     });
@@ -321,7 +381,8 @@ void main() {
     test('keeps the fixed profiles when the API call fails', () async {
       final service = serviceReplying(http.Response('oops', 500));
 
-      final options = await service.generateOptions(ambiguous(query), searchResults);
+      final options =
+          await service.generateOptions(ambiguous(query), searchResults);
 
       expect(options, hasLength(2));
       expect(requests, hasLength(1));
@@ -330,16 +391,19 @@ void main() {
     test('keeps the fixed profiles when the reply is not JSON', () async {
       final service = serviceReplying(groqReply('not json'));
 
-      expect(await service.generateOptions(ambiguous(query), searchResults), hasLength(2));
+      expect(await service.generateOptions(ambiguous(query), searchResults),
+          hasLength(2));
     });
 
-    test('keeps the fixed profiles when an extra profile is malformed', () async {
+    test('keeps the fixed profiles when an extra profile is malformed',
+        () async {
       final service = serviceReplying(groqReply(jsonEncode([
         {'displayText': 'Trapti Sharma - Cardiologist'},
         {'displayText': 42},
       ])));
 
-      final options = await service.generateOptions(ambiguous(query), searchResults);
+      final options =
+          await service.generateOptions(ambiguous(query), searchResults);
 
       expect(options.map((o) => o.displayText), [
         'Dr. Trapti Sharma - VIT Bhopal (PHD)',
@@ -352,12 +416,16 @@ void main() {
         client: MockClient((_) async => throw const SocketException('offline')),
       );
 
-      expect(await service.generateOptions(ambiguous(query), searchResults), hasLength(2));
+      expect(await service.generateOptions(ambiguous(query), searchResults),
+          hasLength(2));
     });
 
-    test('asks the default http client for extra profiles when none is injected', () async {
+    test(
+        'asks the default http client for extra profiles when none is injected',
+        () async {
       final options = await http.runWithClient(
-        () => DisambiguationAgentService().generateOptions(ambiguous(query), searchResults),
+        () => DisambiguationAgentService()
+            .generateOptions(ambiguous(query), searchResults),
         () => MockClient((request) async {
           requests.add(request);
           return groqReply(jsonEncode([
@@ -367,7 +435,8 @@ void main() {
       );
 
       expect(requests, hasLength(1));
-      expect(options.map((o) => o.displayText), contains('Trapti Sharma - Architect'));
+      expect(options.map((o) => o.displayText),
+          contains('Trapti Sharma - Architect'));
     });
   });
 
@@ -375,7 +444,8 @@ void main() {
     useLocale('fr');
     final service = serviceReplying(groqReply('[{}]'));
 
-    final options = await service.generateOptions(ambiguous('jaguar'), searchResults);
+    final options =
+        await service.generateOptions(ambiguous('jaguar'), searchResults);
 
     expect(options.single.displayText, 'Option inconnue');
   });

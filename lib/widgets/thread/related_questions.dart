@@ -54,7 +54,8 @@ class RelatedQuestions extends StatelessWidget {
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 size: 18,
               ),
-              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               dense: true,
               onTap: () => onQuestionSelected(questions[index]),
             );

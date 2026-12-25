@@ -19,7 +19,8 @@ class IncognitoMessage extends StatelessWidget {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
+                color:
+                    theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(60),
               ),
               child: Icon(
@@ -56,7 +57,8 @@ class IncognitoMessage extends StatelessWidget {
             FilledButton.tonal(
               onPressed: () {
                 // Navigate to the Settings tab (index 2) in the HomeScreen
-                final homeState = context.findAncestorStateOfType<HomeScreenState>();
+                final homeState =
+                    context.findAncestorStateOfType<HomeScreenState>();
                 if (homeState != null) {
                   homeState.setCurrentIndex(2);
                 }

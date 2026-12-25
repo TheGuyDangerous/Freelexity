@@ -90,7 +90,7 @@ class ThreadScreenState extends State<ThreadScreen>
   Future<void> _checkAndSaveToHistory() async {
     final prefs = await SharedPreferences.getInstance();
     final savedThreads = prefs.getStringList('saved_threads') ?? [];
-    
+
     // Check if this query already exists in saved threads
     final bool isAlreadySaved = savedThreads.any((threadJson) {
       try {
@@ -100,7 +100,7 @@ class ThreadScreenState extends State<ThreadScreen>
         return false;
       }
     });
-    
+
     // Only save to history if it's not already a saved thread
     if (!isAlreadySaved) {
       unawaited(_saveToHistory());
@@ -266,7 +266,8 @@ class ThreadScreenState extends State<ThreadScreen>
         'summary': widget.summary,
         'searchResults': widget.searchResults,
         'images': _threadSections
-            .expand((section) => section.images ?? const <Map<String, String?>>[])
+            .expand(
+                (section) => section.images ?? const <Map<String, String?>>[])
             .take(3)
             .map((img) => Map<String, String?>.from(img))
             .toList(),
@@ -365,11 +366,11 @@ class ThreadScreenState extends State<ThreadScreen>
           _isLoading = false;
         });
         await _fetchRelatedQuestions(query, result['summary'] as String?);
-        
+
         // Get image search setting
         final prefs = await SharedPreferences.getInstance();
         final enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
-        
+
         // Only fetch images if image search is enabled
         if (enableImageSearch) {
           await _fetchImages(query);
@@ -398,7 +399,8 @@ class ThreadScreenState extends State<ThreadScreen>
             ?.map((item) => item as String)
             .toList(),
         images: (section['images'] as List<dynamic>?)
-            ?.map((item) => Map<String, String?>.from(item as Map<dynamic, dynamic>))
+            ?.map((item) =>
+                Map<String, String?>.from(item as Map<dynamic, dynamic>))
             .toList(),
       );
     }).toList();
@@ -430,7 +432,7 @@ class ThreadScreenState extends State<ThreadScreen>
             children: [
               // App bar
               _buildAppBar(theme),
-              
+
               // Main content
               Expanded(
                 child: FadeTransition(
@@ -445,7 +447,7 @@ class ThreadScreenState extends State<ThreadScreen>
                         DisambiguationInfoWidget(
                           disambiguationInfo: widget.disambiguationInfo!,
                         ),
-                      
+
                       // Rest of the content
                       for (int i = 0; i < _threadSections.length; i++) ...[
                         _buildSectionContent(i, theme),
@@ -454,7 +456,7 @@ class ThreadScreenState extends State<ThreadScreen>
                   ),
                 ),
               ),
-              
+
               // Bottom input
               Padding(
                 padding: const EdgeInsets.all(16.0),
@@ -512,8 +514,7 @@ class ThreadScreenState extends State<ThreadScreen>
             thickness: 1,
             height: 32,
           ),
-        if (index == _threadSections.length - 1)
-          const SizedBox(height: 80),
+        if (index == _threadSections.length - 1) const SizedBox(height: 80),
       ],
     );
   }

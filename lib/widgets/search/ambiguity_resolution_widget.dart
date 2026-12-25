@@ -20,7 +20,7 @@ class AmbiguityResolutionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -98,7 +98,7 @@ class AmbiguityResolutionWidget extends StatelessWidget {
 
   Widget _buildOptionTile(BuildContext context, DisambiguationOption option) {
     final theme = Theme.of(context);
-    
+
     return InkWell(
       onTap: () => onOptionSelected(option),
       borderRadius: BorderRadius.circular(12),
@@ -139,4 +139,4 @@ class AmbiguityResolutionWidget extends StatelessWidget {
       ),
     );
   }
-} 
+}

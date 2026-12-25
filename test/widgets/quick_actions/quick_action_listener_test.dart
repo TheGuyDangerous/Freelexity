@@ -112,8 +112,8 @@ void main() {
     final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
     final messages =
         (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
-    final content = (messages[0]['content'] as List<dynamic>)
-        .cast<Map<String, dynamic>>();
+    final content =
+        (messages[0]['content'] as List<dynamic>).cast<Map<String, dynamic>>();
     expect((content[1]['image_url'] as Map<String, dynamic>)['url'],
         startsWith('data:image/jpeg;base64,'));
     await tester.pumpAndSettle();

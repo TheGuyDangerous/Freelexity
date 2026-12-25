@@ -49,7 +49,8 @@ class SettingsScreenState extends State<SettingsScreen> {
       _isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
       _useWhisperModel = prefs.getBool('useWhisperModel') ?? false;
       _useGoogleSearch = prefs.getBool('useGoogleSearch') ?? false;
-      _enableAmbiguityDetection = prefs.getBool('enableAmbiguityDetection') ?? true;
+      _enableAmbiguityDetection =
+          prefs.getBool('enableAmbiguityDetection') ?? true;
       _enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
       _ambiguityThreshold = prefs.getDouble('ambiguityThreshold') ?? 0.6;
     });
@@ -276,7 +277,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                       label: l10n.settingsBraveApiKey,
                       controller: _braveApiController,
                       icon: Iconsax.search_normal,
-                      onChanged: () => setState(() => _hasUnsavedChanges = true),
+                      onChanged: () =>
+                          setState(() => _hasUnsavedChanges = true),
                     ),
                   ApiKeyInput(
                     label: l10n.settingsGroqApiKey,
@@ -414,7 +416,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                     () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute<void>(builder: (context) => const LicenseScreen()),
+                        MaterialPageRoute<void>(
+                            builder: (context) => const LicenseScreen()),
                       );
                     },
                   ),
@@ -455,7 +458,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                     ),
                     child: _isValidating
                         ? SizedBox(

@@ -15,12 +15,14 @@ void main() {
   setUp(() {
     toasts = mockToastChannel();
     clipboard = [];
-    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') clipboard.add(call.arguments);
       return null;
     });
-    addTearDown(() => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(() =>
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
   });
 
   group('copyToClipboard', () {

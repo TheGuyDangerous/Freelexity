@@ -143,7 +143,8 @@ void main() {
           _fakeApis(
             groq: _groqReply({
               'role': 'assistant',
-              'content': '1. How fast can a jaguar run?\n\n2. Where do jaguars live?',
+              'content':
+                  '1. How fast can a jaguar run?\n\n2. Where do jaguars live?',
             }),
           ));
 
@@ -287,8 +288,8 @@ void main() {
     await pumpThread(tester, const Locale('en'));
 
     await tester.tap(find.byIcon(Iconsax.document_download));
-    await pumpUntil(
-        tester, () => find.text('Thread saved successfully').evaluate().isNotEmpty);
+    await pumpUntil(tester,
+        () => find.text('Thread saved successfully').evaluate().isNotEmpty);
 
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs
@@ -304,8 +305,8 @@ void main() {
         .toList();
     expect(history, ['puma']);
     final file = File(saved.single['path'] as String);
-    final thread =
-        jsonDecode((await tester.runAsync(file.readAsString))!) as Map<String, dynamic>;
+    final thread = jsonDecode((await tester.runAsync(file.readAsString))!)
+        as Map<String, dynamic>;
     expect(thread['query'], 'jaguar');
     expect(thread['summary'], 'Jaguars are big cats.');
     expect((thread['sections'] as List<dynamic>).single,

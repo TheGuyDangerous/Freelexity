@@ -41,7 +41,9 @@ class RouteRecorder extends NavigatorObserver {
   /// The pages built by the pushed routes.
   List<Widget> pages(WidgetTester tester) {
     final context = tester.element(find.byType(LibraryScreen));
-    return pushed.map((route) => (route as MaterialPageRoute).builder(context)).toList();
+    return pushed
+        .map((route) => (route as MaterialPageRoute).builder(context))
+        .toList();
   }
 }
 
@@ -71,7 +73,8 @@ List<String> shownQueries(WidgetTester tester) {
 Future<List<String>> storedQueries(String key) async {
   final prefs = await SharedPreferences.getInstance();
   return (prefs.getStringList(key) ?? [])
-      .map((item) => (jsonDecode(item) as Map<String, dynamic>)['query'] as String)
+      .map((item) =>
+          (jsonDecode(item) as Map<String, dynamic>)['query'] as String)
       .toList();
 }
 
@@ -80,7 +83,9 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({
-      'saved_threads': [entry('Saved jaguar', savedTimestamp, path: '/missing/thread.json')],
+      'saved_threads': [
+        entry('Saved jaguar', savedTimestamp, path: '/missing/thread.json')
+      ],
       'search_history': [
         entry('Older search', '2024-12-01T08:00:00.000'),
         'not json',
@@ -92,11 +97,13 @@ void main() {
   });
 
   group('loading', () {
-    testWidgets('merges saved threads and history, newest first', (tester) async {
+    testWidgets('merges saved threads and history, newest first',
+        (tester) async {
       await pumpLibrary(tester);
 
       expect(find.text('Library'), findsOneWidget);
-      expect(shownQueries(tester), ['Newest search', 'Saved jaguar', 'Older search']);
+      expect(shownQueries(tester),
+          ['Newest search', 'Saved jaguar', 'Older search']);
       expect(find.byType(OfflineLabel), findsOneWidget);
       final saved = tester
           .widget<HistoryList>(find.byType(HistoryList))
@@ -105,7 +112,8 @@ void main() {
       expect(saved['isSaved'], isTrue);
     });
 
-    testWidgets('shows the empty state when there is no history', (tester) async {
+    testWidgets('shows the empty state when there is no history',
+        (tester) async {
       SharedPreferences.setMockInitialValues({});
       await pumpLibrary(tester);
 
@@ -124,7 +132,8 @@ void main() {
   });
 
   group('searching', () {
-    testWidgets('filters by query, ignoring case, and resets on close', (tester) async {
+    testWidgets('filters by query, ignoring case, and resets on close',
+        (tester) async {
       await pumpLibrary(tester);
 
       await tester.tap(find.byIcon(Iconsax.search_normal));
@@ -150,7 +159,8 @@ void main() {
       await tester.pump();
 
       expect(find.text('Library'), findsOneWidget);
-      expect(shownQueries(tester), ['Newest search', 'Saved jaguar', 'Older search']);
+      expect(shownQueries(tester),
+          ['Newest search', 'Saved jaguar', 'Older search']);
     });
   });
 
@@ -158,7 +168,8 @@ void main() {
     testWidgets('removes an item and saves the rest', (tester) async {
       await pumpLibrary(tester);
 
-      final olderCard = find.ancestor(of: find.text('Older search'), matching: find.byType(Card));
+      final olderCard = find.ancestor(
+          of: find.text('Older search'), matching: find.byType(Card));
       await tester.tap(find.descendant(
         of: olderCard,
         matching: find.widgetWithIcon(IconButton, Iconsax.trash),
@@ -170,7 +181,8 @@ void main() {
       expect(await storedQueries('saved_threads'), ['Saved jaguar']);
     });
 
-    testWidgets('removes the right item while the list is filtered', (tester) async {
+    testWidgets('removes the right item while the list is filtered',
+        (tester) async {
       await pumpLibrary(tester);
       await tester.tap(find.byIcon(Iconsax.search_normal));
       await tester.pump();
@@ -181,14 +193,16 @@ void main() {
       await tester.pump();
 
       expect(await storedQueries('saved_threads'), isEmpty);
-      expect(await storedQueries('search_history'), ['Newest search', 'Older search']);
+      expect(await storedQueries('search_history'),
+          ['Newest search', 'Older search']);
     });
 
     testWidgets('keeps at most 50 items when saving', (tester) async {
       SharedPreferences.setMockInitialValues({
         'search_history': [
           for (var i = 0; i < 52; i++)
-            entry('Search $i', DateTime(2024, 1, 1).add(Duration(hours: i)).toIso8601String()),
+            entry('Search $i',
+                DateTime(2024, 1, 1).add(Duration(hours: i)).toIso8601String()),
         ],
       });
       await pumpLibrary(tester);
@@ -204,7 +218,8 @@ void main() {
       expect(stored, isNot(contains('Search 0')));
     });
 
-    testWidgets('Clear All History empties the library and storage', (tester) async {
+    testWidgets('Clear All History empties the library and storage',
+        (tester) async {
       await pumpLibrary(tester);
 
       await tester.tap(find.text('Clear All History'));
@@ -217,7 +232,8 @@ void main() {
   });
 
   group('toolbar', () {
-    testWidgets('the statistics sheet counts saved and history items', (tester) async {
+    testWidgets('the statistics sheet counts saved and history items',
+        (tester) async {
       await pumpLibrary(tester);
 
       await tester.tap(find.byIcon(Iconsax.chart));
@@ -225,8 +241,14 @@ void main() {
 
       expect(find.text('Library Statistics'), findsOneWidget);
       String valueOf(String label) {
-        final row = find.ancestor(of: find.text(label), matching: find.byType(Row)).first;
-        return tester.widgetList<Text>(find.descendant(of: row, matching: find.byType(Text))).last.data!;
+        final row = find
+            .ancestor(of: find.text(label), matching: find.byType(Row))
+            .first;
+        return tester
+            .widgetList<Text>(
+                find.descendant(of: row, matching: find.byType(Text)))
+            .last
+            .data!;
       }
 
       expect(valueOf('Total Items'), '3');
@@ -241,7 +263,8 @@ void main() {
       await tester.pump();
       expect(find.text('Filter options coming soon'), findsOneWidget);
 
-      ScaffoldMessenger.of(tester.element(find.byType(LibraryScreen))).removeCurrentSnackBar();
+      ScaffoldMessenger.of(tester.element(find.byType(LibraryScreen)))
+          .removeCurrentSnackBar();
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Iconsax.export_1));
       await tester.pump();
@@ -258,15 +281,18 @@ void main() {
     /// the code waiting on it.
     Future<void> waitForPush(WidgetTester tester, RouteRecorder routes) async {
       for (var i = 0; i < 50 && routes.pushed.isEmpty; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)));
         await tester.pump();
       }
     }
 
     /// Lets the toast that [ThreadLoadingScreen] shows time out.
-    Future<void> letToastExpire(WidgetTester tester) => tester.pump(const Duration(seconds: 5));
+    Future<void> letToastExpire(WidgetTester tester) =>
+        tester.pump(const Duration(seconds: 5));
 
-    testWidgets('searches again for an item without a saved thread', (tester) async {
+    testWidgets('searches again for an item without a saved thread',
+        (tester) async {
       mockToastChannel();
       final routes = RouteRecorder();
       await pumpLibrary(tester, routes: routes);
@@ -282,7 +308,8 @@ void main() {
       await letToastExpire(tester);
     });
 
-    testWidgets('searches again when the saved thread file is gone', (tester) async {
+    testWidgets('searches again when the saved thread file is gone',
+        (tester) async {
       mockToastChannel();
       final routes = RouteRecorder();
       await pumpLibrary(tester, routes: routes);
@@ -299,18 +326,24 @@ void main() {
 
     testWidgets('opens a saved thread from its file', (tester) async {
       mockTtsChannel();
-      final dir = (await tester.runAsync(() => Directory.systemTemp.createTemp('library_test')))!;
+      final dir = (await tester
+          .runAsync(() => Directory.systemTemp.createTemp('library_test')))!;
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/thread.json');
       await tester.runAsync(() => file.writeAsString(jsonEncode({
             'query': 'Saved jaguar',
             'summary': 'Jaguars are the largest cats in the Americas.',
             'searchResults': [
-              {'title': 'Jaguar', 'url': 'https://en.wikipedia.org/wiki/Jaguar'},
+              {
+                'title': 'Jaguar',
+                'url': 'https://en.wikipedia.org/wiki/Jaguar'
+              },
             ],
           })));
       SharedPreferences.setMockInitialValues({
-        'saved_threads': [entry('Saved jaguar', savedTimestamp, path: file.path)],
+        'saved_threads': [
+          entry('Saved jaguar', savedTimestamp, path: file.path)
+        ],
       });
       final routes = RouteRecorder();
       await pumpLibrary(tester, routes: routes);
@@ -323,7 +356,8 @@ void main() {
       final thread = pages.single as ThreadScreen;
       expect(thread.query, 'Saved jaguar');
       expect(thread.summary, 'Jaguars are the largest cats in the Americas.');
-      expect(thread.searchResults.single['url'], 'https://en.wikipedia.org/wiki/Jaguar');
+      expect(thread.searchResults.single['url'],
+          'https://en.wikipedia.org/wiki/Jaguar');
       expect(thread.savedSections, isNull);
 
       await tester.pump(const Duration(seconds: 1));
@@ -334,12 +368,15 @@ void main() {
     /// Writes [contents] to a thread file that a saved library item points
     /// to, and returns the path.
     Future<String> saveThreadFile(WidgetTester tester, String contents) async {
-      final dir = (await tester.runAsync(() => Directory.systemTemp.createTemp('library_test')))!;
+      final dir = (await tester
+          .runAsync(() => Directory.systemTemp.createTemp('library_test')))!;
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/thread.json');
       await tester.runAsync(() => file.writeAsString(contents));
       SharedPreferences.setMockInitialValues({
-        'saved_threads': [entry('Saved jaguar', savedTimestamp, path: file.path)],
+        'saved_threads': [
+          entry('Saved jaguar', savedTimestamp, path: file.path)
+        ],
       });
       return file.path;
     }
@@ -349,7 +386,8 @@ void main() {
       await pumpLibrary(tester, routes: routes);
       await tester.tap(find.text('Saved jaguar'));
       for (var i = 0; i < 50 && routes.pushed.isEmpty; i++) {
-        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 10)));
         await tester.pump();
       }
       return routes.pages(tester);
@@ -366,7 +404,11 @@ void main() {
           ],
           'relatedQuestions': ['How fast is a jaguar?'],
           'images': [
-            {'url': 'https://img.example/jaguar.jpg', 'websiteName': 'img.example', 'favicon': null},
+            {
+              'url': 'https://img.example/jaguar.jpg',
+              'websiteName': 'img.example',
+              'favicon': null
+            },
           ],
         },
         {'query': 'How fast is a jaguar?', 'summary': 'About 80 km/h.'},
@@ -377,7 +419,10 @@ void main() {
             'query': 'Saved jaguar',
             'summary': 'Jaguars are big cats.',
             'searchResults': [
-              {'title': 'Jaguar', 'url': 'https://en.wikipedia.org/wiki/Jaguar'},
+              {
+                'title': 'Jaguar',
+                'url': 'https://en.wikipedia.org/wiki/Jaguar'
+              },
             ],
             'sections': sections,
           }));
@@ -392,7 +437,8 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('searches again when the saved thread file is not JSON', (tester) async {
+    testWidgets('searches again when the saved thread file is not JSON',
+        (tester) async {
       mockToastChannel();
       await saveThreadFile(tester, 'not json');
 
@@ -410,7 +456,8 @@ void main() {
 
   group('in other languages', () {
     for (final locale in translatedLocales) {
-      testWidgets('shows the history in ${locale.languageCode}', (tester) async {
+      testWidgets('shows the history in ${locale.languageCode}',
+          (tester) async {
         usePhoneSize(tester);
         final strings = stringsFor(locale.languageCode);
         await pumpLibrary(tester, locale: locale);
@@ -422,7 +469,8 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('shows the empty library in ${locale.languageCode}', (tester) async {
+      testWidgets('shows the empty library in ${locale.languageCode}',
+          (tester) async {
         usePhoneSize(tester);
         SharedPreferences.setMockInitialValues({});
         final strings = stringsFor(locale.languageCode);
@@ -434,7 +482,8 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('explains incognito mode in ${locale.languageCode}', (tester) async {
+      testWidgets('explains incognito mode in ${locale.languageCode}',
+          (tester) async {
         usePhoneSize(tester);
         SharedPreferences.setMockInitialValues({'incognitoMode': true});
         final strings = stringsFor(locale.languageCode);

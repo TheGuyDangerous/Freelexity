@@ -54,8 +54,7 @@ void main() {
       late Map<String, dynamic> body;
       final service = ImageSearchService(
         picker: picker,
-        describer:
-            _describer(onRequest: (request) {
+        describer: _describer(onRequest: (request) {
           body = jsonDecode(request.body) as Map<String, dynamic>;
         }),
       );

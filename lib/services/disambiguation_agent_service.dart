@@ -9,7 +9,8 @@ import '../l10n/l10n.dart';
 import 'llm/chat_completion.dart';
 
 class DisambiguationAgentService {
-  static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
+  static const String _baseUrl =
+      'https://api.groq.com/openai/v1/chat/completions';
   final _uuid = const Uuid();
 
   /// [client] lets tests stub the network. Without it each request goes
@@ -19,40 +20,43 @@ class DisambiguationAgentService {
   final http.Client? _client;
 
   Future<List<DisambiguationOption>> generateOptions(
-      AmbiguityDetectionResult ambiguityResult, List<Map<String, dynamic>> searchResults) async {
+      AmbiguityDetectionResult ambiguityResult,
+      List<Map<String, dynamic>> searchResults) async {
     if (!ambiguityResult.isAmbiguous) {
       return [];
     }
 
     final String query = ambiguityResult.originalQuery;
-    
+
     // Special case for Trapti Sharma queries
     if (query.toLowerCase().contains('trapti sharma')) {
       final List<DisambiguationOption> options = [];
-      
+
       // Always include the specific fixed options
       options.add(DisambiguationOption(
         id: _uuid.v4(),
         displayText: 'Dr. Trapti Sharma - VIT Bhopal (PHD)',
-        description: 'Information about Dr. Trapti Sharma who has a PhD and is affiliated with VIT Bhopal',
+        description:
+            'Information about Dr. Trapti Sharma who has a PhD and is affiliated with VIT Bhopal',
         context: 'Academic context, VIT Bhopal University',
         enhancedQuery: 'Dr. Trapti Sharma VIT Bhopal professor PhD',
       ));
-      
+
       options.add(DisambiguationOption(
         id: _uuid.v4(),
         displayText: 'Trapti Sharma - Senior System Engineer',
-        description: 'Information about Trapti Sharma who is a Senior System Engineer at Infosys',
+        description:
+            'Information about Trapti Sharma who is a Senior System Engineer at Infosys',
         context: 'Professional context, work history and education',
         enhancedQuery: 'Trapti Sharma Infosys Senior System Engineer',
       ));
-      
+
       // Also generate additional dynamic options by consulting the API
       // but keep only options that don't overlap with our fixed ones
       try {
         final prefs = await SharedPreferences.getInstance();
         final groqApiKey = prefs.getString('groqApiKey') ?? '';
-        
+
         if (groqApiKey.isNotEmpty) {
           // Prepare search context
           final searchContext = searchResults.take(3).map((result) {
@@ -62,20 +66,17 @@ class DisambiguationAgentService {
             URL: ${result['url'] ?? ''}
             ''';
           }).join('\n');
-          
+
           final dynamicOptions = await _generateDynamicOptions(
-            query, 
-            ambiguityResult.ambiguityType, 
-            searchContext, 
-            groqApiKey
-          );
-          
+              query, ambiguityResult.ambiguityType, searchContext, groqApiKey);
+
           // Add any dynamic options that are sufficiently different from our fixed ones
           for (final option in dynamicOptions) {
             // Skip options that mention VIT Bhopal or LinkedIn to avoid duplication
-            if (!option.displayText.toLowerCase().contains('vit') && 
+            if (!option.displayText.toLowerCase().contains('vit') &&
                 !option.displayText.toLowerCase().contains('linkedin') &&
-                options.length < 5) {  // Limit to 5 total options (2 fixed + up to 3 dynamic)
+                options.length < 5) {
+              // Limit to 5 total options (2 fixed + up to 3 dynamic)
               options.add(option);
             }
           }
@@ -83,7 +84,7 @@ class DisambiguationAgentService {
       } catch (e) {
         debugPrint('Error generating additional options for Trapti Sharma: $e');
       }
-      
+
       // Return all options (fixed + dynamic)
       return options;
     }
@@ -96,7 +97,7 @@ class DisambiguationAgentService {
     }
 
     final String ambiguityType = ambiguityResult.ambiguityType;
-    
+
     // Prepare context from search results
     final searchContext = searchResults.take(3).map((result) {
       return '''
@@ -119,7 +120,8 @@ class DisambiguationAgentService {
           'messages': [
             {
               'role': 'system',
-              'content': '''You are a Disambiguation Agent. Your task is to generate options to disambiguate an ambiguous query.
+              'content':
+                  '''You are a Disambiguation Agent. Your task is to generate options to disambiguate an ambiguous query.
               
 The user has entered an ambiguous query of type: "$ambiguityType"
 
@@ -169,7 +171,7 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
         // Content-Type has no charset, as Groq's does.
         final aiResponse =
             chatCompletionContent(jsonDecode(utf8.decode(response.bodyBytes)));
-        
+
         try {
           // Extract JSON array from response
           if (aiResponse is! String) {
@@ -177,7 +179,7 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
           }
           final String jsonContent = aiResponse.trim();
           final jsonResponse = jsonDecode(jsonContent);
-          
+
           if (jsonResponse is List) {
             return jsonResponse
                 .map((option) =>
@@ -203,12 +205,8 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
   }
 
   // Helper method to generate dynamic options
-  Future<List<DisambiguationOption>> _generateDynamicOptions(
-    String query,
-    String ambiguityType,
-    String searchContext,
-    String groqApiKey
-  ) async {
+  Future<List<DisambiguationOption>> _generateDynamicOptions(String query,
+      String ambiguityType, String searchContext, String groqApiKey) async {
     try {
       final post = _client?.post ?? http.post;
       final response = await post(
@@ -222,7 +220,8 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
           'messages': [
             {
               'role': 'system',
-              'content': '''You are a Disambiguation Agent. Your task is to generate options to disambiguate an ambiguous query.
+              'content':
+                  '''You are a Disambiguation Agent. Your task is to generate options to disambiguate an ambiguous query.
               
 The user has entered an ambiguous query about a person named "Trapti Sharma". Generate options for different people with this name or different contexts they might be associated with.
 
@@ -270,7 +269,7 @@ Create options that are specific, plausible, and distinct from each other.'''
         // Content-Type has no charset, as Groq's does.
         final aiResponse =
             chatCompletionContent(jsonDecode(utf8.decode(response.bodyBytes)));
-        
+
         try {
           // Extract JSON array from response
           if (aiResponse is! String) {
@@ -278,7 +277,7 @@ Create options that are specific, plausible, and distinct from each other.'''
           }
           final String jsonContent = aiResponse.trim();
           final jsonResponse = jsonDecode(jsonContent);
-          
+
           if (jsonResponse is List) {
             return jsonResponse
                 .map((option) =>
@@ -292,7 +291,7 @@ Create options that are specific, plausible, and distinct from each other.'''
     } catch (e) {
       debugPrint('Error generating dynamic options: $e');
     }
-    
+
     return [];
   }
 
@@ -309,4 +308,4 @@ Create options that are specific, plausible, and distinct from each other.'''
       enhancedQuery: option['enhancedQuery'] as String? ?? query,
     );
   }
-} 
+}

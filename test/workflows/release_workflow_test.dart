@@ -7,11 +7,10 @@ YamlMap readWorkflow(String name) =>
     loadYaml(File('.github/workflows/$name').readAsStringSync()) as YamlMap;
 
 /// Everything the steps of a job run, in order.
-String commands(YamlMap job) =>
-    (job['steps'] as YamlList)
-        .cast<YamlMap>()
-        .map((step) => step['run'] ?? '')
-        .join('\n');
+String commands(YamlMap job) => (job['steps'] as YamlList)
+    .cast<YamlMap>()
+    .map((step) => step['run'] ?? '')
+    .join('\n');
 
 void main() {
   final release = readWorkflow('build_and_release.yml');
@@ -55,11 +54,9 @@ void main() {
   });
 
   test('the release holds the APKs and the IPA and says how to install it', () {
-    final options = (publish['steps'] as YamlList)
-        .cast<YamlMap>()
-        .singleWhere((step) =>
-            '${step['uses']}'.startsWith('softprops/action-gh-release'))['with']
-        as YamlMap;
+    final options = (publish['steps'] as YamlList).cast<YamlMap>().singleWhere(
+        (step) => '${step['uses']}'
+            .startsWith('softprops/action-gh-release'))['with'] as YamlMap;
     expect(options['files'], allOf(contains('*.apk'), contains('*.ipa')));
     expect(options['fail_on_unmatched_files'], isTrue);
     expect(

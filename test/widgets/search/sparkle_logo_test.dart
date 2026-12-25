@@ -14,7 +14,8 @@ void main() {
   }
 
   Finder logoPart(Type type) {
-    return find.descendant(of: find.byType(SparkleLogo), matching: find.byType(type));
+    return find.descendant(
+        of: find.byType(SparkleLogo), matching: find.byType(type));
   }
 
   double scale(WidgetTester tester) {
@@ -22,14 +23,17 @@ void main() {
     return tester.widget<Transform>(logoPart(Transform)).transform.storage[0];
   }
 
-  double opacity(WidgetTester tester) => tester.widget<Opacity>(logoPart(Opacity)).opacity;
+  double opacity(WidgetTester tester) =>
+      tester.widget<Opacity>(logoPart(Opacity)).opacity;
 
   testWidgets('is 48 pixels square unless told otherwise', (tester) async {
     await pumpLogo(tester);
-    expect(tester.widget<CustomPaint>(logoPart(CustomPaint)).size, const Size(48, 48));
+    expect(tester.widget<CustomPaint>(logoPart(CustomPaint)).size,
+        const Size(48, 48));
 
     await pumpLogo(tester, size: 64);
-    expect(tester.widget<CustomPaint>(logoPart(CustomPaint)).size, const Size(64, 64));
+    expect(tester.widget<CustomPaint>(logoPart(CustomPaint)).size,
+        const Size(64, 64));
   });
 
   testWidgets('paints three sparkles in the given color', (tester) async {

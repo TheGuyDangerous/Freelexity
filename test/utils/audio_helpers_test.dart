@@ -58,8 +58,7 @@ void main() {
       expect(tts.calls.first, 'language fr-FR');
     });
 
-    test('falls back to US English when the phone has no such voice',
-        () async {
+    test('falls back to US English when the phone has no such voice', () async {
       final tts = FakeFlutterTts(missing: {'hi-IN'});
 
       await initializeTts(tts, strings: stringsFor('hi'));

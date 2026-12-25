@@ -247,8 +247,8 @@ void main() {
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
 
     dismissKeyboard();
-    unawaited(
-        navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold())));
+    unawaited(navigator
+        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold())));
     await tester.pumpAndSettle();
     navigator.pop();
     await tester.pumpAndSettle();

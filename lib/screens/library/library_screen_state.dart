@@ -90,7 +90,7 @@ class LibraryScreenState extends State<LibraryScreen> {
         // Sort the combined list by timestamp
         _searchHistory.sort((a, b) => DateTime.parse(b['timestamp'] as String)
             .compareTo(DateTime.parse(a['timestamp'] as String)));
-        
+
         _filteredHistory = List.from(_searchHistory);
       });
     } else {
@@ -111,18 +111,20 @@ class LibraryScreenState extends State<LibraryScreen> {
 
     setState(() {
       _filteredHistory = _searchHistory
-          .where((item) => 
-              item['query'].toString().toLowerCase().contains(query.toLowerCase()))
+          .where((item) => item['query']
+              .toString()
+              .toLowerCase()
+              .contains(query.toLowerCase()))
           .toList();
     });
   }
 
   Future<void> _onDeleteItem(int index) async {
     final item = _filteredHistory[index];
-    final originalIndex = _searchHistory.indexWhere((original) => 
-        original['query'] == item['query'] && 
+    final originalIndex = _searchHistory.indexWhere((original) =>
+        original['query'] == item['query'] &&
         original['timestamp'] == item['timestamp']);
-    
+
     if (originalIndex != -1) {
       setState(() {
         _searchHistory.removeAt(originalIndex);
@@ -180,9 +182,10 @@ class LibraryScreenState extends State<LibraryScreen> {
   void _showStats() {
     // Placeholder for stats functionality
     final l10n = context.l10n;
-    final totalSaved = _searchHistory.where((item) => item['isSaved'] == true).length;
+    final totalSaved =
+        _searchHistory.where((item) => item['isSaved'] == true).length;
     final totalHistory = _searchHistory.length - totalSaved;
-    
+
     showModalBottomSheet<void>(
       context: context,
       builder: (context) => Container(
@@ -363,4 +366,3 @@ class LibraryScreenState extends State<LibraryScreen> {
     );
   }
 }
-

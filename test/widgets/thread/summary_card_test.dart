@@ -22,10 +22,12 @@ void main() {
     await tester.pumpWidget(card(isSpeaking: false));
 
     expect(find.text('Answer'), findsOneWidget);
-    expect(find.text('Jaguars are big cats native to the Americas.'), findsOneWidget);
+    expect(find.text('Jaguars are big cats native to the Americas.'),
+        findsOneWidget);
   });
 
-  testWidgets('offers to speak while silent and to stop while speaking', (tester) async {
+  testWidgets('offers to speak while silent and to stop while speaking',
+      (tester) async {
     await tester.pumpWidget(card(isSpeaking: false));
     expect(find.byIcon(Iconsax.volume_high), findsOneWidget);
     expect(find.byIcon(Iconsax.volume_slash), findsNothing);
@@ -37,7 +39,8 @@ void main() {
 
   testWidgets('passes the summary to onSpeakPressed', (tester) async {
     final spoken = <String>[];
-    await tester.pumpWidget(card(isSpeaking: false, onSpeakPressed: spoken.add));
+    await tester
+        .pumpWidget(card(isSpeaking: false, onSpeakPressed: spoken.add));
 
     await tester.tap(find.byType(IconButton));
 
@@ -48,7 +51,8 @@ void main() {
     await tester.pumpWidget(localizedApp(
       locale: const Locale('es'),
       home: Scaffold(
-        body: SummaryCard(summary: 'Resumen', isSpeaking: false, onSpeakPressed: (_) {}),
+        body: SummaryCard(
+            summary: 'Resumen', isSpeaking: false, onSpeakPressed: (_) {}),
       ),
     ));
 

@@ -12,4 +12,4 @@ class DisambiguationOption {
     required this.context,
     required this.enhancedQuery,
   });
-} 
+}

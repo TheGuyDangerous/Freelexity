@@ -135,8 +135,8 @@ class SearchService {
 
       // The provider picked in settings: Groq, a local server or an
       // on-device model. Only Groq needs a Groq key.
-      final summary = await _summarizer.summarize(
-          content: combinedContent, query: query);
+      final summary =
+          await _summarizer.summarize(content: combinedContent, query: query);
 
       return {
         'query': query,

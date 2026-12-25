@@ -41,7 +41,10 @@ void main() {
 
   /// The scroll controllers of the two scrolling suggestion rows.
   List<ScrollController> rows(WidgetTester tester) {
-    return tester.widgetList<ListView>(find.byType(ListView)).map((list) => list.controller!).toList();
+    return tester
+        .widgetList<ListView>(find.byType(ListView))
+        .map((list) => list.controller!)
+        .toList();
   }
 
   testWidgets('shows the logo, tagline, grid and suggestions', (tester) async {
@@ -63,7 +66,8 @@ void main() {
     expect(rows(tester), hasLength(2));
   });
 
-  testWidgets('scrolls the first row left and the second row right', (tester) async {
+  testWidgets('scrolls the first row left and the second row right',
+      (tester) async {
     await pumpView(tester);
     final [first, second] = rows(tester);
     expect(first.offset, 0);
