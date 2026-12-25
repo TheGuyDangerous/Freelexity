@@ -4,6 +4,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../license/license_screen.dart';
 import '../../widgets/settings/api_key_input.dart';
+import '../../widgets/settings/summarization_settings_tile.dart';
+import '../../services/llm/llm_settings.dart';
 import 'package:provider/provider.dart';
 import '../../theme/theme_provider.dart';
 import '../../services/search_service.dart';
@@ -123,6 +125,9 @@ class SettingsScreenState extends State<SettingsScreen> {
         final isGroqValid =
             await _groqApiService.validateApiKey(_groqApiController.text);
         setState(() => _isGroqApiKeyValid = isGroqValid);
+      } else if (!(await LlmSettingsStore().load()).requiresGroqKey) {
+        // A local summarization provider works without a Groq key.
+        setState(() => _isGroqApiKeyValid = true);
       }
 
       final validationPassed = _useGoogleSearch
@@ -320,6 +325,13 @@ class SettingsScreenState extends State<SettingsScreen> {
                     _toggleIncognitoMode,
                   ),
                 ],
+              ),
+              const SizedBox(height: 32),
+              _buildSection(
+                context,
+                'Summarization',
+                const Icon(Iconsax.cpu, size: 20),
+                [const SummarizationSettingsTile()],
               ),
               const SizedBox(height: 32),
               _buildSection(

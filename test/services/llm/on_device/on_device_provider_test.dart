@@ -1,0 +1,96 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
+import 'package:freelexity/services/llm/on_device/on_device_provider.dart';
+import 'package:freelexity/services/llm/summarization_provider.dart';
+import 'package:path/path.dart' as p;
+
+import '../../../helpers/fake_local_llm_runtime.dart';
+
+void main() {
+  late Directory dir;
+  late String modelPath;
+  late FakeLocalLlmRuntime runtime;
+  late OnDeviceModelHost host;
+
+  setUp(() async {
+    dir = await Directory.systemTemp.createTemp('on_device_provider_test');
+    modelPath = p.join(dir.path, 'Llama-3.2-1B-Instruct-Q4_K_M.gguf');
+    await File(modelPath).writeAsBytes([0x47, 0x47, 0x55, 0x46]);
+    runtime = FakeLocalLlmRuntime();
+    host = OnDeviceModelHost(createRuntime: () => runtime);
+  });
+
+  tearDown(() async {
+    await dir.delete(recursive: true);
+  });
+
+  test('summarizes with the selected model and the shared prompt', () async {
+    final provider = OnDeviceProvider(modelPath: modelPath, host: host);
+
+    final summary =
+        await provider.summarize(content: 'page text', query: 'what is gguf');
+
+    expect(summary, 'On-device summary.');
+    expect(runtime.loadedPath, modelPath);
+    expect(runtime.lastSystem, SummarizationPrompt.system);
+    expect(runtime.lastUser, 'Query: what is gguf\nContent: page text');
+    expect(runtime.lastMaxTokens, 512);
+  });
+
+  test('cuts long page text to fit the context window', () async {
+    final provider =
+        OnDeviceProvider(modelPath: modelPath, host: host, maxContentChars: 10);
+
+    await provider.summarize(content: 'x' * 50, query: 'q');
+
+    expect(runtime.lastUser, 'Query: q\nContent: ${'x' * 10}');
+  });
+
+  test('strips reasoning from the reply', () async {
+    runtime.reply = '<think>hmm</think>  Answer.';
+    final provider = OnDeviceProvider(modelPath: modelPath, host: host);
+
+    expect(await provider.summarize(content: 'c', query: 'q'), 'Answer.');
+  });
+
+  test('asks the user to pick a model when none is selected', () async {
+    final provider = OnDeviceProvider(modelPath: null, host: host);
+
+    await expectLater(
+      provider.summarize(content: 'c', query: 'q'),
+      throwsA(isA<SummarizationException>()
+          .having((e) => e.message, 'message', contains('No on-device model'))),
+    );
+    expect(runtime.events, isEmpty);
+  });
+
+  test('explains a selected model whose file is gone', () async {
+    final provider = OnDeviceProvider(
+        modelPath: p.join(dir.path, 'deleted.gguf'), host: host);
+
+    await expectLater(
+      provider.summarize(content: 'c', query: 'q'),
+      throwsA(isA<SummarizationException>().having(
+          (e) => e.message, 'message', contains('deleted.gguf is missing'))),
+    );
+    expect(runtime.events, isEmpty);
+  });
+
+  test('rejects an empty reply', () async {
+    runtime.reply = '   ';
+    final provider = OnDeviceProvider(modelPath: modelPath, host: host);
+
+    await expectLater(
+      provider.summarize(content: 'c', query: 'q'),
+      throwsA(isA<SummarizationException>()),
+    );
+  });
+
+  test('id names the model file so each model has its own cache', () {
+    expect(OnDeviceProvider(modelPath: modelPath, host: host).id,
+        'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf');
+    expect(OnDeviceProvider(modelPath: null, host: host).id, 'device:none');
+  });
+}

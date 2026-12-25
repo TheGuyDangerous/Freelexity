@@ -19,7 +19,7 @@ dependencies:
   http: ^1.2.2
   shared_preferences: ^2.3.4
   provider: ^6.0.3
-  lottie: ^2.3.2
+  lottie: ^3.7.0
   iconsax: ^0.0.8
   speech_to_text: ^7.0.0
   flutter_tts: ^4.0.2
@@ -40,6 +40,10 @@ dependencies:
   uuid: ^4.2.1
   home_widget: ^0.11.0
   image_picker: ^1.2.4
+  llamadart: ^0.37.0
+  path: ^1.9.1
+  crypto: ^3.0.8
+  file_picker: ^11.0.3
 
 dev_dependencies:
   flutter_test:
@@ -48,6 +52,20 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   url_launcher_platform_interface: ^2.3.2
   plugin_platform_interface: ^2.1.8
+
+# llamadart's build hook downloads prebuilt llama.cpp libraries. Ship only the
+# GGUF runtime (no LiteRT-LM) and only the CPU backend on Android to keep the
+# APK small; run `flutter clean` after changing these.
+hooks:
+  user_defines:
+    llamadart:
+      llamadart_native_runtimes: [llama_cpp]
+      llamadart_native_backends:
+        platforms:
+          android-arm64:
+            backends: [cpu]
+          android-x64:
+            backends: [cpu]
 
 flutter_icons:
        android: true
