@@ -24,6 +24,28 @@ void main() {
       expect(formatTimestamp(DateTime(2024, 11, 1, 12).toIso8601String(), now: now), 'Nov 1, 2024');
     });
 
+    test('says Yesterday for late last night, even under 24 hours ago', () {
+      // 19.5 hours before `now`, but on the previous calendar day.
+      expect(formatTimestamp(DateTime(2024, 12, 9, 23).toIso8601String(), now: now), 'Yesterday');
+    });
+
+    test('shows the weekday for two days ago, even under 48 hours ago', () {
+      final morning = DateTime(2024, 12, 10, 8);
+      // 36 hours earlier, on Sunday 8 Dec.
+      expect(formatTimestamp(DateTime(2024, 12, 8, 20).toIso8601String(), now: morning), 'Sun');
+    });
+
+    test('shows the date for the same weekday a week ago', () {
+      final morning = DateTime(2024, 12, 10, 8);
+      // Under seven days earlier, but seven calendar days: "Tue" would be ambiguous.
+      expect(formatTimestamp(DateTime(2024, 12, 3, 23).toIso8601String(), now: morning), 'Dec 3, 2024');
+    });
+
+    test('counts calendar days across a change of month', () {
+      final newYear = DateTime(2025, 1, 1, 0, 30);
+      expect(formatTimestamp(DateTime(2024, 12, 31, 23, 45).toIso8601String(), now: newYear), 'Yesterday');
+    });
+
     test('rejects a timestamp that is not ISO 8601', () {
       expect(() => formatTimestamp('not a date', now: now), throwsFormatException);
     });
