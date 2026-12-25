@@ -37,6 +37,9 @@ class WhisperSpeechInput implements SpeechInput {
   StreamSubscription<Amplitude>? _levels;
   bool _recording = false;
 
+  /// A [start] that is still opening the recorder.
+  Future<void>? _pendingStart;
+
   @override
   Future<SpeechReadiness> prepare() async {
     // hasPermission() asks for the permission when it has not been granted.
@@ -46,7 +49,15 @@ class WhisperSpeechInput implements SpeechInput {
   }
 
   @override
-  Future<void> start(SpeechInputCallbacks callbacks) async {
+  Future<void> start(SpeechInputCallbacks callbacks) {
+    final starting = _start(callbacks);
+    _pendingStart = starting;
+    return starting.whenComplete(() {
+      if (identical(_pendingStart, starting)) _pendingStart = null;
+    });
+  }
+
+  Future<void> _start(SpeechInputCallbacks callbacks) async {
     final directory = await _temporaryDirectory();
     final path =
         '${directory.path}/assistant_${DateTime.now().millisecondsSinceEpoch}.m4a';
@@ -75,6 +86,11 @@ class WhisperSpeechInput implements SpeechInput {
 
   @override
   Future<String> stop() async {
+    if (_pendingStart != null) {
+      // Stopped before the recorder was even running: nothing said yet.
+      await cancel();
+      return '';
+    }
     if (!_recording) return '';
     _recording = false;
     await _levels?.cancel();
@@ -96,6 +112,16 @@ class WhisperSpeechInput implements SpeechInput {
 
   @override
   Future<void> cancel() async {
+    final pendingStart = _pendingStart;
+    if (pendingStart != null) {
+      // Let the recorder finish starting, otherwise it would keep recording
+      // after this cancel with nothing left to stop it.
+      try {
+        await pendingStart;
+      } catch (_) {
+        // start() reports its own failure.
+      }
+    }
     final wasRecording = _recording;
     _recording = false;
     await _levels?.cancel();

@@ -22,6 +22,9 @@ class FakeRecorder extends Fake implements AudioRecorder {
   int cancelCalls = 0;
   final amplitudes = StreamController<Amplitude>.broadcast();
 
+  /// When set, start() waits for it, like the plugin opening the mic.
+  Completer<void>? startGate;
+
   @override
   Future<bool> hasPermission() async => permission;
 
@@ -29,6 +32,7 @@ class FakeRecorder extends Fake implements AudioRecorder {
   Future<void> start(RecordConfig config, {required String path}) async {
     this.config = config;
     this.path = path;
+    if (startGate != null) await startGate!.future;
   }
 
   @override
@@ -192,6 +196,38 @@ void main() {
     await start();
 
     expect(await input.stop(), '');
+    expect(transcribed, isEmpty);
+  });
+
+  test('a cancel while the recorder is starting still stops it', () async {
+    recorder.startGate = Completer();
+    final starting = start();
+    await pumpEventQueue();
+
+    final cancelling = input.cancel();
+    recorder.startGate!.complete();
+    await starting;
+    await cancelling;
+
+    expect(recorder.cancelCalls, 1, reason: 'the mic must not stay open');
+    recorder.level(-10);
+    await pumpEventQueue();
+    expect(levels, isEmpty);
+    expect(await input.stop(), '');
+  });
+
+  test('a stop while the recorder is starting drops it and hears nothing',
+      () async {
+    recorder.startGate = Completer();
+    final starting = start();
+    await pumpEventQueue();
+
+    final stopping = input.stop();
+    recorder.startGate!.complete();
+    await starting;
+
+    expect(await stopping, '');
+    expect(recorder.cancelCalls, 1);
     expect(transcribed, isEmpty);
   });
 
