@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/l10n.dart';
+
 /// A Groq chat completion whose message content is [content].
 http.Response groqReply(String content, {int status = 200}) {
   return http.Response(
@@ -314,5 +316,14 @@ void main() {
       expect(requests, hasLength(1));
       expect(options.map((o) => o.displayText), contains('Trapti Sharma - Architect'));
     });
+  });
+
+  test('names an option without a name in the app language', () async {
+    useLocale('fr');
+    final service = serviceReplying(groqReply('[{}]'));
+
+    final options = await service.generateOptions(ambiguous('jaguar'), searchResults);
+
+    expect(options.single.displayText, 'Option inconnue');
   });
 }

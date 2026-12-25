@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme_provider.dart';
 import 'full_screen_image.dart';
 
@@ -111,7 +112,8 @@ class ImageSection extends StatelessWidget {
         pageBuilder: (BuildContext context, _, __) {
           return FullScreenImage(
             imageUrl: imageData['url'] ?? '',
-            websiteName: imageData['websiteName'] ?? 'Unknown',
+            websiteName:
+                imageData['websiteName'] ?? context.l10n.imageSourceUnknown,
             favicon: imageData['favicon'],
           );
         },

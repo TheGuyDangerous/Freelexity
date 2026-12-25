@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../../l10n/l10n.dart';
 import '../../screens/settings/summarization_settings_screen.dart';
 import '../../services/llm/llm_settings.dart';
 
@@ -45,6 +46,7 @@ class _SummarizationSettingsTileState extends State<SummarizationSettingsTile> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final provider = _provider;
+    final l10n = context.l10n;
     // A Material, not a decorated Container, so the ListTile's ink shows.
     return Material(
       color: scheme.surface,
@@ -56,11 +58,13 @@ class _SummarizationSettingsTileState extends State<SummarizationSettingsTile> {
       child: ListTile(
         key: const Key('summarization-settings'),
         title: Text(
-          'Summarization provider',
+          l10n.summarizationSettingTitle,
           style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurface),
         ),
         subtitle: Text(
-          provider == null ? 'Loading...' : 'Using ${provider.label}',
+          provider == null
+              ? l10n.loading
+              : l10n.summarizationSettingUsing(provider.label(l10n)),
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: scheme.onSurface.withValues(alpha: 0.7)),
         ),

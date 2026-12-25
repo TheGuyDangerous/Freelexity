@@ -13,6 +13,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
 import '../../helpers/model_manager_fakes.dart';
 import '../../helpers/pump.dart';
 
@@ -59,13 +60,14 @@ void main() {
     dir.deleteSync(recursive: true);
   });
 
-  Future<void> pumpScreen(WidgetTester tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: SummarizationSettingsScreen(
-        viewModel: vm,
-        modelManagerBuilder: (_) => const Scaffold(body: Text('manager page')),
-      ),
-    ));
+  Future<void> pumpScreen(WidgetTester tester, {Locale? locale}) async {
+    final screen = SummarizationSettingsScreen(
+      viewModel: vm,
+      modelManagerBuilder: (_) => const Scaffold(body: Text('manager page')),
+    );
+    await tester.pumpWidget(locale == null
+        ? MaterialApp(home: screen)
+        : localizedApp(locale: locale, home: screen));
     await pumpUntil(tester, () => vm.isLoaded);
     await tester.pump();
   }
@@ -173,5 +175,57 @@ void main() {
 
     expect(slow.isLoaded, isTrue);
     expect(tester.takeException(), isNull);
+  });
+
+  group('in other languages', () {
+    for (final locale in translatedLocales) {
+      testWidgets('explains every provider in ${locale.languageCode}',
+          (tester) async {
+        usePhoneSize(tester);
+        final strings = stringsFor(locale.languageCode);
+        await pumpScreen(tester, locale: locale);
+
+        expect(find.text(strings.summarizationTitle), findsOneWidget);
+        expect(find.text(strings.summarizationProviderGroq), findsOneWidget);
+        expect(find.text(strings.summarizationProviderOnDeviceDescription),
+            findsOneWidget);
+        expect(find.text('Groq (cloud)'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('sets up the local server in French', (tester) async {
+      await pumpScreen(tester, locale: const Locale('fr'));
+      await tester.tap(find.byKey(const Key('provider-localServer')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Adresse du serveur'), findsOneWidget);
+      expect(find.text('Clé d\'API (facultative)'), findsOneWidget);
+      expect(
+          find.text(stringsFor('fr').summarizationServerHelp), findsOneWidget);
+
+      await tester.enterText(
+          find.byKey(const Key('server-endpoint')), 'http://192.168.1.5:11434');
+      await tester.pump();
+      await tester.ensureVisible(find.byKey(const Key('test-connection')));
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('test-connection')));
+      await tester.pumpAndSettle();
+
+      expect(
+          find.text(
+              'Connecté à http://192.168.1.5:11434 (2 modèles disponibles).'),
+          findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('says no model is chosen in Hindi', (tester) async {
+      await pumpScreen(tester, locale: const Locale('hi'));
+      await tester.tap(find.byKey(const Key('provider-onDevice')));
+      await tester.pump();
+
+      expect(find.text('कोई मॉडल नहीं चुना गया'), findsOneWidget);
+      expect(find.text('मॉडल मैनेज करें'), findsOneWidget);
+    });
   });
 }

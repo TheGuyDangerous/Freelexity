@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_search_bar_label">Barre de recherche</string>
+    <string name="widget_search_bar_description">Posez vos questions directement depuis l\'écran d\'accueil.</string>
+    <string name="widget_search_hint">Posez votre question...</string>
+    <string name="widget_quick_actions_label">Actions rapides</string>
+    <string name="widget_quick_actions_description">Recherchez avec l\'appareil photo, une photo, votre voix ou au clavier.</string>
+    <string name="widget_action_camera">Rechercher avec l\'appareil photo</string>
+    <string name="widget_action_gallery">Rechercher avec une photo</string>
+    <string name="widget_action_voice">Rechercher avec votre voix</string>
+    <string name="widget_action_text">Saisir une question</string>
+</resources>

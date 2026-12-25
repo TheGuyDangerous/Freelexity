@@ -9,6 +9,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
+
 final savedItem = <String, dynamic>{
   'query': 'Saved jaguar thread',
   'summary': 'Jaguars are big cats.',
@@ -55,10 +57,11 @@ class HarnessState extends State<Harness> {
   }
 }
 
-Future<HarnessState> pumpHistory(WidgetTester tester, List<Map<String, dynamic>> items) async {
+Future<HarnessState> pumpHistory(WidgetTester tester, List<Map<String, dynamic>> items,
+    {Locale locale = const Locale('en')}) async {
   await tester.pumpWidget(ChangeNotifierProvider(
     create: (_) => ThemeProvider(),
-    child: MaterialApp(home: Scaffold(body: Harness(items: items))),
+    child: localizedApp(locale: locale, home: Scaffold(body: Harness(items: items))),
   ));
   await tester.pump();
   return tester.state<HarnessState>(find.byType(Harness));
@@ -73,7 +76,7 @@ void main() {
     expect(find.text('Saved jaguar thread'), findsOneWidget);
     expect(find.text('Jaguars are big cats.'), findsOneWidget);
     expect(find.text('MIT ranking'), findsOneWidget);
-    expect(find.text(formatTimestamp('2024-11-01T12:00:00.000')), findsOneWidget);
+    expect(find.text(formatTimestamp('2024-11-01T12:00:00.000', stringsFor('en'))), findsOneWidget);
     expect(find.text('Clear All History'), findsOneWidget);
   });
 
@@ -203,5 +206,39 @@ void main() {
     ));
     await tester.pump();
     expect(find.text('Added to saved items'), findsOneWidget);
+  });
+
+  testWidgets('dates the items in the app language', (tester) async {
+    await pumpHistory(tester, [historyItem], locale: const Locale('fr'));
+
+    expect(find.text('1 nov. 2024'), findsOneWidget);
+    expect(find.text('Nov 1, 2024'), findsNothing);
+  });
+
+  testWidgets('says yesterday in the app language', (tester) async {
+    final yesterday = DateTime.now().subtract(const Duration(days: 1));
+    await pumpHistory(
+      tester,
+      [
+        {...historyItem, 'timestamp': yesterday.toIso8601String()},
+      ],
+      locale: const Locale('hi'),
+    );
+
+    expect(find.text('कल'), findsOneWidget);
+  });
+
+  testWidgets('says in Spanish what the bookmark did, and fills gaps', (tester) async {
+    await pumpHistory(tester, [
+      {'timestamp': '2024-11-01T12:00:00.000', 'isSaved': false},
+    ], locale: const Locale('es'));
+
+    expect(find.text('Borrar todo el historial'), findsOneWidget);
+    expect(find.text('Sin búsqueda'), findsOneWidget);
+    expect(find.text('No hay resumen disponible'), findsOneWidget);
+
+    await tester.tap(find.widgetWithIcon(IconButton, Iconsax.bookmark));
+    await tester.pump();
+    expect(find.text('Añadido a los guardados'), findsOneWidget);
   });
 }

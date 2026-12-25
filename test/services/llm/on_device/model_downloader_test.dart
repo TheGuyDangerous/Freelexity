@@ -10,6 +10,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../helpers/l10n.dart';
+
 final List<int> _payload = [
   0x47, 0x47, 0x55, 0x46, // GGUF
   for (var i = 0; i < 4096; i++) i % 251,
@@ -350,5 +352,23 @@ void main() {
     await file.writeAsBytes(_payload);
 
     expect(await sha256OfFile(file.path), sha256.convert(_payload).toString());
+  });
+
+  test('explains a short download in the app language', () async {
+    useLocale('fr');
+    final downloader = ModelDownloader(
+      store: store,
+      client: MockClient.streaming((_, __) async =>
+          http.StreamedResponse(_chunks(_payload.sublist(0, 2000)), 200)),
+    );
+
+    await expectLater(
+      downloader.download(_model()),
+      throwsA(isA<ModelDownloadException>().having(
+          (e) => e.message,
+          'message',
+          startsWith(
+              'Le téléchargement s\'est arrêté trop tôt (2\u202F000 octets sur'))),
+    );
   });
 }

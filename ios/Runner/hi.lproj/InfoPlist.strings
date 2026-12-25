@@ -1,0 +1,6 @@
+/* Permission prompts of Info.plist, translated. */
+"NSCameraUsageDescription" = "Freelexity कैमरे का इस्तेमाल करता है, ताकि आप फ़ोटो लेकर उसके बारे में पूछ सकें।";
+"NSLocalNetworkUsageDescription" = "Freelexity आपके नेटवर्क पर उस AI सर्वर से जुड़ता है, जिसका पता आप सेटिंग्स में डालते हैं।";
+"NSMicrophoneUsageDescription" = "Freelexity आवाज़ से खोज के लिए माइक्रोफ़ोन का इस्तेमाल करता है।";
+"NSPhotoLibraryUsageDescription" = "Freelexity आपकी फ़ोटो लाइब्रेरी का इस्तेमाल करता है, ताकि आप कोई फ़ोटो चुनकर उसके बारे में पूछ सकें।";
+"NSSpeechRecognitionUsageDescription" = "Freelexity आपकी आवाज़ को खोज में बदलता है।";

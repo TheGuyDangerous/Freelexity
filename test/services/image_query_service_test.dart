@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../helpers/l10n.dart';
+
 http.Response _groqAnswer(String content) => http.Response(
       jsonEncode({
         'choices': [
@@ -190,5 +192,26 @@ void main() {
       expect(query.length, lessThanOrEqualTo(ImageQueryService.maxQueryLength));
       expect(query.endsWith('word'), isTrue);
     });
+  });
+
+  group('messages in the app language', () {
+    for (final (language, status, message) in [
+      ('es', 413, 'La imagen es demasiado grande. Prueba con una más pequeña.'),
+      ('fr', 500, "Groq n'a pas pu lire l'image (erreur 500)."),
+      ('hi', 429, 'Groq अभी अनुरोध सीमित कर रहा है। थोड़ी देर बाद फिर से कोशिश करें।'),
+    ]) {
+      test('turns HTTP $status into a $language message', () async {
+        useLocale(language);
+        final service = ImageQueryService(
+          client: MockClient((_) async => http.Response('{}', status)),
+        );
+
+        await expectLater(
+          service.describe(image),
+          throwsA(isA<ImageQueryException>()
+              .having((e) => e.message, 'message', message)),
+        );
+      });
+    }
   });
 }

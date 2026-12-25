@@ -7,6 +7,7 @@ import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../helpers/fake_local_llm_runtime.dart';
+import '../../../helpers/l10n.dart';
 
 void main() {
   late Directory dir;
@@ -92,5 +93,16 @@ void main() {
     expect(OnDeviceProvider(modelPath: modelPath, host: host).id,
         'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf');
     expect(OnDeviceProvider(modelPath: null, host: host).id, 'device:none');
+  });
+
+  test('asks for a model in the app language', () async {
+    useLocale('hi');
+    final provider = OnDeviceProvider(modelPath: null, host: host);
+
+    await expectLater(
+      provider.summarize(content: 'c', query: 'q'),
+      throwsA(isA<SummarizationException>().having(
+          (e) => e.message, 'message', stringsFor('hi').onDeviceNoModel)),
+    );
   });
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -6,6 +7,8 @@ import 'package:freelexity/services/llm/local_server_provider.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+import '../../helpers/l10n.dart';
 
 http.Response _json(Object body, [int status = 200]) =>
     http.Response(jsonEncode(body), status,
@@ -398,5 +401,70 @@ void main() {
     expect(a.id, 'server:http://host:1234:a');
     expect(b.id, 'server:http://host:1234:b');
     expect(a.displayName, 'Local server');
+  });
+
+  group('in the app language', () {
+    MockClient serverWith(List<String> models) =>
+        MockClient((_) async => _json({
+              'data': [
+                for (final m in models) {'id': m}
+              ],
+            }));
+
+    test('reports a connection in French, with the right plural', () async {
+      useLocale('fr');
+      Future<String> testWith(List<String> models) async =>
+          (await LocalServerProvider(
+            endpoint: 'http://host:1234',
+            model: '',
+            client: serverWith(models),
+          ).testConnection())
+              .message;
+
+      expect(await testWith(['a']),
+          'Connecté à http://host:1234 (1 modèle disponible).');
+      expect(await testWith(['a', 'b']),
+          'Connecté à http://host:1234 (2 modèles disponibles).');
+    });
+
+    test('explains an unreachable server in Spanish', () async {
+      useLocale('es');
+      final provider = LocalServerProvider(
+        endpoint: 'http://10.0.0.9:11434',
+        model: 'm',
+        client: MockClient((_) async => throw const SocketException('down')),
+      );
+
+      await expectLater(
+          provider.listModels(),
+          _failsWith(
+              'No se pudo conectar con el servidor local en http://10.0.0.9:11434'));
+    });
+
+    test('names the timeout in Hindi', () async {
+      useLocale('hi');
+      final provider = LocalServerProvider(
+        endpoint: 'http://10.0.0.9:11434',
+        model: '',
+        connectTimeout: const Duration(seconds: 8),
+        client: MockClient((_) async => throw TimeoutException('slow')),
+      );
+
+      await expectLater(
+          provider.listModels(),
+          _failsWith(
+              'http://10.0.0.9:11434 ने 8 सेकंड के अंदर जवाब नहीं दिया।'));
+    });
+
+    test('rejects an address in French', () async {
+      useLocale('fr');
+      final result = await LocalServerProvider(
+        endpoint: 'ftp://nope',
+        model: '',
+        client: serverWith(['a']),
+      ).testConnection();
+
+      expect(result.message, startsWith('«\u00A0ftp://nope\u00A0» n\'est pas'));
+    });
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 
 class CustomSearchBar extends StatefulWidget {
   final TextEditingController controller;
@@ -79,7 +80,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
               focusNode: widget.focusNode,
               style: TextStyle(color: theme.colorScheme.onSurface),
               decoration: InputDecoration(
-                hintText: 'Ask anything...',
+                hintText: context.l10n.searchHint,
                 hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(vertical: 8),
@@ -95,7 +96,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
           ),
           if (widget.isListening)
             IconButton(
-              tooltip: 'Stop listening',
+              tooltip: context.l10n.searchStopListening,
               icon: Icon(
                 Iconsax.stop_circle,
                 color: theme.colorScheme.error,
@@ -109,14 +110,14 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
                 dimension: 20,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  semanticsLabel: 'Turning speech into text',
+                  semanticsLabel: context.l10n.searchTranscribing,
                 ),
               ),
             ),
           // Next to the stop button, never instead of it.
           if (_hasText)
             IconButton(
-              tooltip: 'Search',
+              tooltip: context.l10n.searchSend,
               icon: Icon(
                 Iconsax.send_1,
                 color: theme.colorScheme.primary,
@@ -125,7 +126,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
             )
           else if (!widget.isListening && !widget.isProcessingVoice)
             IconButton(
-              tooltip: 'Search by voice',
+              tooltip: context.l10n.searchByVoice,
               icon: Icon(
                 widget.useWhisperModel
                     ? Iconsax.microphone_2

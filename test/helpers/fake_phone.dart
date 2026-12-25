@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:freelexity/main.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:provider/provider.dart';
@@ -114,8 +115,11 @@ class FakePhone {
       ..devicePixelRatio = 1
       ..physicalSize = screen;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(create: (_) => LocaleProvider()),
+      ],
       child: const MyApp(),
     ));
     await tester.pump(const Duration(milliseconds: 1500));

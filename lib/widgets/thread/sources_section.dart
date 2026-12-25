@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/l10n.dart';
+import '../../services/web_scraper_service.dart';
+
 class SourcesSection extends StatefulWidget {
   final List<Map<String, dynamic>> searchResults;
 
@@ -48,7 +51,7 @@ class SourcesSectionState extends State<SourcesSection> {
                       ),
                       SizedBox(width: 8),
                       Text(
-                        'Sources',
+                        context.l10n.threadSources,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -230,8 +233,13 @@ class SourcesSectionState extends State<SourcesSection> {
 
   Widget _buildPanel(BuildContext context, Map<String, dynamic> result) {
     final theme = Theme.of(context);
-    String cleanTitle = _cleanText(result['title'] ?? 'No Title');
-    String cleanContent = _cleanText(result['scrapedContent'] ?? '');
+    final title = _cleanText(result['title'] ?? '');
+    String cleanTitle = title.isEmpty ? context.l10n.sourceNoTitle : title;
+    final content = _cleanText(result['scrapedContent'] ?? '');
+    // The scraper's note for a page it could not read is in English.
+    String cleanContent = WebScraperService.isFailure(content)
+        ? context.l10n.sourceContentUnavailable
+        : content;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -279,7 +287,7 @@ class SourcesSectionState extends State<SourcesSection> {
                     await launchUrl(url);
                   }
                 },
-                child: Text('Visit Website'),
+                child: Text(context.l10n.sourceVisitWebsite),
               ),
             ],
           ),
@@ -288,10 +296,13 @@ class SourcesSectionState extends State<SourcesSection> {
     );
   }
 
+  /// Collapses whitespace and drops control and invisible characters.
+  /// Letters outside ASCII stay: page titles and text can be in any
+  /// language (Hindi pages would otherwise show nothing at all).
   String _cleanText(String text) {
     return text
         .replaceAll(RegExp(r'\s+'), ' ')
-        .replaceAll(RegExp(r'[^\x20-\x7E]'), '')
+        .replaceAll(RegExp(r'[\p{Cc}\u200B\uFEFF\uFFFD]', unicode: true), '')
         .trim();
   }
 }

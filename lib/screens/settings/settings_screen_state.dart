@@ -3,13 +3,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../license/license_screen.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/settings/api_key_input.dart';
+import '../../widgets/settings/language_settings_tile.dart';
 import '../../widgets/settings/summarization_settings_tile.dart';
 import '../../services/llm/llm_settings.dart';
 import 'package:provider/provider.dart';
 import '../../theme/theme_provider.dart';
 import '../../services/search_service.dart';
 import '../../services/groq_api_service.dart';
+import '../../utils/number_formatter.dart';
+import '../../utils/constants.dart';
 import 'settings_screen.dart';
 
 class SettingsScreenState extends State<SettingsScreen> {
@@ -66,13 +70,11 @@ class SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('OpenAI Whisper Model'),
-          content: Text(
-              'The OpenAI Whisper model is a more advanced speech recognition system that can provide better accuracy, especially for non-English languages and accented speech. However, it requires an internet connection and may be slower than the device\'s built-in speech recognition.\n\n'
-              'When enabled, the app will use the Whisper model through the Groq API for speech-to-text conversion instead of the device\'s built-in system.'),
+          title: Text(context.l10n.settingsWhisperDialogTitle),
+          content: Text(context.l10n.settingsWhisperDialogBody),
           actions: <Widget>[
             TextButton(
-              child: Text('Close'),
+              child: Text(context.l10n.dialogClose),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -88,13 +90,11 @@ class SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Image Search'),
-          content: Text(
-              'When enabled, relevant images will be displayed in search results using the Brave Search API.\n\n'
-              'Disabling this feature will prevent images from being fetched and displayed, which can reduce data usage and improve load times.'),
+          title: Text(context.l10n.settingsImageSearchDialogTitle),
+          content: Text(context.l10n.settingsImageSearchDialogBody),
           actions: <Widget>[
             TextButton(
-              child: Text('Close'),
+              child: Text(context.l10n.dialogClose),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -106,6 +106,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _validateApiKeys() async {
+    final l10n = context.l10n;
     setState(() {
       _isValidating = true;
       _isBraveApiKeyValid = false;
@@ -139,15 +140,15 @@ class SettingsScreenState extends State<SettingsScreen> {
         setState(() => _hasUnsavedChanges = false);
         if (mounted) {
           Fluttertoast.showToast(
-            msg: "Settings validated and saved successfully",
+            msg: l10n.settingsSaved,
             backgroundColor: Colors.green,
           );
         }
       } else {
         if (mounted) {
           final message = _useGoogleSearch
-              ? "Groq API key is invalid"
-              : "One or more API keys are invalid";
+              ? l10n.settingsGroqKeyInvalid
+              : l10n.settingsApiKeysInvalid;
           Fluttertoast.showToast(
             msg: message,
             backgroundColor: Colors.red,
@@ -157,7 +158,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (mounted) {
         Fluttertoast.showToast(
-          msg: "Error validating API keys: $e",
+          msg: l10n.settingsValidationError('$e'),
           backgroundColor: Colors.red,
         );
       }
@@ -215,14 +216,14 @@ class SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Query Ambiguity Detection'),
-          content: Text(
-              'This feature detects when your search query might have multiple meanings and helps you clarify what you\'re looking for.\n\n'
-              'The ambiguity threshold controls how sensitive the detection is. A higher value means more queries will be considered ambiguous.\n\n'
-              'Setting the threshold to 1.0 will detect most ambiguities but may prompt for clarification more often. Setting it to 0.0 will effectively disable the feature.'),
+          title: Text(context.l10n.settingsAmbiguityDialogTitle),
+          content: Text(context.l10n.settingsAmbiguityDialogBody(
+            formatNumber(1.0, context.l10n, decimalDigits: 1),
+            formatNumber(0.0, context.l10n, decimalDigits: 1),
+          )),
           actions: <Widget>[
             TextButton(
-              child: Text('Close'),
+              child: Text(context.l10n.dialogClose),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -237,6 +238,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
@@ -248,7 +250,7 @@ class SettingsScreenState extends State<SettingsScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Settings',
+                l10n.settingsTitle,
                 style: theme.textTheme.headlineMedium?.copyWith(
                   color: theme.colorScheme.onBackground,
                   fontWeight: FontWeight.bold,
@@ -256,7 +258,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Customize your app experience',
+                l10n.settingsSubtitle,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onBackground.withOpacity(0.7),
                 ),
@@ -264,18 +266,18 @@ class SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 32),
               _buildSection(
                 context,
-                'API Keys',
+                l10n.settingsApiKeysSection,
                 const Icon(Iconsax.key, size: 20),
                 [
                   if (!_useGoogleSearch)
                     ApiKeyInput(
-                      label: 'Brave API Key',
+                      label: l10n.settingsBraveApiKey,
                       controller: _braveApiController,
                       icon: Iconsax.search_normal,
                       onChanged: () => setState(() => _hasUnsavedChanges = true),
                     ),
                   ApiKeyInput(
-                    label: 'Groq API Key',
+                    label: l10n.settingsGroqApiKey,
                     controller: _groqApiController,
                     icon: Iconsax.code,
                     onChanged: () => setState(() => _hasUnsavedChanges = true),
@@ -285,13 +287,13 @@ class SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 32),
               _buildSection(
                 context,
-                'Search',
+                l10n.settingsSearchSection,
                 const Icon(Iconsax.search_normal, size: 20),
                 [
                   _buildSettingItem(
                     context,
-                    'Use Google Search',
-                    'Use Google Search instead of Brave',
+                    l10n.settingsUseGoogle,
+                    l10n.settingsUseGoogleDescription,
                     Iconsax.document,
                     _useGoogleSearch,
                     _toggleGoogleSearch,
@@ -301,8 +303,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                     const SizedBox(height: 16),
                     _buildSettingItem(
                       context,
-                      'Enable Image Search',
-                      'Show images in search results (Brave Search)',
+                      l10n.settingsImageSearch,
+                      l10n.settingsImageSearchDescription,
                       Iconsax.image,
                       _enableImageSearch,
                       _toggleImageSearch,
@@ -314,13 +316,13 @@ class SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 32),
               _buildSection(
                 context,
-                'Privacy',
+                l10n.settingsPrivacySection,
                 const Icon(Iconsax.shield, size: 20),
                 [
                   _buildSettingItem(
                     context,
-                    'Incognito Mode',
-                    'Disable search history',
+                    l10n.settingsIncognito,
+                    l10n.settingsIncognitoDescription,
                     Iconsax.user_minus,
                     _isIncognitoMode,
                     _toggleIncognitoMode,
@@ -330,20 +332,20 @@ class SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 32),
               _buildSection(
                 context,
-                'Summarization',
+                l10n.settingsSummarizationSection,
                 const Icon(Iconsax.cpu, size: 20),
                 [const SummarizationSettingsTile()],
               ),
               const SizedBox(height: 32),
               _buildSection(
                 context,
-                'Speech Recognition',
+                l10n.settingsSpeechSection,
                 const Icon(Iconsax.microphone, size: 20),
                 [
                   _buildSettingItem(
                     context,
-                    'Use OpenAI Whisper Model',
-                    'For improved speech recognition',
+                    l10n.settingsWhisper,
+                    l10n.settingsWhisperDescription,
                     Iconsax.voice_square,
                     _useWhisperModel,
                     _toggleWhisperModel,
@@ -354,13 +356,13 @@ class SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 32),
               _buildSection(
                 context,
-                'Theme',
+                l10n.settingsThemeSection,
                 const Icon(Iconsax.brush_2, size: 20),
                 [
                   _buildSettingItem(
                     context,
-                    'Dark Mode',
-                    'Toggle dark/light theme',
+                    l10n.settingsDarkMode,
+                    l10n.settingsDarkModeDescription,
                     Iconsax.moon,
                     themeProvider.isDarkMode,
                     (value) => themeProvider.toggleTheme(),
@@ -372,13 +374,20 @@ class SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 32),
               _buildSection(
                 context,
-                'Query Disambiguation',
+                l10n.settingsLanguageSection,
+                const Icon(Iconsax.language_square, size: 20),
+                [const LanguageSettingsTile()],
+              ),
+              const SizedBox(height: 32),
+              _buildSection(
+                context,
+                l10n.settingsDisambiguationSection,
                 const Icon(Iconsax.message_question, size: 20),
                 [
                   _buildSettingItem(
                     context,
-                    'Enable ambiguity detection',
-                    'Detect and clarify ambiguous search queries',
+                    l10n.settingsAmbiguityDetection,
+                    l10n.settingsAmbiguityDetectionDescription,
                     Iconsax.information,
                     _enableAmbiguityDetection,
                     _toggleAmbiguityDetection,
@@ -392,13 +401,13 @@ class SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 32),
               _buildSection(
                 context,
-                'About',
+                l10n.settingsAboutSection,
                 const Icon(Iconsax.info_circle, size: 20),
                 [
                   _buildInfoButton(
                     context,
-                    'About Freelexity',
-                    'Learn more about the app',
+                    l10n.settingsAboutApp(AppConstants.appName),
+                    l10n.settingsAboutAppDescription,
                     Iconsax.info_circle,
                     () {
                       Navigator.push(
@@ -430,7 +439,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   Expanded(
                     child: Text(
-                      'You have unsaved changes',
+                      l10n.settingsUnsavedChanges,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurface,
                       ),
@@ -456,7 +465,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                                   theme.colorScheme.onPrimary),
                             ),
                           )
-                        : Text('Save & Validate'),
+                        : Text(l10n.settingsSaveAndValidate),
                   ),
                 ],
               ),
@@ -480,11 +489,14 @@ class SettingsScreenState extends State<SettingsScreen> {
                 child: icon,
               ),
               const SizedBox(width: 8),
-              Text(
-                title,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  color: theme.colorScheme.onBackground,
-                  fontWeight: FontWeight.w600,
+              // Long section names wrap instead of running off the screen.
+              Flexible(
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.onBackground,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
@@ -636,28 +648,32 @@ class SettingsScreenState extends State<SettingsScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(8),
+              Expanded(
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: theme.colorScheme.primary.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(
+                        Iconsax.slider,
+                        color: theme.colorScheme.primary,
+                        size: 20,
+                      ),
                     ),
-                    child: Icon(
-                      Iconsax.slider,
-                      color: theme.colorScheme.primary,
-                      size: 20,
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Text(
+                        context.l10n.settingsAmbiguityThreshold,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: theme.colorScheme.onSurface,
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Text(
-                    'Ambiguity threshold',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: theme.colorScheme.onSurface,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               GestureDetector(
                 onTap: _showAmbiguityInfoDialog,
@@ -673,7 +689,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           Row(
             children: [
               Text(
-                'Low',
+                context.l10n.settingsThresholdLow,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface.withOpacity(0.7),
                 ),
@@ -685,12 +701,13 @@ class SettingsScreenState extends State<SettingsScreen> {
                   min: 0.1,
                   max: 0.9,
                   divisions: 8,
-                  label: _ambiguityThreshold.toStringAsFixed(1),
+                  label: formatNumber(_ambiguityThreshold, context.l10n,
+                      decimalDigits: 1),
                   activeColor: theme.colorScheme.primary,
                 ),
               ),
               Text(
-                'High',
+                context.l10n.settingsThresholdHigh,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface.withOpacity(0.7),
                 ),
@@ -715,13 +732,13 @@ class SettingsScreenState extends State<SettingsScreen> {
       ),
       child: ListTile(
         title: Text(
-          'Accent Color',
+          context.l10n.settingsAccentColor,
           style: theme.textTheme.titleMedium?.copyWith(
             color: theme.colorScheme.onSurface,
           ),
         ),
         subtitle: Text(
-          'Choose app accent color',
+          context.l10n.settingsAccentColorDescription,
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurface.withOpacity(0.7),
           ),
@@ -767,13 +784,11 @@ class SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: Text('Google Search'),
-          content: Text(
-              'The image search functionality is currently being tested and will not be available for now. '
-              'Other search features will work as expected.'),
+          title: Text(context.l10n.settingsGoogleDialogTitle),
+          content: Text(context.l10n.settingsGoogleDialogBody),
           actions: <Widget>[
             TextButton(
-              child: Text('Close'),
+              child: Text(context.l10n.dialogClose),
               onPressed: () {
                 Navigator.of(context).pop();
               },
@@ -811,7 +826,7 @@ class SettingsScreenState extends State<SettingsScreen> {
       builder: (context) {
         final themeProvider = Provider.of<ThemeProvider>(context);
         return AlertDialog(
-          title: Text('Choose Accent Color'),
+          title: Text(context.l10n.settingsAccentColorDialogTitle),
           content: SizedBox(
             width: 300,
             child: Wrap(

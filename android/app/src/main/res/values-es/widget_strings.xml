@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_search_bar_label">Barra de búsqueda</string>
+    <string name="widget_search_bar_description">Pregunta lo que quieras directamente desde la pantalla de inicio.</string>
+    <string name="widget_search_hint">Pregunta lo que quieras...</string>
+    <string name="widget_quick_actions_label">Accesos rápidos</string>
+    <string name="widget_quick_actions_description">Busca con la cámara, con una foto, con tu voz o escribiendo.</string>
+    <string name="widget_action_camera">Buscar con la cámara</string>
+    <string name="widget_action_gallery">Buscar con una foto</string>
+    <string name="widget_action_voice">Buscar con la voz</string>
+    <string name="widget_action_text">Escribir una pregunta</string>
+</resources>

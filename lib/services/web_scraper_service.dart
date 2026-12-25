@@ -11,6 +11,15 @@ class WebScraperService {
 
   final http.Client? _client;
 
+  /// Whether [text] is one of the placeholders [scrapeContent] returns when
+  /// it could not read a page, rather than text from the page. They stay in
+  /// English because they also go to the summarizer, so screens that show
+  /// scraped text put a message in the app's language in their place.
+  static bool isFailure(String text) => _failure.hasMatch(text.trimLeft());
+
+  static final _failure =
+      RegExp(r'^(Failed to load page|Error scraping content|No content found)');
+
   Future<String> scrapeContent(String url) async {
     try {
       final get = _client?.get ?? http.get;

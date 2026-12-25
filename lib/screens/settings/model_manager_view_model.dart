@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../../l10n/l10n.dart';
 import '../../services/llm/llm_settings.dart';
 import '../../services/llm/on_device/device_memory.dart';
 import '../../services/llm/on_device/gguf_file_picker.dart';
@@ -167,13 +168,13 @@ class ModelManagerViewModel extends ChangeNotifier {
         },
       );
       if (_selectedFile == null) await _select(stored.fileName);
-      _message = '${model.name} is ready.';
+      _message = L10n.current.modelsReady(model.name);
     } on DownloadCancelledException {
-      _message = 'Download paused. Tap Resume to continue.';
+      _message = L10n.current.modelsDownloadPaused;
     } on ModelDownloadException catch (e) {
       _message = e.message;
     } catch (e) {
-      _message = 'Download failed: $e';
+      _message = L10n.current.modelsDownloadFailed('$e');
     } finally {
       _downloads.remove(model.id);
       _tokens.remove(model.id);
@@ -185,7 +186,7 @@ class ModelManagerViewModel extends ChangeNotifier {
 
   Future<void> select(StoredModel model) async {
     await _select(model.fileName);
-    _message = '${model.displayName} will summarize your searches.';
+    _message = L10n.current.modelsSelected(model.displayName);
     _notify();
   }
 
@@ -202,7 +203,7 @@ class ModelManagerViewModel extends ChangeNotifier {
       final settings = await _settings.load();
       await _settings.save(settings.copyWith(clearOnDeviceModel: true));
     }
-    _message = '${model.displayName} deleted.';
+    _message = L10n.current.modelsDeleted(model.displayName);
     await refresh();
   }
 
@@ -216,12 +217,12 @@ class ModelManagerViewModel extends ChangeNotifier {
         final stored = await _store.import(picked.path,
             deleteSource: picked.isTemporaryCopy);
         if (_selectedFile == null) await _select(stored.fileName);
-        _message = '${stored.fileName} imported.';
+        _message = L10n.current.modelsImported(stored.fileName);
       }
     } on SummarizationException catch (e) {
       _message = e.message;
     } catch (e) {
-      _message = 'Import failed: $e';
+      _message = L10n.current.modelsImportFailed('$e');
     } finally {
       _importing = false;
     }
@@ -231,7 +232,7 @@ class ModelManagerViewModel extends ChangeNotifier {
   Future<void> load(StoredModel model) async {
     try {
       await _host.load(model.path);
-      _message = '${model.displayName} is loaded.';
+      _message = L10n.current.modelsLoaded(model.displayName);
     } on SummarizationException catch (e) {
       _message = e.message;
     }
@@ -240,7 +241,7 @@ class ModelManagerViewModel extends ChangeNotifier {
 
   Future<void> unload() async {
     await _host.unload();
-    _message = 'Model unloaded; its memory is free again.';
+    _message = L10n.current.modelsUnloaded;
     _notify();
   }
 

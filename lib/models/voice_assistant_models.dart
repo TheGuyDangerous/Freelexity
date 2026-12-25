@@ -1,3 +1,6 @@
+import '../l10n/l10n.dart';
+import '../utils/constants.dart';
+
 /// What the voice assistant is doing right now. The voice circle has one look
 /// per status (see `VoiceCircle`).
 enum VoiceAssistantStatus {
@@ -36,22 +39,24 @@ class VoiceAssistantError {
   final VoiceAssistantErrorKind kind;
   final String message;
 
+  /// The message for [kind] in the app's language.
   static String defaultMessage(VoiceAssistantErrorKind kind) {
+    final l10n = L10n.current;
     switch (kind) {
       case VoiceAssistantErrorKind.permissionDenied:
-        return 'Freelexity needs microphone access to hear you.';
+        return l10n.assistantMicDenied(AppConstants.appName);
       case VoiceAssistantErrorKind.speechUnavailable:
-        return "Speech recognition isn't available on this device.";
+        return l10n.assistantSpeechUnavailable;
       case VoiceAssistantErrorKind.noSpeech:
-        return "I didn't catch that. Tap the circle and try again.";
+        return l10n.assistantNoSpeech;
       case VoiceAssistantErrorKind.speechFailed:
-        return 'Something went wrong while listening. Please try again.';
+        return l10n.assistantSpeechFailed;
       case VoiceAssistantErrorKind.notConfigured:
-        return 'Add your API keys in Freelexity settings first.';
+        return l10n.assistantNotConfigured(AppConstants.appName);
       case VoiceAssistantErrorKind.noResults:
-        return "I couldn't find anything for that.";
+        return l10n.assistantNoResults;
       case VoiceAssistantErrorKind.searchFailed:
-        return "Couldn't get an answer. Check your connection and try again.";
+        return l10n.assistantSearchFailed;
     }
   }
 }

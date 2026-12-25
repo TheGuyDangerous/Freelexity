@@ -1,6 +1,9 @@
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../l10n/l10n.dart';
+import '../utils/constants.dart';
+
 /// Where a photo for a photo search comes from.
 enum ImagePickSource { camera, gallery }
 
@@ -13,7 +16,7 @@ class PickedImage {
 }
 
 /// The camera or the gallery could not be opened. [message] is meant for the
-/// user.
+/// user, in the app's language.
 class ImagePickException implements Exception {
   const ImagePickException(this.message);
 
@@ -79,17 +82,15 @@ class PluginImagePickerService implements ImagePickerService {
 String _messageFor(PlatformException error, ImagePickSource source) {
   switch (error.code) {
     case 'camera_access_denied':
-      return 'Freelexity is not allowed to use the camera. Allow it in your '
-          'phone settings and try again.';
+      return L10n.current.photoCameraDenied(AppConstants.appName);
     case 'photo_access_denied':
-      return 'Freelexity is not allowed to open your photos. Allow it in your '
-          'phone settings and try again.';
+      return L10n.current.photoGalleryDenied(AppConstants.appName);
     case 'no_available_camera':
-      return 'This device has no camera Freelexity can use.';
+      return L10n.current.photoNoCamera(AppConstants.appName);
   }
   return switch (source) {
-    ImagePickSource.camera => 'Could not open the camera.',
-    ImagePickSource.gallery => 'Could not open your photos.',
+    ImagePickSource.camera => L10n.current.photoCameraFailed,
+    ImagePickSource.gallery => L10n.current.photoGalleryFailed,
   };
 }
 

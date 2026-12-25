@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
+import '../../l10n/l10n.dart';
 import '../../widgets/thread/loading_shimmer.dart';
 import '../../services/search_service.dart';
 import '../../services/determiner_agent_service.dart';
@@ -179,10 +180,10 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
         scrolledUnderElevation: 0,
         title: Text(
           _isDisambiguating 
-              ? 'Clarify Your Search'
+              ? context.l10n.threadClarifyTitle
               : (widget.savedThreadPath != null || widget.savedThreadData != null
-                  ? 'Loading Saved Thread'
-                  : 'Searching...'),
+                  ? context.l10n.threadLoadingSaved
+                  : context.l10n.threadSearching),
           style: theme.textTheme.titleLarge,
         ),
         leading: IconButton(

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../../l10n/l10n.dart';
 import '../../services/llm/on_device/model_catalog.dart';
 import '../../services/llm/on_device/model_store.dart';
 import '../../services/llm/on_device/on_device_model_host.dart';
 import '../../utils/byte_format.dart';
+import '../../utils/number_formatter.dart';
 import 'model_manager_view_model.dart';
 
 /// Downloads, imports, selects, loads and deletes on-device GGUF models,
@@ -46,20 +48,22 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
   }
 
   Future<void> _confirmDelete(StoredModel model) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('Delete ${model.displayName}?'),
-        content: Text('This frees ${formatBytes(model.sizeBytes)}.'),
+        title: Text(l10n.modelsDeleteTitle(model.displayName)),
+        content:
+            Text(l10n.modelsDeleteBody(formatBytes(model.sizeBytes, l10n))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.dialogCancel),
           ),
           TextButton(
             key: const Key('confirm-delete'),
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
+            child: Text(l10n.dialogDelete),
           ),
         ],
       ),
@@ -70,9 +74,10 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(title: const Text('On-device models')),
+      appBar: AppBar(title: Text(l10n.modelsTitle)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
@@ -86,11 +91,10 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
               _StatusCard(viewModel: _viewModel),
               const SizedBox(height: 12),
               Text(
-                'Keep this screen open while a model downloads. An '
-                'interrupted download resumes where it stopped.',
+                l10n.modelsKeepOpen,
                 style: _muted(theme, theme.textTheme.bodySmall),
               ),
-              _heading(theme, 'Download a model'),
+              _heading(theme, l10n.modelsDownloadHeading),
               for (final model in curatedModels) ...[
                 _CuratedModelCard(
                   model: model,
@@ -99,11 +103,10 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
                 ),
                 const SizedBox(height: 12),
               ],
-              _heading(theme, 'Your own GGUF models'),
+              _heading(theme, l10n.modelsOwnHeading),
               if (imported.isEmpty)
                 Text(
-                  'Import any GGUF chat model from your files. Small '
-                  'instruct models (up to about 4B parameters, Q4) work best.',
+                  l10n.modelsImportHint,
                   style: _muted(theme, theme.textTheme.bodyMedium),
                 ),
               for (final model in imported) ...[
@@ -113,8 +116,9 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
                     Text(model.fileName, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 4),
                     Text(
-                      '${formatBytes(model.sizeBytes)} · needs about '
-                      '${formatBytes(model.ramBytes)} of RAM (estimated)',
+                      l10n.modelsImportedSize(
+                          formatBytes(model.sizeBytes, l10n),
+                          formatBytes(model.ramBytes, l10n)),
                       style: _muted(theme, theme.textTheme.bodyMedium),
                     ),
                     _RamWarning(
@@ -143,8 +147,8 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
                       )
                     : const Icon(Iconsax.import, size: 18),
                 label: Text(_viewModel.isImporting
-                    ? 'Importing...'
-                    : 'Import a GGUF file'),
+                    ? l10n.modelsImporting
+                    : l10n.modelsImport),
               ),
               const SizedBox(height: 24),
             ],
@@ -162,6 +166,18 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
       );
 }
 
+/// The catalog's descriptions, in the app's language.
+extension on CuratedModel {
+  String localizedDescription(AppLocalizations l10n) => switch (id) {
+        'qwen2.5-0.5b-instruct-q4_k_m' => l10n.modelDescriptionQwenSmall,
+        'llama-3.2-1b-instruct-q4_k_m' => l10n.modelDescriptionLlamaSmall,
+        'qwen2.5-1.5b-instruct-q4_k_m' => l10n.modelDescriptionQwenMedium,
+        'llama-3.2-3b-instruct-q4_k_m' => l10n.modelDescriptionLlamaMedium,
+        'phi-3.5-mini-instruct-q4_k_m' => l10n.modelDescriptionPhi,
+        _ => description,
+      };
+}
+
 TextStyle? _muted(ThemeData theme, TextStyle? style) =>
     style?.copyWith(color: theme.colorScheme.onSurface.withValues(alpha: 0.7));
 
@@ -173,45 +189,47 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final memory = viewModel.memoryInfo;
     final file = viewModel.hostModelFile;
 
     final String loaded;
     switch (viewModel.loadState) {
       case ModelLoadState.loading:
-        loaded = 'Loading $file...';
+        loaded = l10n.modelsLoadingFile('$file');
       case ModelLoadState.loaded:
-        loaded = viewModel.isGenerating ? '$file (summarizing)' : file!;
+        loaded =
+            viewModel.isGenerating ? l10n.modelsSummarizing('$file') : file!;
       case ModelLoadState.failed:
-        loaded = 'Could not load $file: ${viewModel.loadError}';
+        loaded = l10n.modelLoadFailed('$file', '${viewModel.loadError}');
       case ModelLoadState.unloaded:
-        loaded = 'None. A model loads on the first search, or tap Load.';
+        loaded = l10n.modelsNoneLoaded;
     }
 
     return _Card(
       footer: Text(
-        'Loading keeps the model in RAM for faster searches; unload it to '
-        'free the memory.',
+        l10n.modelsLoadingNote,
         style: _muted(theme, theme.textTheme.bodySmall),
       ),
       children: [
         _StatusRow(
           icon: Iconsax.driver,
-          label: 'Storage used',
-          value: formatBytes(viewModel.usedBytes),
+          label: l10n.modelsStorageUsed,
+          value: formatBytes(viewModel.usedBytes, l10n),
           valueKey: const Key('storage-used'),
         ),
         _StatusRow(
           icon: Iconsax.ram,
-          label: 'Device RAM',
+          label: l10n.modelsDeviceRam,
           value: memory == null
-              ? 'Not reported on this device'
-              : '${formatBytes(memory.availableBytes)} free of ${formatBytes(memory.totalBytes)}',
+              ? l10n.modelsRamUnknown
+              : l10n.modelsRamFree(formatBytes(memory.availableBytes, l10n),
+                  formatBytes(memory.totalBytes, l10n)),
           valueKey: const Key('device-ram'),
         ),
         _StatusRow(
           icon: Iconsax.cpu,
-          label: 'In memory',
+          label: l10n.modelsInMemory,
           value: loaded,
           valueKey: const Key('loaded-model'),
         ),
@@ -227,7 +245,7 @@ class _StatusCard extends StatelessWidget {
               key: const Key('unload'),
               onPressed: viewModel.isGenerating ? null : viewModel.unload,
               icon: const Icon(Iconsax.stop, size: 18),
-              label: const Text('Unload'),
+              label: Text(l10n.modelsUnload),
             ),
           ),
       ],
@@ -287,13 +305,14 @@ class _CuratedModelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final stored = viewModel.storedFor(model);
     final download = viewModel.downloadOf(model);
     final partial = viewModel.partialBytesOf(model);
 
     final Widget actions;
     if (download != null) {
-      final percent = (download.fraction * 100).toStringAsFixed(0);
+      final percent = formatPercent(download.fraction, l10n);
       actions = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -307,9 +326,11 @@ class _CuratedModelCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   download.verifying
-                      ? 'Checking the file...'
-                      : '${formatBytes(download.receivedBytes)} of '
-                          '${formatBytes(download.totalBytes)} ($percent%)',
+                      ? l10n.modelsChecking
+                      : l10n.modelsProgress(
+                          formatBytes(download.receivedBytes, l10n),
+                          formatBytes(download.totalBytes, l10n),
+                          percent),
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -318,7 +339,7 @@ class _CuratedModelCard extends StatelessWidget {
                 onPressed: download.verifying
                     ? null
                     : () => viewModel.cancelDownload(model),
-                child: const Text('Cancel'),
+                child: Text(l10n.dialogCancel),
               ),
             ],
           ),
@@ -329,8 +350,8 @@ class _CuratedModelCard extends StatelessWidget {
           model: stored, viewModel: viewModel, onDelete: onDelete);
     } else {
       final resume = partial > 0
-          ? 'Resume (${(partial * 100 / model.sizeBytes).toStringAsFixed(0)}%)'
-          : 'Download ${formatBytes(model.sizeBytes)}';
+          ? l10n.modelsResume(formatPercent(partial / model.sizeBytes, l10n))
+          : l10n.modelsDownload(formatBytes(model.sizeBytes, l10n));
       actions = Align(
         alignment: Alignment.centerLeft,
         child: FilledButton.icon(
@@ -357,7 +378,7 @@ class _CuratedModelCard extends StatelessWidget {
                   color: theme.colorScheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text('Recommended',
+                child: Text(l10n.modelsRecommended,
                     style: theme.textTheme.labelSmall
                         ?.copyWith(color: theme.colorScheme.primary)),
               ),
@@ -365,14 +386,17 @@ class _CuratedModelCard extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          '${model.parameters} · ${model.quantization} · '
-          '${formatBytes(model.sizeBytes)} · needs about '
-          '${formatBytes(model.ramBytes)} of RAM',
+          l10n.modelsDetails(
+              model.parameters,
+              model.quantization,
+              formatBytes(model.sizeBytes, l10n),
+              formatBytes(model.ramBytes, l10n)),
           style: _muted(theme, theme.textTheme.bodyMedium),
         ),
         const SizedBox(height: 4),
-        Text(model.description, style: theme.textTheme.bodyMedium),
-        Text('License: ${model.license}',
+        Text(model.localizedDescription(l10n),
+            style: theme.textTheme.bodyMedium),
+        Text(l10n.modelsLicense(model.license),
             style: _muted(theme, theme.textTheme.bodySmall)),
         _RamWarning(
             fit: viewModel.ramFit(model.ramBytes), viewModel: viewModel),
@@ -397,6 +421,7 @@ class _StoredActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final selected = viewModel.isSelected(model);
     final inMemory = viewModel.isInMemory(model);
     final busy =
@@ -414,7 +439,7 @@ class _StoredActions extends StatelessWidget {
               Icon(Iconsax.tick_circle,
                   size: 18, color: theme.colorScheme.primary),
               const SizedBox(width: 4),
-              Text('In use',
+              Text(l10n.modelsInUse,
                   style: theme.textTheme.labelLarge
                       ?.copyWith(color: theme.colorScheme.primary)),
             ],
@@ -423,25 +448,25 @@ class _StoredActions extends StatelessWidget {
           FilledButton.tonal(
             key: Key('use-${model.fileName}'),
             onPressed: () => viewModel.select(model),
-            child: const Text('Use'),
+            child: Text(l10n.modelsUse),
           ),
         if (inMemory)
           TextButton(
             key: Key('unload-${model.fileName}'),
             onPressed: busy ? null : viewModel.unload,
-            child: const Text('Unload'),
+            child: Text(l10n.modelsUnload),
           )
         else
           TextButton(
             key: Key('load-${model.fileName}'),
             onPressed: busy ? null : () => viewModel.load(model),
-            child: const Text('Load'),
+            child: Text(l10n.modelsLoad),
           ),
         TextButton(
           key: Key('delete-${model.fileName}'),
           onPressed: busy ? null : () => onDelete(model),
           style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
-          child: const Text('Delete'),
+          child: Text(l10n.dialogDelete),
         ),
       ],
     );
@@ -457,6 +482,7 @@ class _RamWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final memory = viewModel.memoryInfo;
     if (memory == null || fit == RamFit.fits || fit == RamFit.unknown) {
       return const SizedBox.shrink();
@@ -473,10 +499,9 @@ class _RamWarning extends StatelessWidget {
           Expanded(
             child: Text(
               tooLarge
-                  ? 'Probably too large for this phone '
-                      '(${formatBytes(memory.totalBytes)} of RAM).'
-                  : 'Only ${formatBytes(memory.availableBytes)} of RAM is free '
-                      'now; close other apps before loading.',
+                  ? l10n.modelsTooLarge(formatBytes(memory.totalBytes, l10n))
+                  : l10n
+                      .modelsRamTight(formatBytes(memory.availableBytes, l10n)),
               style: theme.textTheme.bodySmall?.copyWith(
                   color: tooLarge ? theme.colorScheme.error : Colors.orange),
             ),

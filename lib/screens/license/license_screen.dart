@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 import '../../utils/constants.dart';
 
 class LicenseScreen extends StatelessWidget {
@@ -7,13 +8,14 @@ class LicenseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surface,
         title: Text(
-          'License',
+          l10n.licenseTitle,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
@@ -31,46 +33,38 @@ class LicenseScreen extends StatelessWidget {
             ),
             SizedBox(height: 16),
             Text(
-              '${AppConstants.appName} License',
+              l10n.licenseHeading(AppConstants.appName),
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
             SizedBox(height: 16),
             Text(
-              'Copyright (c) ${DateTime.now().year} Sannidhya Dubey',
+              l10n.licenseCopyright(
+                  '${DateTime.now().year}', 'Sannidhya Dubey'),
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurface.withOpacity(0.7),
               ),
             ),
             SizedBox(height: 24),
             Text(
-              'Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to use the Software for personal, non-commercial purposes only, subject to the following conditions:',
+              l10n.licenseGrant,
               style: theme.textTheme.bodyLarge,
             ),
             SizedBox(height: 16),
-            _buildLicensePoint(
-              context,
-              '1. The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.',
-            ),
-            _buildLicensePoint(
-              context,
-              '2. Commercial use of the Software is strictly prohibited without obtaining a separate commercial license from the copyright holder.',
-            ),
-            _buildLicensePoint(
-              context,
-              '3. Redistribution of the Software is allowed only if it is for non-commercial purposes and includes this license and copyright notice.',
-            ),
+            _buildLicensePoint(context, l10n.licenseCondition1),
+            _buildLicensePoint(context, l10n.licenseCondition2),
+            _buildLicensePoint(context, l10n.licenseCondition3),
             SizedBox(height: 24),
             Text(
-              'THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.',
+              l10n.licenseDisclaimer,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withOpacity(0.7),
               ),
             ),
             SizedBox(height: 24),
             Text(
-              'For commercial licensing options, please contact:',
+              l10n.licenseContact,
               style: theme.textTheme.bodyLarge,
             ),
             SizedBox(height: 8),
@@ -78,6 +72,17 @@ class LicenseScreen extends StatelessWidget {
               AppConstants.contactEmail,
               style: TextStyle(color: theme.colorScheme.primary),
             ),
+            // A translation of a license is a courtesy; the original counts.
+            if (l10n.localeName != L10n.fallbackLocale.languageCode) ...[
+              SizedBox(height: 24),
+              Text(
+                l10n.licenseTranslationNote,
+                key: const Key('license-translation-note'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
+                ),
+              ),
+            ],
           ],
         ),
       ),

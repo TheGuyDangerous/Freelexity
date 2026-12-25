@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../l10n/l10n.dart';
 import '../../services/voice_input/device_voice_engine.dart';
 import '../../services/voice_input/whisper_voice_engine.dart';
 import '../../utils/audio_helpers.dart';
@@ -121,9 +122,10 @@ class SearchScreenState extends State<SearchScreen>
   }
 
   void _shareApp() {
+    final l10n = context.l10n;
     copyToClipboard(
-      "Try ${AppConstants.appName}:\n${AppConstants.githubUrl}",
-      message: "Share link copied to clipboard",
+      l10n.shareAppText(AppConstants.appName, AppConstants.githubUrl),
+      message: l10n.shareLinkCopied,
     );
   }
 

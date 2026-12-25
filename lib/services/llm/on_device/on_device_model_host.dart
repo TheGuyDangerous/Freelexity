@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
+import '../../../l10n/l10n.dart';
 import '../summarization_provider.dart';
 import 'llamadart_runtime.dart';
 import 'local_llm_runtime.dart';
@@ -75,8 +76,7 @@ class OnDeviceModelHost extends ChangeNotifier {
           temperature: temperature,
         );
       } catch (e) {
-        throw SummarizationException(
-            'The on-device model failed while summarizing: ${_describe(e)}');
+        throw SummarizationException(L10n.current.onDeviceFailed(_describe(e)));
       } finally {
         _generating = false;
         notifyListeners();
@@ -100,7 +100,7 @@ class OnDeviceModelHost extends ChangeNotifier {
       _state = ModelLoadState.failed;
       _error = _describe(e);
       throw SummarizationException(
-          'Could not load ${p.basename(modelPath)}: $_error');
+          L10n.current.modelLoadFailed(p.basename(modelPath), '$_error'));
     } finally {
       notifyListeners();
     }
