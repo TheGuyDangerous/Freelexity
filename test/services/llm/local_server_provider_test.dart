@@ -206,6 +206,27 @@ void main() {
       expect(result.message, contains('2 models available'));
     });
 
+    test('accepts an Ollama model named without its :latest tag', () async {
+      final result = await LocalServerProvider(
+        endpoint: 'http://host:11434',
+        model: 'llama3.2',
+        client: serverWith(['llama3.2:latest', 'phi3:mini']),
+      ).testConnection();
+
+      expect(result.success, isTrue);
+    });
+
+    test('an untagged name does not match other tags', () async {
+      final result = await LocalServerProvider(
+        endpoint: 'http://host:11434',
+        model: 'llama3.2',
+        client: serverWith(['llama3.2:1b']),
+      ).testConnection();
+
+      expect(result.success, isFalse);
+      expect(result.message, contains('no model named "llama3.2"'));
+    });
+
     test('flags a configured model the server does not have', () async {
       final result = await LocalServerProvider(
         endpoint: 'http://host:1234',

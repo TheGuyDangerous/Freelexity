@@ -200,6 +200,12 @@ class LocalServerProvider implements SummarizationProvider {
     }
   }
 
+  /// Whether [models] includes [name]. Ollama lists `llama3.2:latest` but
+  /// also runs plain `llama3.2`, so an untagged name matches `:latest`.
+  static bool _offers(List<String> models, String name) =>
+      models.contains(name) ||
+      (!name.contains(':') && models.contains('$name:latest'));
+
   static void _throwIfUnauthorized(http.Response response, Uri base) {
     if (response.statusCode == 401 || response.statusCode == 403) {
       throw SummarizationException(
@@ -220,7 +226,7 @@ class LocalServerProvider implements SummarizationProvider {
               'Connected to $base, but it has no models. Pull or load one first.',
         );
       }
-      if (model.isNotEmpty && !models.contains(model)) {
+      if (model.isNotEmpty && !_offers(models, model)) {
         return ConnectionTestResult(
           success: false,
           models: models,
