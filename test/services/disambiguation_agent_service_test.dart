@@ -127,6 +127,32 @@ void main() {
       expect(options.first.id, isNotEmpty);
     });
 
+    test('decodes the reply as UTF-8 when the server names no charset', () async {
+      // Groq answers with a bare "application/json" content type. package:http
+      // decodes that as latin1 unless the bytes are decoded explicitly.
+      final body = jsonEncode({
+        'choices': [
+          {
+            'message': {
+              'content': jsonEncode([
+                {'displayText': 'Zürich weather', 'enhancedQuery': 'weather in Zürich – Switzerland'},
+              ]),
+            },
+          },
+        ],
+      });
+      final service = serviceReplying(http.Response.bytes(
+        utf8.encode(body),
+        200,
+        headers: {'content-type': 'application/json'},
+      ));
+
+      final options = await service.generateOptions(ambiguous('weather in zurich'), searchResults);
+
+      expect(options.single.displayText, 'Zürich weather');
+      expect(options.single.enhancedQuery, 'weather in Zürich – Switzerland');
+    });
+
     test('fills in defaults for fields the model leaves out', () async {
       final service = serviceReplying(groqReply('[{}]'));
 
@@ -209,6 +235,29 @@ void main() {
       final messages = body['messages'] as List<dynamic>;
       expect(messages.first['content'], contains('a person named "Trapti Sharma"'));
       expect(messages.last['content'], contains('Title: Jaguar Cars'));
+    });
+
+    test('decodes extra profiles as UTF-8 when the server names no charset', () async {
+      final body = jsonEncode({
+        'choices': [
+          {
+            'message': {
+              'content': jsonEncode([
+                {'displayText': 'Trapti Sharma – Café owner'},
+              ]),
+            },
+          },
+        ],
+      });
+      final service = serviceReplying(http.Response.bytes(
+        utf8.encode(body),
+        200,
+        headers: {'content-type': 'application/json'},
+      ));
+
+      final options = await service.generateOptions(ambiguous(query), searchResults);
+
+      expect(options.last.displayText, 'Trapti Sharma – Café owner');
     });
 
     test('keeps the fixed profiles when the API call fails', () async {
