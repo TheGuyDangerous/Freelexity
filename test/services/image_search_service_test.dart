@@ -1,0 +1,100 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/image_picker_service.dart';
+import 'package:freelexity/services/image_query_service.dart';
+import 'package:freelexity/services/image_search_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+
+class FakePicker implements ImagePickerService {
+  FakePicker(this.image);
+
+  final PickedImage? image;
+  final sources = <ImagePickSource>[];
+
+  @override
+  Future<PickedImage?> pick(ImagePickSource source) async {
+    sources.add(source);
+    return image;
+  }
+}
+
+ImageQueryService _describer({
+  String? apiKey = 'test-key',
+  void Function(http.Request request)? onRequest,
+}) =>
+    ImageQueryService(
+      readApiKey: () async => apiKey,
+      client: MockClient((request) async {
+        onRequest?.call(request);
+        return http.Response(
+          jsonEncode({
+            'choices': [
+              {
+                'message': {'content': 'Eiffel Tower history'},
+              },
+            ],
+          }),
+          200,
+        );
+      }),
+    );
+
+void main() {
+  final photo = PickedImage(
+    bytes: Uint8List.fromList([9, 8, 7]),
+    mimeType: 'image/png',
+  );
+
+  group('ImageSearchService.queryFromImage', () {
+    test('picks a photo from the source and asks Groq for a query', () async {
+      final picker = FakePicker(photo);
+      late Map<String, dynamic> body;
+      final service = ImageSearchService(
+        picker: picker,
+        describer:
+            _describer(onRequest: (request) => body = jsonDecode(request.body)),
+      );
+      var picked = 0;
+
+      final query = await service.queryFromImage(ImagePickSource.gallery,
+          onPicked: () => picked++);
+
+      expect(query, 'Eiffel Tower history');
+      expect(picker.sources, [ImagePickSource.gallery]);
+      expect(picked, 1);
+      expect(body['messages'][0]['content'][1]['image_url']['url'],
+          'data:image/png;base64,${base64Encode(photo.bytes)}');
+    });
+
+    test('returns null and skips Groq when the user cancels', () async {
+      var requests = 0;
+      final service = ImageSearchService(
+        picker: FakePicker(null),
+        describer: _describer(onRequest: (_) => requests++),
+      );
+      var picked = 0;
+
+      final query = await service.queryFromImage(ImagePickSource.camera,
+          onPicked: () => picked++);
+
+      expect(query, isNull);
+      expect(requests, 0);
+      expect(picked, 0);
+    });
+
+    test('does not open the camera without a Groq key', () async {
+      final picker = FakePicker(photo);
+      final service = ImageSearchService(
+        picker: picker,
+        describer: _describer(apiKey: null),
+      );
+
+      await expectLater(service.queryFromImage(ImagePickSource.camera),
+          throwsA(isA<MissingGroqApiKeyException>()));
+      expect(picker.sources, isEmpty);
+    });
+  });
+}
