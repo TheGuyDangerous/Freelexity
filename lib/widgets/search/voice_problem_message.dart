@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
 import '../../screens/search/voice_input_controller.dart';
@@ -25,9 +26,15 @@ class VoiceProblemMessage extends StatelessWidget {
         VoiceInputProblem.transcriptionFailed => l10n.voiceProblemTranscription,
       };
 
+  /// The page of this app in the iOS Settings app. Android has no such link.
+  static final _appSettings = Uri.parse('app-settings:');
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // iOS asks for a permission only once. After that it takes the Settings.
+    final canOpenSettings = problem == VoiceInputProblem.permissionDenied &&
+        theme.platform == TargetPlatform.iOS;
     return Semantics(
       liveRegion: true,
       child: Row(
@@ -41,6 +48,11 @@ class VoiceProblemMessage extends StatelessWidget {
               ),
             ),
           ),
+          if (canOpenSettings)
+            TextButton(
+              onPressed: () => launchUrl(_appSettings),
+              child: const Text('Open Settings'),
+            ),
           IconButton(
             tooltip: context.l10n.messageDismiss,
             icon: const Icon(Icons.close, size: 18),
