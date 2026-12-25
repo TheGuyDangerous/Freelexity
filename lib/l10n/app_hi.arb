@@ -8,5 +8,7 @@
   "settingsLanguageTitle": "ऐप की भाषा",
   "settingsLanguageSystem": "सिस्टम की भाषा",
   "settingsLanguageSystemCurrent": "सिस्टम की भाषा ({language})",
-  "settingsLanguageDialogTitle": "भाषा चुनें"
+  "settingsLanguageDialogTitle": "भाषा चुनें",
+  "historyYesterday": "कल",
+  "byteSize": "{size} {unit, select, b{B} kb{KB} mb{MB} gb{GB} other{TB}}"
 }

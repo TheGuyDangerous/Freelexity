@@ -11,6 +11,8 @@ import 'library_screen.dart';
 import '../thread/thread_screen.dart';
 import '../thread/thread_loading_screen.dart';
 import '../../services/llm/summary_cache.dart';
+import '../../l10n/l10n.dart';
+import '../../utils/number_formatter.dart';
 
 const int maxHistoryItems = 50;
 
@@ -175,6 +177,7 @@ class LibraryScreenState extends State<LibraryScreen> {
 
   void _showStats() {
     // Placeholder for stats functionality
+    final l10n = context.l10n;
     final totalSaved = _searchHistory.where((item) => item['isSaved'] == true).length;
     final totalHistory = _searchHistory.length - totalSaved;
     
@@ -189,9 +192,10 @@ class LibraryScreenState extends State<LibraryScreen> {
             Text('Library Statistics', 
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 20),
-            _buildStatRow('Total Items', '${_searchHistory.length}'),
-            _buildStatRow('Saved Threads', '$totalSaved'),
-            _buildStatRow('History Items', '$totalHistory'),
+            _buildStatRow(
+                'Total Items', formatNumber(_searchHistory.length, l10n)),
+            _buildStatRow('Saved Threads', formatNumber(totalSaved, l10n)),
+            _buildStatRow('History Items', formatNumber(totalHistory, l10n)),
           ],
         ),
       ),

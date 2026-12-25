@@ -12,9 +12,10 @@ const _template = 'en';
 /// Messages that read the same in a language as in English: names and
 /// words the language borrows as they are.
 const _sameAsEnglish = <String, Set<String>>{
-  'es': {},
+  // Spanish and Hindi use the international unit symbols (KB, MB, GB).
+  'es': {'byteSize'},
   'fr': {},
-  'hi': {},
+  'hi': {'byteSize'},
 };
 
 Map<String, dynamic> _readArb(String locale) =>

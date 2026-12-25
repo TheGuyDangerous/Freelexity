@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../../l10n/l10n.dart';
 import '../../services/llm/on_device/model_catalog.dart';
 import '../../services/llm/on_device/model_store.dart';
 import '../../services/llm/on_device/on_device_model_host.dart';
 import '../../utils/byte_format.dart';
+import '../../utils/number_formatter.dart';
 import 'model_manager_view_model.dart';
 
 /// Downloads, imports, selects, loads and deletes on-device GGUF models,
@@ -46,11 +48,12 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
   }
 
   Future<void> _confirmDelete(StoredModel model) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: Text('Delete ${model.displayName}?'),
-        content: Text('This frees ${formatBytes(model.sizeBytes)}.'),
+        content: Text('This frees ${formatBytes(model.sizeBytes, l10n)}.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -70,6 +73,7 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('On-device models')),
@@ -113,8 +117,8 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
                     Text(model.fileName, style: theme.textTheme.titleMedium),
                     const SizedBox(height: 4),
                     Text(
-                      '${formatBytes(model.sizeBytes)} · needs about '
-                      '${formatBytes(model.ramBytes)} of RAM (estimated)',
+                      '${formatBytes(model.sizeBytes, l10n)} · needs about '
+                      '${formatBytes(model.ramBytes, l10n)} of RAM (estimated)',
                       style: _muted(theme, theme.textTheme.bodyMedium),
                     ),
                     _RamWarning(
@@ -173,6 +177,7 @@ class _StatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final memory = viewModel.memoryInfo;
     final file = viewModel.hostModelFile;
 
@@ -198,7 +203,7 @@ class _StatusCard extends StatelessWidget {
         _StatusRow(
           icon: Iconsax.driver,
           label: 'Storage used',
-          value: formatBytes(viewModel.usedBytes),
+          value: formatBytes(viewModel.usedBytes, l10n),
           valueKey: const Key('storage-used'),
         ),
         _StatusRow(
@@ -206,7 +211,7 @@ class _StatusCard extends StatelessWidget {
           label: 'Device RAM',
           value: memory == null
               ? 'Not reported on this device'
-              : '${formatBytes(memory.availableBytes)} free of ${formatBytes(memory.totalBytes)}',
+              : '${formatBytes(memory.availableBytes, l10n)} free of ${formatBytes(memory.totalBytes, l10n)}',
           valueKey: const Key('device-ram'),
         ),
         _StatusRow(
@@ -287,13 +292,14 @@ class _CuratedModelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final stored = viewModel.storedFor(model);
     final download = viewModel.downloadOf(model);
     final partial = viewModel.partialBytesOf(model);
 
     final Widget actions;
     if (download != null) {
-      final percent = (download.fraction * 100).toStringAsFixed(0);
+      final percent = formatPercent(download.fraction, l10n);
       actions = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -308,8 +314,8 @@ class _CuratedModelCard extends StatelessWidget {
                 child: Text(
                   download.verifying
                       ? 'Checking the file...'
-                      : '${formatBytes(download.receivedBytes)} of '
-                          '${formatBytes(download.totalBytes)} ($percent%)',
+                      : '${formatBytes(download.receivedBytes, l10n)} of '
+                          '${formatBytes(download.totalBytes, l10n)} ($percent)',
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -329,8 +335,8 @@ class _CuratedModelCard extends StatelessWidget {
           model: stored, viewModel: viewModel, onDelete: onDelete);
     } else {
       final resume = partial > 0
-          ? 'Resume (${(partial * 100 / model.sizeBytes).toStringAsFixed(0)}%)'
-          : 'Download ${formatBytes(model.sizeBytes)}';
+          ? 'Resume (${formatPercent(partial / model.sizeBytes, l10n)})'
+          : 'Download ${formatBytes(model.sizeBytes, l10n)}';
       actions = Align(
         alignment: Alignment.centerLeft,
         child: FilledButton.icon(
@@ -366,8 +372,8 @@ class _CuratedModelCard extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           '${model.parameters} · ${model.quantization} · '
-          '${formatBytes(model.sizeBytes)} · needs about '
-          '${formatBytes(model.ramBytes)} of RAM',
+          '${formatBytes(model.sizeBytes, l10n)} · needs about '
+          '${formatBytes(model.ramBytes, l10n)} of RAM',
           style: _muted(theme, theme.textTheme.bodyMedium),
         ),
         const SizedBox(height: 4),
@@ -457,6 +463,7 @@ class _RamWarning extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     final memory = viewModel.memoryInfo;
     if (memory == null || fit == RamFit.fits || fit == RamFit.unknown) {
       return const SizedBox.shrink();
@@ -474,8 +481,8 @@ class _RamWarning extends StatelessWidget {
             child: Text(
               tooLarge
                   ? 'Probably too large for this phone '
-                      '(${formatBytes(memory.totalBytes)} of RAM).'
-                  : 'Only ${formatBytes(memory.availableBytes)} of RAM is free '
+                      '(${formatBytes(memory.totalBytes, l10n)} of RAM).'
+                  : 'Only ${formatBytes(memory.availableBytes, l10n)} of RAM is free '
                       'now; close other apps before loading.',
               style: theme.textTheme.bodySmall?.copyWith(
                   color: tooLarge ? theme.colorScheme.error : Colors.orange),

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
 import 'package:freelexity/screens/library/library_screen_state.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
@@ -43,10 +44,15 @@ class RouteRecorder extends NavigatorObserver {
   }
 }
 
-Future<void> pumpLibrary(WidgetTester tester, {RouteRecorder? routes}) async {
+Future<void> pumpLibrary(WidgetTester tester,
+    {RouteRecorder? routes, Locale locale = const Locale('en')}) async {
   await tester.pumpWidget(ChangeNotifierProvider(
     create: (_) => ThemeProvider(),
     child: MaterialApp(
+      locale: locale,
+      localizationsDelegates: L10n.delegates,
+      supportedLocales: L10n.supportedLocales,
+      builder: L10n.sync,
       home: const LibraryScreen(),
       navigatorObservers: [if (routes != null) routes],
     ),

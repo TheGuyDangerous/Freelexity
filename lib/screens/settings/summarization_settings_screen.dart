@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../../l10n/l10n.dart';
 import '../../services/llm/llm_settings.dart';
 import '../../utils/byte_format.dart';
 import 'model_manager_screen.dart';
@@ -235,8 +236,9 @@ class _SummarizationSettingsScreenState
     final String subtitle;
     if (model != null) {
       title = model.displayName;
+      final l10n = context.l10n;
       subtitle =
-          '${formatBytes(model.sizeBytes)} on disk, needs about ${formatBytes(model.ramBytes)} of RAM';
+          '${formatBytes(model.sizeBytes, l10n)} on disk, needs about ${formatBytes(model.ramBytes, l10n)} of RAM';
     } else if (missing) {
       title = 'Selected model is missing';
       subtitle = 'Download or import it again.';

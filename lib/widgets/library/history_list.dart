@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 import '../../utils/date_formatter.dart';
 import 'offline_label.dart';
 
@@ -172,7 +173,7 @@ class HistoryList extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      formatTimestamp(item['timestamp'] ?? ''),
+                      formatTimestamp(item['timestamp'] ?? '', context.l10n),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurface.withOpacity(0.6),
                       ),

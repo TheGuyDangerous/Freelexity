@@ -1,12 +1,13 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
 import 'package:freelexity/services/llm/summary_cache.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/l10n.dart';
 
 void main() {
   testWidgets('Clear All History also forgets cached summaries',
@@ -26,7 +27,7 @@ void main() {
 
     await tester.pumpWidget(ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
-      child: const MaterialApp(home: LibraryScreen()),
+      child: localizedApp(home: const LibraryScreen()),
     ));
     await tester.pump();
 

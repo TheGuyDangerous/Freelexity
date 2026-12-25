@@ -8,5 +8,7 @@
   "settingsLanguageTitle": "Idioma de la app",
   "settingsLanguageSystem": "Idioma del sistema",
   "settingsLanguageSystemCurrent": "Idioma del sistema ({language})",
-  "settingsLanguageDialogTitle": "Elige un idioma"
+  "settingsLanguageDialogTitle": "Elige un idioma",
+  "historyYesterday": "Ayer",
+  "byteSize": "{size} {unit, select, b{B} kb{KB} mb{MB} gb{GB} other{TB}}"
 }

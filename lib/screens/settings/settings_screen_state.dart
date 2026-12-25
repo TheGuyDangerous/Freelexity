@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import '../../theme/theme_provider.dart';
 import '../../services/search_service.dart';
 import '../../services/groq_api_service.dart';
+import '../../utils/number_formatter.dart';
 import 'settings_screen.dart';
 
 class SettingsScreenState extends State<SettingsScreen> {
@@ -694,7 +695,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                   min: 0.1,
                   max: 0.9,
                   divisions: 8,
-                  label: _ambiguityThreshold.toStringAsFixed(1),
+                  label: formatNumber(_ambiguityThreshold, context.l10n,
+                      decimalDigits: 1),
                   activeColor: theme.colorScheme.primary,
                 ),
               ),

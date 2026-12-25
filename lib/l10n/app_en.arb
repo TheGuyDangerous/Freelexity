@@ -41,5 +41,23 @@
   "settingsLanguageDialogTitle": "Choose language",
   "@settingsLanguageDialogTitle": {
     "description": "Title of the dialog that lists the languages."
+  },
+  "historyYesterday": "Yesterday",
+  "@historyYesterday": {
+    "description": "Library: when a search was made, for a search made on the previous calendar day."
+  },
+  "byteSize": "{size} {unit, select, b{B} kb{KB} mb{MB} gb{GB} other{TB}}",
+  "@byteSize": {
+    "description": "A file or memory size: size is the number already formatted for the language, unit the size unit (bytes, kilobytes, megabytes, gigabytes, terabytes). Use the unit symbols people know in the language.",
+    "placeholders": {
+      "size": {
+        "type": "String",
+        "example": "1.50"
+      },
+      "unit": {
+        "type": "String",
+        "example": "mb"
+      }
+    }
   }
 }
