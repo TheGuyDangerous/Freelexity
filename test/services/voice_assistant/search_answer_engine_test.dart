@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/services/groq_api_service.dart';
@@ -22,9 +24,13 @@ class FakeScraper extends Fake implements WebScraperService {
   final Map<String, String> pages = {};
   final List<String> scraped = [];
 
+  /// Pages that never finish loading.
+  final Set<String> stalled = {};
+
   @override
   Future<String> scrapeContent(String url) async {
     scraped.add(url);
+    if (stalled.contains(url)) return Completer<String>().future;
     return pages[url] ?? 'Failed to load page: 404';
   }
 }
@@ -127,6 +133,27 @@ void main() {
       final sources = await engine.search('q');
 
       expect(sources.single.content, isEmpty);
+    });
+
+    test('does not wait for a page that never loads', () async {
+      engine = SearchAnswerEngine(
+        searchService: search,
+        scraper: scraper,
+        summarizer: summarizer,
+        pageTimeout: const Duration(milliseconds: 20),
+      );
+      search.results = [result(1), result(2)];
+      scraper.pages['https://site1.example/page'] = 'Fast page.';
+      scraper.stalled.add('https://site2.example/page');
+
+      final sources = await engine.search('q').timeout(
+            const Duration(seconds: 5),
+            onTimeout: () => fail('search waited for the stalled page'),
+          );
+
+      expect(sources.map((s) => s.content), ['Fast page.', '']);
+      expect(sources.last.snippet, 'Snippet 2',
+          reason: 'the snippet still goes into the summary');
     });
 
     test('skips results without a url', () async {

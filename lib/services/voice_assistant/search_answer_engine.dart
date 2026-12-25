@@ -17,6 +17,7 @@ class SearchAnswerEngine implements AnswerEngine {
     GroqApiService? summarizer,
     this.maxSources = 5,
     this.maxContentLength = 500,
+    this.pageTimeout = const Duration(seconds: 6),
   })  : _searchService = searchService ?? SearchService(),
         _scraper = scraper ?? WebScraperService(),
         _summarizer = summarizer ?? GroqApiService();
@@ -30,6 +31,12 @@ class SearchAnswerEngine implements AnswerEngine {
 
   /// How much text of each page goes into the summary (same as the app).
   final int maxContentLength;
+
+  /// How long one page may take to load. The scraper has no timeout of its
+  /// own and the answer waits for every page, so one stalled site would
+  /// otherwise hold up the spoken answer; a page that is too slow is
+  /// summarised from its search snippet instead.
+  final Duration pageTimeout;
 
   static const missingSearchKeyMessage =
       'Add a Brave Search API key or turn on Google Search in Freelexity '
@@ -81,7 +88,7 @@ class SearchAnswerEngine implements AnswerEngine {
 
   Future<String> _readPage(String url) async {
     try {
-      final text = await _scraper.scrapeContent(url);
+      final text = await _scraper.scrapeContent(url).timeout(pageTimeout);
       if (_scrapeFailure.hasMatch(text)) return '';
       final trimmed = text.replaceAll(RegExp(r'\s+'), ' ').trim();
       return trimmed.length <= maxContentLength
