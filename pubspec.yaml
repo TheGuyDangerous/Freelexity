@@ -19,7 +19,7 @@ dependencies:
   http: ^1.2.2
   shared_preferences: ^2.3.4
   provider: ^6.0.3
-  lottie: ^2.3.2
+  lottie: ^3.7.0
   iconsax: ^0.0.8
   speech_to_text: ^7.0.0
   flutter_tts: ^4.0.2
