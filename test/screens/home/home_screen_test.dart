@@ -8,6 +8,8 @@ import 'package:freelexity/screens/home/home_screen.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
+
 const _homeWidget = MethodChannel('home_widget');
 const _homeWidgetTaps = EventChannel('home_widget/updates');
 const _speech = MethodChannel('plugin.csdcorp.com/speech_to_text');
@@ -128,4 +130,28 @@ void main() {
     expect(searchFocus(tester).hasFocus, isTrue);
     await unmount(tester);
   });
+
+  for (final locale in translatedLocales) {
+    testWidgets('the navigation bar is in ${locale.languageCode}',
+        (tester) async {
+      final strings = stringsFor(locale.languageCode);
+      Finder tab(String label) => find.descendant(
+          of: find.byType(NavigationBar), matching: find.text(label));
+
+      await tester
+          .pumpWidget(localizedApp(locale: locale, home: const HomeScreen()));
+      await pumpFrames(tester);
+
+      expect(tab(strings.navSearch), findsOneWidget);
+      expect(tab(strings.navLibrary), findsOneWidget);
+      expect(tab(strings.navSettings), findsOneWidget);
+      expect(tab('Library'), findsNothing);
+
+      // The translated tabs still switch screens.
+      await tester.tap(tab(strings.navLibrary));
+      await pumpFrames(tester);
+      expect(find.byType(TextField), findsNothing);
+      await unmount(tester);
+    });
+  }
 }

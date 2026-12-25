@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "navSearch": "Search",
+  "@navSearch": {
+    "description": "Bottom navigation tab that opens the search screen."
+  },
+  "navLibrary": "Library",
+  "@navLibrary": {
+    "description": "Bottom navigation tab that opens the saved threads and search history."
+  },
+  "navSettings": "Settings",
+  "@navSettings": {
+    "description": "Bottom navigation tab that opens the settings screen."
+  }
+}

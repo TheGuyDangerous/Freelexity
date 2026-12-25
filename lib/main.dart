@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'l10n/l10n.dart';
 import './screens/splash_screen.dart';
 import './screens/onboarding_screen.dart';
 import './screens/home/home_screen.dart';
@@ -29,7 +30,10 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: AppConstants.appName,
           theme: themeProvider.theme,
-          builder: (context, child) => KeyboardDismisser(child: child!),
+          localizationsDelegates: L10n.delegates,
+          supportedLocales: L10n.supportedLocales,
+          builder: (context, child) =>
+              L10n.sync(context, KeyboardDismisser(child: child!)),
           home: const SplashScreen(),
           routes: {
             '/onboarding': (context) => const OnboardingScreen(),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 import '../../screens/search/search_screen.dart';
 import '../../screens/library/library_screen.dart';
 import '../../screens/settings/settings_screen.dart';
@@ -38,6 +39,7 @@ class HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildScaffold() {
+    final l10n = context.l10n;
     return Scaffold(
       body: _screens[_currentIndex],
       bottomNavigationBar: NavigationBar(
@@ -47,18 +49,18 @@ class HomeScreenState extends State<HomeScreen> {
             _currentIndex = index;
           });
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Iconsax.search_normal),
-            label: 'Search',
+            icon: const Icon(Iconsax.search_normal),
+            label: l10n.navSearch,
           ),
           NavigationDestination(
-            icon: Icon(Iconsax.book_1),
-            label: 'Library',
+            icon: const Icon(Iconsax.book_1),
+            label: l10n.navLibrary,
           ),
           NavigationDestination(
-            icon: Icon(Iconsax.setting_2),
-            label: 'Settings',
+            icon: const Icon(Iconsax.setting_2),
+            label: l10n.navSettings,
           ),
         ],
       ),
