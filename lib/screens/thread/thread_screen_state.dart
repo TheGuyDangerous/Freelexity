@@ -221,11 +221,13 @@ class ThreadScreenState extends State<ThreadScreen>
       ).timeout(searchTimeout);
 
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        final results = List<Map<String, dynamic>>.from(data['results']);
+        final data = json.decode(response.body) as Map<String, dynamic>;
+        final results =
+            List<Map<String, dynamic>>.from(data['results'] as List<dynamic>);
         final images = results
             .map((result) {
-              final imageUrl = result['thumbnail']['src'] as String?;
+              final thumbnail = result['thumbnail'] as Map<String, dynamic>;
+              final imageUrl = thumbnail['src'] as String?;
               debugPrint('Image URL: $imageUrl');
               return {
                 'url': imageUrl,
@@ -256,7 +258,7 @@ class ThreadScreenState extends State<ThreadScreen>
 
   Future<void> _toggleSpeech(String text) async {
     if (_isSpeaking) {
-      _stopSpeaking();
+      unawaited(_stopSpeaking());
     } else {
       setState(() => _isSpeaking = true);
       _flutterTts.setCompletionHandler(() {
@@ -377,8 +379,9 @@ class ThreadScreenState extends State<ThreadScreen>
     }
     if (!mounted) return;
     setState(() {
-      section.searchResults = result?['searchResults'];
-      section.summary = result?['summary'];
+      section.searchResults =
+          result?['searchResults'] as List<Map<String, dynamic>>?;
+      section.summary = result?['summary'] as String?;
       section.failed = result == null;
       _isLoading = false;
     });

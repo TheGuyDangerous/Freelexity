@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
@@ -129,7 +131,7 @@ void main() {
     await pumpView(tester);
     final first = rows(tester).first;
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
-    navigator.push(CustomPageRoute(child: const Text('answer')));
+    unawaited(navigator.push(CustomPageRoute(child: const Text('answer'))));
     await tester.pumpAndSettle();
     final covered = first.offset;
 

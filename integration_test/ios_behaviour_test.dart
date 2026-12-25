@@ -5,6 +5,8 @@
 //
 // With --dart-define=PAUSE_SECONDS=3 it waits at every step that prints
 // "SHOW", long enough to take a screenshot.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +20,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// Zero unless PAUSE_SECONDS is set, which the analyzer cannot know.
+// ignore: use_named_constants
 const _pause = Duration(seconds: int.fromEnvironment('PAUSE_SECONDS'));
 
 /// Answers every search at once, without the network.
@@ -102,12 +106,12 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     await show(tester, 'home after a failed search');
 
-    tester
+    unawaited(tester
         .state<NavigatorState>(find.byType(Navigator).first)
         .push(MaterialPageRoute<void>(
           builder: (_) => ThreadLoadingScreen(
               query: 'jaguar', searchService: _InstantSearch()),
-        ));
+        )));
     await settle(tester);
     expect(find.byType(ThreadScreen), findsOneWidget);
     await tester.tap(find.text('Sources'));

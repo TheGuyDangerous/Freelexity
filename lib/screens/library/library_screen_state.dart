@@ -323,7 +323,7 @@ class LibraryScreenState extends State<LibraryScreen> {
     final savedThreadPath = item['path'] as String?;
     if (savedThreadPath == null) {
       debugPrint('No saved thread path found');
-      _performNewSearch(item['query']);
+      _performNewSearch(item['query'] as String);
       return;
     }
 
@@ -332,18 +332,19 @@ class LibraryScreenState extends State<LibraryScreen> {
       final file = await const SavedThreads().find(savedThreadPath);
       if (file == null) {
         debugPrint('Saved thread file does not exist: $savedThreadPath');
-        _offerNewSearch(item['query']);
+        _offerNewSearch(item['query'] as String);
         return;
       }
       final threadData = json.decode(await file.readAsString());
       thread = _savedThread(threadData as Map<String, dynamic>);
     } catch (e) {
       debugPrint('Error loading saved thread: $e');
-      _offerNewSearch(item['query']);
+      _offerNewSearch(item['query'] as String);
       return;
     }
     if (!mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => thread));
+    unawaited(Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => thread)));
   }
 
   /// A new search gives another answer and needs the network, so the user

@@ -1,5 +1,7 @@
 // What is left on screen when a search does not work out. A phone without a
 // back button cannot leave a screen that lost its buttons.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,11 +30,11 @@ void main() {
       create: (_) => ThemeProvider(),
       child: const MaterialApp(home: Scaffold(body: Text('home'))),
     ));
-    Navigator.of(tester.element(find.text('home')))
+    unawaited(Navigator.of(tester.element(find.text('home')))
         .push(MaterialPageRoute<void>(
       builder: (_) =>
           ThreadLoadingScreen(query: 'jaguar', searchService: service),
-    ));
+    )));
     // The loading animation never settles.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));

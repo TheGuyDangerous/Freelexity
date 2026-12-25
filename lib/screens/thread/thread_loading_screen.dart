@@ -147,7 +147,8 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
 
   Future<void> _performSearch(String query) async {
     final results = await _searchService.performSearch(context, query);
-    if (!_isOnTop) return;
+    // _isOnTop checks mounted too, but the analyzer only sees this check.
+    if (!mounted || !_isOnTop) return;
     if (results != null) {
       _navigateToThreadScreen(results);
     } else {
