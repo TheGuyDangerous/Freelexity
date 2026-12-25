@@ -4,13 +4,17 @@ import 'dart:convert';
 import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/web_scraper_service.dart';
-import '../services/groq_api_service.dart';
+import '../services/llm/summarization_provider.dart';
+import '../services/llm/summarizer.dart';
 import '../services/google_search_service.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 class SearchService {
+  SearchService({Summarizer? summarizer})
+      : _summarizer = summarizer ?? Summarizer();
+
   final WebScraperService _webScraperService = WebScraperService();
-  final GroqApiService _groqApiService = GroqApiService();
+  final Summarizer _summarizer;
   final GoogleSearchService _googleSearchService = GoogleSearchService();
   int _retryCount = 0;
   static const int _maxRetries = 3;
@@ -133,14 +137,21 @@ class SearchService {
           .map((result) => result['scrapedContent'] ?? '')
           .join(' ');
 
-      final summary =
-          await _groqApiService.summarizeContent(combinedContent, query);
+      // The provider picked in settings: Groq, a local server or an
+      // on-device model. Only Groq needs a Groq key.
+      final summary = await _summarizer.summarize(
+          content: combinedContent, query: query);
 
       return {
         'query': query,
         'searchResults': processedResults,
         'summary': summary,
       };
+    } on SummarizationException catch (e) {
+      if (context.mounted) {
+        _handleApiError(context, e.message);
+      }
+      return null;
     } catch (e) {
       if (context.mounted) {
         _handleApiError(context,
