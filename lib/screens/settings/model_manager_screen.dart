@@ -86,7 +86,8 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
           }
           final imported = _viewModel.importedModels;
           return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16) +
+                MediaQuery.paddingOf(context),
             children: [
               _StatusCard(viewModel: _viewModel),
               const SizedBox(height: 12),

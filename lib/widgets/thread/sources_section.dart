@@ -217,8 +217,12 @@ class SourcesSectionState extends State<SourcesSection> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
+      // As high as it needs to be, and scrolling when that is too much.
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
       builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.3,
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainer,
           borderRadius: BorderRadius.only(
@@ -226,7 +230,10 @@ class SourcesSectionState extends State<SourcesSection> {
             topRight: Radius.circular(24.0),
           ),
         ),
-        child: _buildPanel(context, result),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(child: _buildPanel(context, result)),
+        ),
       ),
     );
   }

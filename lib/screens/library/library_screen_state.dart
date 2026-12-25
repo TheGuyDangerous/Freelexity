@@ -204,6 +204,12 @@ class LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
+  /// Centers [message], and lets it scroll where it does not fit, as on an
+  /// iPhone in landscape.
+  Widget _fillOrScroll(Widget message) => CustomScrollView(
+        slivers: [SliverFillRemaining(hasScrollBody: false, child: message)],
+      );
+
   Widget _buildStatRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -291,9 +297,9 @@ class LibraryScreenState extends State<LibraryScreen> {
                 controller: _refreshController,
                 onRefresh: _onRefresh,
                 child: _isIncognitoMode
-                    ? const IncognitoMessage()
+                    ? _fillOrScroll(const IncognitoMessage())
                     : _filteredHistory.isEmpty
-                        ? const EmptyState()
+                        ? _fillOrScroll(const EmptyState())
                         : HistoryList(
                             searchHistory: _filteredHistory,
                             onDeleteItem: _onDeleteItem,

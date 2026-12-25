@@ -200,11 +200,16 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
         ),
       ),
       body: _isDisambiguating
-          ? AmbiguityResolutionWidget(
-              ambiguityResult: _ambiguityResult!,
-              options: _disambiguationOptions,
-              onOptionSelected: _onDisambiguationOptionSelected,
-              onContinueWithOriginal: _continueWithOriginalQuery,
+          ? SingleChildScrollView(
+              child: SafeArea(
+                top: false,
+                child: AmbiguityResolutionWidget(
+                  ambiguityResult: _ambiguityResult!,
+                  options: _disambiguationOptions,
+                  onOptionSelected: _onDisambiguationOptionSelected,
+                  onContinueWithOriginal: _continueWithOriginalQuery,
+                ),
+              ),
             )
           : SingleChildScrollView(
               child: LoadingShimmer(isDarkMode: theme.brightness == Brightness.dark),

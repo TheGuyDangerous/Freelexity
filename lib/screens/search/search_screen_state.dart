@@ -129,26 +129,31 @@ class SearchScreenState extends State<SearchScreen>
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: SearchAppBar(onSharePressed: _shareApp),
-      body: LayoutBuilder(
-        builder: (context, constraints) => Column(
-          children: [
-            Expanded(child: SearchInitialView()),
-            // In landscape the keyboard leaves less room than a few lines of
-            // text need. The field then scrolls instead of overflowing.
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: constraints.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
-                // Runs the home screen widget taps: focus, voice or photo search.
-                child: QuickActionListener(
-                  onFocusSearch: _searchFocusNode.requestFocus,
-                  onStartVoice: _startVoiceFromQuickAction,
-                  onQuery: _searchFromQuickAction,
-                  child: _buildInput(),
+      // In landscape the Dynamic Island takes a part of the left or right side.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            children: [
+              Expanded(child: SearchInitialView()),
+              // In landscape the keyboard leaves less room than a few lines of
+              // text need. The field then scrolls instead of overflowing.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+                  // Runs the home screen widget taps: focus, voice or photo search.
+                  child: QuickActionListener(
+                    onFocusSearch: _searchFocusNode.requestFocus,
+                    onStartVoice: _startVoiceFromQuickAction,
+                    onQuery: _searchFromQuickAction,
+                    child: _buildInput(),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
