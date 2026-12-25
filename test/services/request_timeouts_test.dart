@@ -4,8 +4,11 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/ambiguity_detection_model.dart';
+import 'package:freelexity/services/brave_search_provider.dart';
 import 'package:freelexity/services/determiner_agent_service.dart';
 import 'package:freelexity/services/disambiguation_agent_service.dart';
+import 'package:freelexity/services/google_search_service.dart';
+import 'package:freelexity/services/search_provider.dart';
 import 'package:freelexity/services/search_service.dart';
 import 'package:freelexity/services/web_scraper_service.dart';
 import 'package:freelexity/services/whisper_service.dart';
@@ -24,6 +27,9 @@ void main() {
     originalQuery: 'jaguar',
   );
 
+  // The app shares one search client; each test has its own.
+  SearchService searchService() => SearchService(httpClient: http.Client());
+
   for (final (name, seconds, request) in <(String, int, Future<void> Function())>[
     (
       'reading a web page',
@@ -33,12 +39,27 @@ void main() {
     (
       'searching',
       15,
-      () => SearchService().getBasicSearchResults('jaguar'),
+      () => searchService().getBasicSearchResults('jaguar'),
+    ),
+    (
+      'searching for images',
+      15,
+      () => searchService().searchImages('jaguar'),
+    ),
+    (
+      'searching with Google',
+      15,
+      () => GoogleSearchService(client: http.Client()).search('jaguar'),
+    ),
+    (
+      'searching for images with Google',
+      15,
+      () => GoogleSearchService(client: http.Client()).searchImages('jaguar'),
     ),
     (
       'checking an API key',
       15,
-      () => SearchService().validateBraveApiKey('key'),
+      () => searchService().validateBraveApiKey('key'),
     ),
     (
       'looking for ambiguity',
@@ -78,6 +99,41 @@ void main() {
 
         async.elapse(const Duration(seconds: 2));
         expect(ended, isTrue);
+      });
+    });
+  }
+
+  for (final (name, search) in <(String, Future<void> Function(http.Client))>[
+    (
+      'Brave',
+      (client) =>
+          BraveSearchProvider(apiKey: 'key', client: client).search('jaguar'),
+    ),
+    (
+      'Google',
+      (client) => GoogleSearchService(client: client).searchImages('jaguar'),
+    ),
+  ]) {
+    test('repeating a $name request does not extend the 15 seconds', () {
+      fakeAsync((async) {
+        var requests = 0;
+        Object? error;
+        search(MockClient((_) async {
+          requests++;
+          await Future<void>.delayed(const Duration(seconds: 6));
+          throw http.ClientException('connection lost');
+        })).then((_) {}, onError: (Object e) {
+          error = e;
+        });
+
+        async.elapse(const Duration(seconds: 14));
+        expect(error, isNull);
+        async.elapse(const Duration(seconds: 2));
+        expect(error, isA<SearchNetworkException>());
+
+        // Nothing is sent for a search that was given up.
+        async.elapse(const Duration(minutes: 1));
+        expect(requests, 2);
       });
     });
   }

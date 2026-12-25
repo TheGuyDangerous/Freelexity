@@ -13,11 +13,11 @@ const _template = 'en';
 /// words the language borrows as they are.
 const _sameAsEnglish = <String, Set<String>>{
   // Spanish and Hindi use the international unit symbols (KB, MB, GB);
-  // "Google Search" is a product name; copyright notices keep "Copyright".
-  'es': {'byteSize', 'settingsGoogleDialogTitle', 'licenseCopyright'},
+  // copyright notices keep "Copyright".
+  'es': {'byteSize', 'licenseCopyright'},
   // "Sources" is the French word too.
-  'fr': {'threadSources', 'settingsGoogleDialogTitle', 'licenseCopyright'},
-  'hi': {'byteSize', 'settingsGoogleDialogTitle'},
+  'fr': {'threadSources', 'licenseCopyright'},
+  'hi': {'byteSize'},
 };
 
 Map<String, dynamic> _readArb(String locale) =>

@@ -70,7 +70,7 @@ void main() {
     await finish(tester);
 
     expect(find.text('home'), findsOneWidget);
-    expect(toasts(), [stringsFor('es').searchNeedsApiKeys]);
+    expect(toasts(), [stringsFor('es').searchMissingApiKey('Brave Search')]);
   });
 
   testWidgets('names a saved thread while it opens', (tester) async {

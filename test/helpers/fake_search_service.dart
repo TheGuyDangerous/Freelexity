@@ -12,6 +12,9 @@ class FakeSearchService extends Fake implements SearchService {
   /// Every query that was searched for, in order.
   final List<String> queries = [];
 
+  /// The image searches in order, for the test to complete.
+  final List<Completer<List<Map<String, String?>>>> imageSearches = [];
+
   void answer(String query) => _searches.remove(query)!.complete({
         'query': query,
         'searchResults': <Map<String, dynamic>>[],
@@ -24,6 +27,13 @@ class FakeSearchService extends Fake implements SearchService {
   Future<List<Map<String, dynamic>>> getBasicSearchResults(
           String query) async =>
       [];
+
+  @override
+  Future<List<Map<String, String?>>> searchImages(String query,
+      {int maxResults = 5}) {
+    imageSearches.add(Completer());
+    return imageSearches.last.future;
+  }
 
   @override
   Future<Map<String, dynamic>?> performSearch(
