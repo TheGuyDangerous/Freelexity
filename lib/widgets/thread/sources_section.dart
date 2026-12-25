@@ -236,8 +236,10 @@ class SourcesSectionState extends State<SourcesSection> {
     final title = _cleanText(result['title'] ?? '');
     String cleanTitle = title.isEmpty ? context.l10n.sourceNoTitle : title;
     final content = _cleanText(result['scrapedContent'] ?? '');
-    // The scraper's note for a page it could not read is in English.
-    String cleanContent = WebScraperService.isFailure(content)
+    // Empty when the page could not be read and the search provider had no
+    // description either. Older saved threads have the scraper's own note,
+    // which is in English.
+    String cleanContent = content.isEmpty || WebScraperService.isFailure(content)
         ? context.l10n.sourceContentUnavailable
         : content;
 

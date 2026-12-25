@@ -201,18 +201,22 @@ void main() {
     expect(find.descendant(of: sheet, matching: find.text('Les élèves étudient.')), findsOneWidget);
   });
 
-  testWidgets('says in the app language when a page could not be read', (tester) async {
+  for (final (name, stored) in [
+    // Without a description from the search provider either.
+    ('now', ''),
+    ('in older saved threads', 'Failed to load page: 403'),
+  ]) {
+  testWidgets('says in the app language when a page could not be read, as stored $name', (tester) async {
     usePhoneSize(tester);
-    // What the scraper stores for a page that refused it.
     await tester.pumpWidget(localizedApp(
       locale: const Locale('fr'),
-      home: const Scaffold(
+      home: Scaffold(
         body: SingleChildScrollView(
           child: SourcesSection(searchResults: [
             {
               'title': 'Le jaguar',
               'url': 'https://example.com/page',
-              'scrapedContent': 'Failed to load page: 403',
+              'scrapedContent': stored,
             },
           ]),
         ),
@@ -231,6 +235,7 @@ void main() {
         findsOneWidget);
     expect(find.textContaining('Failed to load page'), findsNothing);
   });
+  }
 }
 
 class _FakeContext extends Fake implements BuildContext {}

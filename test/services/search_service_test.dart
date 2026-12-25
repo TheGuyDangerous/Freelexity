@@ -16,10 +16,12 @@ const _toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
 /// Answers Brave search, the result pages and a local LLM server, and
 /// records every request, so a search runs end to end without a network.
 class _FakeInternet {
-  _FakeInternet({this.chatStatus = 200, this.braveStatus = 200});
+  _FakeInternet(
+      {this.chatStatus = 200, this.braveStatus = 200, this.pageStatus = 200});
 
   final int chatStatus;
   final int braveStatus;
+  final int pageStatus;
   final List<http.Request> requests = [];
 
   Iterable<http.Request> get chatRequests =>
@@ -34,7 +36,11 @@ class _FakeInternet {
         jsonEncode({
           'web': {
             'results': [
-              {'title': 'One', 'url': 'https://one.example/a'},
+              {
+                'title': 'One',
+                'url': 'https://one.example/a',
+                'description': 'About <strong>one</strong>.',
+              },
               {'title': 'Two', 'url': 'https://two.example/b'},
             ],
           },
@@ -60,7 +66,7 @@ class _FakeInternet {
     }
     return http.Response(
         '<html><body><main><p>Text of ${url.host}</p></main></body></html>',
-        200);
+        pageStatus);
   });
 }
 
@@ -131,6 +137,18 @@ void main() {
     expect(toasts, isEmpty);
   });
 
+  testWidgets('a page that does not load is replaced by its description',
+      (tester) async {
+    final internet = _FakeInternet(pageStatus: 503);
+    final context = await pumpLoadingPage(tester);
+
+    final result = await search(tester, context, internet);
+
+    expect(result!['searchResults'][0]['scrapedContent'], 'About one.');
+    expect(internet.chatRequests.single.body, contains('About one.'));
+    expect(internet.chatRequests.single.body, isNot(contains('503')));
+  });
+
   testWidgets('a repeated search reuses the cached summary', (tester) async {
     final internet = _FakeInternet();
     final context = await pumpLoadingPage(tester);
@@ -178,6 +196,6 @@ void main() {
 
     expect(result, isNull);
     expect(toasts, [strings.searchFailed]);
-    expect(find.text('home'), findsOneWidget);
+    expect(find.text('loading'), findsOneWidget);
   });
 }

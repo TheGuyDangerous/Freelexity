@@ -8,6 +8,7 @@ import '../services/web_scraper_service.dart';
 import '../services/llm/summarization_provider.dart';
 import '../services/llm/summarizer.dart';
 import '../services/google_search_service.dart';
+import '../utils/timeouts.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 class SearchService {
@@ -38,7 +39,9 @@ class SearchService {
     try {
       if (useGoogleSearch) {
         try {
-          return await _googleSearchService.search(query);
+          return await _googleSearchService
+              .search(query)
+              .timeout(searchTimeout);
         } catch (e) {
           debugPrint('Error getting basic search results: $e');
           return [];
@@ -49,7 +52,7 @@ class SearchService {
         final response = await http.get(
           url,
           headers: {'X-Subscription-Token': braveApiKey},
-        );
+        ).timeout(searchTimeout);
 
         if (response.statusCode != 200) {
           return [];
@@ -89,7 +92,9 @@ class SearchService {
 
       if (useGoogleSearch) {
         try {
-          searchResults = await _googleSearchService.search(query);
+          searchResults = await _googleSearchService
+              .search(query)
+              .timeout(searchTimeout);
         } catch (e) {
           if (context.mounted) {
             _showErrorToast(L10n.current.searchGoogleFailed);
@@ -102,7 +107,7 @@ class SearchService {
         final response = await http.get(
           url,
           headers: {'X-Subscription-Token': braveApiKey},
-        );
+        ).timeout(searchTimeout);
 
         if (response.statusCode != 200) {
           if (response.statusCode == 429 && _retryCount < _maxRetries) {
@@ -127,7 +132,13 @@ class SearchService {
           try {
             final scrapedContent =
                 await _webScraperService.scrapeContent(result['url']);
-            result['scrapedContent'] = _preprocessContent(scrapedContent);
+            // A page that is slow or does not load is answered from what the
+            // search provider says about it.
+            result['scrapedContent'] = _preprocessContent(
+                WebScraperService.isFailure(scrapedContent)
+                    ? '${result['description'] ?? ''}'
+                        .replaceAll(RegExp('<[^>]*>'), '')
+                    : scrapedContent);
             return result;
           } catch (e) {
             debugPrint('Error processing content for ${result['url']}: $e');
@@ -188,7 +199,7 @@ class SearchService {
       final response = await http.get(
         url,
         headers: {'X-Subscription-Token': apiKey},
-      );
+      ).timeout(searchTimeout);
       return response.statusCode == 200;
     } catch (e) {
       debugPrint('Error validating Brave API key: $e');

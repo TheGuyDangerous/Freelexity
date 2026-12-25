@@ -13,6 +13,7 @@ import '../../widgets/thread/follow_up_input.dart';
 import '../../widgets/thread/disambiguation_info_widget.dart';
 import '../../services/search_service.dart';
 import '../../utils/audio_helpers.dart';
+import '../../utils/timeouts.dart';
 import 'thread_screen.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -166,7 +167,7 @@ class ThreadScreenState extends State<ThreadScreen>
           'max_tokens': 350,
           'temperature': 0.7,
         }),
-      );
+      ).timeout(groqTimeout);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -210,7 +211,7 @@ class ThreadScreenState extends State<ThreadScreen>
       final response = await http.get(
         url,
         headers: {'X-Subscription-Token': braveApiKey},
-      );
+      ).timeout(searchTimeout);
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
