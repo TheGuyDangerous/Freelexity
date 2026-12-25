@@ -1,197 +1,106 @@
 name: Flutter CI/CD
 
+# Pushes to main build a release: bump the patch version, test, build split APKs,
+# push the version bump and publish a GitHub release with the APKs.
+# Pushes to dev build the same APKs and keep them as workflow artifacts.
 on:
   push:
-    branches: [ main, dev ]
-  pull_request:
-    branches: [ main, dev ]
+    branches: [main, dev]
+  workflow_dispatch:
+
+# One release at a time, so two quick merges never race on the version bump.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.44.8'
 
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/dev'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      
-      - name: Get latest tag
-        id: get_latest_tag
-        if: github.ref == 'refs/heads/main'
-        run: echo "latest_tag=$(git describe --tags --abbrev=0 || echo v0.0.0)" >> $GITHUB_OUTPUT
-      
-      - name: Bump version
-        id: bump_version
+
+      - name: Work out the next version
+        id: version
         if: github.ref == 'refs/heads/main'
         run: |
-          latest_tag=${{ steps.get_latest_tag.outputs.latest_tag }}
-          major=$(echo $latest_tag | cut -d. -f1 | tr -d v)
-          minor=$(echo $latest_tag | cut -d. -f2)
-          patch=$(echo $latest_tag | cut -d. -f3)
-          new_patch=$((patch + 1))
-          new_version="$major.$minor.$new_patch"
-          echo "new_version=$new_version" >> $GITHUB_OUTPUT
-      
+          latest_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo v0.0.0)
+          major=$(echo "$latest_tag" | cut -d. -f1 | tr -d v)
+          minor=$(echo "$latest_tag" | cut -d. -f2)
+          patch=$(echo "$latest_tag" | cut -d. -f3)
+          new_version="$major.$minor.$((patch + 1))"
+          echo "new_version=$new_version" >> "$GITHUB_OUTPUT"
+          echo "Releasing $new_version (after $latest_tag)"
+
       - name: Update pubspec.yaml
         if: github.ref == 'refs/heads/main'
-        run: |
-          sed -i 's/^version: .*/version: ${{ steps.bump_version.outputs.new_version }}+${{ github.run_number }}/g' pubspec.yaml
-      
-      - name: Commit changes
-        if: github.ref == 'refs/heads/main'
-        run: |
-          git config --local user.email "sannidhyadubey@gmail.com"
-          git config --local user.name "TheGuyDangerous"
-          git add pubspec.yaml
-          git commit -m "Bump version to ${{ steps.bump_version.outputs.new_version }}+${{ github.run_number }}"
-      
-      - name: Push changes
-        if: github.ref == 'refs/heads/main'
-        uses: ad-m/github-push-action@master
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          branch: ${{ github.ref }}
+        run: sed -i 's/^version: .*/version: ${{ steps.version.outputs.new_version }}+${{ github.run_number }}/' pubspec.yaml
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
-          distribution: 'zulu'
+          distribution: zulu
           java-version: '17'
-      
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.3'
-          channel: 'stable'
-      
-      - name: Cache Gradle packages
-        uses: actions/cache@v3
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ runner.os }}-gradle-
-      
-      - name: Cache Pub dependencies
-        uses: actions/cache@v3
-        with:
-          path: |
-            ~/.pub-cache
-            ${{ env.FLUTTER_HOME }}/.pub-cache
-          key: ${{ runner.os }}-pub-${{ hashFiles('**/pubspec.lock') }}
-          restore-keys: |
-            ${{ runner.os }}-pub-
-      
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Debug Pub Cache
-        run: |
-          echo "PUB_CACHE: $PUB_CACHE"
-          ls -R $PUB_CACHE || echo "PUB_CACHE directory not found"
-      
-      - name: Build APK
+      - name: Run tests
+        run: flutter test
+
+      - name: Build APKs
         run: flutter build apk --release --split-per-abi
 
-      - name: Upload armeabi-v7a APK
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-armeabi-v7a-release
-          path: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-          retention-days: 5
-
-      - name: Upload arm64-v8a APK
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-arm64-v8a-release
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          retention-days: 5
-
-      - name: Upload x86_64 APK
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-artifact@v4
-        with:
-          name: app-x86_64-release
-          path: build/app/outputs/flutter-apk/app-x86_64-release.apk
-          retention-days: 5
-
-      - name: Create Release
-        if: github.ref == 'refs/heads/main'
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN }}
-        with:
-          tag_name: v${{ steps.bump_version.outputs.new_version }}
-          release_name: Release ${{ steps.bump_version.outputs.new_version }}
-          draft: false
-          prerelease: false
-
-      - name: Upload armeabi-v7a APK
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-          asset_name: Freelexity-v${{ steps.bump_version.outputs.new_version }}-armeabi-v7a.apk
-          asset_content_type: application/vnd.android.package-archive
-
-      - name: Upload arm64-v8a APK
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          asset_name: Freelexity-v${{ steps.bump_version.outputs.new_version }}-arm64-v8a.apk
-          asset_content_type: application/vnd.android.package-archive
-
-      - name: Upload x86 APK
-        if: github.ref == 'refs/heads/main'
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./build/app/outputs/flutter-apk/app-x86_64-release.apk
-          asset_name: Freelexity-v${{ steps.bump_version.outputs.new_version }}-x86_64.apk
-          asset_content_type: application/vnd.android.package-archive 
-
-      - name: Final Debug
-        if: always()
+      - name: Name the APKs
+        id: apks
         run: |
-          echo "Gradle cache:"
-          ls -R ~/.gradle/caches || echo "Gradle cache not found"
-          echo "Pub cache:"
-          ls -R $PUB_CACHE || echo "Pub cache not found"
+          version="${{ steps.version.outputs.new_version || 'dev' }}"
+          mkdir -p dist
+          for abi in armeabi-v7a arm64-v8a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/Freelexity-v$version-$abi.apk"
+          done
+          ls -l dist
 
-      - name: Upload Dev APKs as artifacts
-        if: github.ref == 'refs/heads/dev'
-        uses: actions/upload-artifact@v4
-        with:
-          name: dev-apk-armeabi-v7a
-          path: build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
-          retention-days: 5
+      # Only after a good build: a failed build must not leave a bumped version behind.
+      - name: Commit and push the version bump
+        id: bump
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "TheGuyDangerous"
+          git config user.email "sannidhyadubey@gmail.com"
+          git add pubspec.yaml
+          git commit -m "Bump version to ${{ steps.version.outputs.new_version }}+${{ github.run_number }}"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
-      - name: Upload Dev APKs as artifacts
-        if: github.ref == 'refs/heads/dev'
-        uses: actions/upload-artifact@v4
+      - name: Publish the release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v3
         with:
-          name: dev-apk-arm64-v8a
-          path: build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
-          retention-days: 5
+          tag_name: v${{ steps.version.outputs.new_version }}
+          name: Release ${{ steps.version.outputs.new_version }}
+          target_commitish: ${{ steps.bump.outputs.sha }}
+          generate_release_notes: true
+          files: dist/*.apk
 
-      - name: Upload Dev APKs as artifacts
+      - name: Keep dev APKs as artifacts
         if: github.ref == 'refs/heads/dev'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: dev-apk-x86_64
-          path: build/app/outputs/flutter-apk/app-x86_64-release.apk
+          name: dev-apks
+          path: dist/*.apk
           retention-days: 5
