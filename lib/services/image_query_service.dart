@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -31,12 +32,16 @@ class ImageQueryService {
     http.Client? client,
     Future<String?> Function()? readApiKey,
     this.model = defaultModel,
+    this.timeout = defaultTimeout,
   })  : _client = client,
         _readApiKey = readApiKey ?? _apiKeyFromPreferences;
 
   static const String defaultModel = 'qwen/qwen3.8-27b';
   static final Uri endpoint =
       Uri.parse('https://api.groq.com/openai/v1/chat/completions');
+
+  /// How long [describe] waits for Groq's answer before giving up.
+  static const Duration defaultTimeout = Duration(seconds: 30);
 
   /// The longest query this returns; longer answers are cut at a word.
   static const int maxQueryLength = 120;
@@ -51,6 +56,7 @@ class ImageQueryService {
   final http.Client? _client;
   final Future<String?> Function() _readApiKey;
   final String model;
+  final Duration timeout;
 
   static Future<String?> _apiKeyFromPreferences() async {
     final prefs = await SharedPreferences.getInstance();
@@ -102,7 +108,12 @@ class ImageQueryService {
     final client = _client ?? http.Client();
     final http.Response response;
     try {
-      response = await client.post(endpoint, headers: headers, body: body);
+      response = await client
+          .post(endpoint, headers: headers, body: body)
+          .timeout(timeout);
+    } on TimeoutException {
+      throw const ImageQueryException(
+          'Groq took too long to answer. Try again in a moment.');
     } on Exception {
       throw const ImageQueryException(
           'Could not reach Groq. Check your connection and try again.');

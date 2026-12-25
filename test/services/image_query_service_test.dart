@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -121,6 +122,24 @@ void main() {
         throwsA(isA<ImageQueryException>().having(
             (e) => e.message, 'message', contains('Could not reach Groq'))),
       );
+    });
+
+    test('gives up when Groq does not answer in time', () async {
+      final neverAnswered = Completer<http.Response>();
+      final service = ImageQueryService(
+        timeout: const Duration(milliseconds: 20),
+        client: MockClient((_) => neverAnswered.future),
+      );
+
+      await expectLater(
+        service.describe(image),
+        throwsA(isA<ImageQueryException>().having(
+            (e) => e.message, 'message', contains('took too long'))),
+      );
+    });
+
+    test('waits 30 seconds for Groq by default', () {
+      expect(ImageQueryService().timeout, const Duration(seconds: 30));
     });
 
     test('rejects an empty or malformed answer', () async {
