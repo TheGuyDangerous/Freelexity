@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'dart:async';
+import 'package:flutter/scheduler.dart';
 import '../../l10n/l10n.dart';
 import '../../custom_page_route.dart';
 import '../../models/search_suggestion.dart';
@@ -20,66 +20,70 @@ class _InfiniteScrollRow extends StatefulWidget {
   State<_InfiniteScrollRow> createState() => _InfiniteScrollRowState();
 }
 
-class _InfiniteScrollRowState extends State<_InfiniteScrollRow> {
-  late ScrollController _scrollController;
-  late Timer _scrollTimer;
-  final double _scrollSpeed = 1.0; // Pixels per frame
+class _InfiniteScrollRowState extends State<_InfiniteScrollRow>
+    with SingleTickerProviderStateMixin {
+  final ScrollController _scrollController = ScrollController();
+
+  /// Moves the row. Unlike a timer, it stops while another screen or tab
+  /// covers this one, so the phone can rest.
+  late final Ticker _ticker = createTicker(_scroll);
+  Duration _lastTick = Duration.zero;
+
+  /// In pixels per second.
+  static const double _scrollSpeed = 62.5;
+
+  /// The longest step, for the first frame after the row was covered.
+  static const Duration _maxStep = Duration(milliseconds: 100);
+
+  /// Whether the user asked the phone for less motion. The row then stands
+  /// still and can be scrolled by hand.
+  bool _reduceMotion = false;
 
   @override
-  void initState() {
-    super.initState();
-    _scrollController = ScrollController();
-    _startScrolling();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reduceMotion = MediaQuery.disableAnimationsOf(context) ||
+        View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
+    if (_reduceMotion) {
+      _ticker.stop();
+    } else if (!_ticker.isActive) {
+      _lastTick = Duration.zero;
+      _ticker.start();
+    }
   }
 
-  void _startScrolling() {
-    _scrollTimer = Timer.periodic(const Duration(milliseconds: 16), (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
+  void _scroll(Duration elapsed) {
+    final step = elapsed - _lastTick;
+    _lastTick = elapsed;
+    if (!_scrollController.hasClients) return;
+
+    final distance = _scrollSpeed *
+        (step < _maxStep ? step : _maxStep).inMicroseconds /
+        Duration.microsecondsPerSecond;
+    final maxOffset = _scrollController.position.maxScrollExtent;
+    double nextOffset;
+    if (widget.scrollLeft) {
+      nextOffset = _scrollController.offset + distance;
+      if (nextOffset >= maxOffset) {
+        nextOffset = 0;
       }
-
-      if (_scrollController.hasClients) {
-        final currentOffset = _scrollController.offset;
-        final maxOffset = _scrollController.position.maxScrollExtent;
-
-        double nextOffset;
-        if (widget.scrollLeft) {
-          nextOffset = currentOffset + _scrollSpeed;
-          if (nextOffset >= maxOffset) {
-            nextOffset = 0;
-          }
-        } else {
-          nextOffset = currentOffset - _scrollSpeed;
-          if (nextOffset <= 0) {
-            nextOffset = maxOffset;
-          }
-        }
-
-        _scrollController.jumpTo(nextOffset);
+    } else {
+      nextOffset = _scrollController.offset - distance;
+      if (nextOffset <= 0) {
+        nextOffset = maxOffset;
       }
-    });
+    }
+    _scrollController.jumpTo(nextOffset);
   }
 
   void _handleTap(SearchSuggestion suggestion) {
-    // Pause scrolling while handling tap
-    _scrollTimer.cancel();
-
-    // Navigate to search
     Navigator.of(context).push(
         fadePageRoute(context, ThreadLoadingScreen(query: suggestion.text)));
-
-    // Resume scrolling after a short delay
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (mounted) {
-        _startScrolling();
-      }
-    });
   }
 
   @override
   void dispose() {
-    _scrollTimer.cancel();
+    _ticker.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -89,7 +93,7 @@ class _InfiniteScrollRowState extends State<_InfiniteScrollRow> {
     return ListView.builder(
       controller: _scrollController,
       scrollDirection: Axis.horizontal,
-      physics: const NeverScrollableScrollPhysics(),
+      physics: _reduceMotion ? null : const NeverScrollableScrollPhysics(),
       itemCount: widget.suggestions.length * 2,
       itemBuilder: (context, index) {
         final suggestion =
