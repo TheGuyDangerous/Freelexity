@@ -10,6 +10,9 @@ class ImageSection extends StatelessWidget {
 
   const ImageSection({super.key, required this.images});
 
+  static const double _height = 200;
+  static const double _gap = 8;
+
   @override
   Widget build(BuildContext context) {
     final themeProvider = Provider.of<ThemeProvider>(context);
@@ -19,7 +22,7 @@ class ImageSection extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 200,
+      height: _height,
       child: Row(
         children: [
           Expanded(
@@ -36,26 +39,38 @@ class ImageSection extends StatelessWidget {
           ),
           Expanded(
             flex: 1,
-            child: GridView.count(
-              crossAxisCount: 2,
-              childAspectRatio: 1,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
+            child: Padding(
               padding: EdgeInsets.only(left: 8, right: 16),
-              children: images.length > 1
-                  ? images.sublist(1).map((imageData) {
-                      return ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: _buildTappableImage(
-                            context, imageData, themeProvider),
-                      );
-                    }).toList()
-                  : List.generate(
-                      4, (index) => _buildPlaceholder(themeProvider)),
+              child: LayoutBuilder(
+                builder: (context, constraints) =>
+                    _buildGrid(context, constraints.maxWidth, themeProvider),
+              ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  /// Two rows of two that fill the height at any width. It must not scroll:
+  /// it would take the drags that are meant for the page.
+  Widget _buildGrid(
+      BuildContext context, double width, ThemeProvider themeProvider) {
+    return GridView.count(
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      childAspectRatio: (width - _gap) / (_height - _gap),
+      mainAxisSpacing: _gap,
+      crossAxisSpacing: _gap,
+      padding: EdgeInsets.zero,
+      children: images.length > 1
+          ? images.skip(1).take(4).map((imageData) {
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: _buildTappableImage(context, imageData, themeProvider),
+              );
+            }).toList()
+          : List.generate(4, (index) => _buildPlaceholder(themeProvider)),
     );
   }
 

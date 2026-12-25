@@ -113,7 +113,8 @@ class _SummarizationSettingsScreenState
           }
           final provider = _viewModel.settings.provider;
           return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16) +
+                MediaQuery.paddingOf(context),
             children: [
               Text(
                 l10n.summarizationIntro,

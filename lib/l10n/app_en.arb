@@ -182,6 +182,14 @@
   "@threadSaveFailed": {
     "description": "Snack bar when the thread could not be saved."
   },
+  "threadQuestionFailed": "This question could not be answered.",
+  "@threadQuestionFailed": {
+    "description": "In a thread: under a follow-up question whose search failed, above the button that repeats it."
+  },
+  "threadTryAgain": "Try again",
+  "@threadTryAgain": {
+    "description": "In a thread: button that repeats the search for a question that failed."
+  },
   "threadAnswer": "Answer",
   "@threadAnswer": {
     "description": "Heading of the card with the summarized answer."
@@ -355,6 +363,14 @@
   "libraryNoSummary": "No summary available",
   "@libraryNoSummary": {
     "description": "Shown for a history item without an answer."
+  },
+  "librarySavedThreadFailed": "This saved thread could not be opened.",
+  "@librarySavedThreadFailed": {
+    "description": "Snack bar in the library when the file of a saved thread is missing or damaged."
+  },
+  "librarySearchAgain": "Search again",
+  "@librarySearchAgain": {
+    "description": "Snack bar button that searches anew for the question of a saved thread that could not be opened."
   },
   "libraryRemovedFromSaved": "Removed from saved items",
   "@libraryRemovedFromSaved": {
@@ -1644,6 +1660,10 @@
         "example": "Freelexity"
       }
     }
+  },
+  "voiceProblemOpenSettings": "Open Settings",
+  "@voiceProblemOpenSettings": {
+    "description": "Button next to the message about a blocked microphone; opens this app's page in the iOS Settings app."
   },
   "voiceProblemUnavailable": "Voice input is not available on this phone.",
   "@voiceProblemUnavailable": {

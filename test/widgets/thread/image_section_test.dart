@@ -143,4 +143,25 @@ void main() {
     final viewer = tester.widget<FullScreenImage>(find.byType(FullScreenImage));
     expect(viewer.websiteName, 'Desconocido');
   });
+
+  testWidgets('a swipe down closes a full screen image, a small one does not', (tester) async {
+    await pumpImages(tester, [image('a')]);
+    await tester.tap(find.byType(Image));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    final fullScreen = find.byType(FullScreenImage);
+
+    final finger = await tester.startGesture(tester.getCenter(fullScreen));
+    await finger.moveBy(const Offset(0, 60));
+    await tester.pump(const Duration(seconds: 1));
+    await finger.up();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(fullScreen, findsOneWidget);
+
+    await tester.drag(fullScreen, const Offset(0, 250));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(fullScreen, findsNothing);
+    expect(find.byType(ImageSection), findsOneWidget);
+  });
 }

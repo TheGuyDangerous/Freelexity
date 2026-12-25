@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:fluttertoast/fluttertoast.dart';
 import '../license/license_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/settings/api_key_input.dart';
@@ -41,6 +40,7 @@ class SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _braveApiController.text = prefs.getString('braveApiKey') ?? '';
       _groqApiController.text = prefs.getString('groqApiKey') ?? '';
@@ -105,8 +105,23 @@ class SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  /// In a snack bar, because on iOS a toast is hidden by the keyboard and
+  /// gone after a second.
+  void _showMessage(String message, Color color) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(message, style: const TextStyle(color: Colors.white)),
+        backgroundColor: color,
+      ));
+  }
+
   Future<void> _validateApiKeys() async {
     final l10n = context.l10n;
+    // Copied keys often bring a space along.
+    for (final key in [_braveApiController, _groqApiController]) {
+      if (key.text != key.text.trim()) key.text = key.text.trim();
+    }
     setState(() {
       _isValidating = true;
       _isBraveApiKeyValid = false;
@@ -139,28 +154,19 @@ class SettingsScreenState extends State<SettingsScreen> {
         await _saveSettings();
         setState(() => _hasUnsavedChanges = false);
         if (mounted) {
-          Fluttertoast.showToast(
-            msg: l10n.settingsSaved,
-            backgroundColor: Colors.green,
-          );
+          _showMessage(l10n.settingsSaved, Colors.green);
         }
       } else {
         if (mounted) {
           final message = _useGoogleSearch
               ? l10n.settingsGroqKeyInvalid
               : l10n.settingsApiKeysInvalid;
-          Fluttertoast.showToast(
-            msg: message,
-            backgroundColor: Colors.red,
-          );
+          _showMessage(message, Colors.red);
         }
       }
     } catch (e) {
       if (mounted) {
-        Fluttertoast.showToast(
-          msg: l10n.settingsValidationError('$e'),
-          backgroundColor: Colors.red,
-        );
+        _showMessage(l10n.settingsValidationError('$e'), Colors.red);
       }
     } finally {
       if (mounted) {

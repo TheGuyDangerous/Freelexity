@@ -217,8 +217,12 @@ class SourcesSectionState extends State<SourcesSection> {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
+      // As high as it needs to be, and scrolling when that is too much.
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints:
+          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
       builder: (context) => Container(
-        height: MediaQuery.of(context).size.height * 0.3,
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainer,
           borderRadius: BorderRadius.only(
@@ -226,7 +230,10 @@ class SourcesSectionState extends State<SourcesSection> {
             topRight: Radius.circular(24.0),
           ),
         ),
-        child: _buildPanel(context, result),
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(child: _buildPanel(context, result)),
+        ),
       ),
     );
   }
@@ -236,8 +243,10 @@ class SourcesSectionState extends State<SourcesSection> {
     final title = _cleanText(result['title'] ?? '');
     String cleanTitle = title.isEmpty ? context.l10n.sourceNoTitle : title;
     final content = _cleanText(result['scrapedContent'] ?? '');
-    // The scraper's note for a page it could not read is in English.
-    String cleanContent = WebScraperService.isFailure(content)
+    // Empty when the page could not be read and the search provider had no
+    // description either. Older saved threads have the scraper's own note,
+    // which is in English.
+    String cleanContent = content.isEmpty || WebScraperService.isFailure(content)
         ? context.l10n.sourceContentUnavailable
         : content;
 

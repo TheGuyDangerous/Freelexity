@@ -44,6 +44,7 @@ dependencies:
   path: ^1.9.1
   crypto: ^3.0.8
   file_picker: ^11.0.3
+  share_plus: ^11.1.0
   flutter_localizations:
     sdk: flutter
 

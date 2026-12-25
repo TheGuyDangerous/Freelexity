@@ -11,11 +11,12 @@ import '../../widgets/thread/image_section.dart';
 import '../../widgets/thread/related_questions.dart';
 import '../../widgets/thread/follow_up_input.dart';
 import '../../widgets/thread/disambiguation_info_widget.dart';
+import '../../services/audio_session.dart';
+import '../../services/saved_threads.dart';
 import '../../services/search_service.dart';
 import '../../utils/audio_helpers.dart';
+import '../../utils/timeouts.dart';
 import 'thread_screen.dart';
-import 'dart:io';
-import 'package:path_provider/path_provider.dart';
 
 class ThreadSection {
   final String query;
@@ -24,12 +25,16 @@ class ThreadSection {
   List<String>? relatedQuestions;
   List<Map<String, String?>>? images;
 
+  /// Whether the search for this question ended without an answer.
+  bool failed;
+
   ThreadSection({
     required this.query,
     this.summary,
     this.searchResults,
     this.relatedQuestions,
     this.images,
+    this.failed = false,
   });
 }
 
@@ -43,7 +48,8 @@ class ThreadScreenState extends State<ThreadScreen>
   bool _isSpeaking = false;
   late FlutterTts _flutterTts;
   bool _isLoading = false;
-  final SearchService _searchService = SearchService();
+  late final SearchService _searchService =
+      widget.searchService ?? SearchService();
 
   @override
   void initState() {
@@ -55,7 +61,7 @@ class ThreadScreenState extends State<ThreadScreen>
       _loadSavedSections();
     } else {
       _addInitialSection();
-      _loadData();
+      _loadData(_threadSections.single);
     }
   }
 
@@ -76,6 +82,7 @@ class ThreadScreenState extends State<ThreadScreen>
 
   Future<void> _loadIncognitoMode() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
       _isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
     });
@@ -116,14 +123,16 @@ class ThreadScreenState extends State<ThreadScreen>
     await prefs.setStringList('search_history', history);
   }
 
-  Future<void> _loadData() async {
+  Future<void> _loadData(ThreadSection section) async {
     await Future.wait([
-      _fetchRelatedQuestions(),
-      _fetchImages(),
+      _fetchRelatedQuestions(section),
+      _fetchImages(section),
     ]);
   }
 
-  Future<void> _fetchRelatedQuestions([String? query, String? summary]) async {
+  // Requests can overlap, so each one writes to the section it was made for.
+
+  Future<void> _fetchRelatedQuestions(ThreadSection section) async {
     final prefs = await SharedPreferences.getInstance();
     final groqApiKey = prefs.getString('groqApiKey') ?? '';
 
@@ -152,21 +161,22 @@ class ThreadScreenState extends State<ThreadScreen>
             {
               'role': 'user',
               'content':
-                  'Query: ${query ?? widget.query}\n\nSummary: ${summary ?? widget.summary}\n\nGenerate 4 thoughtful, diverse follow-up questions that would naturally continue this conversation:'
+                  'Query: ${section.query}\n\nSummary: ${section.summary}\n\nGenerate 4 thoughtful, diverse follow-up questions that would naturally continue this conversation:'
             },
           ],
           'max_tokens': 350,
           'temperature': 0.7,
         }),
-      );
+      ).timeout(groqTimeout);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
         final content = data['choices'][0]['message']['content'] as String;
         final questions =
             content.split('\n').where((q) => q.trim().isNotEmpty).toList();
+        if (!mounted) return;
         setState(() {
-          _threadSections.last.relatedQuestions = questions
+          section.relatedQuestions = questions
               .map((q) => q.replaceAll(RegExp(r'^\d+\.\s*'), ''))
               .toList();
         });
@@ -178,16 +188,14 @@ class ThreadScreenState extends State<ThreadScreen>
     }
   }
 
-  Future<void> _fetchImages([String? query]) async {
+  Future<void> _fetchImages(ThreadSection section) async {
     final prefs = await SharedPreferences.getInstance();
     final braveApiKey = prefs.getString('braveApiKey') ?? '';
     final enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
 
     // Skip image search if it's disabled in settings
     if (!enableImageSearch) {
-      setState(() {
-        _threadSections.last.images = [];
-      });
+      _showImages(section, []);
       return;
     }
 
@@ -197,58 +205,57 @@ class ThreadScreenState extends State<ThreadScreen>
     }
 
     final url = Uri.parse(
-        'https://api.search.brave.com/res/v1/images/search?q=${Uri.encodeComponent(query ?? widget.query)}&count=5');
+        'https://api.search.brave.com/res/v1/images/search?q=${Uri.encodeComponent(section.query)}&count=5');
 
     try {
       final response = await http.get(
         url,
         headers: {'X-Subscription-Token': braveApiKey},
-      );
+      ).timeout(searchTimeout);
 
       if (response.statusCode == 200) {
         final data = json.decode(response.body);
         final results = List<Map<String, dynamic>>.from(data['results']);
-        setState(() {
-          _threadSections.last.images = results
-              .map((result) {
-                final imageUrl = result['thumbnail']['src'] as String?;
-                debugPrint('Image URL: $imageUrl');
-                return {
-                  'url': imageUrl,
-                  // Null when unknown; the image viewer names it in the
-                  // app's language.
-                  'websiteName': result['source'] as String?,
-                  'favicon': result['favicon'] as String?,
-                };
-              })
-              .where((imageData) =>
-                  imageData['url'] != null && imageData['url']!.isNotEmpty)
-              .toList();
-        });
+        final images = results
+            .map((result) {
+              final imageUrl = result['thumbnail']['src'] as String?;
+              debugPrint('Image URL: $imageUrl');
+              return {
+                'url': imageUrl,
+                // Null when unknown; the image viewer names it in the app's
+                // language.
+                'websiteName': result['source'] as String?,
+                'favicon': result['favicon'] as String?,
+              };
+            })
+            .where((imageData) =>
+                imageData['url'] != null && imageData['url']!.isNotEmpty)
+            .toList();
+        _showImages(section, images);
       } else {
         debugPrint('Failed to fetch images: ${response.statusCode}');
-        setState(() {
-          _threadSections.last.images = [];
-        });
+        _showImages(section, []);
       }
     } catch (e) {
       debugPrint('Error fetching images: $e');
-      setState(() {
-        _threadSections.last.images = [];
-      });
+      _showImages(section, []);
     }
+  }
+
+  void _showImages(ThreadSection section, List<Map<String, String?>> images) {
+    if (!mounted) return;
+    setState(() => section.images = images);
   }
 
   Future<void> _toggleSpeech(String text) async {
     if (_isSpeaking) {
-      await _flutterTts.stop();
-      setState(() => _isSpeaking = false);
+      _stopSpeaking();
     } else {
       setState(() => _isSpeaking = true);
-      await _flutterTts.speak(text);
       _flutterTts.setCompletionHandler(() {
-        setState(() => _isSpeaking = false);
+        if (mounted) setState(() => _isSpeaking = false);
       });
+      await speakAloud(_flutterTts, text);
     }
   }
 
@@ -274,14 +281,13 @@ class ThreadScreenState extends State<ThreadScreen>
             .toList(),
       };
 
-      final directory = await getApplicationDocumentsDirectory();
       final fileName = 'thread_${DateTime.now().millisecondsSinceEpoch}.json';
-      final file = File('${directory.path}/$fileName');
+      final file = await const SavedThreads().fileFor(fileName);
 
       await file.writeAsString(json.encode(threadData));
       debugPrint('Thread saved to file: ${file.path}');
 
-      // Save the file path to SharedPreferences
+      // Save the file name to SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       final savedThreads = prefs.getStringList('saved_threads') ?? [];
       final searchHistory = prefs.getStringList('search_history') ?? [];
@@ -290,7 +296,7 @@ class ThreadScreenState extends State<ThreadScreen>
       final newThreadEntry = json.encode({
         'query': widget.query,
         'summary': widget.summary,
-        'path': file.path,
+        'path': fileName,
         'timestamp': DateTime.now().toIso8601String(),
         'isSaved': true,
         'images': threadData['images'],
@@ -340,40 +346,45 @@ class ThreadScreenState extends State<ThreadScreen>
   }
 
   void _addFollowUpSection(String question) {
-    setState(() {
-      _threadSections.add(ThreadSection(query: question));
-      _isLoading = true;
-    });
-    _performSearch(question);
+    // One question at a time: the related questions of earlier answers can
+    // still be tapped while a search is running.
+    if (_isLoading) return;
+    final section = ThreadSection(query: question);
+    _threadSections.add(section);
+    _performSearch(section);
   }
 
-  Future<void> _performSearch(String query) async {
+  /// Answers the question of [section], again if it [ThreadSection.failed].
+  Future<void> _performSearch(ThreadSection section) async {
+    if (_isLoading) return;
+    setState(() {
+      section.failed = false;
+      _isLoading = true;
+    });
+    Map<String, dynamic>? result;
     try {
-      final result = await _searchService.performSearch(context, query);
-      if (result != null) {
-        setState(() {
-          _threadSections.last.searchResults = result['searchResults'];
-          _threadSections.last.summary = result['summary'];
-          _isLoading = false;
-        });
-        await _fetchRelatedQuestions(query, result['summary']);
-        
-        // Get image search setting
-        final prefs = await SharedPreferences.getInstance();
-        final enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
-        
-        // Only fetch images if image search is enabled
-        if (enableImageSearch) {
-          await _fetchImages(query);
-        }
-      } else {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+      result = await _searchService.performSearch(context, section.query);
     } catch (e) {
       debugPrint('Error performing search: $e');
-      setState(() => _isLoading = false);
+    }
+    if (!mounted) return;
+    setState(() {
+      section.searchResults = result?['searchResults'];
+      section.summary = result?['summary'];
+      section.failed = result == null;
+      _isLoading = false;
+    });
+    if (result == null) return;
+
+    await _fetchRelatedQuestions(section);
+
+    // Get image search setting
+    final prefs = await SharedPreferences.getInstance();
+    final enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
+
+    // Only fetch images if image search is enabled
+    if (enableImageSearch) {
+      await _fetchImages(section);
     }
   }
 
@@ -391,6 +402,7 @@ class ThreadScreenState extends State<ThreadScreen>
         images: (section['images'] as List<dynamic>?)
             ?.map((item) => Map<String, String?>.from(item))
             .toList(),
+        failed: section['summary'] == null,
       );
     }).toList();
   }
@@ -469,7 +481,11 @@ class ThreadScreenState extends State<ThreadScreen>
         icon: Icon(Iconsax.close_square),
         onPressed: () {
           _animationController.reverse().then((_) {
-            Navigator.of(context).pop();
+            // A swipe can have closed this screen by now. Another pop would
+            // then close the home screen.
+            if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+              Navigator.of(context).pop();
+            }
           });
         },
       ),
@@ -494,6 +510,7 @@ class ThreadScreenState extends State<ThreadScreen>
         ThreadSectionWidget(
           section: _threadSections[index],
           onFollowUpSelected: _addFollowUpSection,
+          onRetry: () => _performSearch(_threadSections[index]),
           onSpeakPressed: _toggleSpeech,
           isSpeaking: _isSpeaking,
         ),
@@ -509,9 +526,12 @@ class ThreadScreenState extends State<ThreadScreen>
     );
   }
 
-  void _stopSpeaking() {
-    _flutterTts.stop();
+  Future<void> _stopSpeaking() async {
+    if (!_isSpeaking) return;
     setState(() => _isSpeaking = false);
+    await _flutterTts.stop();
+    // The plugin only does this when the text was read to the end.
+    await releaseAudioSession();
   }
 
   void _handleFollowUpQuestion(String question) {
@@ -525,6 +545,7 @@ class ThreadScreenState extends State<ThreadScreen>
 class ThreadSectionWidget extends StatelessWidget {
   final ThreadSection section;
   final Function(String) onFollowUpSelected;
+  final VoidCallback onRetry;
   final Function(String) onSpeakPressed;
   final bool isSpeaking;
 
@@ -532,6 +553,7 @@ class ThreadSectionWidget extends StatelessWidget {
     super.key,
     required this.section,
     required this.onFollowUpSelected,
+    required this.onRetry,
     required this.onSpeakPressed,
     required this.isSpeaking,
   });
@@ -552,6 +574,21 @@ class ThreadSectionWidget extends StatelessWidget {
             ),
           ),
         ),
+        if (section.failed)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(context.l10n.threadQuestionFailed),
+                SizedBox(height: 8),
+                FilledButton.tonal(
+                  onPressed: onRetry,
+                  child: Text(context.l10n.threadTryAgain),
+                ),
+              ],
+            ),
+          ),
         if (section.searchResults != null)
           SourcesSection(searchResults: section.searchResults!),
         if (section.images != null) ImageSection(images: section.images!),

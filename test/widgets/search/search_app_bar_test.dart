@@ -6,7 +6,7 @@ import 'package:iconsax/iconsax.dart';
 void main() {
   testWidgets('shows the app name in Raleway', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(appBar: SearchAppBar(onSharePressed: () {})),
+      home: Scaffold(appBar: SearchAppBar(onSharePressed: (_) {})),
     ));
 
     final title = tester.widget<Text>(find.text('Freelexity'));
@@ -15,17 +15,18 @@ void main() {
   });
 
   testWidgets('calls onSharePressed from the share button', (tester) async {
-    var shares = 0;
+    final shares = <Rect>[];
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(appBar: SearchAppBar(onSharePressed: () => shares++)),
+      home: Scaffold(appBar: SearchAppBar(onSharePressed: shares.add)),
     ));
 
     await tester.tap(find.byIcon(Iconsax.export));
 
-    expect(shares, 1);
+    // The iPad points its share sheet at the button.
+    expect(shares, [tester.getRect(find.byType(IconButton))]);
   });
 
   test('is as tall as a standard toolbar', () {
-    expect(SearchAppBar(onSharePressed: () {}).preferredSize, const Size.fromHeight(kToolbarHeight));
+    expect(SearchAppBar(onSharePressed: (_) {}).preferredSize, const Size.fromHeight(kToolbarHeight));
   });
 }

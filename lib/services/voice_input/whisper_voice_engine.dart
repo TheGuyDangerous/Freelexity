@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../audio_session.dart';
 import '../whisper_service.dart';
 import 'speech_level_detector.dart';
 import 'voice_engine.dart';
@@ -58,6 +59,7 @@ class WhisperVoiceEngine implements VoiceEngine {
     _levels = null;
     await _recorder.stop();
     _recording = false;
+    await releaseAudioSession();
   }
 
   @override
@@ -79,6 +81,7 @@ class WhisperVoiceEngine implements VoiceEngine {
       _levels = null;
       await _recorder.cancel();
       _recording = false;
+      await releaseAudioSession();
     }
     final file = _file;
     if (file != null) await _deleteRecording(file);

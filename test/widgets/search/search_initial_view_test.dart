@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
+import 'package:freelexity/custom_page_route.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:freelexity/widgets/search/grid_background.dart';
 import 'package:freelexity/widgets/search/search_initial_view.dart';
@@ -12,11 +13,11 @@ import '../../helpers/plugin_mocks.dart';
 
 /// Records the routes pushed on top of the first one.
 class RouteRecorder extends NavigatorObserver {
-  final pushed = <PageRouteBuilder<dynamic>>[];
+  final pushed = <CustomPageRoute>[];
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (previousRoute != null) pushed.add(route as PageRouteBuilder<dynamic>);
+    if (previousRoute != null) pushed.add(route as CustomPageRoute);
   }
 }
 
@@ -71,13 +72,19 @@ void main() {
     // The rows move one pixel every 16 ms. The second row starts by jumping
     // to its far end and then moves back towards the start.
     await tester.pump(const Duration(milliseconds: 16));
-    expect(first.offset, 1);
+    expect(first.offset, closeTo(1, 0.01));
     final secondStart = second.offset;
     expect(secondStart, greaterThan(1000));
 
-    await tester.pump(const Duration(milliseconds: 160));
-    expect(first.offset, 11);
-    expect(second.offset, secondStart - 10);
+    // At the same speed on every screen: 60 Hz and then 120 Hz.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 8));
+    }
+    expect(first.offset, closeTo(11, 0.01));
+    expect(second.offset, closeTo(secondStart - 10, 0.01));
   });
 
   testWidgets('wraps a row around when it reaches the end', (tester) async {
@@ -106,11 +113,7 @@ void main() {
     expect(routes.pushed, hasLength(1));
     final route = routes.pushed.single;
     expect(route.transitionDuration, const Duration(milliseconds: 300));
-    final page = route.pageBuilder(
-      tester.element(find.byType(SearchInitialView)),
-      kAlwaysCompleteAnimation,
-      kAlwaysDismissedAnimation,
-    );
+    final page = route.child;
     expect(page, isA<ThreadLoadingScreen>());
     expect((page as ThreadLoadingScreen).query, 'Who owns Antarctica?');
 
@@ -118,21 +121,42 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('pauses scrolling briefly after a tap', (tester) async {
-    mockToastChannel();
+  testWidgets('stands still while another screen covers it', (tester) async {
     await pumpView(tester);
     final first = rows(tester).first;
-    await tester.pump(const Duration(milliseconds: 160));
-    final before = first.offset;
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(CustomPageRoute(child: const Text('answer')));
+    await tester.pumpAndSettle();
+    final covered = first.offset;
 
-    await tester.tap(find.text('What is love hormone?').first);
-    await tester.pump(const Duration(milliseconds: 80));
-    expect(first.offset, before);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(first.offset, covered);
+    expect(tester.binding.hasScheduledFrame, isFalse);
 
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(first.offset, greaterThan(before));
+    navigator.pop();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(first.offset, greaterThan(covered));
+    // Without jumping ahead.
+    expect(first.offset, lessThan(covered + 10));
+  });
 
-    await tester.pump(const Duration(seconds: 5));
+  testWidgets('can be scrolled by hand when the phone reduces motion',
+      (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(reduceMotion: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await pumpView(tester);
+    final first = rows(tester).first;
+
+    await tester.pump(const Duration(seconds: 1));
+    expect(first.offset, 0);
+
+    await tester.drag(find.byType(ListView).first, const Offset(-200, 0));
+    await tester.pump();
+    expect(first.offset, greaterThan(100));
   });
 
   for (final locale in translatedLocales) {
