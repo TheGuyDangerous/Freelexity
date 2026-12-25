@@ -24,7 +24,6 @@ class SearchScreenState extends State<SearchScreen>
     with WidgetsBindingObserver {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
-  late final Future<void> _settingsReady;
   final FlutterTts _flutterTts = FlutterTts();
   late final VoiceInputController _voice = VoiceInputController(
     deviceEngine: DeviceVoiceEngine(),
@@ -37,16 +36,17 @@ class SearchScreenState extends State<SearchScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _settingsReady = _loadSettings();
+    _loadSettings();
     initializeTts(_flutterTts);
   }
 
-  Future<void> _startVoiceFromQuickAction() async {
-    // A widget tap can arrive before the settings load.
+  Future<void> _startVoice() async {
+    // A widget tap can arrive before the settings load, and settings can still
+    // be saved after this tab was opened again.
     try {
-      await _settingsReady;
+      await _loadSettings();
     } catch (_) {}
-    if (mounted) await _voice.start();
+    if (mounted && widget.isShown) await _voice.start();
   }
 
   void _searchFromQuickAction(String query) {
@@ -60,6 +60,19 @@ class SearchScreenState extends State<SearchScreen>
     setState(() {
       _voice.useWhisper = prefs.getBool('useWhisperModel') ?? false;
     });
+  }
+
+  @override
+  void didUpdateWidget(SearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isShown == oldWidget.isShown) return;
+    if (widget.isShown) {
+      // They may have been changed in the settings tab.
+      _loadSettings();
+    } else {
+      // Another tab takes the microphone away, like another screen does.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _voice.cancel());
+    }
   }
 
   @override
@@ -84,7 +97,7 @@ class SearchScreenState extends State<SearchScreen>
     if (_voice.isListening) {
       _voice.stop();
     } else {
-      _voice.start();
+      _startVoice();
     }
   }
 
@@ -146,7 +159,7 @@ class SearchScreenState extends State<SearchScreen>
                   // Runs the home screen widget taps: focus, voice or photo search.
                   child: QuickActionListener(
                     onFocusSearch: _searchFocusNode.requestFocus,
-                    onStartVoice: _startVoiceFromQuickAction,
+                    onStartVoice: _startVoice,
                     onQuery: _searchFromQuickAction,
                     child: _buildInput(),
                   ),
