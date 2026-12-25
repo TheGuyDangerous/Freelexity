@@ -107,6 +107,20 @@ void main() {
         expect(File('$_main/res/xml/$info.xml').existsSync(), isTrue);
       });
     }
+
+    test('keeps Flutter from pushing widget URIs as routes', () {
+      // With Flutter's deep linking on, a tap while the app runs would push
+      // "/" (a second splash and home screen) or an unknown "/?focus=1".
+      final activity = RegExp(r'<activity[\s\S]*?android:name="\.MainActivity"'
+              r'[\s\S]*?</activity>')
+          .firstMatch(manifest)
+          ?.group(0);
+
+      expect(
+          activity,
+          matches(RegExp(r'android:name="flutter_deeplinking_enabled"\s*'
+              r'android:value="false"')));
+    });
   });
 
   group('appwidget-provider info', () {

@@ -34,6 +34,13 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- The home screen widgets open this activity with freelexity:// URIs that
+                 home_widget hands to Dart. Flutter's own deep linking would also push
+                 them as routes (a second splash screen, or an unknown route error). -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
