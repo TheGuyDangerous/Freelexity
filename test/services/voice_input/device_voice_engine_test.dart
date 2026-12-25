@@ -71,7 +71,7 @@ class FakeSpeechToText extends Fake implements SpeechToText {
   Future<void> cancel() async => micOn = false;
 
   void words(String words, {bool isFinal = false}) => onResult!(
-      SpeechRecognitionResult([SpeechRecognitionWords(words, 1)], isFinal));
+      SpeechRecognitionResult([SpeechRecognitionWords(words, null, 1)], isFinal));
 
   void error(String message) =>
       errorListener!(SpeechRecognitionError(message, true));

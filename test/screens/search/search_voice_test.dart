@@ -70,6 +70,23 @@ void main() {
     await phone.closeApp();
   }, variant: platforms);
 
+  testWidgets('words from before a pause are searched too', (tester) async {
+    final phone = await startListening(tester);
+    await phone.hear('who owns');
+    await tester.pump(const Duration(seconds: 2));
+    await phone.hear('Antarctica', phrases: ['who owns', 'Antarctica']);
+    expect(fieldText(tester), 'who owns Antarctica');
+
+    await tester.pump(const Duration(seconds: 3));
+    expect(phone.micOn, isFalse);
+    await phone.hear('Antarctica',
+        phrases: ['who owns', 'Antarctica'], isFinal: true);
+    await tester.pump();
+    expect(tester.widget<ThreadLoadingScreen>(searches).query,
+        'who owns Antarctica');
+    await phone.closeApp();
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
+
   testWidgets('saying nothing stops it with a message and no search',
       (tester) async {
     final phone = await startListening(tester);

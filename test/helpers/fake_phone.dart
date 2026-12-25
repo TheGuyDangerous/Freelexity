@@ -79,13 +79,22 @@ class FakePhone {
     );
   }
 
-  /// The recogniser understands [words].
-  Future<void> hear(String words, {bool isFinal = false}) async {
+  /// The recogniser understands [words]. After a pause iOS starts over with
+  /// only the newest words, and the plugin adds all [phrases] so far.
+  Future<void> hear(
+    String words, {
+    List<String>? phrases,
+    bool isFinal = false,
+  }) async {
     _report(
       'textRecognition',
       jsonEncode({
         'alternates': [
-          {'recognizedWords': words, 'confidence': 0.9},
+          {
+            'recognizedWords': words,
+            'recognizedPhrases': phrases,
+            'confidence': 0.9,
+          },
         ],
         'finalResult': isFinal,
       }),

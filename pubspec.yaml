@@ -21,7 +21,7 @@ dependencies:
   provider: ^6.0.3
   lottie: ^3.7.0
   iconsax: ^0.0.8
-  speech_to_text: ^7.0.0
+  speech_to_text: ^7.1.0
   flutter_tts: ^4.0.2
   shimmer: ^3.0.0
   url_launcher: ^6.1.10
