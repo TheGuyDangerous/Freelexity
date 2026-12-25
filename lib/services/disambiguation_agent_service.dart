@@ -8,7 +8,6 @@ import '../models/ambiguity_detection_model.dart';
 
 class DisambiguationAgentService {
   static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
-  static const int _maxOptions = 5;
   final _uuid = Uuid();
 
   Future<List<DisambiguationOption>> generateOptions(

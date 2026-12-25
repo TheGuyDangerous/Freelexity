@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../license/license_screen.dart';
-import '../../utils/constants.dart';
 import '../../widgets/settings/api_key_input.dart';
 import 'package:provider/provider.dart';
 import '../../theme/theme_provider.dart';
