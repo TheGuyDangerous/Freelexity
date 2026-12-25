@@ -101,7 +101,7 @@ class SourcesSectionState extends State<SourcesSection> {
                           ),
                           child: Row(
                             children: [
-                              _buildFavicon(result['url'], theme),
+                              _buildFavicon(result['url'] as String?, theme),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
@@ -109,7 +109,7 @@ class SourcesSectionState extends State<SourcesSection> {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      result['title'] ?? '',
+                                      result['title'] as String? ?? '',
                                       style:
                                           theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: FontWeight.bold,
@@ -119,7 +119,7 @@ class SourcesSectionState extends State<SourcesSection> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      Uri.parse(result['url'] ?? '').host,
+                                      Uri.parse(result['url'] as String? ?? '').host,
                                       style:
                                           theme.textTheme.bodySmall?.copyWith(
                                         color: theme.colorScheme.onSurface
@@ -191,7 +191,7 @@ class SourcesSectionState extends State<SourcesSection> {
             ),
             child: ClipOval(
               child: Image.network(
-                'https://www.google.com/s2/favicons?domain=${Uri.parse(widget.searchResults[i]['url'] ?? '').host}&sz=64',
+                'https://www.google.com/s2/favicons?domain=${Uri.parse(widget.searchResults[i]['url'] as String? ?? '').host}&sz=64',
                 width: 16,
                 height: 16,
                 fit: BoxFit.cover,
@@ -233,9 +233,9 @@ class SourcesSectionState extends State<SourcesSection> {
 
   Widget _buildPanel(BuildContext context, Map<String, dynamic> result) {
     final theme = Theme.of(context);
-    final title = _cleanText(result['title'] ?? '');
+    final title = _cleanText(result['title'] as String? ?? '');
     final String cleanTitle = title.isEmpty ? context.l10n.sourceNoTitle : title;
-    final content = _cleanText(result['scrapedContent'] ?? '');
+    final content = _cleanText(result['scrapedContent'] as String? ?? '');
     // The scraper's note for a page it could not read is in English.
     final String cleanContent = WebScraperService.isFailure(content)
         ? context.l10n.sourceContentUnavailable
@@ -251,7 +251,7 @@ class SourcesSectionState extends State<SourcesSection> {
             children: [
               Row(
                 children: [
-                  _buildFavicon(result['url'], theme),
+                  _buildFavicon(result['url'] as String?, theme),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -267,7 +267,7 @@ class SourcesSectionState extends State<SourcesSection> {
               ),
               const SizedBox(height: 8),
               Text(
-                Uri.parse(result['url'] ?? '').host,
+                Uri.parse(result['url'] as String? ?? '').host,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface.withOpacity(0.7),
                 ),
@@ -282,7 +282,7 @@ class SourcesSectionState extends State<SourcesSection> {
               const SizedBox(height: 16),
               FilledButton.tonal(
                 onPressed: () async {
-                  final url = Uri.parse(result['url'] ?? '');
+                  final url = Uri.parse(result['url'] as String? ?? '');
                   if (await canLaunchUrl(url)) {
                     await launchUrl(url);
                   }

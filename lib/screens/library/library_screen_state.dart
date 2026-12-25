@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
@@ -86,8 +88,8 @@ class LibraryScreenState extends State<LibraryScreen> {
         });
 
         // Sort the combined list by timestamp
-        _searchHistory.sort((a, b) => DateTime.parse(b['timestamp'])
-            .compareTo(DateTime.parse(a['timestamp'])));
+        _searchHistory.sort((a, b) => DateTime.parse(b['timestamp'] as String)
+            .compareTo(DateTime.parse(a['timestamp'] as String)));
         
         _filteredHistory = List.from(_searchHistory);
       });
@@ -319,32 +321,38 @@ class LibraryScreenState extends State<LibraryScreen> {
           final jsonString = await file.readAsString();
           final threadData = json.decode(jsonString);
           if (mounted) {
-            Navigator.of(context).push(
+            unawaited(Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (context) => ThreadScreen(
-                  query: threadData['query'],
-                  searchResults: List<Map<String, dynamic>>.from(
-                      threadData['searchResults']),
-                  summary: threadData['summary'],
-                  savedSections: threadData['sections'] != null
-                      ? List<Map<String, dynamic>>.from(threadData['sections'])
-                      : null,
-                ),
+                builder: (context) =>
+                    _savedThread(threadData as Map<String, dynamic>),
               ),
-            );
+            ));
           }
         } catch (e) {
           debugPrint('Error loading saved thread: $e');
-          _performNewSearch(item['query']);
+          _performNewSearch(item['query'] as String);
         }
       } else {
         debugPrint('Saved thread file does not exist: $savedThreadPath');
-        _performNewSearch(item['query']);
+        _performNewSearch(item['query'] as String);
       }
     } else {
       debugPrint('No saved thread path found');
-      _performNewSearch(item['query']);
+      _performNewSearch(item['query'] as String);
     }
+  }
+
+  /// The thread saved in a file, from the file's decoded JSON.
+  static ThreadScreen _savedThread(Map<String, dynamic> threadData) {
+    final sections = threadData['sections'] as List<dynamic>?;
+    return ThreadScreen(
+      query: threadData['query'] as String,
+      searchResults: List<Map<String, dynamic>>.from(
+          threadData['searchResults'] as List<dynamic>),
+      summary: threadData['summary'] as String,
+      savedSections:
+          sections != null ? List<Map<String, dynamic>>.from(sections) : null,
+    );
   }
 
   void _performNewSearch(String query) {

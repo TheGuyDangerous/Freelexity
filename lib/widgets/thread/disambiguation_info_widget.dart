@@ -21,8 +21,8 @@ class DisambiguationInfoWidget extends StatelessWidget {
       return const SizedBox.shrink();
     }
     
-    final String originalQuery = disambiguationInfo['originalQuery'] ?? '';
-    final String ambiguityType = disambiguationInfo['ambiguityType'] ?? 'unknown';
+    final String originalQuery = disambiguationInfo['originalQuery'] as String? ?? '';
+    final String ambiguityType = disambiguationInfo['ambiguityType'] as String? ?? 'unknown';
     
     String ambiguityTypeDisplay = '';
     IconData ambiguityIcon = Icons.help_outline;

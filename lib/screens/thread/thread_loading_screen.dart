@@ -62,7 +62,7 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
       final file = File(path);
       if (await file.exists()) {
         final jsonString = await file.readAsString();
-        final threadData = json.decode(jsonString);
+        final threadData = json.decode(jsonString) as Map<String, dynamic>;
         _navigateToThreadScreen(threadData);
       } else {
         await _checkAmbiguity();
@@ -150,9 +150,10 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) => ThreadScreen(
-          query: data['query'],
-          searchResults: List<Map<String, dynamic>>.from(data['searchResults']),
-          summary: data['summary'],
+          query: data['query'] as String,
+          searchResults: List<Map<String, dynamic>>.from(
+              data['searchResults'] as List<dynamic>),
+          summary: data['summary'] as String,
           savedSections: data['sections'] as List<dynamic>?,
           disambiguationInfo: _ambiguityResult?.isAmbiguous ?? false ? {
             'wasDisambiguated': true,

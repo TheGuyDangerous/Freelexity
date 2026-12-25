@@ -330,6 +330,84 @@ void main() {
     });
   });
 
+  group('saved thread files', () {
+    /// Writes [contents] to a thread file that a saved library item points
+    /// to, and returns the path.
+    Future<String> saveThreadFile(WidgetTester tester, String contents) async {
+      final dir = (await tester.runAsync(() => Directory.systemTemp.createTemp('library_test')))!;
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final file = File('${dir.path}/thread.json');
+      await tester.runAsync(() => file.writeAsString(contents));
+      SharedPreferences.setMockInitialValues({
+        'saved_threads': [entry('Saved jaguar', savedTimestamp, path: file.path)],
+      });
+      return file.path;
+    }
+
+    Future<List<Widget>> openSavedJaguar(WidgetTester tester) async {
+      final routes = RouteRecorder();
+      await pumpLibrary(tester, routes: routes);
+      await tester.tap(find.text('Saved jaguar'));
+      for (var i = 0; i < 50 && routes.pushed.isEmpty; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump();
+      }
+      return routes.pages(tester);
+    }
+
+    testWidgets('opens every section of a saved thread', (tester) async {
+      mockTtsChannel();
+      final sections = [
+        {
+          'query': 'Saved jaguar',
+          'summary': 'Jaguars are big cats.',
+          'searchResults': [
+            {'title': 'Jaguar', 'url': 'https://en.wikipedia.org/wiki/Jaguar'},
+          ],
+          'relatedQuestions': ['How fast is a jaguar?'],
+          'images': [
+            {'url': 'https://img.example/jaguar.jpg', 'websiteName': 'img.example', 'favicon': null},
+          ],
+        },
+        {'query': 'How fast is a jaguar?', 'summary': 'About 80 km/h.'},
+      ];
+      await saveThreadFile(
+          tester,
+          jsonEncode({
+            'query': 'Saved jaguar',
+            'summary': 'Jaguars are big cats.',
+            'searchResults': [
+              {'title': 'Jaguar', 'url': 'https://en.wikipedia.org/wiki/Jaguar'},
+            ],
+            'sections': sections,
+          }));
+
+      final pages = await openSavedJaguar(tester);
+
+      final thread = pages.single as ThreadScreen;
+      expect(thread.query, 'Saved jaguar');
+      expect(thread.savedSections, sections);
+      expect(thread.savedSections, isA<List<Map<String, dynamic>>>());
+
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('searches again when the saved thread file is not JSON', (tester) async {
+      mockToastChannel();
+      await saveThreadFile(tester, 'not json');
+
+      final pages = await openSavedJaguar(tester);
+
+      expect(pages, [isA<ThreadLoadingScreen>()]);
+      expect((pages.single as ThreadLoadingScreen).query, 'Saved jaguar');
+
+      // Lets ThreadLoadingScreen show its toast, then the toast time out.
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(seconds: 1));
+      }
+    });
+  });
+
   group('in other languages', () {
     for (final locale in translatedLocales) {
       testWidgets('shows the history in ${locale.languageCode}', (tester) async {

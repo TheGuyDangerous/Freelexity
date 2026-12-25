@@ -65,7 +65,8 @@ class HistoryList extends StatelessWidget {
     List<String> images = [];
     if (item['images'] != null && item['images'] is List) {
       images = (item['images'] as List)
-          .where((img) => img is Map<String, dynamic> && img['url'] != null)
+          .whereType<Map<String, dynamic>>()
+          .where((img) => img['url'] != null)
           .map((img) => img['url'] as String)
           .take(3)
           .toList();
@@ -126,7 +127,7 @@ class HistoryList extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  item['query'] ?? context.l10n.libraryNoQuery,
+                                  item['query'] as String? ?? context.l10n.libraryNoQuery,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -139,7 +140,7 @@ class HistoryList extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            _truncateSummary(item['summary'] ??
+                            _truncateSummary(item['summary'] as String? ??
                                 context.l10n.libraryNoSummary),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurface.withOpacity(0.7),
@@ -174,7 +175,7 @@ class HistoryList extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      formatTimestamp(item['timestamp'] ?? '', context.l10n),
+                      formatTimestamp(item['timestamp'] as String? ?? '', context.l10n),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurface.withOpacity(0.6),
                       ),

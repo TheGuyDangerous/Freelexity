@@ -12,6 +12,7 @@ import '../../widgets/thread/related_questions.dart';
 import '../../widgets/thread/follow_up_input.dart';
 import '../../widgets/thread/disambiguation_info_widget.dart';
 import '../../services/search_service.dart';
+import '../../services/llm/chat_completion.dart';
 import '../../utils/audio_helpers.dart';
 import 'thread_screen.dart';
 import 'dart:io';
@@ -91,7 +92,7 @@ class ThreadScreenState extends State<ThreadScreen>
     // Check if this query already exists in saved threads
     final bool isAlreadySaved = savedThreads.any((threadJson) {
       try {
-        final thread = json.decode(threadJson);
+        final thread = json.decode(threadJson) as Map<String, dynamic>;
         return thread['query'] == widget.query;
       } catch (e) {
         return false;
@@ -161,8 +162,10 @@ class ThreadScreenState extends State<ThreadScreen>
       );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final content = data['choices'][0]['message']['content'] as String;
+        final content = chatCompletionContent(jsonDecode(response.body));
+        if (content is! String) {
+          throw const FormatException('The reply has no text');
+        }
         final questions =
             content.split('\n').where((q) => q.trim().isNotEmpty).toList();
         setState(() {
@@ -206,12 +209,14 @@ class ThreadScreenState extends State<ThreadScreen>
       );
 
       if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        final results = List<Map<String, dynamic>>.from(data['results']);
+        final data = json.decode(response.body) as Map<String, dynamic>;
+        final results =
+            List<Map<String, dynamic>>.from(data['results'] as List<dynamic>);
         setState(() {
           _threadSections.last.images = results
               .map((result) {
-                final imageUrl = result['thumbnail']['src'] as String?;
+                final thumbnail = result['thumbnail'] as Map<String, dynamic>;
+                final imageUrl = thumbnail['src'] as String?;
                 debugPrint('Image URL: $imageUrl');
                 return {
                   'url': imageUrl,
@@ -259,7 +264,7 @@ class ThreadScreenState extends State<ThreadScreen>
         'summary': widget.summary,
         'searchResults': widget.searchResults,
         'images': _threadSections
-            .expand((section) => section.images ?? [])
+            .expand((section) => section.images ?? const <Map<String, String?>>[])
             .take(3)
             .map((img) => Map<String, String?>.from(img))
             .toList(),
@@ -298,11 +303,11 @@ class ThreadScreenState extends State<ThreadScreen>
 
       // Remove any existing entries with the same query from both lists
       savedThreads.removeWhere((item) {
-        final decoded = json.decode(item);
+        final decoded = json.decode(item) as Map<String, dynamic>;
         return decoded['query'] == widget.query;
       });
       searchHistory.removeWhere((item) {
-        final decoded = json.decode(item);
+        final decoded = json.decode(item) as Map<String, dynamic>;
         return decoded['query'] == widget.query;
       });
 
@@ -352,11 +357,12 @@ class ThreadScreenState extends State<ThreadScreen>
       final result = await _searchService.performSearch(context, query);
       if (result != null) {
         setState(() {
-          _threadSections.last.searchResults = result['searchResults'];
-          _threadSections.last.summary = result['summary'];
+          _threadSections.last.searchResults =
+              result['searchResults'] as List<Map<String, dynamic>>?;
+          _threadSections.last.summary = result['summary'] as String?;
           _isLoading = false;
         });
-        await _fetchRelatedQuestions(query, result['summary']);
+        await _fetchRelatedQuestions(query, result['summary'] as String?);
         
         // Get image search setting
         final prefs = await SharedPreferences.getInstance();
@@ -378,7 +384,8 @@ class ThreadScreenState extends State<ThreadScreen>
   }
 
   void _loadSavedSections() {
-    _threadSections = widget.savedSections!.map((section) {
+    _threadSections = widget.savedSections!.map((item) {
+      final section = item as Map<String, dynamic>;
       return ThreadSection(
         query: section['query'] as String,
         summary: section['summary'] as String?,
@@ -389,7 +396,7 @@ class ThreadScreenState extends State<ThreadScreen>
             ?.map((item) => item as String)
             .toList(),
         images: (section['images'] as List<dynamic>?)
-            ?.map((item) => Map<String, String?>.from(item))
+            ?.map((item) => Map<String, String?>.from(item as Map<dynamic, dynamic>))
             .toList(),
       );
     }).toList();
