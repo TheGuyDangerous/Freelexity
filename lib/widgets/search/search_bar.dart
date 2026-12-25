@@ -7,6 +7,7 @@ class CustomSearchBar extends StatefulWidget {
   final bool useWhisperModel;
   final Function(String) onSubmitted;
   final VoidCallback onListenPressed;
+  final FocusNode? focusNode;
 
   const CustomSearchBar({
     super.key,
@@ -15,6 +16,7 @@ class CustomSearchBar extends StatefulWidget {
     required this.useWhisperModel,
     required this.onSubmitted,
     required this.onListenPressed,
+    this.focusNode,
   });
 
   @override
@@ -64,6 +66,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
           Expanded(
             child: TextField(
               controller: widget.controller,
+              focusNode: widget.focusNode,
               style: TextStyle(color: theme.colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText: 'Ask anything...',

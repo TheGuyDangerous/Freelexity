@@ -11,12 +11,15 @@ import '../../utils/clipboard_helper.dart';
 import '../../widgets/search/search_app_bar.dart';
 import '../../widgets/search/search_initial_view.dart';
 import '../../widgets/search/search_bar.dart';
+import '../../widgets/quick_actions/quick_action_listener.dart';
 import 'search_screen.dart';
 import '../../screens/thread/thread_loading_screen.dart';
 import '../../utils/constants.dart';
 
 class SearchScreenState extends State<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
+  late final Future<void> _servicesReady;
   final WhisperService _whisperService = WhisperService();
   late stt.SpeechToText _speech;
   late FlutterTts _flutterTts;
@@ -28,7 +31,20 @@ class SearchScreenState extends State<SearchScreen> {
   @override
   void initState() {
     super.initState();
-    _initializeServices();
+    _servicesReady = _initializeServices();
+  }
+
+  Future<void> _startVoiceFromQuickAction() async {
+    // A widget tap can arrive before the speech services and settings load.
+    try {
+      await _servicesReady;
+    } catch (_) {}
+    if (mounted && !_isListening) await _startListening();
+  }
+
+  void _searchFromQuickAction(String query) {
+    _searchController.text = query;
+    _performSearch();
   }
 
   Future<void> _initializeServices() async {
@@ -139,12 +155,19 @@ class SearchScreenState extends State<SearchScreen> {
           Expanded(child: SearchInitialView()),
           Padding(
             padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
-            child: CustomSearchBar(
-              controller: _searchController,
-              isListening: _isListening,
-              useWhisperModel: _useWhisperModel,
-              onSubmitted: (_) => _performSearch(),
-              onListenPressed: _toggleListening,
+            // Runs the home screen widget taps: focus, voice or photo search.
+            child: QuickActionListener(
+              onFocusSearch: _searchFocusNode.requestFocus,
+              onStartVoice: _startVoiceFromQuickAction,
+              onQuery: _searchFromQuickAction,
+              child: CustomSearchBar(
+                controller: _searchController,
+                focusNode: _searchFocusNode,
+                isListening: _isListening,
+                useWhisperModel: _useWhisperModel,
+                onSubmitted: (_) => _performSearch(),
+                onListenPressed: _toggleListening,
+              ),
             ),
           ),
         ],
@@ -155,6 +178,7 @@ class SearchScreenState extends State<SearchScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _searchFocusNode.dispose();
     _speech.cancel();
     _flutterTts.stop();
     _audioRecorder.dispose();

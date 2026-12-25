@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Quick actions widget, one row: camera, gallery, voice and text, equally sized.
+     QuickActionsWidgetProvider switches to widget_quick_actions_grid when the widget is
+     narrow and tall. Both layouts use the same view ids. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:gravity="center"
+    android:orientation="horizontal"
+    android:padding="6dp">
+
+        <ImageView
+            android:id="@+id/widget_action_camera"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_action_background"
+            android:contentDescription="@string/widget_action_camera"
+            android:scaleType="centerInside"
+            android:src="@drawable/widget_ic_camera" />
+
+        <ImageView
+            android:id="@+id/widget_action_gallery"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_action_background"
+            android:contentDescription="@string/widget_action_gallery"
+            android:scaleType="centerInside"
+            android:src="@drawable/widget_ic_gallery" />
+
+        <ImageView
+            android:id="@+id/widget_action_voice"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_action_background"
+            android:contentDescription="@string/widget_action_voice"
+            android:scaleType="centerInside"
+            android:src="@drawable/widget_ic_mic" />
+
+        <ImageView
+            android:id="@+id/widget_action_text"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_margin="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/widget_action_background"
+            android:contentDescription="@string/widget_action_text"
+            android:scaleType="centerInside"
+            android:src="@drawable/widget_ic_text" />
+</LinearLayout>

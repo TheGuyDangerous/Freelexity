@@ -3,6 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import '../../screens/search/search_screen.dart';
 import '../../screens/library/library_screen.dart';
 import '../../screens/settings/settings_screen.dart';
+import '../../widgets/quick_actions/quick_action_host.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -29,6 +30,14 @@ class HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Home screen widget taps open the search tab, which runs the action.
+    return QuickActionHost(
+      onAction: (_) => setCurrentIndex(0),
+      child: _buildScaffold(),
+    );
+  }
+
+  Widget _buildScaffold() {
     return Scaffold(
       body: _screens[_currentIndex],
       bottomNavigationBar: NavigationBar(
