@@ -14,6 +14,10 @@ typedef DownloadProgress = void Function(int receivedBytes, int totalBytes);
 /// Hashes a file and returns the lowercase hex SHA-256.
 typedef FileHasher = Future<String> Function(String path);
 
+/// Opens the partial download for writing.
+typedef PartFileOpener = Future<RandomAccessFile> Function(
+    File file, FileMode mode);
+
 /// A download failure whose [message] is written for the user.
 class ModelDownloadException implements Exception {
   const ModelDownloadException(this.message);
@@ -63,15 +67,21 @@ class ModelDownloader {
     required ModelStore store,
     http.Client? client,
     FileHasher? hasher,
+    PartFileOpener? openPart,
     this.connectTimeout = const Duration(seconds: 30),
     this.stallTimeout = const Duration(seconds: 60),
   })  : _store = store,
         _client = client,
-        _hasher = hasher ?? sha256OfFile;
+        _hasher = hasher ?? sha256OfFile,
+        _openPart = openPart ?? _openForWriting;
 
   final ModelStore _store;
   final http.Client? _client;
   final FileHasher _hasher;
+  final PartFileOpener _openPart;
+
+  static Future<RandomAccessFile> _openForWriting(File file, FileMode mode) =>
+      file.open(mode: mode);
 
   /// Limit for the server to start answering.
   final Duration connectTimeout;
@@ -170,31 +180,48 @@ class ModelDownloader {
       throw const DownloadCancelledException();
     }
 
-    final sink =
-        part.openWrite(mode: append ? FileMode.append : FileMode.write);
+    final RandomAccessFile file;
+    try {
+      file = await _openPart(
+          part, append ? FileMode.writeOnlyAppend : FileMode.writeOnly);
+    } on FileSystemException catch (e) {
+      await response.stream.listen(null).cancel();
+      throw _saveFailed(e);
+    }
     var received = offset;
     onProgress?.call(received, model.sizeBytes);
 
+    // Each chunk is written before the next is read, so a failed write (a
+    // full disk) stops the download at once and memory stays flat however
+    // fast the network is.
     final done = Completer<void>();
-    final subscription = response.stream.timeout(stallTimeout).listen(
-      (chunk) {
-        sink.add(chunk);
-        received += chunk.length;
-        onProgress?.call(received, model.sizeBytes);
-      },
-      onError: (Object error) {
-        if (!done.isCompleted) done.completeError(error);
-      },
-      onDone: () {
-        if (!done.isCompleted) done.complete();
-      },
-      cancelOnError: true,
-    );
+    void fail(Object error) {
+      if (!done.isCompleted) done.completeError(error);
+    }
+
+    var writing = Future<void>.value();
+    late final StreamSubscription<List<int>> subscription;
+    subscription = response.stream.timeout(stallTimeout).listen(
+          (chunk) {
+            subscription.pause();
+            writing = file.writeFrom(chunk).then((_) {
+              received += chunk.length;
+              onProgress?.call(received, model.sizeBytes);
+              subscription.resume();
+            }, onError: (Object error) {
+              subscription.cancel();
+              fail(_WriteFailure(error));
+            });
+          },
+          onError: fail,
+          onDone: () {
+            if (!done.isCompleted) done.complete();
+          },
+          cancelOnError: true,
+        );
     cancelToken?._onCancel = () {
       subscription.cancel();
-      if (!done.isCompleted) {
-        done.completeError(const DownloadCancelledException());
-      }
+      fail(const DownloadCancelledException());
     };
 
     try {
@@ -204,17 +231,29 @@ class ModelDownloader {
     } on TimeoutException {
       throw const ModelDownloadException(
           'The download stalled. Tap Download to resume where it stopped.');
+    } on _WriteFailure catch (e) {
+      throw _saveFailed(e.error);
     } catch (_) {
       throw _interrupted;
     } finally {
       cancelToken?._onCancel = null;
-      await sink.flush();
-      await sink.close();
+      // A write still running would make close() fail.
+      await writing;
+      await file.close();
     }
   }
 
   static const _interrupted = ModelDownloadException(
       'The download was interrupted. Check your connection and tap Download to resume.');
+
+  static ModelDownloadException _saveFailed(Object error) {
+    final reason = error is FileSystemException
+        ? (error.osError?.message ?? error.message)
+        : '$error';
+    return ModelDownloadException(
+        'Could not save the model ($reason). Free up some storage and tap '
+        'Download to resume.');
+  }
 
   static Future<void> _drain(http.StreamedResponse response) async {
     try {
@@ -245,4 +284,11 @@ class ModelDownloader {
         sizeBytes: await File(path).length(),
         curated: model,
       );
+}
+
+/// A chunk that could not be written to the partial file.
+class _WriteFailure {
+  const _WriteFailure(this.error);
+
+  final Object error;
 }

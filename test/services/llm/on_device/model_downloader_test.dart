@@ -36,6 +36,37 @@ Stream<List<int>> _chunks(List<int> bytes, {int size = 1000}) async* {
   }
 }
 
+/// A partial file on a disk that is full once [capacity] bytes are in.
+class _FillingFile implements RandomAccessFile {
+  _FillingFile(this._file, this.capacity);
+
+  final RandomAccessFile _file;
+  int capacity;
+  bool closed = false;
+
+  @override
+  Future<RandomAccessFile> writeFrom(List<int> buffer,
+      [int start = 0, int? end]) async {
+    final length = (end ?? buffer.length) - start;
+    if (length > capacity) {
+      throw const FileSystemException('Write failed', 'test-model.gguf.part',
+          OSError('No space left on device', 28));
+    }
+    capacity -= length;
+    await _file.writeFrom(buffer, start, end);
+    return this;
+  }
+
+  @override
+  Future<void> close() async {
+    closed = true;
+    await _file.close();
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 void main() {
   late Directory dir;
   late ModelStore store;
@@ -231,6 +262,56 @@ void main() {
           .having((e) => e.message, 'message', contains('interrupted'))),
     );
     expect(await part.length(), 500);
+  });
+
+  test('stops at a failed write, such as a full disk, and says so', () async {
+    var served = 0;
+    Stream<List<int>> body() async* {
+      for (var i = 0; i < _payload.length; i += 500) {
+        served++;
+        yield _payload.sublist(
+            i, i + 500 > _payload.length ? _payload.length : i + 500);
+      }
+    }
+
+    _FillingFile? opened;
+    final downloader = ModelDownloader(
+      store: store,
+      client: MockClient.streaming(
+          (_, __) async => http.StreamedResponse(body(), 200)),
+      openPart: (file, mode) async =>
+          opened = _FillingFile(await file.open(mode: mode), 1200),
+    );
+
+    await expectLater(
+      downloader.download(_model()).timeout(const Duration(seconds: 5)),
+      throwsA(isA<ModelDownloadException>().having(
+          (e) => e.message,
+          'message',
+          allOf(contains('No space left on device'),
+              contains('Free up some storage')))),
+    );
+    expect(opened!.closed, isTrue);
+    expect(await part.length(), 1000);
+    expect(served, lessThan((_payload.length / 500).ceil()),
+        reason: 'the rest of the file should not be fetched');
+    expect(await File(target).exists(), isFalse);
+  });
+
+  test('explains a partial file that cannot be opened', () async {
+    final downloader = ModelDownloader(
+      store: store,
+      client: MockClient.streaming(
+          (_, __) async => http.StreamedResponse(_chunks(_payload), 200)),
+      openPart: (file, _) async => throw FileSystemException('Cannot open file',
+          file.path, const OSError('Read-only file system', 30)),
+    );
+
+    await expectLater(
+      downloader.download(_model()),
+      throwsA(isA<ModelDownloadException>().having(
+          (e) => e.message, 'message', contains('Read-only file system'))),
+    );
   });
 
   test('reports HTTP errors', () async {
