@@ -45,9 +45,11 @@ class UserAgentRotator {
 /// Requests are spaced out by a [RateLimiter] with jitter, rotate user
 /// agents, and retry with exponential backoff on 429 and 5xx. When Google
 /// answers with a CAPTCHA, consent or "enable JavaScript" page the search
-/// fails with a [SearchBlockedException]; after a CAPTCHA or "unusual
-/// traffic" page, further searches fail straight away for [blockCooldown]
-/// instead of making the block worse.
+/// fails with a [SearchBlockedException], and further searches fail
+/// straight away without calling Google: for [blockCooldown] after a
+/// CAPTCHA or "unusual traffic" page (so the block is not made worse), and
+/// for [interstitialCooldown] after a consent or "enable JavaScript" page
+/// (which will not go away on a quick retry either).
 class GoogleSearchService implements SearchProvider {
   GoogleSearchService({
     http.Client? client,
@@ -60,6 +62,7 @@ class GoogleSearchService implements SearchProvider {
     this.maxPages = 2,
     this.requestTimeout = const Duration(seconds: 15),
     this.blockCooldown = const Duration(minutes: 5),
+    this.interstitialCooldown = const Duration(minutes: 1),
   })  : _client = client ?? http.Client(),
         _clock = clock ?? DateTime.now,
         _sleep = sleep ?? _realSleep,
@@ -88,6 +91,7 @@ class GoogleSearchService implements SearchProvider {
   final int maxPages;
   final Duration requestTimeout;
   final Duration blockCooldown;
+  final Duration interstitialCooldown;
 
   DateTime? _blockedUntil;
   SearchBlockReason? _blockReason;
@@ -206,11 +210,16 @@ class GoogleSearchService implements SearchProvider {
       _sleep(Duration(seconds: pow(2, attempt).toInt()));
 
   void _startCooldown(SearchBlockReason reason) {
-    if (reason == SearchBlockReason.captcha ||
-        reason == SearchBlockReason.unusualTraffic) {
-      _blockReason = reason;
-      _blockedUntil = _clock().add(blockCooldown);
-    }
+    final cooldown = switch (reason) {
+      SearchBlockReason.captcha ||
+      SearchBlockReason.unusualTraffic =>
+        blockCooldown,
+      SearchBlockReason.consent ||
+      SearchBlockReason.unsupportedClient =>
+        interstitialCooldown,
+    };
+    _blockReason = reason;
+    _blockedUntil = _clock().add(cooldown);
   }
 
   void _throwIfCoolingDown() {

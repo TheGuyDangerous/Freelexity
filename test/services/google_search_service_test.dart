@@ -191,7 +191,7 @@ void main() {
       );
     });
 
-    test('consent and enable-JavaScript pages fail without a cooldown',
+    test('consent and enable-JavaScript pages pause Google for a minute',
         () async {
       var body = html(fixture('consent.html'));
       final google = service((_) async => body);
@@ -201,7 +201,14 @@ void main() {
         throwsA(isA<SearchBlockedException>()
             .having((e) => e.reason, 'reason', SearchBlockReason.consent)),
       );
+      await expectLater(
+        google.search('flutter'),
+        throwsA(isA<SearchBlockedException>()
+            .having((e) => e.reason, 'reason', SearchBlockReason.consent)),
+      );
+      expect(requests, hasLength(1), reason: 'the retry did not call Google');
 
+      time.now = time.now.add(const Duration(minutes: 1));
       body = html(fixture('enable_javascript.html'));
       await expectLater(
         google.search('flutter'),
