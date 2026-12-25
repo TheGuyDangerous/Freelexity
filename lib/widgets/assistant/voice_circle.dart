@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+import '../../utils/constants.dart';
+
 /// The four looks of the [VoiceCircle].
 enum VoiceCircleMode { idle, listening, processing, responding }
 
@@ -38,16 +41,16 @@ class VoiceCircle extends StatefulWidget {
   final double size;
   final VoidCallback? onTap;
 
-  static String semanticLabelFor(VoiceCircleMode mode) {
+  static String semanticLabelFor(VoiceCircleMode mode, AppLocalizations l10n) {
     switch (mode) {
       case VoiceCircleMode.idle:
-        return 'Tap to ask Freelexity';
+        return l10n.assistantCircleIdle(AppConstants.appName);
       case VoiceCircleMode.listening:
-        return 'Listening. Tap when you are done.';
+        return l10n.assistantCircleListening;
       case VoiceCircleMode.processing:
-        return 'Finding an answer. Tap to cancel.';
+        return l10n.assistantCircleProcessing;
       case VoiceCircleMode.responding:
-        return 'Speaking the answer. Tap to stop.';
+        return l10n.assistantCircleResponding;
     }
   }
 
@@ -132,7 +135,7 @@ class _VoiceCircleState extends State<VoiceCircle>
 
     return Semantics(
       button: widget.onTap != null,
-      label: VoiceCircle.semanticLabelFor(mode),
+      label: VoiceCircle.semanticLabelFor(mode, context.l10n),
       child: GestureDetector(
         onTap: widget.onTap,
         behavior: HitTestBehavior.opaque,

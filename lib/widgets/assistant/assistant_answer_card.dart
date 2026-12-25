@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
 import '../../utils/spoken_text.dart';
 
@@ -81,7 +82,7 @@ class AssistantAnswerCard extends StatelessWidget {
                 key: const ValueKey('assistant-open-in-app'),
                 onPressed: onOpenInApp,
                 icon: const Icon(Icons.open_in_new, size: 18),
-                label: const Text('Open in app'),
+                label: Text(context.l10n.assistantOpenInApp),
               ),
             ),
           ],

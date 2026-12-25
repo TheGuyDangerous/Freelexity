@@ -1486,5 +1486,129 @@
   "photoGalleryFailed": "Could not open your photos.",
   "@photoGalleryFailed": {
     "description": "Error: the photo gallery could not be opened."
+  },
+  "assistantMicDenied": "{appName} needs microphone access to hear you.",
+  "@assistantMicDenied": {
+    "description": "Voice assistant error: no microphone permission; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantSpeechUnavailable": "Speech recognition isn't available on this device.",
+  "@assistantSpeechUnavailable": {
+    "description": "Voice assistant error: the phone has no speech recognizer."
+  },
+  "assistantNoSpeech": "I didn't catch that. Tap the circle and try again.",
+  "@assistantNoSpeech": {
+    "description": "Voice assistant error: nothing was heard. The circle is the round button the user taps to talk."
+  },
+  "assistantSpeechFailed": "Something went wrong while listening. Please try again.",
+  "@assistantSpeechFailed": {
+    "description": "Voice assistant error: listening failed."
+  },
+  "assistantNotConfigured": "Add your API keys in {appName} settings first.",
+  "@assistantNotConfigured": {
+    "description": "Voice assistant error: the API keys are not set up; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantNoResults": "I couldn't find anything for that.",
+  "@assistantNoResults": {
+    "description": "Voice assistant error: the search found nothing."
+  },
+  "assistantSearchFailed": "Couldn't get an answer. Check your connection and try again.",
+  "@assistantSearchFailed": {
+    "description": "Voice assistant error: no answer could be made."
+  },
+  "assistantNeedsSearchKey": "Add a Brave Search API key or turn on Google Search in {appName} settings.",
+  "@assistantNeedsSearchKey": {
+    "description": "Voice assistant error: no Brave Search key and Google Search is off; appName is the app's name. Brave Search and Google Search are product names.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantNeedsGroqKey": "Add a Groq API key in {appName} settings to get spoken answers.",
+  "@assistantNeedsGroqKey": {
+    "description": "Voice assistant error: no Groq key for spoken answers; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantHintIdle": "Tap the circle and ask anything",
+  "@assistantHintIdle": {
+    "description": "Voice assistant: hint above the circle before the first question."
+  },
+  "assistantHintListening": "Listening…",
+  "@assistantHintListening": {
+    "description": "Voice assistant: while the microphone is open and nothing was heard yet."
+  },
+  "assistantHintTranscribing": "Got it…",
+  "@assistantHintTranscribing": {
+    "description": "Voice assistant: the question was heard and is being turned into text."
+  },
+  "assistantHintSearching": "Searching the web…",
+  "@assistantHintSearching": {
+    "description": "Voice assistant: searching the web for the answer."
+  },
+  "assistantHintSummarizing": "Putting the answer together…",
+  "@assistantHintSummarizing": {
+    "description": "Voice assistant: writing the answer from the search results."
+  },
+  "assistantOpenSettings": "Open settings",
+  "@assistantOpenSettings": {
+    "description": "Voice assistant: button that opens the phone's settings for the microphone permission."
+  },
+  "assistantOpenApp": "Open {appName}",
+  "@assistantOpenApp": {
+    "description": "Voice assistant: button that opens the app to set up API keys; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantTryAgain": "Try again",
+  "@assistantTryAgain": {
+    "description": "Voice assistant: button that listens again after an error."
+  },
+  "assistantOpenInApp": "Open in app",
+  "@assistantOpenInApp": {
+    "description": "Voice assistant: button that opens the full answer in the app."
+  },
+  "assistantCircleIdle": "Tap to ask {appName}",
+  "@assistantCircleIdle": {
+    "description": "Screen reader label of the voice circle while it waits; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantCircleListening": "Listening. Tap when you are done.",
+  "@assistantCircleListening": {
+    "description": "Screen reader label of the voice circle while listening."
+  },
+  "assistantCircleProcessing": "Finding an answer. Tap to cancel.",
+  "@assistantCircleProcessing": {
+    "description": "Screen reader label of the voice circle while it finds the answer."
+  },
+  "assistantCircleResponding": "Speaking the answer. Tap to stop.",
+  "@assistantCircleResponding": {
+    "description": "Screen reader label of the voice circle while the answer is read out."
   }
 }

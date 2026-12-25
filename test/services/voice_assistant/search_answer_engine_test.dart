@@ -9,6 +9,8 @@ import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
 import 'package:freelexity/services/web_scraper_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
+
 class FakeSearchService extends Fake implements SearchService {
   List<Map<String, dynamic>> results = [];
   final List<String> queries = [];
@@ -178,5 +180,26 @@ void main() {
     expect(summary, 'A short summary.');
     expect(summarizer.query, 'jaguar speed');
     expect(summarizer.content, 'page one s2');
+  });
+
+  test('asks for the missing keys in the app language', () async {
+    useLocale('fr');
+    SharedPreferences.setMockInitialValues({'groqApiKey': 'groq'});
+
+    await expectLater(
+      engine.search('q'),
+      throwsA(isA<AnswerEngineNotConfiguredException>().having(
+          (e) => e.message,
+          'message',
+          "Ajoutez une clé d'API Brave Search ou activez Google Search dans "
+              'les paramètres de Freelexity.')),
+    );
+
+    SharedPreferences.setMockInitialValues({'braveApiKey': 'brave'});
+    await expectLater(
+      engine.search('q'),
+      throwsA(isA<AnswerEngineNotConfiguredException>().having((e) => e.message,
+          'message', startsWith("Ajoutez une clé d'API Groq"))),
+    );
   });
 }

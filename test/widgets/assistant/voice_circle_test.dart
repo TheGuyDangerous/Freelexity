@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/assistant/voice_circle.dart';
 
+import '../../helpers/l10n.dart';
+
 void main() {
   Widget host(VoiceCircleMode mode, {double level = 0, VoidCallback? onTap}) {
     return MaterialApp(
@@ -178,5 +180,33 @@ void main() {
         isTrue,
       );
     });
+  });
+
+  testWidgets('tells screen readers what a tap does in French', (tester) async {
+    for (final (mode, label) in [
+      (VoiceCircleMode.idle, 'Touchez pour interroger Freelexity'),
+      (
+        VoiceCircleMode.listening,
+        'Écoute en cours. Touchez quand vous avez terminé.'
+      ),
+      (
+        VoiceCircleMode.processing,
+        "Recherche d'une réponse. Touchez pour annuler."
+      ),
+      (
+        VoiceCircleMode.responding,
+        'Lecture de la réponse. Touchez pour arrêter.'
+      ),
+    ]) {
+      await tester.pumpWidget(localizedApp(
+        locale: const Locale('fr'),
+        home: Scaffold(
+          body: Center(child: VoiceCircle(mode: mode, onTap: () {})),
+        ),
+      ));
+
+      expect(find.bySemanticsLabel(label), findsOneWidget, reason: '$mode');
+    }
+    await tester.pumpWidget(const SizedBox());
   });
 }

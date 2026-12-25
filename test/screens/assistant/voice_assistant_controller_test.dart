@@ -6,6 +6,7 @@ import 'package:freelexity/screens/assistant/voice_assistant_controller.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
 
+import '../../helpers/l10n.dart';
 import '../../helpers/voice_assistant_fakes.dart';
 
 void main() {
@@ -636,5 +637,15 @@ void main() {
 
       expect(output.stopCalls, 1);
     });
+  });
+
+  test('reports errors in the app language', () async {
+    useLocale('es');
+    input.readiness = SpeechReadiness.permissionDenied;
+
+    await controller.startListening();
+
+    expect(controller.error!.message,
+        'Freelexity necesita acceso al micrófono para oírte.');
   });
 }
