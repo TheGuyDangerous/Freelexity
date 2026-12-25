@@ -17,6 +17,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
 
 String entry(String query, String timestamp, {String? path}) {
@@ -326,6 +327,74 @@ void main() {
       expect(thread.savedSections, isNull);
 
       await tester.pump(const Duration(seconds: 1));
+    });
+  });
+
+  group('in other languages', () {
+    for (final locale in translatedLocales) {
+      testWidgets('shows the history in ${locale.languageCode}', (tester) async {
+        usePhoneSize(tester);
+        final strings = stringsFor(locale.languageCode);
+        await pumpLibrary(tester, locale: locale);
+
+        expect(find.text(strings.libraryTitle), findsOneWidget);
+        expect(find.text(strings.libraryClearAll), findsOneWidget);
+        expect(find.text(strings.libraryOffline), findsOneWidget);
+        expect(find.text('Clear All History'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('shows the empty library in ${locale.languageCode}', (tester) async {
+        usePhoneSize(tester);
+        SharedPreferences.setMockInitialValues({});
+        final strings = stringsFor(locale.languageCode);
+        await pumpLibrary(tester, locale: locale);
+
+        expect(find.text(strings.libraryEmptyTitle), findsOneWidget);
+        expect(find.text(strings.libraryEmptyBody), findsOneWidget);
+        expect(find.text(strings.libraryStartSearching), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+
+      testWidgets('explains incognito mode in ${locale.languageCode}', (tester) async {
+        usePhoneSize(tester);
+        SharedPreferences.setMockInitialValues({'incognitoMode': true});
+        final strings = stringsFor(locale.languageCode);
+        await pumpLibrary(tester, locale: locale);
+
+        expect(find.text(strings.libraryIncognitoTitle), findsOneWidget);
+        expect(find.text(strings.libraryIncognitoHint), findsOneWidget);
+        expect(find.text(strings.libraryGoToSettings), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the statistics sheet counts in French', (tester) async {
+      await pumpLibrary(tester, locale: const Locale('fr'));
+
+      await tester.tap(find.byIcon(Iconsax.chart));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Statistiques de la bibliothèque'), findsOneWidget);
+      expect(find.text('Éléments au total'), findsOneWidget);
+      expect(find.text('Fils enregistrés'), findsOneWidget);
+      expect(find.text("Recherches dans l'historique"), findsOneWidget);
+    });
+
+    testWidgets('dates the items in Spanish', (tester) async {
+      await pumpLibrary(tester, locale: const Locale('es'));
+
+      // 10 Dec 2024, long enough ago to show the date.
+      expect(find.text('10 dic 2024'), findsOneWidget);
+    });
+
+    testWidgets('says the filter is coming soon in Hindi', (tester) async {
+      await pumpLibrary(tester, locale: const Locale('hi'));
+
+      await tester.tap(find.byIcon(Iconsax.filter));
+      await tester.pump();
+
+      expect(find.text('फ़िल्टर जल्द ही आएँगे'), findsOneWidget);
     });
   });
 }

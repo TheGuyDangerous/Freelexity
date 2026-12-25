@@ -227,4 +227,18 @@ void main() {
 
     expect(find.text('कल'), findsOneWidget);
   });
+
+  testWidgets('says in Spanish what the bookmark did, and fills gaps', (tester) async {
+    await pumpHistory(tester, [
+      {'timestamp': '2024-11-01T12:00:00.000', 'isSaved': false},
+    ], locale: const Locale('es'));
+
+    expect(find.text('Borrar todo el historial'), findsOneWidget);
+    expect(find.text('Sin búsqueda'), findsOneWidget);
+    expect(find.text('No hay resumen disponible'), findsOneWidget);
+
+    await tester.tap(find.widgetWithIcon(IconButton, Iconsax.bookmark));
+    await tester.pump();
+    expect(find.text('Añadido a los guardados'), findsOneWidget);
+  });
 }

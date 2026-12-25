@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/library/empty_state.dart';
 
 import '../../helpers/fake_home_screen.dart';
+import '../../helpers/l10n.dart';
 
 void main() {
   testWidgets('explains that the library is empty', (tester) async {
@@ -32,5 +33,15 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Your library is empty'), findsOneWidget);
+  });
+
+  testWidgets('explains the empty library in Hindi', (tester) async {
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('hi'),
+      home: const Scaffold(body: EmptyState()),
+    ));
+
+    expect(find.text('आपकी लाइब्रेरी खाली है'), findsOneWidget);
+    expect(find.text('खोजना शुरू करें'), findsOneWidget);
   });
 }

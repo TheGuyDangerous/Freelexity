@@ -54,7 +54,7 @@ class HistoryList extends StatelessWidget {
             ),
             padding: const EdgeInsets.symmetric(vertical: 12),
           ),
-          child: const Text('Clear All History'),
+          child: Text(context.l10n.libraryClearAll),
         ),
       ),
     );
@@ -126,7 +126,7 @@ class HistoryList extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  item['query'] ?? 'No query',
+                                  item['query'] ?? context.l10n.libraryNoQuery,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -139,7 +139,8 @@ class HistoryList extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            _truncateSummary(item['summary'] ?? 'No summary available'),
+                            _truncateSummary(item['summary'] ??
+                                context.l10n.libraryNoSummary),
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: theme.colorScheme.onSurface.withOpacity(0.7),
                             ),
@@ -194,8 +195,8 @@ class HistoryList extends StatelessWidget {
                               SnackBar(
                                 content: Text(
                                   isSaved 
-                                      ? 'Removed from saved items' 
-                                      : 'Added to saved items'
+                                      ? context.l10n.libraryRemovedFromSaved
+                                      : context.l10n.libraryAddedToSaved
                                 ),
                               ),
                             );

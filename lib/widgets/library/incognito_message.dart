@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 import '../../screens/home/home_screen.dart';
 
 class IncognitoMessage extends StatelessWidget {
@@ -29,7 +30,7 @@ class IncognitoMessage extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'Incognito Mode Active',
+              context.l10n.libraryIncognitoTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -37,7 +38,7 @@ class IncognitoMessage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Your search history is not being saved in this mode',
+              context.l10n.libraryIncognitoBody,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurface.withOpacity(0.7),
               ),
@@ -45,7 +46,7 @@ class IncognitoMessage extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'To view your search history, turn off incognito mode in settings',
+              context.l10n.libraryIncognitoHint,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withOpacity(0.6),
               ),
@@ -69,7 +70,7 @@ class IncognitoMessage extends StatelessWidget {
                   vertical: 12,
                 ),
               ),
-              child: const Text('Go to Settings'),
+              child: Text(context.l10n.libraryGoToSettings),
             ),
           ],
         ),

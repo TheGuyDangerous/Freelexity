@@ -275,5 +275,89 @@
   "searchConnectionError": "An error occurred. Please check your internet connection and try again.",
   "@searchConnectionError": {
     "description": "Error when a search failed for an unexpected reason, usually the connection."
+  },
+  "libraryTitle": "Library",
+  "@libraryTitle": {
+    "description": "Heading of the library screen with saved threads and search history."
+  },
+  "librarySearchHint": "Search saved arguments...",
+  "@librarySearchHint": {
+    "description": "Placeholder in the field that filters the library."
+  },
+  "libraryFilterSoon": "Filter options coming soon",
+  "@libraryFilterSoon": {
+    "description": "Snack bar: filtering the library is not available yet."
+  },
+  "libraryExportSoon": "Export/Import options coming soon",
+  "@libraryExportSoon": {
+    "description": "Snack bar: exporting and importing the library is not available yet."
+  },
+  "libraryStatsTitle": "Library Statistics",
+  "@libraryStatsTitle": {
+    "description": "Title of the sheet with counts of library items."
+  },
+  "libraryStatsTotal": "Total Items",
+  "@libraryStatsTotal": {
+    "description": "Library statistics: label of the number of all items."
+  },
+  "libraryStatsSaved": "Saved Threads",
+  "@libraryStatsSaved": {
+    "description": "Library statistics: label of the number of threads saved for offline reading."
+  },
+  "libraryStatsHistory": "History Items",
+  "@libraryStatsHistory": {
+    "description": "Library statistics: label of the number of past searches."
+  },
+  "libraryEmptyTitle": "Your library is empty",
+  "@libraryEmptyTitle": {
+    "description": "Shown when the library has nothing in it."
+  },
+  "libraryEmptyBody": "Search history and saved arguments will appear here",
+  "@libraryEmptyBody": {
+    "description": "Under the empty-library message."
+  },
+  "libraryStartSearching": "Start Searching",
+  "@libraryStartSearching": {
+    "description": "Button on the empty library that opens the search tab."
+  },
+  "libraryIncognitoTitle": "Incognito Mode Active",
+  "@libraryIncognitoTitle": {
+    "description": "Shown in the library while incognito mode (no search history) is on."
+  },
+  "libraryIncognitoBody": "Your search history is not being saved in this mode",
+  "@libraryIncognitoBody": {
+    "description": "Under the incognito message in the library."
+  },
+  "libraryIncognitoHint": "To view your search history, turn off incognito mode in settings",
+  "@libraryIncognitoHint": {
+    "description": "Tells the user how to see the search history again."
+  },
+  "libraryGoToSettings": "Go to Settings",
+  "@libraryGoToSettings": {
+    "description": "Button in the library that opens the settings tab."
+  },
+  "libraryOffline": "Offline",
+  "@libraryOffline": {
+    "description": "Badge on a thread that is saved and can be read without a connection."
+  },
+  "libraryClearAll": "Clear All History",
+  "@libraryClearAll": {
+    "description": "Button that deletes the whole search history."
+  },
+  "libraryNoQuery": "No query",
+  "@libraryNoQuery": {
+    "description": "Shown for a history item without a search text."
+  },
+  "libraryNoSummary": "No summary available",
+  "@libraryNoSummary": {
+    "description": "Shown for a history item without an answer."
+  },
+  "libraryRemovedFromSaved": "Removed from saved items",
+  "@libraryRemovedFromSaved": {
+    "description": "Snack bar after the bookmark of a saved item was tapped."
+  },
+  "libraryAddedToSaved": "Added to saved items",
+  "@libraryAddedToSaved": {
+    "description": "Snack bar after the bookmark of a history item was tapped."
   }
 }

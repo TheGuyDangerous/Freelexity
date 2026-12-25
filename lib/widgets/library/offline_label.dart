@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../l10n/l10n.dart';
 import '../../theme/theme_provider.dart';
 
 class OfflineLabel extends StatelessWidget {
@@ -22,7 +23,7 @@ class OfflineLabel extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        'Offline',
+        context.l10n.libraryOffline,
         style: TextStyle(
           color: themeProvider.isDarkMode
               ? Color.fromRGBO(168, 221, 32, 1)

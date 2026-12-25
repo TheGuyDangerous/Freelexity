@@ -5,6 +5,8 @@ import 'package:freelexity/widgets/library/offline_label.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
+
 Future<void> pumpLabel(WidgetTester tester, {required bool isDarkMode}) async {
   SharedPreferences.setMockInitialValues({'isDarkMode': isDarkMode});
   await tester.pumpWidget(ChangeNotifierProvider(
@@ -41,5 +43,18 @@ void main() {
     expect(decoration(tester).color, const Color.fromRGBO(245, 245, 220, 1));
     expect((decoration(tester).border! as Border).top.color,
         const Color.fromRGBO(192, 192, 168, 1));
+  });
+
+  testWidgets('says offline in French', (tester) async {
+    await tester.pumpWidget(ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: localizedApp(
+        locale: const Locale('fr'),
+        home: const Scaffold(body: Center(child: OfflineLabel())),
+      ),
+    ));
+    await tester.pump();
+
+    expect(find.text('Hors ligne'), findsOneWidget);
   });
 }

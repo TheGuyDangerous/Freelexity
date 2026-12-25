@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 import '../../screens/home/home_screen.dart';
 
 class EmptyState extends StatelessWidget {
@@ -29,7 +30,7 @@ class EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              'Your library is empty',
+              context.l10n.libraryEmptyTitle,
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -37,7 +38,7 @@ class EmptyState extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Search history and saved arguments will appear here',
+              context.l10n.libraryEmptyBody,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurface.withOpacity(0.7),
               ),
@@ -61,7 +62,7 @@ class EmptyState extends StatelessWidget {
                   vertical: 12,
                 ),
               ),
-              child: const Text('Start Searching'),
+              child: Text(context.l10n.libraryStartSearching),
             ),
           ],
         ),
