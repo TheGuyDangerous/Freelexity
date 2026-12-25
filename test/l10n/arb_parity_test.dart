@@ -14,7 +14,8 @@ const _template = 'en';
 const _sameAsEnglish = <String, Set<String>>{
   // Spanish and Hindi use the international unit symbols (KB, MB, GB).
   'es': {'byteSize'},
-  'fr': {},
+  // "Sources" is the French word too.
+  'fr': {'threadSources'},
   'hi': {'byteSize'},
 };
 

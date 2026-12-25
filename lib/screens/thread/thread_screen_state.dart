@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_tts/flutter_tts.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/thread/summary_card.dart';
 import '../../widgets/thread/sources_section.dart';
 import '../../widgets/thread/image_section.dart';
@@ -214,7 +215,9 @@ class ThreadScreenState extends State<ThreadScreen>
                 debugPrint('Image URL: $imageUrl');
                 return {
                   'url': imageUrl,
-                  'websiteName': result['source'] as String? ?? 'Unknown',
+                  // Null when unknown; the image viewer names it in the
+                  // app's language.
+                  'websiteName': result['source'] as String?,
                   'favicon': result['favicon'] as String?,
                 };
               })
@@ -315,14 +318,14 @@ class ThreadScreenState extends State<ThreadScreen>
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Thread saved successfully')),
+          SnackBar(content: Text(context.l10n.threadSaved)),
         );
       }
     } catch (e) {
       debugPrint('Error saving thread: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to save thread')),
+          SnackBar(content: Text(context.l10n.threadSaveFailed)),
         );
       }
     }
@@ -470,7 +473,7 @@ class ThreadScreenState extends State<ThreadScreen>
           });
         },
       ),
-      title: Text('Thread',
+      title: Text(context.l10n.threadTitle,
           style: TextStyle(
               fontFamily: 'Raleway', fontWeight: FontWeight.bold)),
       backgroundColor: theme.scaffoldBackgroundColor,

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../models/disambiguation_option_model.dart';
 import '../models/ambiguity_detection_model.dart';
+import '../l10n/l10n.dart';
 
 class DisambiguationAgentService {
   static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
@@ -177,7 +178,8 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
             return jsonResponse.map<DisambiguationOption>((option) {
               return DisambiguationOption(
                 id: _uuid.v4(),
-                displayText: option['displayText'] ?? 'Unknown option',
+                displayText: option['displayText'] ??
+                    L10n.current.ambiguityUnknownOption,
                 description: option['description'] ?? '',
                 context: option['context'] ?? '',
                 enhancedQuery: option['enhancedQuery'] ?? query,
@@ -280,7 +282,8 @@ Create options that are specific, plausible, and distinct from each other.'''
             return jsonResponse.map<DisambiguationOption>((option) {
               return DisambiguationOption(
                 id: _uuid.v4(),
-                displayText: option['displayText'] ?? 'Unknown option',
+                displayText: option['displayText'] ??
+                    L10n.current.ambiguityUnknownOption,
                 description: option['description'] ?? '',
                 context: option['context'] ?? '',
                 enhancedQuery: option['enhancedQuery'] ?? query,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 
 class SummaryCard extends StatelessWidget {
   final String summary;
@@ -38,7 +39,7 @@ class SummaryCard extends StatelessWidget {
                     ),
                     SizedBox(width: 8),
                     Text(
-                      'Answer',
+                      context.l10n.threadAnswer,
                       style: theme.textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),

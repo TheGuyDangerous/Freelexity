@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/search/search_bar.dart';
 import 'package:iconsax/iconsax.dart';
 
+import '../../helpers/l10n.dart';
+
 void main() {
   late TextEditingController controller;
   late int micPresses;
@@ -24,8 +26,10 @@ void main() {
     bool isProcessingVoice = false,
     bool useWhisperModel = false,
     double width = 400,
+    Locale locale = const Locale('en'),
   }) =>
-      tester.pumpWidget(MaterialApp(
+      tester.pumpWidget(localizedApp(
+        locale: locale,
         home: Scaffold(
           body: Center(
             child: SizedBox(
@@ -114,5 +118,23 @@ void main() {
     await tester.enterText(find.byType(TextField), 'one\ntwo');
     expect(controller.text, 'one\ntwo');
     expect(submitted, isEmpty);
+  });
+
+  testWidgets('asks for a question in English', (tester) async {
+    await pumpBar(tester);
+
+    expect(find.text('Ask anything...'), findsOneWidget);
+  });
+
+  testWidgets('asks for a question in the app language', (tester) async {
+    for (final (language, hint) in [
+      ('es', 'Pregunta lo que quieras...'),
+      ('fr', 'Posez votre question...'),
+      ('hi', 'कुछ भी पूछें...'),
+    ]) {
+      await pumpBar(tester, locale: Locale(language));
+
+      expect(find.text(hint), findsOneWidget, reason: language);
+    }
   });
 }

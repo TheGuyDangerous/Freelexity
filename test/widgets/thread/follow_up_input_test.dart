@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/thread/follow_up_input.dart';
 
+import '../../helpers/l10n.dart';
+
 void main() {
   late TextEditingController controller;
   late List<String> submitted;
@@ -44,5 +46,16 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
 
     expect(submitted, ['Where do they live?']);
+  });
+
+  testWidgets('shows the follow-up hint in Hindi', (tester) async {
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('hi'),
+      home: Scaffold(
+        body: FollowUpInput(controller: controller, onSubmitted: submitted.add),
+      ),
+    ));
+
+    expect(find.text('आगे कुछ और पूछें...'), findsOneWidget);
   });
 }

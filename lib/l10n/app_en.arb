@@ -59,5 +59,221 @@
         "example": "mb"
       }
     }
+  },
+  "searchTagline": "Where knowledge begins",
+  "@searchTagline": {
+    "description": "Tagline under the logo on the search screen."
+  },
+  "searchHint": "Ask anything...",
+  "@searchHint": {
+    "description": "Placeholder text in the search field."
+  },
+  "shareAppText": "Try {appName}:\n{url}",
+  "@shareAppText": {
+    "description": "Text copied when the user shares the app; appName is the app's name and url its download page.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      },
+      "url": {
+        "type": "String",
+        "example": "https://github.com/TheGuyDangerous/Freelexity"
+      }
+    }
+  },
+  "shareLinkCopied": "Share link copied to clipboard",
+  "@shareLinkCopied": {
+    "description": "Toast after the share text was copied."
+  },
+  "copiedToClipboard": "Copied to clipboard",
+  "@copiedToClipboard": {
+    "description": "Toast after some text was copied."
+  },
+  "suggestionLoveHormone": "What is love hormone?",
+  "@suggestionLoveHormone": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionAntarctica": "Who owns Antarctica?",
+  "@suggestionAntarctica": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionTallestBuilding": "Tallest building in world",
+  "@suggestionTallestBuilding": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionPlanes": "How do planes fly?",
+  "@suggestionPlanes": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionBlueSky": "Why is sky blue?",
+  "@suggestionBlueSky": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionDeepOcean": "Deep ocean creatures",
+  "@suggestionDeepOcean": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionSpaceHistory": "Space exploration history",
+  "@suggestionSpaceHistory": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionRainbows": "How do rainbows form?",
+  "@suggestionRainbows": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionPagers": "How did pagers work?",
+  "@suggestionPagers": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionIphoneRumors": "iPhone 16 rumors",
+  "@suggestionIphoneRumors": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionAncientEgypt": "Ancient Egypt facts",
+  "@suggestionAncientEgypt": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionBees": "How do bees make honey?",
+  "@suggestionBees": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionVolcanoes": "Volcanic eruptions",
+  "@suggestionVolcanoes": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionNorthernLights": "Northern lights explained",
+  "@suggestionNorthernLights": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionVaccines": "How do vaccines work?",
+  "@suggestionVaccines": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionFastestAnimals": "World's fastest animals",
+  "@suggestionFastestAnimals": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "suggestionOpenSource": "What's open source?",
+  "@suggestionOpenSource": {
+    "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
+  },
+  "threadClarifyTitle": "Clarify Your Search",
+  "@threadClarifyTitle": {
+    "description": "Title while the user picks what an ambiguous search meant."
+  },
+  "threadLoadingSaved": "Loading Saved Thread",
+  "@threadLoadingSaved": {
+    "description": "Title while a saved thread opens."
+  },
+  "threadSearching": "Searching...",
+  "@threadSearching": {
+    "description": "Title while a search runs."
+  },
+  "threadTitle": "Thread",
+  "@threadTitle": {
+    "description": "Title of the page with the answer, its sources and follow-up questions (a thread of questions and answers)."
+  },
+  "threadSaved": "Thread saved successfully",
+  "@threadSaved": {
+    "description": "Snack bar after the thread was saved for offline reading."
+  },
+  "threadSaveFailed": "Failed to save thread",
+  "@threadSaveFailed": {
+    "description": "Snack bar when the thread could not be saved."
+  },
+  "threadAnswer": "Answer",
+  "@threadAnswer": {
+    "description": "Heading of the card with the summarized answer."
+  },
+  "threadSources": "Sources",
+  "@threadSources": {
+    "description": "Heading of the list of web pages the answer comes from."
+  },
+  "threadRelated": "Related",
+  "@threadRelated": {
+    "description": "Heading of the suggested follow-up questions."
+  },
+  "threadFollowUpHint": "Ask follow-up...",
+  "@threadFollowUpHint": {
+    "description": "Placeholder in the field for a follow-up question."
+  },
+  "sourceNoTitle": "No Title",
+  "@sourceNoTitle": {
+    "description": "Shown for a source web page that has no title."
+  },
+  "sourceVisitWebsite": "Visit Website",
+  "@sourceVisitWebsite": {
+    "description": "Button that opens a source web page in the browser."
+  },
+  "imageSourceUnknown": "Unknown",
+  "@imageSourceUnknown": {
+    "description": "Shown instead of the website name of an image whose site is not known."
+  },
+  "ambiguityQuestion": "Your query could have multiple meanings",
+  "@ambiguityQuestion": {
+    "description": "Heading when a search could mean several things."
+  },
+  "ambiguityDidYouMean": "Did you mean:",
+  "@ambiguityDidYouMean": {
+    "description": "Above the list of possible meanings of an ambiguous search."
+  },
+  "ambiguityContinueOriginal": "Continue with original search",
+  "@ambiguityContinueOriginal": {
+    "description": "Option to search for the query as typed instead of a suggested meaning."
+  },
+  "ambiguityUnknownOption": "Unknown option",
+  "@ambiguityUnknownOption": {
+    "description": "A suggested meaning of an ambiguous search that came without a name."
+  },
+  "ambiguityTypeNamedEntity": "Name Ambiguity",
+  "@ambiguityTypeNamedEntity": {
+    "description": "Label above an answer for a search that named several things (people, places) and was clarified."
+  },
+  "ambiguityTypeTerminology": "Vague Terminology",
+  "@ambiguityTypeTerminology": {
+    "description": "Label above an answer for a search with vague terms that was clarified."
+  },
+  "ambiguityTypeAcronym": "Ambiguous Acronym",
+  "@ambiguityTypeAcronym": {
+    "description": "Label above an answer for a search with an acronym of several meanings that was clarified."
+  },
+  "ambiguityTypeHomonym": "Multiple Meanings",
+  "@ambiguityTypeHomonym": {
+    "description": "Label above an answer for a search with a word of several meanings that was clarified."
+  },
+  "ambiguityTypeMissingContext": "Missing Context",
+  "@ambiguityTypeMissingContext": {
+    "description": "Label above an answer for a search that lacked context and was clarified."
+  },
+  "ambiguityTypeOther": "Query Clarified",
+  "@ambiguityTypeOther": {
+    "description": "Label above an answer for a search that was clarified for another reason."
+  },
+  "ambiguityOriginalQuery": "Original query: \"{query}\"",
+  "@ambiguityOriginalQuery": {
+    "description": "Under the clarification label: what the user searched for before clarifying; query is that search.",
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "jaguar"
+      }
+    }
+  },
+  "searchNeedsApiKeys": "Please enter your API keys first or enable Google Search in settings.",
+  "@searchNeedsApiKeys": {
+    "description": "Error when searching without a Brave API key while Google Search is off."
+  },
+  "searchGoogleFailed": "Failed to perform Google search. Please try again later.",
+  "@searchGoogleFailed": {
+    "description": "Error when the Google search failed."
+  },
+  "searchFailed": "Failed to perform search. Please try again.",
+  "@searchFailed": {
+    "description": "Error when the Brave search failed."
+  },
+  "searchConnectionError": "An error occurred. Please check your internet connection and try again.",
+  "@searchConnectionError": {
+    "description": "Error when a search failed for an unexpected reason, usually the connection."
   }
 }

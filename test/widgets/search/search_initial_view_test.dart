@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:freelexity/widgets/search/grid_background.dart';
 import 'package:freelexity/widgets/search/search_initial_view.dart';
 import 'package:freelexity/widgets/search/sparkle_logo.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
 
 /// Records the routes pushed on top of the first one.
@@ -26,8 +28,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  Future<void> pumpView(WidgetTester tester) {
+  Future<void> pumpView(WidgetTester tester, {Locale? locale}) {
     return tester.pumpWidget(MaterialApp(
+      locale: locale,
+      localizationsDelegates: L10n.delegates,
+      supportedLocales: L10n.supportedLocales,
+      builder: L10n.sync,
       navigatorObservers: [routes],
       home: const Scaffold(body: SearchInitialView()),
     ));
@@ -125,6 +131,41 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 100));
     expect(first.offset, greaterThan(before));
+
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  for (final locale in translatedLocales) {
+    testWidgets('shows the tagline and suggestions in ${locale.languageCode}',
+        (tester) async {
+      usePhoneSize(tester);
+      final strings = stringsFor(locale.languageCode);
+      await pumpView(tester, locale: locale);
+
+      expect(find.text(strings.searchTagline), findsOneWidget);
+      expect(find.text(strings.suggestionLoveHormone), findsWidgets);
+      expect(find.text(strings.suggestionPagers), findsWidgets);
+      expect(find.text(strings.suggestionOpenSource), findsOneWidget);
+      expect(find.text('Where knowledge begins'), findsNothing);
+      expect(find.text('What is love hormone?'), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('searches for the suggestion in the language it is shown in',
+      (tester) async {
+    mockToastChannel();
+    await pumpView(tester, locale: const Locale('es'));
+
+    await tester.tap(find.text('¿Qué es la hormona del amor?').first);
+    await tester.pump();
+
+    final page = routes.pushed.single.pageBuilder(
+      tester.element(find.byType(SearchInitialView)),
+      kAlwaysCompleteAnimation,
+      kAlwaysDismissedAnimation,
+    );
+    expect((page as ThreadLoadingScreen).query, '¿Qué es la hormona del amor?');
 
     await tester.pump(const Duration(seconds: 5));
   });

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 class DisambiguationInfoWidget extends StatelessWidget {
   final Map<String, dynamic> disambiguationInfo;
   
@@ -11,6 +13,7 @@ class DisambiguationInfoWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     
     // Skip if not disambiguated
     if (!disambiguationInfo.containsKey('wasDisambiguated') || 
@@ -26,27 +29,27 @@ class DisambiguationInfoWidget extends StatelessWidget {
     
     switch (ambiguityType) {
       case 'named_entity':
-        ambiguityTypeDisplay = 'Name Ambiguity';
+        ambiguityTypeDisplay = l10n.ambiguityTypeNamedEntity;
         ambiguityIcon = Icons.person_outline;
         break;
       case 'terminology':
-        ambiguityTypeDisplay = 'Vague Terminology';
+        ambiguityTypeDisplay = l10n.ambiguityTypeTerminology;
         ambiguityIcon = Icons.text_fields;
         break;
       case 'acronym':
-        ambiguityTypeDisplay = 'Ambiguous Acronym';
+        ambiguityTypeDisplay = l10n.ambiguityTypeAcronym;
         ambiguityIcon = Icons.short_text;
         break;
       case 'homonym':
-        ambiguityTypeDisplay = 'Multiple Meanings';
+        ambiguityTypeDisplay = l10n.ambiguityTypeHomonym;
         ambiguityIcon = Icons.double_arrow;
         break;
       case 'missing_context':
-        ambiguityTypeDisplay = 'Missing Context';
+        ambiguityTypeDisplay = l10n.ambiguityTypeMissingContext;
         ambiguityIcon = Icons.visibility_off;
         break;
       default:
-        ambiguityTypeDisplay = 'Query Clarified';
+        ambiguityTypeDisplay = l10n.ambiguityTypeOther;
         ambiguityIcon = Icons.help_outline;
     }
     
@@ -83,7 +86,7 @@ class DisambiguationInfoWidget extends StatelessWidget {
                 if (originalQuery.isNotEmpty) ...[
                   const SizedBox(height: 4),
                   Text(
-                    'Original query: "$originalQuery"',
+                    l10n.ambiguityOriginalQuery(originalQuery),
                     style: theme.textTheme.bodySmall!.copyWith(
                       color: theme.colorScheme.onSecondaryContainer.withOpacity(0.7),
                     ),

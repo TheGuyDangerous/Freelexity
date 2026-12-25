@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
+import '../../l10n/l10n.dart';
 
 class CustomSearchBar extends StatefulWidget {
   final TextEditingController controller;
@@ -79,7 +80,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
               focusNode: widget.focusNode,
               style: TextStyle(color: theme.colorScheme.onSurface),
               decoration: InputDecoration(
-                hintText: 'Ask anything...',
+                hintText: context.l10n.searchHint,
                 hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(vertical: 8),

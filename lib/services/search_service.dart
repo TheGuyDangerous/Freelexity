@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/l10n.dart';
 import '../services/web_scraper_service.dart';
 import '../services/llm/summarization_provider.dart';
 import '../services/llm/summarizer.dart';
@@ -74,8 +75,7 @@ class SearchService {
     final braveApiKey = prefs.getString('braveApiKey') ?? '';
 
     if (!useGoogleSearch && braveApiKey.isEmpty) {
-      _showErrorToast(
-          'Please enter your API keys first or enable Google Search in settings.');
+      _showErrorToast(L10n.current.searchNeedsApiKeys);
       return null;
     }
 
@@ -87,8 +87,7 @@ class SearchService {
           searchResults = await _googleSearchService.search(query);
         } catch (e) {
           if (context.mounted) {
-            _handleApiError(context,
-                'Failed to perform Google search. Please try again later.');
+            _handleApiError(context, L10n.current.searchGoogleFailed);
           }
           return null;
         }
@@ -109,8 +108,7 @@ class SearchService {
             return performSearch(context, query);
           }
           if (context.mounted) {
-            _handleApiError(
-                context, 'Failed to perform search. Please try again.');
+            _handleApiError(context, L10n.current.searchFailed);
           }
           return null;
         }
@@ -154,8 +152,7 @@ class SearchService {
       return null;
     } catch (e) {
       if (context.mounted) {
-        _handleApiError(context,
-            'An error occurred. Please check your internet connection and try again.');
+        _handleApiError(context, L10n.current.searchConnectionError);
       }
       return null;
     }
