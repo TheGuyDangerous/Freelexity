@@ -41,7 +41,8 @@ jobs:
 
       - name: Update pubspec.yaml
         if: github.ref == 'refs/heads/main'
-        run: sed -i 's/^version: .*/version: ${{ steps.version.outputs.new_version }}+${{ github.run_number }}/' pubspec.yaml
+        run: |
+          sed -i 's/^version: .*/version: ${{ steps.version.outputs.new_version }}+${{ github.run_number }}/' pubspec.yaml
 
       - uses: actions/setup-java@v6
         with:
