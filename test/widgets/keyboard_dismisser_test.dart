@@ -189,6 +189,20 @@ void main() {
       expect(tester.getBottomLeft(find.byKey(page)).dy, 600);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+    // VoiceOver presses it without touching the screen, so the touch outside
+    // the field does not close the keyboard then.
+    testWidgets('works with a screen reader', (tester) async {
+      await pumpApp(tester);
+      await openKeyboard(tester);
+      setKeyboardHeight(tester, 300);
+      await tester.pump();
+
+      tester.semantics.tap(find.semantics.byLabel('Hide keyboard'));
+      await tester.pump();
+
+      expect(focused(tester), isFalse);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
     testWidgets('is not there for a hardware keyboard shortcut bar',
         (tester) async {
       await pumpApp(tester);
