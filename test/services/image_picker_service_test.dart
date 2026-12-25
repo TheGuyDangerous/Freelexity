@@ -84,6 +84,21 @@ void main() {
       expect(image!.mimeType, 'image/png');
     });
 
+    test('takes the MIME type from the bytes over the file name', () async {
+      // What image_picker returns for a scaled HEIC pick: JPEG bytes under
+      // the original name.
+      final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10]);
+      final picker = FakeImagePicker(
+        result: XFile.fromData(jpeg,
+            mimeType: 'image/heic', path: '/cache/scaled_IMG_1.heic'),
+      );
+
+      final image = await PluginImagePickerService(picker: picker)
+          .pick(ImagePickSource.gallery);
+
+      expect(image!.mimeType, 'image/jpeg');
+    });
+
     test('returns null when the user cancels', () async {
       final image = await PluginImagePickerService(picker: FakeImagePicker())
           .pick(ImagePickSource.camera);
@@ -110,6 +125,36 @@ void main() {
         throwsA(isA<ImagePickException>().having(
             (e) => e.message, 'message', 'Could not open your photos.')),
       );
+    });
+  });
+
+  group('mimeTypeForBytes', () {
+    Uint8List ascii(String text, [List<int> prefix = const []]) =>
+        Uint8List.fromList([...prefix, ...text.codeUnits]);
+
+    test('knows the image formats by their signature', () {
+      expect(mimeTypeForBytes(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xDB])),
+          'image/jpeg');
+      expect(
+          mimeTypeForBytes(Uint8List.fromList(
+              [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0])),
+          'image/png');
+      expect(mimeTypeForBytes(ascii('GIF89a')), 'image/gif');
+      expect(mimeTypeForBytes(ascii('RIFF\x00\x00\x00\x00WEBPVP8 ')),
+          'image/webp');
+      expect(mimeTypeForBytes(ascii('ftypheic', [0, 0, 0, 0x18])),
+          'image/heic');
+      expect(mimeTypeForBytes(ascii('ftypmif1', [0, 0, 0, 0x18])),
+          'image/heif');
+    });
+
+    test('returns null for other or too short bytes', () {
+      expect(mimeTypeForBytes(Uint8List.fromList([1, 2, 3, 4])), isNull);
+      expect(mimeTypeForBytes(Uint8List(0)), isNull);
+      expect(mimeTypeForBytes(Uint8List.fromList([0xFF, 0xD8])), isNull);
+      expect(mimeTypeForBytes(ascii('RIFF\x00\x00\x00\x00WAVE')), isNull);
+      expect(mimeTypeForBytes(ascii('ftypisom', [0, 0, 0, 0x18])), isNull);
+      expect(mimeTypeForBytes(ascii('ftyp', [0, 0, 0, 0x18])), isNull);
     });
   });
 

@@ -64,9 +64,14 @@ class PluginImagePickerService implements ImagePickerService {
       throw ImagePickException(_messageFor(error, source));
     }
     if (file == null) return null;
+    final bytes = await file.readAsBytes();
     return PickedImage(
-      bytes: await file.readAsBytes(),
-      mimeType: file.mimeType ?? mimeTypeForPath(file.path),
+      bytes: bytes,
+      // The bytes first: a scaled photo keeps its original name, so a .heic
+      // or .webp pick usually holds a JPEG.
+      mimeType: mimeTypeForBytes(bytes) ??
+          file.mimeType ??
+          mimeTypeForPath(file.path),
     );
   }
 }
@@ -86,6 +91,39 @@ String _messageFor(PlatformException error, ImagePickSource source) {
     ImagePickSource.camera => 'Could not open the camera.',
     ImagePickSource.gallery => 'Could not open your photos.',
   };
+}
+
+/// The image MIME type the first bytes of [bytes] show, or `null` for a
+/// format this does not know.
+///
+/// image_picker scales a photo by decoding it and saving it again as JPEG
+/// (PNG when it has transparency) under its original file name, so the name
+/// often does not match the bytes.
+String? mimeTypeForBytes(Uint8List bytes) {
+  bool hasAt(int offset, List<int> signature) {
+    if (bytes.length < offset + signature.length) return false;
+    for (var i = 0; i < signature.length; i++) {
+      if (bytes[offset + i] != signature[i]) return false;
+    }
+    return true;
+  }
+
+  if (hasAt(0, const [0xFF, 0xD8, 0xFF])) return 'image/jpeg';
+  if (hasAt(0, const [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A])) {
+    return 'image/png';
+  }
+  if (hasAt(0, 'GIF8'.codeUnits)) return 'image/gif';
+  if (hasAt(0, 'RIFF'.codeUnits) && hasAt(8, 'WEBP'.codeUnits)) {
+    return 'image/webp';
+  }
+  if (hasAt(4, 'ftyp'.codeUnits) && bytes.length >= 12) {
+    final brand = String.fromCharCodes(bytes.sublist(8, 12));
+    if (const {'heic', 'heix', 'hevc', 'hevx'}.contains(brand)) {
+      return 'image/heic';
+    }
+    if (const {'mif1', 'msf1', 'heif'}.contains(brand)) return 'image/heif';
+  }
+  return null;
 }
 
 /// The image MIME type for a file name, by its extension. JPEG when unknown,
