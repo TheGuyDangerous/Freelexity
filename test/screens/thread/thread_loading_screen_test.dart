@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -37,13 +38,13 @@ void main() {
       locale: locale,
       home: const Text('home'),
     ));
-    Navigator.of(tester.element(find.text('home')))
+    unawaited(Navigator.of(tester.element(find.text('home')))
         .push(MaterialPageRoute<void>(
       builder: (_) => ThreadLoadingScreen(
         query: 'jaguar',
         savedThreadPath: savedThreadPath,
       ),
-    ));
+    )));
     // The new route is offstage for its first frame.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));

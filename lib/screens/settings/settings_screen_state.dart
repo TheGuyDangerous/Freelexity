@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
@@ -139,28 +141,28 @@ class SettingsScreenState extends State<SettingsScreen> {
         await _saveSettings();
         setState(() => _hasUnsavedChanges = false);
         if (mounted) {
-          Fluttertoast.showToast(
+          unawaited(Fluttertoast.showToast(
             msg: l10n.settingsSaved,
             backgroundColor: Colors.green,
-          );
+          ));
         }
       } else {
         if (mounted) {
           final message = _useGoogleSearch
               ? l10n.settingsGroqKeyInvalid
               : l10n.settingsApiKeysInvalid;
-          Fluttertoast.showToast(
+          unawaited(Fluttertoast.showToast(
             msg: message,
             backgroundColor: Colors.red,
-          );
+          ));
         }
       }
     } catch (e) {
       if (mounted) {
-        Fluttertoast.showToast(
+        unawaited(Fluttertoast.showToast(
           msg: l10n.settingsValidationError('$e'),
           backgroundColor: Colors.red,
-        );
+        ));
       }
     } finally {
       if (mounted) {

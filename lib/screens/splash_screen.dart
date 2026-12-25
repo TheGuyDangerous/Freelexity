@@ -33,11 +33,11 @@ class _SplashScreenState extends State<SplashScreen>
       if (isFirstLaunch) {
         await prefs.setBool(AppConstants.kFirstLaunchKey, false);
         if (mounted) {
-          Navigator.of(context).pushReplacementNamed('/onboarding');
+          unawaited(Navigator.of(context).pushReplacementNamed('/onboarding'));
         }
       } else {
         if (mounted) {
-          Navigator.of(context).pushReplacementNamed('/home');
+          unawaited(Navigator.of(context).pushReplacementNamed('/home'));
         }
       }
     });

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -81,7 +83,7 @@ class ThreadScreenState extends State<ThreadScreen>
       _isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
     });
     if (!_isIncognitoMode) {
-      _checkAndSaveToHistory();
+      unawaited(_checkAndSaveToHistory());
     }
   }
 
@@ -101,7 +103,7 @@ class ThreadScreenState extends State<ThreadScreen>
     
     // Only save to history if it's not already a saved thread
     if (!isAlreadySaved) {
-      _saveToHistory();
+      unawaited(_saveToHistory());
     }
   }
 

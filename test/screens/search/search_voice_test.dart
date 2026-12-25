@@ -1,5 +1,7 @@
 // Voice search on the search screen, with the speech plugin's own Dart code
 // and a fake phone behind it.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
@@ -164,9 +166,9 @@ void main() {
   testWidgets('another screen on top closes the microphone', (tester) async {
     final phone = await startListening(tester);
     await phone.hear('volcano');
-    tester
+    unawaited(tester
         .state<NavigatorState>(find.byType(Navigator))
-        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold())));
     await phone.settle();
     expect(phone.micOn, isFalse);
     expect(searches, findsNothing);
