@@ -12,6 +12,7 @@ import '../../widgets/thread/related_questions.dart';
 import '../../widgets/thread/follow_up_input.dart';
 import '../../widgets/thread/disambiguation_info_widget.dart';
 import '../../services/search_service.dart';
+import '../../utils/audio_helpers.dart';
 import 'thread_screen.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -69,9 +70,8 @@ class ThreadScreenState extends State<ThreadScreen>
 
   Future<void> _initializeTts() async {
     _flutterTts = FlutterTts();
-    await _flutterTts.setLanguage("en-US");
-    await _flutterTts.setPitch(1.0);
-    await _flutterTts.setSpeechRate(0.5);
+    // Reads the answer in the app's language.
+    await initializeTts(_flutterTts);
   }
 
   Future<void> _loadIncognitoMode() async {

@@ -6,7 +6,8 @@ import '../../utils/audio_helpers.dart';
 import 'speech_output.dart';
 
 /// [SpeechOutput] backed by the system text-to-speech engine (`flutter_tts`),
-/// with the same voice settings the thread screen uses.
+/// with the same voice settings the thread screen uses, in the app's
+/// language.
 class TtsSpeechOutput implements SpeechOutput {
   TtsSpeechOutput({FlutterTts? tts}) : _tts = tts ?? FlutterTts();
 

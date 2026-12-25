@@ -11,10 +11,12 @@ import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
 
 void main() {
+  late List<MethodCall> tts;
+
   setUp(() {
     // No API keys, so no related questions or images are fetched.
     SharedPreferences.setMockInitialValues({});
-    mockTtsChannel();
+    tts = mockTtsChannel();
   });
 
   Future<void> pumpThread(WidgetTester tester, Locale locale) async {
@@ -66,5 +68,15 @@ void main() {
 
     expect(find.text('थ्रेड सहेजा नहीं जा सका'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('reads the answer in the app language', (tester) async {
+    await pumpThread(tester, const Locale('es'));
+
+    expect(
+        tts
+            .where((call) => call.method == 'setLanguage')
+            .map((c) => c.arguments),
+        ['es-ES']);
   });
 }
