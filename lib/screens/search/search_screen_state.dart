@@ -116,7 +116,7 @@ class SearchScreenState extends State<SearchScreen>
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(opacity: animation, child: child);
         },
-        transitionDuration: Duration(milliseconds: 300),
+        transitionDuration: const Duration(milliseconds: 300),
       ),
     );
   }
@@ -139,7 +139,7 @@ class SearchScreenState extends State<SearchScreen>
       body: LayoutBuilder(
         builder: (context, constraints) => Column(
           children: [
-            Expanded(child: SearchInitialView()),
+            const Expanded(child: SearchInitialView()),
             // In landscape the keyboard leaves less room than a few lines of
             // text need. The field then scrolls instead of overflowing.
             ConstrainedBox(

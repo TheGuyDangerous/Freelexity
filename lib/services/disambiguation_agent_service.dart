@@ -9,7 +9,7 @@ import '../l10n/l10n.dart';
 
 class DisambiguationAgentService {
   static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
-  final _uuid = Uuid();
+  final _uuid = const Uuid();
 
   /// [client] lets tests stub the network. Without it each request goes
   /// through the top-level `http` functions, as before.
@@ -26,24 +26,24 @@ class DisambiguationAgentService {
     final String query = ambiguityResult.originalQuery;
     
     // Special case for Trapti Sharma queries
-    if (query.toLowerCase().contains("trapti sharma")) {
-      List<DisambiguationOption> options = [];
+    if (query.toLowerCase().contains('trapti sharma')) {
+      final List<DisambiguationOption> options = [];
       
       // Always include the specific fixed options
       options.add(DisambiguationOption(
         id: _uuid.v4(),
-        displayText: "Dr. Trapti Sharma - VIT Bhopal (PHD)",
-        description: "Information about Dr. Trapti Sharma who has a PhD and is affiliated with VIT Bhopal",
-        context: "Academic context, VIT Bhopal University",
-        enhancedQuery: "Dr. Trapti Sharma VIT Bhopal professor PhD",
+        displayText: 'Dr. Trapti Sharma - VIT Bhopal (PHD)',
+        description: 'Information about Dr. Trapti Sharma who has a PhD and is affiliated with VIT Bhopal',
+        context: 'Academic context, VIT Bhopal University',
+        enhancedQuery: 'Dr. Trapti Sharma VIT Bhopal professor PhD',
       ));
       
       options.add(DisambiguationOption(
         id: _uuid.v4(),
-        displayText: "Trapti Sharma - Senior System Engineer",
-        description: "Information about Trapti Sharma who is a Senior System Engineer at Infosys",
-        context: "Professional context, work history and education",
-        enhancedQuery: "Trapti Sharma Infosys Senior System Engineer",
+        displayText: 'Trapti Sharma - Senior System Engineer',
+        description: 'Information about Trapti Sharma who is a Senior System Engineer at Infosys',
+        context: 'Professional context, work history and education',
+        enhancedQuery: 'Trapti Sharma Infosys Senior System Engineer',
       ));
       
       // Also generate additional dynamic options by consulting the API
@@ -70,10 +70,10 @@ class DisambiguationAgentService {
           );
           
           // Add any dynamic options that are sufficiently different from our fixed ones
-          for (var option in dynamicOptions) {
+          for (final option in dynamicOptions) {
             // Skip options that mention VIT Bhopal or LinkedIn to avoid duplication
-            if (!option.displayText.toLowerCase().contains("vit") && 
-                !option.displayText.toLowerCase().contains("linkedin") &&
+            if (!option.displayText.toLowerCase().contains('vit') && 
+                !option.displayText.toLowerCase().contains('linkedin') &&
                 options.length < 5) {  // Limit to 5 total options (2 fixed + up to 3 dynamic)
               options.add(option);
             }

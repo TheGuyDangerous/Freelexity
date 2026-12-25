@@ -412,7 +412,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                     () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => LicenseScreen()),
+                        MaterialPageRoute(builder: (context) => const LicenseScreen()),
                       );
                     },
                   ),
@@ -517,7 +517,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     VoidCallback? onInfoPressed,
   }) {
     final theme = Theme.of(context);
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
@@ -589,7 +589,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     VoidCallback onPressed,
   ) {
     final theme = Theme.of(context);
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
@@ -722,7 +722,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   Widget _buildColorPickerItem(BuildContext context) {
     final theme = Theme.of(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),

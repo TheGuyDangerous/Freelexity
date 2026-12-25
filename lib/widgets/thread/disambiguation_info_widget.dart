@@ -18,7 +18,7 @@ class DisambiguationInfoWidget extends StatelessWidget {
     // Skip if not disambiguated
     if (!disambiguationInfo.containsKey('wasDisambiguated') || 
         disambiguationInfo['wasDisambiguated'] != true) {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
     
     final String originalQuery = disambiguationInfo['originalQuery'] ?? '';

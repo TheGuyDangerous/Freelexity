@@ -62,7 +62,7 @@ class ThreadScreenState extends State<ThreadScreen>
   void _initializeAnimation() {
     _animationController = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 300),
     );
     _animation = Tween<double>(begin: 0, end: 1).animate(_animationController);
     _animationController.forward();
@@ -89,7 +89,7 @@ class ThreadScreenState extends State<ThreadScreen>
     final savedThreads = prefs.getStringList('saved_threads') ?? [];
     
     // Check if this query already exists in saved threads
-    bool isAlreadySaved = savedThreads.any((threadJson) {
+    final bool isAlreadySaved = savedThreads.any((threadJson) {
       try {
         final thread = json.decode(threadJson);
         return thread['query'] == widget.query;
@@ -429,7 +429,7 @@ class ThreadScreenState extends State<ThreadScreen>
                   child: ListView(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: 8),
                     children: [
                       // Display disambiguation info if available
                       if (widget.disambiguationInfo != null)
@@ -450,7 +450,7 @@ class ThreadScreenState extends State<ThreadScreen>
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: _isLoading
-                    ? Center(child: CircularProgressIndicator())
+                    ? const Center(child: CircularProgressIndicator())
                     : FollowUpInput(
                         controller: _followUpController,
                         onSubmitted: _handleFollowUpQuestion,
@@ -466,7 +466,7 @@ class ThreadScreenState extends State<ThreadScreen>
   Widget _buildAppBar(ThemeData theme) {
     return AppBar(
       leading: IconButton(
-        icon: Icon(Iconsax.close_square),
+        icon: const Icon(Iconsax.close_square),
         onPressed: () {
           _animationController.reverse().then((_) {
             Navigator.of(context).pop();
@@ -474,14 +474,14 @@ class ThreadScreenState extends State<ThreadScreen>
         },
       ),
       title: Text(context.l10n.threadTitle,
-          style: TextStyle(
+          style: const TextStyle(
               fontFamily: 'Raleway', fontWeight: FontWeight.bold)),
       backgroundColor: theme.scaffoldBackgroundColor,
       foregroundColor: theme.textTheme.bodyLarge?.color,
       elevation: 0,
       actions: [
         IconButton(
-          icon: Icon(Iconsax.document_download),
+          icon: const Icon(Iconsax.document_download),
           onPressed: _downloadThread,
         ),
       ],
@@ -504,7 +504,7 @@ class ThreadScreenState extends State<ThreadScreen>
             height: 32,
           ),
         if (index == _threadSections.length - 1)
-          SizedBox(height: 80),
+          const SizedBox(height: 80),
       ],
     );
   }
@@ -545,7 +545,7 @@ class ThreadSectionWidget extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Text(
             section.query,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: 'Raleway',
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -574,6 +574,6 @@ class ThreadSectionWidget extends StatelessWidget {
 class BouncyScrollBehavior extends ScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
-    return BouncingScrollPhysics();
+    return const BouncingScrollPhysics();
   }
 }

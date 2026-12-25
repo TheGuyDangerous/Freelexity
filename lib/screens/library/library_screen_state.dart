@@ -156,7 +156,7 @@ class LibraryScreenState extends State<LibraryScreen> {
         searchHistory.map((item) => json.encode(item)).toList());
   }
 
-  void _onRefresh() async {
+  Future<void> _onRefresh() async {
     await _loadSearchHistory();
     _refreshController.refreshCompleted();
   }
@@ -308,7 +308,7 @@ class LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  void _handleItemTap(Map<String, dynamic> item) async {
+  Future<void> _handleItemTap(Map<String, dynamic> item) async {
     final savedThreadPath = item['path'] as String?;
     debugPrint('Tapped item with savedThreadPath: $savedThreadPath');
 

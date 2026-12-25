@@ -121,24 +121,24 @@ class SearchInitialView extends StatelessWidget {
 
   List<SearchSuggestion> _suggestions(AppLocalizations l10n) => [
         // First Row
-        SearchSuggestion(text: l10n.suggestionLoveHormone, emoji: "💝"),
-        SearchSuggestion(text: l10n.suggestionAntarctica, emoji: "🌏"),
-        SearchSuggestion(text: l10n.suggestionTallestBuilding, emoji: "🏢"),
-        SearchSuggestion(text: l10n.suggestionPlanes, emoji: "✈️"),
-        SearchSuggestion(text: l10n.suggestionBlueSky, emoji: "🌤"),
-        SearchSuggestion(text: l10n.suggestionDeepOcean, emoji: "🦑"),
-        SearchSuggestion(text: l10n.suggestionSpaceHistory, emoji: "🚀"),
-        SearchSuggestion(text: l10n.suggestionRainbows, emoji: "🌈"),
+        SearchSuggestion(text: l10n.suggestionLoveHormone, emoji: '💝'),
+        SearchSuggestion(text: l10n.suggestionAntarctica, emoji: '🌏'),
+        SearchSuggestion(text: l10n.suggestionTallestBuilding, emoji: '🏢'),
+        SearchSuggestion(text: l10n.suggestionPlanes, emoji: '✈️'),
+        SearchSuggestion(text: l10n.suggestionBlueSky, emoji: '🌤'),
+        SearchSuggestion(text: l10n.suggestionDeepOcean, emoji: '🦑'),
+        SearchSuggestion(text: l10n.suggestionSpaceHistory, emoji: '🚀'),
+        SearchSuggestion(text: l10n.suggestionRainbows, emoji: '🌈'),
 
         // Second Row
-        SearchSuggestion(text: l10n.suggestionPagers, emoji: "📟"),
-        SearchSuggestion(text: l10n.suggestionIphoneRumors, emoji: "📱"),
-        SearchSuggestion(text: l10n.suggestionAncientEgypt, emoji: "🔮"),
-        SearchSuggestion(text: l10n.suggestionBees, emoji: "🐝"),
-        SearchSuggestion(text: l10n.suggestionVolcanoes, emoji: "🌋"),
-        SearchSuggestion(text: l10n.suggestionNorthernLights, emoji: "✨"),
-        SearchSuggestion(text: l10n.suggestionVaccines, emoji: "💉"),
-        SearchSuggestion(text: l10n.suggestionFastestAnimals, emoji: "🐆"),
+        SearchSuggestion(text: l10n.suggestionPagers, emoji: '📟'),
+        SearchSuggestion(text: l10n.suggestionIphoneRumors, emoji: '📱'),
+        SearchSuggestion(text: l10n.suggestionAncientEgypt, emoji: '🔮'),
+        SearchSuggestion(text: l10n.suggestionBees, emoji: '🐝'),
+        SearchSuggestion(text: l10n.suggestionVolcanoes, emoji: '🌋'),
+        SearchSuggestion(text: l10n.suggestionNorthernLights, emoji: '✨'),
+        SearchSuggestion(text: l10n.suggestionVaccines, emoji: '💉'),
+        SearchSuggestion(text: l10n.suggestionFastestAnimals, emoji: '🐆'),
       ];
 
   @override
@@ -149,7 +149,7 @@ class SearchInitialView extends StatelessWidget {
     final firstRowSuggestions = suggestions.sublist(0, 8);
     final secondRowSuggestions = suggestions.sublist(8);
     final thirdRowSuggestions = [
-      SearchSuggestion(text: l10n.suggestionOpenSource, emoji: "🔓"),
+      SearchSuggestion(text: l10n.suggestionOpenSource, emoji: '🔓'),
     ];
 
     return Stack(
@@ -180,9 +180,9 @@ class SearchInitialView extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            SparkleLogo(
+                            const SparkleLogo(
                               size: 64,
-                              color: const Color(0xFF7EB6FF),
+                              color: Color(0xFF7EB6FF),
                             ),
                             const SizedBox(height: 16),
                             // One line in every language: a longer

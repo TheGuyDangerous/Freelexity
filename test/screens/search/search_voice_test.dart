@@ -10,8 +10,8 @@ import 'package:iconsax/iconsax.dart';
 import '../../helpers/fake_phone.dart';
 
 void main() {
-  final platforms =
-      TargetPlatformVariant(const {TargetPlatform.iOS, TargetPlatform.android});
+  const platforms =
+      TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android});
   final field = find.byType(TextField);
   final microphone = find.byIcon(Iconsax.microphone);
   final stop = find.byIcon(Iconsax.stop_circle);

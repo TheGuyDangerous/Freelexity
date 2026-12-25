@@ -24,14 +24,14 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       actions: [
         IconButton(
-          icon: Icon(Iconsax.export),
+          icon: const Icon(Iconsax.export),
           onPressed: onSharePressed,
         ),
-        SizedBox(width: 8),
+        const SizedBox(width: 8),
       ],
     );
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
 }

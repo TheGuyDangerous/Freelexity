@@ -33,7 +33,7 @@ class QueryEnhancementService {
   
   List<String> _extractKeywords(String context) {
     // Replace punctuation with spaces first
-    String cleanedText = context
+    final String cleanedText = context
         .replaceAll(',', ' ')
         .replaceAll('.', ' ')
         .replaceAll(';', ' ')

@@ -41,7 +41,7 @@ class HarnessState extends State<Harness> {
   late final items = [...widget.items];
   final deleted = <int>[];
   final tapped = <Map<String, dynamic>>[];
-  var clearAllCount = 0;
+  int clearAllCount = 0;
 
   @override
   Widget build(BuildContext context) {

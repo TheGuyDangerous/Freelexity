@@ -20,7 +20,7 @@ class FollowUpInput extends StatelessWidget {
     // Use provided isDarkMode or infer from theme
     
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(30),

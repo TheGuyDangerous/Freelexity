@@ -274,7 +274,7 @@ class VoiceAssistantController extends ChangeNotifier {
 
   void _onLevel(int session, double level) {
     if (!_isListening(session)) return;
-    final clamped = level.isNaN ? 0.0 : level.clamp(0.0, 1.0).toDouble();
+    final clamped = level.isNaN ? 0.0 : level.clamp(0.0, 1.0);
     if (clamped == _level) return;
     _level = clamped;
     _notify();

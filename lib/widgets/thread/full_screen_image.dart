@@ -26,8 +26,8 @@ class FullScreenImage extends StatelessWidget {
               child: CachedNetworkImage(
                 imageUrl: imageUrl,
                 fit: BoxFit.contain,
-                placeholder: (context, url) => CircularProgressIndicator(),
-                errorWidget: (context, url, error) => Icon(Iconsax.image),
+                placeholder: (context, url) => const CircularProgressIndicator(),
+                errorWidget: (context, url, error) => const Icon(Iconsax.image),
               ),
             ),
           ),
@@ -38,7 +38,7 @@ class FullScreenImage extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   IconButton(
-                    icon: Icon(Iconsax.close_square, color: Colors.white),
+                    icon: const Icon(Iconsax.close_square, color: Colors.white),
                     onPressed: () => Navigator.of(context).pop(),
                   ),
                   Row(
@@ -49,12 +49,12 @@ class FullScreenImage extends StatelessWidget {
                           width: 16,
                           height: 16,
                           errorBuilder: (context, error, stackTrace) =>
-                              SizedBox(width: 16),
+                              const SizedBox(width: 16),
                         ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Text(
                         websiteName,
-                        style: TextStyle(color: Colors.white),
+                        style: const TextStyle(color: Colors.white),
                       ),
                     ],
                   ),

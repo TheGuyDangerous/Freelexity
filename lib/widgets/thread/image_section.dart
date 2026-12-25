@@ -15,7 +15,7 @@ class ImageSection extends StatelessWidget {
     final themeProvider = Provider.of<ThemeProvider>(context);
 
     if (images.isEmpty) {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
 
     return SizedBox(
@@ -25,7 +25,7 @@ class ImageSection extends StatelessWidget {
           Expanded(
             flex: 1,
             child: Container(
-              margin: EdgeInsets.only(left: 16, right: 8),
+              margin: const EdgeInsets.only(left: 16, right: 8),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: images.isNotEmpty
@@ -41,7 +41,7 @@ class ImageSection extends StatelessWidget {
               childAspectRatio: 1,
               mainAxisSpacing: 8,
               crossAxisSpacing: 8,
-              padding: EdgeInsets.only(left: 8, right: 16),
+              padding: const EdgeInsets.only(left: 8, right: 16),
               children: images.length > 1
                   ? images.sublist(1).map((imageData) {
                       return ClipRRect(

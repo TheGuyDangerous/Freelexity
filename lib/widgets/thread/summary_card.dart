@@ -20,7 +20,7 @@ class SummaryCard extends StatelessWidget {
 
     return Card(
       color: theme.colorScheme.surfaceContainerHighest,
-      margin: EdgeInsets.all(16),
+      margin: const EdgeInsets.all(16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -37,7 +37,7 @@ class SummaryCard extends StatelessWidget {
                       color: theme.colorScheme.primary,
                       size: 24,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Text(
                       context.l10n.threadAnswer,
                       style: theme.textTheme.titleLarge?.copyWith(
@@ -55,7 +55,7 @@ class SummaryCard extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               summary,
               style: theme.textTheme.bodyLarge,

@@ -154,7 +154,7 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
           searchResults: List<Map<String, dynamic>>.from(data['searchResults']),
           summary: data['summary'],
           savedSections: data['sections'] as List<dynamic>?,
-          disambiguationInfo: _ambiguityResult?.isAmbiguous == true ? {
+          disambiguationInfo: _ambiguityResult?.isAmbiguous ?? false ? {
             'wasDisambiguated': true,
             'ambiguityType': _ambiguityResult!.ambiguityType,
             'originalQuery': _ambiguityResult!.originalQuery,
@@ -163,7 +163,7 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(opacity: animation, child: child);
         },
-        transitionDuration: Duration(milliseconds: 300),
+        transitionDuration: const Duration(milliseconds: 300),
       ),
     );
   }

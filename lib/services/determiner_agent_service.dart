@@ -25,11 +25,11 @@ class DeterminerAgentService {
     }
 
     // Special case for Trapti Sharma queries
-    if (query.toLowerCase().contains("trapti sharma")) {
+    if (query.toLowerCase().contains('trapti sharma')) {
       return AmbiguityDetectionResult(
         isAmbiguous: true,
         confidenceScore: 1.0,
-        ambiguityType: "named_entity",
+        ambiguityType: 'named_entity',
         originalQuery: query,
       );
     }

@@ -49,7 +49,7 @@ class GoogleSearchService {
           'div.isv-r, div.eA0Zlc, div[jscontroller="Um3BXb"], div.F0uyec');
       debugPrint('Found ${imageContainers.length} image containers');
 
-      for (var container in imageContainers) {
+      for (final container in imageContainers) {
         try {
           // Extract image URL from data attributes or img tags
           String? imageUrl;
@@ -153,7 +153,7 @@ class GoogleSearchService {
         debugPrint(
             'Found ${results.length} search results on page $currentPage');
 
-        for (var result in results) {
+        for (final result in results) {
           if (resultsFound >= maxResults) break;
 
           final searchResult = _extractSearchResult(result);

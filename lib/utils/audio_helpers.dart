@@ -3,18 +3,18 @@ import 'package:flutter_tts/flutter_tts.dart';
 import '../l10n/l10n.dart';
 
 /// The voice used when the phone has none for the app's language.
-const String fallbackTtsLanguage = "en-US";
+const String fallbackTtsLanguage = 'en-US';
 
 /// The text-to-speech language for [strings]' language, in the region whose
 /// voice phones ship most often.
 String ttsLanguageFor(AppLocalizations strings) {
   switch (strings.localeName) {
     case 'es':
-      return "es-ES";
+      return 'es-ES';
     case 'fr':
-      return "fr-FR";
+      return 'fr-FR';
     case 'hi':
-      return "hi-IN";
+      return 'hi-IN';
     default:
       return fallbackTtsLanguage;
   }

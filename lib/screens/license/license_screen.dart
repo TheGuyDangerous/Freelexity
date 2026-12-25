@@ -22,7 +22,7 @@ class LicenseScreen extends StatelessWidget {
         ),
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -31,14 +31,14 @@ class LicenseScreen extends StatelessWidget {
               size: 48,
               color: theme.colorScheme.primary,
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Text(
               l10n.licenseHeading(AppConstants.appName),
               style: theme.textTheme.headlineMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Text(
               l10n.licenseCopyright(
                   '${DateTime.now().year}', 'Sannidhya Dubey'),
@@ -46,35 +46,35 @@ class LicenseScreen extends StatelessWidget {
                 color: theme.colorScheme.onSurface.withOpacity(0.7),
               ),
             ),
-            SizedBox(height: 24),
+            const SizedBox(height: 24),
             Text(
               l10n.licenseGrant,
               style: theme.textTheme.bodyLarge,
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             _buildLicensePoint(context, l10n.licenseCondition1),
             _buildLicensePoint(context, l10n.licenseCondition2),
             _buildLicensePoint(context, l10n.licenseCondition3),
-            SizedBox(height: 24),
+            const SizedBox(height: 24),
             Text(
               l10n.licenseDisclaimer,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurface.withOpacity(0.7),
               ),
             ),
-            SizedBox(height: 24),
+            const SizedBox(height: 24),
             Text(
               l10n.licenseContact,
               style: theme.textTheme.bodyLarge,
             ),
-            SizedBox(height: 8),
+            const SizedBox(height: 8),
             Text(
               AppConstants.contactEmail,
               style: TextStyle(color: theme.colorScheme.primary),
             ),
             // A translation of a license is a courtesy; the original counts.
             if (l10n.localeName != L10n.fallbackLocale.languageCode) ...[
-              SizedBox(height: 24),
+              const SizedBox(height: 24),
               Text(
                 l10n.licenseTranslationNote,
                 key: const Key('license-translation-note'),
@@ -101,7 +101,7 @@ class LicenseScreen extends StatelessWidget {
             size: 16,
             color: theme.colorScheme.primary.withOpacity(0.7),
           ),
-          SizedBox(width: 8),
+          const SizedBox(width: 8),
           Expanded(
             child: Text(
               text,

@@ -42,6 +42,6 @@ class SilenceDetector {
   /// it) to 0..1. Normal speech near the phone lands around 0.4-0.8.
   static double normalizeDbfs(double dbfs) {
     if (dbfs.isNaN) return 0;
-    return ((dbfs + 50) / 45).clamp(0.0, 1.0).toDouble();
+    return ((dbfs + 50) / 45).clamp(0.0, 1.0);
   }
 }
