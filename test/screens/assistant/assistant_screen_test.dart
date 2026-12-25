@@ -244,6 +244,19 @@ void main() {
     expect(dismissed, 1);
   });
 
+  testWidgets('closes even when the mic fails to stop', (tester) async {
+    await showScreen(tester);
+    expect(controller.status, VoiceAssistantStatus.listening);
+    input.cancelError = StateError('recogniser gone');
+
+    await tester.tap(find.byKey(const ValueKey('assistant-close')));
+    await tester.pump();
+
+    expect(input.cancelCalls, 1);
+    expect(dismissed, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('leaving the overlay stops listening', (tester) async {
     await showScreen(tester);
 

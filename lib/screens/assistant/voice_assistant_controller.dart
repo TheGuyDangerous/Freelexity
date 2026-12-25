@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../../models/voice_assistant_models.dart';
@@ -76,7 +78,7 @@ class VoiceAssistantController extends ChangeNotifier {
     _transcript = '';
     _level = 0;
     _notify();
-    if (wasResponding) await _speechOutput.stop();
+    if (wasResponding) await _quietly(_speechOutput.stop, 'stop speaking');
     if (!_isCurrent(session)) return;
 
     final SpeechReadiness readiness;
@@ -114,7 +116,7 @@ class VoiceAssistantController extends ChangeNotifier {
       ));
     } catch (e) {
       if (!_isListening(session)) return;
-      await _speechInput.cancel();
+      await _quietly(_speechInput.cancel, 'release the microphone');
       _fail(VoiceAssistantErrorKind.speechFailed);
     }
   }
@@ -157,7 +159,7 @@ class VoiceAssistantController extends ChangeNotifier {
     _session++;
     _status = VoiceAssistantStatus.idle;
     _notify();
-    await _speechOutput.stop();
+    await _quietly(_speechOutput.stop, 'stop speaking');
   }
 
   /// Abandons whatever is running and goes back to idle. An answer that was
@@ -176,10 +178,10 @@ class VoiceAssistantController extends ChangeNotifier {
     if (previous == VoiceAssistantStatus.listening ||
         previous == VoiceAssistantStatus.processing ||
         wasStarting) {
-      await _speechInput.cancel();
+      await _quietly(_speechInput.cancel, 'release the microphone');
     }
     if (previous == VoiceAssistantStatus.responding) {
-      await _speechOutput.stop();
+      await _quietly(_speechOutput.stop, 'stop speaking');
     }
   }
 
@@ -286,7 +288,7 @@ class VoiceAssistantController extends ChangeNotifier {
       finishListening();
       return;
     }
-    _speechInput.cancel().catchError((Object _) {});
+    unawaited(_quietly(_speechInput.cancel, 'release the microphone'));
     _fail(_kindFor(error));
   }
 
@@ -302,6 +304,17 @@ class VoiceAssistantController extends ChangeNotifier {
     _error = VoiceAssistantError(
         kind, message ?? VoiceAssistantError.defaultMessage(kind));
     _notify();
+  }
+
+  /// Runs a mic or voice clean-up step. A plugin that fails to stop must not
+  /// leave the assistant stuck (or the overlay unable to close), so its error
+  /// is only logged.
+  Future<void> _quietly(Future<void> Function() step, String what) async {
+    try {
+      await step();
+    } catch (e) {
+      debugPrint('Voice assistant could not $what: $e');
+    }
   }
 
   bool _isCurrent(int session) => !_disposed && session == _session;
@@ -321,10 +334,10 @@ class VoiceAssistantController extends ChangeNotifier {
     if (previous == VoiceAssistantStatus.listening ||
         previous == VoiceAssistantStatus.processing ||
         _starting) {
-      _speechInput.cancel().catchError((Object _) {});
+      unawaited(_quietly(_speechInput.cancel, 'release the microphone'));
     }
     if (previous == VoiceAssistantStatus.responding) {
-      _speechOutput.stop().catchError((Object _) {});
+      unawaited(_quietly(_speechOutput.stop, 'stop speaking'));
     }
     super.dispose();
   }

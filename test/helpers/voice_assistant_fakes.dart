@@ -17,6 +17,10 @@ class FakeSpeechInput implements SpeechInput {
   Completer<String>? stopGate;
   Object? stopError;
 
+  /// Thrown by [cancel] after it was counted, like a plugin that fails to
+  /// release the microphone.
+  Object? cancelError;
+
   SpeechInputCallbacks? callbacks;
   int prepareCalls = 0;
   int startCalls = 0;
@@ -47,6 +51,7 @@ class FakeSpeechInput implements SpeechInput {
   @override
   Future<void> cancel() async {
     cancelCalls++;
+    if (cancelError != null) throw cancelError!;
   }
 
   void say(String words) => callbacks!.onWords(words);
@@ -96,6 +101,10 @@ class FakeAnswerEngine implements AnswerEngine {
 class FakeSpeechOutput implements SpeechOutput {
   bool autoFinish = false;
   Object? speakError;
+
+  /// Thrown by [stop] (after the speech ended), like an engine that fails to
+  /// report the stop.
+  Object? stopError;
   final List<String> spoken = [];
   int stopCalls = 0;
   Completer<void>? _speaking;
@@ -115,6 +124,7 @@ class FakeSpeechOutput implements SpeechOutput {
   Future<void> stop() async {
     stopCalls++;
     finish();
+    if (stopError != null) throw stopError!;
   }
 
   void finish() {
