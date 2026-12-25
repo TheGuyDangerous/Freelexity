@@ -1,8 +1,8 @@
 name: Flutter CI/CD
 
-# Pushes to main build a release: bump the patch version, test, build split APKs,
-# push the version bump and publish a GitHub release with the APKs.
-# Pushes to dev build the same APKs and keep them as workflow artifacts.
+# Pushes to main build a release: work out the next patch version, test, build split APKs
+# and an IPA with that version, then push the version bump and publish one GitHub release.
+# Pushes to dev build the same files and keep them as workflow artifacts.
 on:
   push:
     branches: [main, dev]
@@ -14,35 +14,80 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   FLUTTER_VERSION: '3.44.8'
+  # Keep in step with ci.yml.
+  XCODE_VERSION: '26.6'
 
 jobs:
-  build-and-release:
+  version:
+    name: Work out the version
     runs-on: ubuntu-latest
+    outputs:
+      name: ${{ steps.version.outputs.name }}
+      number: ${{ steps.version.outputs.number }}
+      label: ${{ steps.version.outputs.label }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Work out the next version
+      # name and number go into the apps, label into the file names.
+      - name: Next version on main, the one in pubspec.yaml elsewhere
         id: version
-        if: github.ref == 'refs/heads/main'
         run: |
-          latest_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo v0.0.0)
-          major=$(echo "$latest_tag" | cut -d. -f1 | tr -d v)
-          minor=$(echo "$latest_tag" | cut -d. -f2)
-          patch=$(echo "$latest_tag" | cut -d. -f3)
-          new_version="$major.$minor.$((patch + 1))"
-          echo "new_version=$new_version" >> "$GITHUB_OUTPUT"
-          echo "Releasing $new_version (after $latest_tag)"
+          if [ "$GITHUB_REF" = refs/heads/main ]; then
+            latest_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo v0.0.0)
+            major=$(echo "$latest_tag" | cut -d. -f1 | tr -d v)
+            minor=$(echo "$latest_tag" | cut -d. -f2)
+            patch=$(echo "$latest_tag" | cut -d. -f3)
+            name="$major.$minor.$((patch + 1))"
+            number=$GITHUB_RUN_NUMBER
+            label=$name
+            echo "Releasing $name+$number (after $latest_tag)"
+          else
+            current=$(sed -n 's/^version: //p' pubspec.yaml)
+            name=${current%%+*}
+            number=${current##*+}
+            label=dev
+            echo "Building $name+$number without a release"
+          fi
+          {
+            echo "name=$name"
+            echo "number=$number"
+            echo "label=$label"
+          } >> "$GITHUB_OUTPUT"
 
-      - name: Update pubspec.yaml
-        if: github.ref == 'refs/heads/main'
-        run: |
-          sed -i 's/^version: .*/version: ${{ steps.version.outputs.new_version }}+${{ github.run_number }}/' pubspec.yaml
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run tests
+        run: flutter test
+
+  build-android:
+    name: Build APKs
+    runs-on: ubuntu-latest
+    needs: [version, test]
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+      VERSION_NUMBER: ${{ needs.version.outputs.number }}
+      VERSION_LABEL: ${{ needs.version.outputs.label }}
+    steps:
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v6
         with:
@@ -59,49 +104,126 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      - name: Run tests
-        run: flutter test
-
       - name: Build APKs
-        run: flutter build apk --release --split-per-abi
+        run: flutter build apk --release --split-per-abi --build-name "$VERSION_NAME" --build-number "$VERSION_NUMBER"
 
       - name: Name the APKs
-        id: apks
         run: |
-          version="${{ steps.version.outputs.new_version || 'dev' }}"
           mkdir -p dist
           for abi in armeabi-v7a arm64-v8a x86_64; do
-            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/Freelexity-v$version-$abi.apk"
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "dist/Freelexity-v$VERSION_LABEL-$abi.apk"
           done
           ls -l dist
 
-      # Only after a good build: a failed build must not leave a bumped version behind.
+      - name: Keep the APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: apks
+          path: dist/*.apk
+          if-no-files-found: error
+          retention-days: 5
+
+  build-ios:
+    name: Build IPA
+    runs-on: macos-26
+    needs: [version, test]
+    timeout-minutes: 45
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+      VERSION_NUMBER: ${{ needs.version.outputs.number }}
+      VERSION_LABEL: ${{ needs.version.outputs.label }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select -s "/Applications/Xcode_$XCODE_VERSION.app"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Cache CocoaPods downloads
+        uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: cocoapods-${{ runner.os }}-${{ hashFiles('ios/Podfile.lock') }}
+          restore-keys: cocoapods-${{ runner.os }}-
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      # Signing needs a paid Apple certificate, which this repository does not have.
+      - name: Build without code signing
+        run: flutter build ios --release --no-codesign --build-name "$VERSION_NAME" --build-number "$VERSION_NUMBER"
+
+      - name: Pack the IPA
+        run: tool/package_ipa.sh "$VERSION_NAME" "dist/Freelexity-v$VERSION_LABEL-ios-unsigned.ipa"
+
+      - name: Keep the IPA
+        uses: actions/upload-artifact@v7
+        with:
+          name: ipa
+          path: dist/*.ipa
+          if-no-files-found: error
+          retention-days: 5
+
+  # Only after both builds: a failed build must not leave a bumped version or half a release behind.
+  publish:
+    name: Publish the release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    needs: [version, build-android, build-ios]
+    permissions:
+      contents: write
+    env:
+      VERSION_NAME: ${{ needs.version.outputs.name }}
+      VERSION_NUMBER: ${{ needs.version.outputs.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Collect the APKs and the IPA
+        uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Check that all four files are there
+        run: |
+          ls -l dist
+          for file in armeabi-v7a.apk arm64-v8a.apk x86_64.apk ios-unsigned.ipa; do
+            test -s "dist/Freelexity-v$VERSION_NAME-$file"
+          done
+
       - name: Commit and push the version bump
         id: bump
-        if: github.ref == 'refs/heads/main'
         run: |
+          sed -i "s/^version: .*/version: $VERSION_NAME+$VERSION_NUMBER/" pubspec.yaml
           git config user.name "TheGuyDangerous"
           git config user.email "sannidhyadubey@gmail.com"
           git add pubspec.yaml
-          git commit -m "Bump version to ${{ steps.version.outputs.new_version }}+${{ github.run_number }}"
+          git commit -m "Bump version to $VERSION_NAME+$VERSION_NUMBER"
           git pull --rebase origin main
           git push origin HEAD:main
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Publish the release
-        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v3
         with:
-          tag_name: v${{ steps.version.outputs.new_version }}
-          name: Release ${{ steps.version.outputs.new_version }}
+          tag_name: v${{ needs.version.outputs.name }}
+          name: Release ${{ needs.version.outputs.name }}
           target_commitish: ${{ steps.bump.outputs.sha }}
           generate_release_notes: true
-          files: dist/*.apk
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.apk
+            dist/*.ipa
+          # Shown above the generated notes.
+          body: |
+            ## Install
 
-      - name: Keep dev APKs as artifacts
-        if: github.ref == 'refs/heads/dev'
-        uses: actions/upload-artifact@v7
-        with:
-          name: dev-apks
-          path: dist/*.apk
-          retention-days: 5
+            - **Android:** `arm64-v8a.apk` fits almost every phone, `armeabi-v7a.apk` is for old 32-bit ones and `x86_64.apk` for emulators.
+            - **iPhone and iPad (iOS 15 or later):** `ios-unsigned.ipa` is not signed, so iOS will not install it directly. Install it with [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io), which sign it with your own Apple ID. With a free Apple ID the app works for 7 days, then it has to be signed again.

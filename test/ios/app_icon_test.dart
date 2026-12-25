@@ -58,10 +58,9 @@ void main() {
     );
   });
 
-  final images =
-      ((jsonDecode(File('$iconSet/Contents.json').readAsStringSync())
-              as Map<String, dynamic>)['images'] as List)
-          .cast<Map<String, dynamic>>();
+  final images = ((jsonDecode(File('$iconSet/Contents.json').readAsStringSync())
+          as Map<String, dynamic>)['images'] as List)
+      .cast<Map<String, dynamic>>();
 
   test('the icon set has a file of the right size in every slot', () async {
     expect(images, isNotEmpty);
@@ -70,9 +69,13 @@ void main() {
       final points = double.parse((image['size'] as String).split('x').first);
       final scale = int.parse((image['scale'] as String).replaceAll('x', ''));
       final icon = await decode('$iconSet/$name');
-      expect((icon.width, icon.height),
-          ((points * scale).round(), (points * scale).round()),
-          reason: name);
+      expect((
+        icon.width,
+        icon.height
+      ), (
+        (points * scale).round(),
+        (points * scale).round()
+      ), reason: name);
     }
   });
 
