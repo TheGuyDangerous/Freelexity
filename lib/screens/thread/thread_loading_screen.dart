@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'dart:convert';
-import 'dart:io';
 import '../../l10n/l10n.dart';
 import '../../custom_page_route.dart';
 import '../../widgets/thread/loading_shimmer.dart';
+import '../../services/saved_threads.dart';
 import '../../services/search_service.dart';
 import '../../services/determiner_agent_service.dart';
 import '../../services/disambiguation_agent_service.dart';
@@ -65,8 +65,8 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
 
   Future<void> _loadSavedThread(String path) async {
     try {
-      final file = File(path);
-      if (await file.exists()) {
+      final file = await const SavedThreads().find(path);
+      if (file != null) {
         final jsonString = await file.readAsString();
         final threadData = json.decode(jsonString);
         _navigateToThreadScreen(threadData);

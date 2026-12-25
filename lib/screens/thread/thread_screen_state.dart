@@ -11,12 +11,11 @@ import '../../widgets/thread/image_section.dart';
 import '../../widgets/thread/related_questions.dart';
 import '../../widgets/thread/follow_up_input.dart';
 import '../../widgets/thread/disambiguation_info_widget.dart';
+import '../../services/saved_threads.dart';
 import '../../services/search_service.dart';
 import '../../utils/audio_helpers.dart';
 import '../../utils/timeouts.dart';
 import 'thread_screen.dart';
-import 'dart:io';
-import 'package:path_provider/path_provider.dart';
 
 class ThreadSection {
   final String query;
@@ -282,14 +281,13 @@ class ThreadScreenState extends State<ThreadScreen>
             .toList(),
       };
 
-      final directory = await getApplicationDocumentsDirectory();
       final fileName = 'thread_${DateTime.now().millisecondsSinceEpoch}.json';
-      final file = File('${directory.path}/$fileName');
+      final file = await const SavedThreads().fileFor(fileName);
 
       await file.writeAsString(json.encode(threadData));
       debugPrint('Thread saved to file: ${file.path}');
 
-      // Save the file path to SharedPreferences
+      // Save the file name to SharedPreferences
       final prefs = await SharedPreferences.getInstance();
       final savedThreads = prefs.getStringList('saved_threads') ?? [];
       final searchHistory = prefs.getStringList('search_history') ?? [];
@@ -298,7 +296,7 @@ class ThreadScreenState extends State<ThreadScreen>
       final newThreadEntry = json.encode({
         'query': widget.query,
         'summary': widget.summary,
-        'path': file.path,
+        'path': fileName,
         'timestamp': DateTime.now().toIso8601String(),
         'isSaved': true,
         'images': threadData['images'],

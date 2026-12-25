@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
 import 'dart:convert';
-import 'dart:io';
 import '../../widgets/library/history_list.dart';
 import '../../widgets/library/empty_state.dart';
 import '../../widgets/library/incognito_message.dart';
@@ -13,6 +12,7 @@ import '../thread/thread_loading_screen.dart';
 import '../../services/llm/summary_cache.dart';
 import '../../l10n/l10n.dart';
 import '../../utils/number_formatter.dart';
+import '../../services/saved_threads.dart';
 
 const int maxHistoryItems = 50;
 
@@ -314,43 +314,56 @@ class LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  void _handleItemTap(Map<String, dynamic> item) async {
+  Future<void> _handleItemTap(Map<String, dynamic> item) async {
     final savedThreadPath = item['path'] as String?;
-    debugPrint('Tapped item with savedThreadPath: $savedThreadPath');
-
-    if (savedThreadPath != null) {
-      final file = File(savedThreadPath);
-      if (await file.exists()) {
-        try {
-          final jsonString = await file.readAsString();
-          final threadData = json.decode(jsonString);
-          if (mounted) {
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => ThreadScreen(
-                  query: threadData['query'],
-                  searchResults: List<Map<String, dynamic>>.from(
-                      threadData['searchResults']),
-                  summary: threadData['summary'],
-                  savedSections: threadData['sections'] != null
-                      ? List<Map<String, dynamic>>.from(threadData['sections'])
-                      : null,
-                ),
-              ),
-            );
-          }
-        } catch (e) {
-          debugPrint('Error loading saved thread: $e');
-          _performNewSearch(item['query']);
-        }
-      } else {
-        debugPrint('Saved thread file does not exist: $savedThreadPath');
-        _performNewSearch(item['query']);
-      }
-    } else {
+    if (savedThreadPath == null) {
       debugPrint('No saved thread path found');
       _performNewSearch(item['query']);
+      return;
     }
+
+    final Widget thread;
+    try {
+      final file = await const SavedThreads().find(savedThreadPath);
+      if (file == null) {
+        debugPrint('Saved thread file does not exist: $savedThreadPath');
+        _offerNewSearch(item['query']);
+        return;
+      }
+      final threadData = json.decode(await file.readAsString());
+      thread = ThreadScreen(
+        query: threadData['query'],
+        searchResults:
+            List<Map<String, dynamic>>.from(threadData['searchResults']),
+        summary: threadData['summary'],
+        savedSections: threadData['sections'] != null
+            ? List<Map<String, dynamic>>.from(threadData['sections'])
+            : null,
+      );
+    } catch (e) {
+      debugPrint('Error loading saved thread: $e');
+      _offerNewSearch(item['query']);
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => thread));
+  }
+
+  /// A new search gives another answer and needs the network, so the user
+  /// decides about it.
+  void _offerNewSearch(String query) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text('This saved thread could not be opened.'),
+        action: SnackBarAction(
+          label: 'Search again',
+          onPressed: () {
+            if (mounted) _performNewSearch(query);
+          },
+        ),
+      ));
   }
 
   void _performNewSearch(String query) {
