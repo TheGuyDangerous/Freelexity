@@ -33,7 +33,6 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   final DisambiguationAgentService _disambiguationAgentService = DisambiguationAgentService();
   final QueryEnhancementService _queryEnhancementService = QueryEnhancementService();
   
-  bool _isLoading = true;
   bool _isDisambiguating = false;
   AmbiguityDetectionResult? _ambiguityResult;
   List<DisambiguationOption> _disambiguationOptions = [];
@@ -74,9 +73,6 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   }
 
   Future<void> _checkAmbiguity() async {
-    setState(() {
-      _isLoading = true;
-    });
     
     // Get preliminary search results to help with disambiguation
     _preliminarySearchResults = await _searchService.getBasicSearchResults(widget.query);
@@ -115,7 +111,6 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
     setState(() {
       _isDisambiguating = true;
       _disambiguationOptions = options;
-      _isLoading = false;
     });
     
     // Show disambiguation UI (handled in build method)
@@ -126,7 +121,6 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
     
     setState(() {
       _isDisambiguating = false;
-      _isLoading = true;
     });
     
     _performSearch(enhancedQuery);
@@ -135,7 +129,6 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   void _continueWithOriginalQuery() {
     setState(() {
       _isDisambiguating = false;
-      _isLoading = true;
     });
     
     _performSearch(widget.query);
