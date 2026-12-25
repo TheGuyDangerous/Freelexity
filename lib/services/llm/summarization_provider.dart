@@ -51,4 +51,12 @@ class SummarizationPrompt {
     }
     return 'Query: $query\nContent: $text';
   }
+
+  static final RegExp _reasoning =
+      RegExp(r'<think>.*?</think>', dotAll: true, caseSensitive: false);
+
+  /// Removes the `<think>...</think>` reasoning that some local models
+  /// (Qwen3, DeepSeek-R1 and others) put before their answer.
+  static String cleanReply(String reply) =>
+      reply.replaceAll(_reasoning, '').trim();
 }
