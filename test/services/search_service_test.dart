@@ -62,6 +62,15 @@ const braveWebBody = {
   },
 };
 
+const braveImagesBody = {
+  'results': [
+    {
+      'source': 'flutter.dev',
+      'thumbnail': {'src': 'https://imgs.search.brave.com/flutter.png'},
+    },
+  ],
+};
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -97,13 +106,17 @@ void main() {
       httpClient: MockClient((request) async {
         braveRequests.add(request.url);
         expect(request.headers['X-Subscription-Token'], 'brave-key');
-        return http.Response(jsonEncode(braveWebBody), 200,
+        final body = request.url.path.endsWith('/images/search')
+            ? braveImagesBody
+            : braveWebBody;
+        return http.Response(jsonEncode(body), 200,
             headers: {'content-type': 'application/json; charset=utf-8'});
       }),
       googleSearchService: google,
       webScraperService: FakeScraper(),
       groqApiService: groq,
       resultCache: TtlCache(ttl: const Duration(minutes: 10)),
+      imageCache: TtlCache(ttl: const Duration(minutes: 10)),
       showError: errors.add,
     );
   }
@@ -224,6 +237,58 @@ void main() {
     test('validateBraveApiKey uses the injected client', () async {
       expect(await buildService().validateBraveApiKey('brave-key'), isTrue);
       expect(braveRequests.single.queryParameters['q'], 'test');
+    });
+  });
+
+  group('searchImages', () {
+    test('Brave images keep the url, websiteName and favicon keys', () async {
+      SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
+
+      final images = await buildService().searchImages('flutter logo');
+
+      expect(braveRequests.single.path, '/res/v1/images/search');
+      expect(images, [
+        {
+          'url': 'https://imgs.search.brave.com/flutter.png',
+          'websiteName': 'flutter.dev',
+          'favicon': null,
+        },
+      ]);
+    });
+
+    test('Google users get images scraped from Google Images', () async {
+      SharedPreferences.setMockInitialValues({'useGoogleSearch': true});
+      googlePage = fixture('image_results.html');
+
+      final images = await buildService().searchImages('flutter logo');
+
+      expect(googleRequests.single.queryParameters['udm'], '2');
+      expect(braveRequests, isEmpty);
+      expect(images.map((i) => i['websiteName']),
+          ['docs.flutter.dev', 'wikipedia.org', 'pub.dev']);
+      expect(images.first.keys.toSet(), {'url', 'websiteName', 'favicon'});
+    });
+
+    test('repeated image searches are cached', () async {
+      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+      googlePage = fixture('image_results.html');
+      final service = buildService();
+
+      await service.searchImages('flutter logo');
+      await service.searchImages('Flutter Logo');
+
+      expect(googleRequests, hasLength(1));
+    });
+
+    test('failures and a missing key give an empty list', () async {
+      SharedPreferences.setMockInitialValues({});
+      expect(await buildService().searchImages('flutter'), isEmpty);
+      expect(braveRequests, isEmpty);
+
+      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+      googlePage = fixture('enable_javascript.html');
+      expect(await buildService().searchImages('flutter'), isEmpty);
+      expect(await buildService().searchImages(' '), isEmpty);
     });
   });
 

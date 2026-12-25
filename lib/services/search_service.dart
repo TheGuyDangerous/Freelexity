@@ -17,12 +17,14 @@ class SearchService {
     WebScraperService? webScraperService,
     GroqApiService? groqApiService,
     TtlCache<String, List<SearchResult>>? resultCache,
+    TtlCache<String, List<ImageResult>>? imageCache,
     void Function(String message)? showError,
   })  : _httpClient = httpClient ?? _sharedHttpClient,
         _googleSearchService = googleSearchService ?? _sharedGoogleSearch,
         _webScraperService = webScraperService ?? WebScraperService(),
         _groqApiService = groqApiService ?? GroqApiService(),
         _resultCache = resultCache ?? _sharedResultCache,
+        _imageCache = imageCache ?? _sharedImageCache,
         _showError = showError ?? _showToast;
 
   // Screens create their own SearchService, so the Google rate limit and
@@ -31,6 +33,8 @@ class SearchService {
   static final GoogleSearchService _sharedGoogleSearch =
       GoogleSearchService(client: _sharedHttpClient);
   static final TtlCache<String, List<SearchResult>> _sharedResultCache =
+      TtlCache(ttl: const Duration(minutes: 10), maxEntries: 30);
+  static final TtlCache<String, List<ImageResult>> _sharedImageCache =
       TtlCache(ttl: const Duration(minutes: 10), maxEntries: 30);
 
   /// Results fetched per search; the answer is built from these.
@@ -41,6 +45,7 @@ class SearchService {
   final WebScraperService _webScraperService;
   final GroqApiService _groqApiService;
   final TtlCache<String, List<SearchResult>> _resultCache;
+  final TtlCache<String, List<ImageResult>> _imageCache;
   final void Function(String message) _showError;
 
   /// The provider chosen in Settings (migrating the old Google toggle).
@@ -74,6 +79,31 @@ class SearchService {
     }
     // Fresh maps every time: callers add keys such as scrapedContent.
     return results.map((result) => result.toMap()).toList();
+  }
+
+  /// Image results from the current provider, or an empty list when the
+  /// provider fails (images are optional).
+  Future<List<Map<String, String?>>> searchImages(
+    String query, {
+    int maxResults = resultCount,
+  }) async {
+    if (query.trim().isEmpty) return [];
+    try {
+      final provider = await currentProvider();
+      final key = _cacheKey(provider, query, maxResults);
+      var images = _imageCache.get(key);
+      if (images == null) {
+        images = await provider.searchImages(
+          query.trim(),
+          maxResults: maxResults,
+        );
+        if (images.isNotEmpty) _imageCache.set(key, images);
+      }
+      return images.map((image) => image.toMap()).toList();
+    } on SearchException catch (e) {
+      debugPrint('Image search failed: $e');
+      return [];
+    }
   }
 
   // New method to get basic search results without full processing

@@ -179,7 +179,6 @@ class ThreadScreenState extends State<ThreadScreen>
 
   Future<void> _fetchImages([String? query]) async {
     final prefs = await SharedPreferences.getInstance();
-    final braveApiKey = prefs.getString('braveApiKey') ?? '';
     final enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
 
     // Skip image search if it's disabled in settings
@@ -190,50 +189,13 @@ class ThreadScreenState extends State<ThreadScreen>
       return;
     }
 
-    if (braveApiKey.isEmpty) {
-      debugPrint('Brave API key is not set');
-      return;
-    }
-
-    final url = Uri.parse(
-        'https://api.search.brave.com/res/v1/images/search?q=${Uri.encodeComponent(query ?? widget.query)}&count=5');
-
-    try {
-      final response = await http.get(
-        url,
-        headers: {'X-Subscription-Token': braveApiKey},
-      );
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        final results = List<Map<String, dynamic>>.from(data['results']);
-        setState(() {
-          _threadSections.last.images = results
-              .map((result) {
-                final imageUrl = result['thumbnail']['src'] as String?;
-                debugPrint('Image URL: $imageUrl');
-                return {
-                  'url': imageUrl,
-                  'websiteName': result['source'] as String? ?? 'Unknown',
-                  'favicon': result['favicon'] as String?,
-                };
-              })
-              .where((imageData) =>
-                  imageData['url'] != null && imageData['url']!.isNotEmpty)
-              .toList();
-        });
-      } else {
-        debugPrint('Failed to fetch images: ${response.statusCode}');
-        setState(() {
-          _threadSections.last.images = [];
-        });
-      }
-    } catch (e) {
-      debugPrint('Error fetching images: $e');
-      setState(() {
-        _threadSections.last.images = [];
-      });
-    }
+    // Images come from the search provider chosen in Settings; failures
+    // give an empty list.
+    final images = await _searchService.searchImages(query ?? widget.query);
+    if (!mounted) return;
+    setState(() {
+      _threadSections.last.images = images;
+    });
   }
 
   Future<void> _toggleSpeech(String text) async {
