@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
+import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:freelexity/main.dart';
 import 'package:freelexity/screens/splash_screen.dart';
 import 'package:freelexity/theme/theme_provider.dart';
@@ -15,8 +16,12 @@ void main() {
       WidgetTester tester, List<Locale> deviceLocales) async {
     tester.platformDispatcher.localesTestValue = deviceLocales;
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
+    final localeProvider = await LocaleProvider.load();
+    await tester.pumpWidget(MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider.value(value: localeProvider),
+      ],
       child: const MyApp(),
     ));
     final locale =
@@ -47,5 +52,15 @@ void main() {
 
     expect(locale.languageCode, 'en');
     expect(L10n.current.localeName, 'en');
+  });
+
+  testWidgets('MyApp uses the language picked in settings over the device',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({LocaleProvider.prefsKey: 'es'});
+
+    final locale = await pumpApp(tester, const [Locale('fr', 'FR')]);
+
+    expect(locale, const Locale('es'));
+    expect(L10n.current.localeName, 'es');
   });
 }

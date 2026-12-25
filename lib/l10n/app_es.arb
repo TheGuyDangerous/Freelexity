@@ -2,5 +2,11 @@
   "@@locale": "es",
   "navSearch": "Buscar",
   "navLibrary": "Biblioteca",
-  "navSettings": "Ajustes"
+  "navSettings": "Ajustes",
+  "languageName": "Español",
+  "settingsLanguageSection": "Idioma",
+  "settingsLanguageTitle": "Idioma de la app",
+  "settingsLanguageSystem": "Idioma del sistema",
+  "settingsLanguageSystemCurrent": "Idioma del sistema ({language})",
+  "settingsLanguageDialogTitle": "Elige un idioma"
 }

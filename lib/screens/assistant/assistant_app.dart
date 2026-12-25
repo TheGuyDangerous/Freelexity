@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/l10n.dart';
+import '../../l10n/locale_provider.dart';
 import '../../models/voice_assistant_models.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
 import '../../services/voice_assistant/device_speech_input.dart';
@@ -19,14 +21,19 @@ import 'voice_assistant_controller.dart';
 /// Starts the assistant overlay. Called from `assistantMain` in main.dart,
 /// the Dart entry point `AssistantActivity` runs in its own engine, so the
 /// overlay does not go through the splash screen or onboarding.
-void runAssistant() {
+Future<void> runAssistant() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   // AssistantActivity puts the intent details in the initial route.
   final launch =
       AssistantLaunch.fromRoute(binding.platformDispatcher.defaultRouteName);
+  // The language picked in the app's settings, read before the first frame.
+  final localeProvider = await LocaleProvider.load();
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => ThemeProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => ThemeProvider()),
+        ChangeNotifierProvider.value(value: localeProvider),
+      ],
       child: AssistantApp(
         launch: launch,
         bridge: AssistantPlatformBridge(),
@@ -127,12 +134,16 @@ class _AssistantAppState extends State<AssistantApp> {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeProvider>(
-      builder: (context, themeProvider, _) => MaterialApp(
+    return Consumer2<ThemeProvider, LocaleProvider>(
+      builder: (context, themeProvider, localeProvider, _) => MaterialApp(
         title: AppConstants.appName,
         debugShowCheckedModeBanner: false,
         navigatorKey: _navigatorKey,
         theme: themeProvider.theme,
+        locale: localeProvider.locale,
+        localizationsDelegates: L10n.delegates,
+        supportedLocales: L10n.supportedLocales,
+        builder: L10n.sync,
         // The platform's initial route (/assistant?source=...) only carries
         // launch details, so always start on the overlay alone instead of
         // letting the Navigator look the route up.

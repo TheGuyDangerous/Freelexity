@@ -2,5 +2,11 @@
   "@@locale": "fr",
   "navSearch": "Recherche",
   "navLibrary": "Bibliothèque",
-  "navSettings": "Paramètres"
+  "navSettings": "Paramètres",
+  "languageName": "Français",
+  "settingsLanguageSection": "Langue",
+  "settingsLanguageTitle": "Langue de l'application",
+  "settingsLanguageSystem": "Langue du système",
+  "settingsLanguageSystemCurrent": "Langue du système ({language})",
+  "settingsLanguageDialogTitle": "Choisir la langue"
 }

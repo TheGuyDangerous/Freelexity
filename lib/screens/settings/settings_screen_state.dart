@@ -3,7 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import '../license/license_screen.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/settings/api_key_input.dart';
+import '../../widgets/settings/language_settings_tile.dart';
 import '../../widgets/settings/summarization_settings_tile.dart';
 import '../../services/llm/llm_settings.dart';
 import 'package:provider/provider.dart';
@@ -368,6 +370,13 @@ class SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 16),
                   _buildColorPickerItem(context),
                 ],
+              ),
+              const SizedBox(height: 32),
+              _buildSection(
+                context,
+                context.l10n.settingsLanguageSection,
+                const Icon(Iconsax.language_square, size: 20),
+                [const LanguageSettingsTile()],
               ),
               const SizedBox(height: 32),
               _buildSection(

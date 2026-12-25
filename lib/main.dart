@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'l10n/l10n.dart';
+import 'l10n/locale_provider.dart';
 import './screens/splash_screen.dart';
 import './screens/onboarding_screen.dart';
 import './screens/home/home_screen.dart';
@@ -12,9 +13,14 @@ import './widgets/keyboard_dismisser.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppConstants.initialize();
+  // Read before the first frame so the app does not start in another language.
+  final localeProvider = await LocaleProvider.load();
   runApp(
-    ChangeNotifierProvider(
-      create: (context) => ThemeProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => ThemeProvider()),
+        ChangeNotifierProvider.value(value: localeProvider),
+      ],
       child: const MyApp(),
     ),
   );
@@ -25,11 +31,12 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<ThemeProvider>(
-      builder: (context, themeProvider, _) {
+    return Consumer2<ThemeProvider, LocaleProvider>(
+      builder: (context, themeProvider, localeProvider, _) {
         return MaterialApp(
           title: AppConstants.appName,
           theme: themeProvider.theme,
+          locale: localeProvider.locale,
           localizationsDelegates: L10n.delegates,
           supportedLocales: L10n.supportedLocales,
           builder: (context, child) =>

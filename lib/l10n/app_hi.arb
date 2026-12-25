@@ -2,5 +2,11 @@
   "@@locale": "hi",
   "navSearch": "खोज",
   "navLibrary": "लाइब्रेरी",
-  "navSettings": "सेटिंग्स"
+  "navSettings": "सेटिंग्स",
+  "languageName": "हिन्दी",
+  "settingsLanguageSection": "भाषा",
+  "settingsLanguageTitle": "ऐप की भाषा",
+  "settingsLanguageSystem": "सिस्टम की भाषा",
+  "settingsLanguageSystemCurrent": "सिस्टम की भाषा ({language})",
+  "settingsLanguageDialogTitle": "भाषा चुनें"
 }

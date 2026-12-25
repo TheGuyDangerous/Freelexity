@@ -11,5 +11,35 @@
   "navSettings": "Settings",
   "@navSettings": {
     "description": "Bottom navigation tab that opens the settings screen."
+  },
+  "languageName": "English",
+  "@languageName": {
+    "description": "The name of this language, written in the language itself. The language picker lists every language under this name."
+  },
+  "settingsLanguageSection": "Language",
+  "@settingsLanguageSection": {
+    "description": "Heading of the settings section with the app language."
+  },
+  "settingsLanguageTitle": "App language",
+  "@settingsLanguageTitle": {
+    "description": "Settings entry that opens the language picker."
+  },
+  "settingsLanguageSystem": "System default",
+  "@settingsLanguageSystem": {
+    "description": "Language picker option: show the app in the phone's language."
+  },
+  "settingsLanguageSystemCurrent": "System default ({language})",
+  "@settingsLanguageSystemCurrent": {
+    "description": "Under the app language setting when it follows the phone; language is the language the app is shown in now.",
+    "placeholders": {
+      "language": {
+        "type": "String",
+        "example": "English"
+      }
+    }
+  },
+  "settingsLanguageDialogTitle": "Choose language",
+  "@settingsLanguageDialogTitle": {
+    "description": "Title of the dialog that lists the languages."
   }
 }
