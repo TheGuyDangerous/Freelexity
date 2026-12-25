@@ -102,7 +102,7 @@ class SearchService {
         if (images.isNotEmpty) _imageCache.set(key, images);
       }
       return images.map((image) => image.toMap()).toList();
-    } on SearchException catch (e) {
+    } catch (e) {
       debugPrint('Image search failed: $e');
       return [];
     }
@@ -117,7 +117,7 @@ class SearchService {
 
     try {
       return await search(query);
-    } on SearchException catch (e) {
+    } catch (e) {
       debugPrint('Error getting basic search results: $e');
       return [];
     }
@@ -125,9 +125,9 @@ class SearchService {
 
   /// Searches, reads the top results and summarizes them.
   ///
-  /// On failure the error is shown and null is returned. This method does
-  /// not navigate: the caller closes its own loading screen when it gets
-  /// null. [context] only decides whether the error is still worth showing.
+  /// On failure the error is shown and null is returned. This method does not
+  /// navigate: the caller decides what happens to its own screen. [context]
+  /// only tells whether the error is still worth showing.
   Future<Map<String, dynamic>?> performSearch(
       BuildContext context, String query) async {
     if (query.trim().isEmpty) {
@@ -138,9 +138,6 @@ class SearchService {
       final List<Map<String, dynamic>> searchResults;
       try {
         searchResults = await search(query);
-      } on SearchMissingApiKeyException catch (e) {
-        _showErrorToast(e.userMessage);
-        return null;
       } on SearchException catch (e) {
         debugPrint('Search failed: $e');
         if (context.mounted) {
@@ -154,7 +151,12 @@ class SearchService {
           try {
             final scrapedContent =
                 await _webScraperService.scrapeContent(result['url']);
-            result['scrapedContent'] = _preprocessContent(scrapedContent);
+            // A page that is slow or does not load is answered from what the
+            // search provider says about it.
+            result['scrapedContent'] = _preprocessContent(
+                WebScraperService.isFailure(scrapedContent)
+                    ? '${result['description'] ?? ''}'
+                    : scrapedContent);
             return result;
           } catch (e) {
             debugPrint('Error processing content for ${result['url']}: $e');
@@ -203,7 +205,8 @@ class SearchService {
       msg: message,
       toastLength: Toast.LENGTH_LONG,
       gravity: ToastGravity.BOTTOM,
-      timeInSecForIosWeb: 3,
+      // iOS ignores toastLength; four seconds are enough to read a sentence.
+      timeInSecForIosWeb: 4,
       backgroundColor: Colors.red,
       textColor: Colors.white,
     );

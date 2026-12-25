@@ -1,6 +1,13 @@
 import 'package:flutter/material.dart';
 
-class CustomPageRoute extends PageRouteBuilder {
+/// A route that fades [page] in, or the standard route on iOS. Only that one
+/// can be left by swiping from the left edge, and an iPhone has no back button.
+Route<void> fadePageRoute(BuildContext context, Widget page) =>
+    Theme.of(context).platform == TargetPlatform.iOS
+        ? MaterialPageRoute<void>(builder: (_) => page)
+        : CustomPageRoute(child: page);
+
+class CustomPageRoute extends PageRouteBuilder<void> {
   final Widget child;
 
   CustomPageRoute({required this.child})

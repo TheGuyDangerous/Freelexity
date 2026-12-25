@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../utils/rate_limiter.dart';
+import '../utils/timeouts.dart';
 import 'google_search_parser.dart';
 import 'search_provider.dart';
 
@@ -50,6 +52,9 @@ class UserAgentRotator {
 /// CAPTCHA or "unusual traffic" page (so the block is not made worse), and
 /// for [interstitialCooldown] after a consent or "enable JavaScript" page
 /// (which will not go away on a quick retry either).
+///
+/// A search ends after [searchTimeout], waits and retries included, with the
+/// results found by then.
 class GoogleSearchService implements SearchProvider {
   GoogleSearchService({
     http.Client? client,
@@ -60,7 +65,6 @@ class GoogleSearchService implements SearchProvider {
     UserAgentRotator? userAgents,
     this.maxRetries = 3,
     this.maxPages = 2,
-    this.requestTimeout = const Duration(seconds: 15),
     this.blockCooldown = const Duration(minutes: 5),
     this.interstitialCooldown = const Duration(minutes: 1),
   })  : _client = client ?? http.Client(),
@@ -89,7 +93,6 @@ class GoogleSearchService implements SearchProvider {
 
   /// Result pages to read at most when the first has too few results.
   final int maxPages;
-  final Duration requestTimeout;
   final Duration blockCooldown;
   final Duration interstitialCooldown;
 
@@ -102,6 +105,23 @@ class GoogleSearchService implements SearchProvider {
   @override
   Future<List<SearchResult>> search(String query, {int maxResults = 5}) async {
     final results = <SearchResult>[];
+    try {
+      await withTimeLimit(searchTimeout,
+          (isOver) => _readPages(query, maxResults, results, isOver));
+    } on TimeoutException catch (e) {
+      if (results.isEmpty) throw SearchNetworkException(type, e);
+    }
+    debugPrint('Google search found ${results.length} results');
+    return List.of(results);
+  }
+
+  /// Adds up to [maxResults] results to [results], page after page.
+  Future<void> _readPages(
+    String query,
+    int maxResults,
+    List<SearchResult> results,
+    bool Function() isOver,
+  ) async {
     final seen = <String>{};
 
     for (var page = 0; page < maxPages && results.length < maxResults; page++) {
@@ -115,6 +135,7 @@ class GoogleSearchService implements SearchProvider {
           }),
           (html) => compute(_parseWebPage, html),
           (parsed) => parsed.blockReason,
+          isOver,
         );
       } on SearchException {
         // A later page failing should not throw away the first one.
@@ -128,9 +149,6 @@ class GoogleSearchService implements SearchProvider {
       }
       if (!webPage.hasNextPage) break;
     }
-
-    debugPrint('Google search found ${results.length} results');
-    return results;
   }
 
   @override
@@ -138,31 +156,40 @@ class GoogleSearchService implements SearchProvider {
     String query, {
     int maxResults = 5,
   }) async {
-    final imagePage = await _load(
-      Uri.https(_host, '/search', {'q': query, 'hl': 'en', 'udm': '2'}),
-      (html) => compute(_parseImagePage, html),
-      (parsed) => parsed.blockReason,
-    );
-    return imagePage.results.take(maxResults).toList();
+    try {
+      final imagePage = await withTimeLimit(
+        searchTimeout,
+        (isOver) => _load(
+          Uri.https(_host, '/search', {'q': query, 'hl': 'en', 'udm': '2'}),
+          (html) => compute(_parseImagePage, html),
+          (parsed) => parsed.blockReason,
+          isOver,
+        ),
+      );
+      return imagePage.results.take(maxResults).toList();
+    } on TimeoutException catch (e) {
+      throw SearchNetworkException(type, e);
+    }
   }
 
   /// Fetches [url] and parses the body with [parse] (off the UI isolate),
-  /// retrying 429, 5xx and network errors with exponential backoff.
+  /// retrying 429, 5xx and network errors with exponential backoff, until
+  /// [isOver].
   Future<P> _load<P>(
     Uri url,
     Future<P> Function(String html) parse,
     SearchBlockReason? Function(P page) blockReasonOf,
+    bool Function() isOver,
   ) async {
     _throwIfCoolingDown();
 
     for (var attempt = 1;; attempt++) {
       await _rateLimiter.acquire();
+      if (isOver()) throw SearchNetworkException(type);
 
       final http.Response response;
       try {
-        response = await _client
-            .get(url, headers: _headers())
-            .timeout(requestTimeout);
+        response = await _client.get(url, headers: _headers());
       } on Exception catch (e) {
         if (attempt >= maxRetries) throw SearchNetworkException(type, e);
         await _backoff(attempt);

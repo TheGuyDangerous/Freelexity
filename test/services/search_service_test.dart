@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -82,10 +83,12 @@ const _toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
 /// Answers Brave search, the result pages and a local LLM server, and
 /// records every request, so a search runs end to end without a network.
 class _FakeInternet {
-  _FakeInternet({this.chatStatus = 200, this.braveStatus = 200});
+  _FakeInternet(
+      {this.chatStatus = 200, this.braveStatus = 200, this.pageStatus = 200});
 
   final int chatStatus;
   final int braveStatus;
+  final int pageStatus;
   final List<http.Request> requests = [];
 
   Iterable<http.Request> get chatRequests =>
@@ -100,7 +103,11 @@ class _FakeInternet {
         jsonEncode({
           'web': {
             'results': [
-              {'title': 'One', 'url': 'https://one.example/a'},
+              {
+                'title': 'One',
+                'url': 'https://one.example/a',
+                'description': 'About <strong>one</strong>.',
+              },
               {'title': 'Two', 'url': 'https://two.example/b'},
             ],
           },
@@ -126,7 +133,7 @@ class _FakeInternet {
     }
     return http.Response(
         '<html><body><main><p>Text of ${url.host}</p></main></body></html>',
-        200);
+        pageStatus);
   });
 }
 
@@ -180,6 +187,22 @@ void main() {
       imageCache: TtlCache(ttl: const Duration(minutes: 10)),
       showError: errors.add,
     );
+  }
+
+  Future<BuildContext> openLoadingScreen(WidgetTester tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const Text('loading')),
+          ),
+          child: const Text('home'),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('home'));
+    await tester.pumpAndSettle();
+    return tester.element(find.text('loading'));
   }
 
   group('provider selection', () {
@@ -295,6 +318,39 @@ void main() {
       expect(await buildService().getBasicSearchResults('   '), isEmpty);
     });
 
+    test('an unexpected error gives an empty list too', () async {
+      // The loading screen waits for these results: an error that escapes
+      // would leave it loading forever.
+      SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
+      final service = SearchService(
+        httpClient: MockClient((_) => throw StateError('broken')),
+        resultCache: TtlCache(ttl: const Duration(minutes: 10)),
+        imageCache: TtlCache(ttl: const Duration(minutes: 10)),
+      );
+
+      expect(await service.getBasicSearchResults('flutter'), isEmpty);
+      expect(await service.searchImages('flutter'), isEmpty);
+    });
+
+    testWidgets('a failure is not reported after the user left',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
+      final reply = Completer<http.Response>();
+      final service = SearchService(
+        httpClient: MockClient((_) => reply.future),
+        resultCache: TtlCache(ttl: const Duration(minutes: 10)),
+        showError: errors.add,
+      );
+      final context = await openLoadingScreen(tester);
+
+      final search = service.performSearch(context, 'flutter');
+      await tester.pumpWidget(const SizedBox());
+      reply.complete(http.Response('', 500));
+
+      expect(await search, isNull);
+      expect(errors, isEmpty);
+    });
+
     test('validateBraveApiKey uses the injected client', () async {
       expect(await buildService().validateBraveApiKey('brave-key'), isTrue);
       expect(braveRequests.single.queryParameters['q'], 'test');
@@ -353,22 +409,6 @@ void main() {
     });
   });
 
-  Future<BuildContext> openLoadingScreen(WidgetTester tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const Text('loading')),
-          ),
-          child: const Text('home'),
-        ),
-      ),
-    ));
-    await tester.tap(find.text('home'));
-    await tester.pumpAndSettle();
-    return tester.element(find.text('loading'));
-  }
-
   /// Searches the way ThreadLoadingScreen does: it closes itself when
   /// performSearch returns null.
   Future<Map<String, dynamic>?> searchFromLoadingScreen(
@@ -384,7 +424,11 @@ void main() {
       final result = await (client == null
           ? perform()
           : http.runWithClient(perform, () => client));
-      if (context.mounted && result == null) Navigator.of(context).pop();
+      if (context.mounted && result == null) {
+        expect(ModalRoute.of(context)!.isCurrent, isTrue,
+            reason: 'performSearch leaves the screens to its caller');
+        Navigator.of(context).pop();
+      }
       return result;
     });
     await tester.pumpAndSettle();
@@ -570,6 +614,18 @@ void main() {
       expect(prompt, contains('Text of one.example'));
       expect(prompt, contains('Text of two.example'));
       expect(toasts, isEmpty);
+    });
+
+    testWidgets('a page that does not load is replaced by its description',
+        (tester) async {
+      final internet = _FakeInternet(pageStatus: 503);
+      final context = await openLoadingScreen(tester);
+
+      final result = await search(tester, context, internet);
+
+      expect(result!['searchResults'][0]['scrapedContent'], 'About one.');
+      expect(internet.chatRequests.single.body, contains('About one.'));
+      expect(internet.chatRequests.single.body, isNot(contains('503')));
     });
 
     testWidgets('a repeated search reuses the cached summary', (tester) async {

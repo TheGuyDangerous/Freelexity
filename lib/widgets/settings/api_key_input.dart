@@ -28,6 +28,12 @@ class ApiKeyInput extends StatelessWidget {
         leading: Icon(icon, color: theme.colorScheme.onSurfaceVariant),
         title: TextField(
           controller: controller,
+          // A key must stay exactly as typed. iOS would correct it, turn two
+          // hyphens into a dash, and remember it as a word.
+          autocorrect: false,
+          enableSuggestions: false,
+          smartDashesType: SmartDashesType.disabled,
+          smartQuotesType: SmartQuotesType.disabled,
           style: TextStyle(color: theme.colorScheme.onSurface),
           decoration: InputDecoration(
             labelText: label,

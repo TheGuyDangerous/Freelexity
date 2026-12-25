@@ -4,6 +4,8 @@ import 'package:http/http.dart' as http;
 import 'package:html/parser.dart' show parse;
 import 'package:html/dom.dart';
 
+import '../utils/timeouts.dart';
+
 class WebScraperService {
   /// [client] lets tests stub the network. Without it each request goes
   /// through the top-level `http` functions, as before.
@@ -23,7 +25,7 @@ class WebScraperService {
   Future<String> scrapeContent(String url) async {
     try {
       final get = _client?.get ?? http.get;
-      final response = await get(Uri.parse(url));
+      final response = await get(Uri.parse(url)).timeout(pageTimeout);
       if (response.statusCode == 200) {
         final document = parse(_decodeBody(response));
         return _extractMainContent(document);

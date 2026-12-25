@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:freelexity/utils/audio_helpers.dart';
@@ -23,6 +24,16 @@ class FakeFlutterTts extends Fake implements FlutterTts {
 
   @override
   Future<dynamic> setSpeechRate(double rate) async => calls.add('rate $rate');
+
+  @override
+  Future<dynamic> setIosAudioCategory(IosTextToSpeechAudioCategory category,
+      List<IosTextToSpeechAudioCategoryOptions> options,
+      [IosTextToSpeechAudioMode mode = IosTextToSpeechAudioMode.defaultMode]) async {
+    calls.add('${category.name} ${options.map((option) => option.name).join(' ')}');
+  }
+
+  @override
+  Future<dynamic> speak(String text) async => calls.add('speak $text');
 }
 
 void main() {
@@ -66,6 +77,30 @@ void main() {
 
       expect(tts.calls,
           ['language hi-IN', 'language en-US', 'pitch 1.0', 'rate 0.5']);
+    });
+  });
+
+  group('speakAloud', () {
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('is heard in silent mode on iOS and gives the music back', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      final tts = FakeFlutterTts();
+
+      await speakAloud(tts, 'Hello');
+      await speakAloud(tts, 'Again');
+
+      const category = 'playback duckOthers interruptSpokenAudioAndMixWithOthers';
+      expect(tts.calls, [category, 'speak Hello', category, 'speak Again']);
+    });
+
+    test('only speaks on Android', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      final tts = FakeFlutterTts();
+
+      await speakAloud(tts, 'Hello');
+
+      expect(tts.calls, ['speak Hello']);
     });
   });
 }

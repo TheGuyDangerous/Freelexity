@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
@@ -9,52 +8,16 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/widgets/settings/language_settings_tile.dart';
 import 'package:freelexity/widgets/settings/summarization_settings_tile.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/l10n.dart';
-
-const _toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
+import '../../helpers/pump.dart';
 
 void main() {
-  late List<String> toasts;
-
-  setUp(() {
-    toasts = [];
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_toastChannel, (call) async {
-      if (call.method == 'showToast') {
-        toasts.add((call.arguments as Map)['msg'] as String);
-      }
-      return true;
-    });
-  });
-
-  tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(_toastChannel, null);
-  });
-
-  /// Runs [body] while ignoring the "ListTile ink may be invisible" debug
-  /// report that the existing settings rows (ListTiles in coloured
-  /// Containers) raise; it is cosmetic and predates this test.
-  Future<void> ignoringListTileInk(Future<void> Function() body) async {
-    final original = FlutterError.onError;
-    FlutterError.onError = (details) {
-      if (details.exceptionAsString().contains(
-          'ListTile background color or ink splashes may be invisible')) {
-        return;
-      }
-      original?.call(details);
-    };
-    try {
-      await body();
-    } finally {
-      FlutterError.onError = original;
-    }
-  }
-
   /// The settings screen in an app wired like the real one, in [locale]
   /// (the test device's language when null).
   Future<void> pumpSettings(WidgetTester tester, {Locale? locale}) async {
@@ -86,14 +49,19 @@ void main() {
           find.byKey(const Key('searchProviderPicker')))
       .selected;
 
+  /// The texts of the snack bars on screen.
+  List<String?> messages(WidgetTester tester) => tester
+      .widgetList<Text>(find.descendant(
+          of: find.byType(SnackBar), matching: find.byType(Text)))
+      .map((text) => text.data)
+      .toList();
+
   /// Switches to Google search (so no Brave key is needed) and saves.
   Future<void> enableGoogleAndSave(WidgetTester tester) async {
     await tester.tap(find.text('Google'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save & Validate'));
     await tester.pumpAndSettle();
-    // Let any timers started by the save (snack bars, toasts) run out.
-    await tester.pump(const Duration(seconds: 10));
   }
 
   testWidgets('has a summarization section', (tester) async {
@@ -134,7 +102,7 @@ void main() {
       await enableGoogleAndSave(tester);
     });
 
-    expect(toasts, ['Settings validated and saved successfully']);
+    expect(messages(tester), ['Settings validated and saved successfully']);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('searchProvider'), 'google');
     expect(prefs.getBool('useGoogleSearch'), isTrue);
@@ -148,7 +116,7 @@ void main() {
       await enableGoogleAndSave(tester);
     });
 
-    expect(toasts, ['Groq API key is invalid']);
+    expect(messages(tester), ['Groq API key is invalid']);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('searchProvider'), isNull);
     expect(prefs.getBool('useGoogleSearch'), isNull);
@@ -195,6 +163,20 @@ void main() {
     });
   });
 
+  testWidgets('saves a copied key without the spaces around it',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(
+        {LlmSettingsStore.providerKey: 'onDevice'});
+    await ignoringListTileInk(() => http.runWithClient(() async {
+          await pumpSettings(tester);
+          await tester.enterText(find.byType(TextField).last, ' gsk_copied ');
+          await enableGoogleAndSave(tester);
+        }, () => MockClient((_) async => http.Response('{}', 200))));
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('groqApiKey'), 'gsk_copied');
+  });
+
   group('in other languages', () {
     for (final locale in translatedLocales) {
       testWidgets('fits a phone in ${locale.languageCode}', (tester) async {
@@ -234,10 +216,9 @@ void main() {
             findsOneWidget);
         await tester.tap(find.text('Validar y guardar'));
         await tester.pumpAndSettle();
-        await tester.pump(const Duration(seconds: 10));
       });
 
-      expect(toasts, ['La clave de API de Groq no es válida']);
+      expect(messages(tester), ['La clave de API de Groq no es válida']);
     });
 
     testWidgets('explains Whisper in a Hindi dialog', (tester) async {

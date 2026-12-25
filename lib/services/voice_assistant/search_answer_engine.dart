@@ -35,10 +35,9 @@ class SearchAnswerEngine implements AnswerEngine {
   /// How much text of each page goes into the summary (same as the app).
   final int maxContentLength;
 
-  /// How long one page may take to load. The scraper has no timeout of its
-  /// own and the answer waits for every page, so one stalled site would
-  /// otherwise hold up the spoken answer; a page that is too slow is
-  /// summarised from its search snippet instead.
+  /// How long one page may take to load. The answer waits for every page, so
+  /// one stalled site would otherwise hold up the spoken answer; a page that
+  /// is too slow is summarised from its search snippet instead.
   final Duration pageTimeout;
 
   /// What the assistant says when Brave is chosen without a key, in the
@@ -49,10 +48,6 @@ class SearchAnswerEngine implements AnswerEngine {
   /// What the assistant says when there is no Groq key for the summary.
   static String get missingGroqKeyMessage =>
       L10n.current.assistantNeedsGroqKey(AppConstants.appName);
-
-  /// What [WebScraperService.scrapeContent] returns instead of page text.
-  static final _scrapeFailure =
-      RegExp(r'^(Failed to load page|Error scraping content|No content found)');
 
   @override
   Future<List<AnswerSource>> search(String query) async {
@@ -95,7 +90,7 @@ class SearchAnswerEngine implements AnswerEngine {
   Future<String> _readPage(String url) async {
     try {
       final text = await _scraper.scrapeContent(url).timeout(pageTimeout);
-      if (_scrapeFailure.hasMatch(text)) return '';
+      if (WebScraperService.isFailure(text)) return '';
       final trimmed = text.replaceAll(RegExp(r'\s+'), ' ').trim();
       return trimmed.length <= maxContentLength
           ? trimmed

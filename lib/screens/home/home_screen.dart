@@ -14,19 +14,44 @@ class HomeScreen extends StatefulWidget {
 }
 
 class HomeScreenState extends State<HomeScreen> {
-  int _currentIndex = 0;
-  final List<Widget> _screens = [
-    const SearchScreen(),
-    const LibraryScreen(),
-    const SettingsScreen(),
-  ];
+  static const int _searchTab = 0;
+  static const int _libraryTab = 1;
+  static const int _settingsTab = 2;
+
+  int _currentIndex = _searchTab;
+  bool _settingsOpened = false;
 
   void setCurrentIndex(int index) {
-    if (index >= 0 && index < _screens.length) {
+    if (index >= _searchTab && index <= _settingsTab) {
       setState(() {
         _currentIndex = index;
+        if (index == _settingsTab) _settingsOpened = true;
       });
     }
+  }
+
+  /// Search and settings stay alive behind the other tabs, so what was typed
+  /// there is not lost. The library has nothing to lose and is built anew
+  /// every time, which loads the latest searches.
+  Widget _buildTabs() {
+    final tabs = [
+      SearchScreen(isShown: _currentIndex == _searchTab),
+      if (_currentIndex == _libraryTab)
+        const LibraryScreen()
+      else
+        const SizedBox.shrink(),
+      if (_settingsOpened)
+        const SettingsScreen()
+      else
+        const SizedBox.shrink(),
+    ];
+    return IndexedStack(
+      index: _currentIndex,
+      children: [
+        for (final (index, tab) in tabs.indexed)
+          TickerMode(enabled: index == _currentIndex, child: tab),
+      ],
+    );
   }
 
   @override
@@ -41,14 +66,10 @@ class HomeScreenState extends State<HomeScreen> {
   Widget _buildScaffold() {
     final l10n = context.l10n;
     return Scaffold(
-      body: _screens[_currentIndex],
+      body: _buildTabs(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
-        onDestinationSelected: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
+        onDestinationSelected: setCurrentIndex,
         destinations: [
           NavigationDestination(
             icon: const Icon(Iconsax.search_normal),

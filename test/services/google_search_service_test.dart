@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/google_search_service.dart';
 import 'package:freelexity/services/search_provider.dart';
+import 'package:freelexity/utils/timeouts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -118,6 +120,30 @@ void main() {
               : html(fixture('web_results_basic.html')));
 
       final results = await google.search('dart isolates', maxResults: 5);
+
+      expect(results, hasLength(3));
+    });
+
+    test('keeps the first page when a later page never answers', () async {
+      // The time limit runs out as soon as the second page is requested.
+      late void Function() endTime;
+      final google = service((request) {
+        if (!request.url.queryParameters.containsKey('start')) {
+          return Future.value(html(fixture('web_results_basic.html')));
+        }
+        scheduleMicrotask(endTime);
+        return Completer<http.Response>().future;
+      });
+
+      final results = await runZoned(
+        () => google.search('dart isolates', maxResults: 5),
+        zoneSpecification: ZoneSpecification(
+          createTimer: (self, parent, zone, duration, callback) {
+            if (duration == searchTimeout) endTime = callback;
+            return parent.createTimer(zone, duration, callback);
+          },
+        ),
+      );
 
       expect(results, hasLength(3));
     });

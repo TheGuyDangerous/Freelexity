@@ -150,6 +150,9 @@ void main() {
     // Coming back, voice search works again on the same plugin.
     await tester.tap(find.text('Search'));
     await phone.settle();
+    expect(find.text('volcano'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump();
     await tester.tap(microphone);
     await tester.pump();
     await phone.hear('rainbows');

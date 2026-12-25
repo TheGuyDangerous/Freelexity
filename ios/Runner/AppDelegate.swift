@@ -1,3 +1,4 @@
+import AVFoundation
 import Flutter
 import UIKit
 
@@ -12,5 +13,30 @@ import UIKit
 
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    registerAudioSessionChannel(with: engineBridge.applicationRegistrar.messenger())
+  }
+
+  /// See lib/services/audio_session.dart.
+  private func registerAudioSessionChannel(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "freelexity/audio_session", binaryMessenger: messenger)
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "release" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      // It can take a moment, which must not block the screen.
+      DispatchQueue.global(qos: .userInitiated).async {
+        var failure: FlutterError?
+        do {
+          try AVAudioSession.sharedInstance().setActive(
+            false, options: .notifyOthersOnDeactivation)
+        } catch {
+          failure = FlutterError(
+            code: "release", message: error.localizedDescription, details: nil)
+        }
+        DispatchQueue.main.async { result(failure) }
+      }
+    }
   }
 }

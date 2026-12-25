@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/ambiguity_detection_model.dart';
+import '../utils/timeouts.dart';
 
 class DeterminerAgentService {
   static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
@@ -100,7 +101,7 @@ The confidence score should range from 0.0 to 1.0, where 1.0 means completely am
           'max_tokens': 100,
           'temperature': 0.1,
         }),
-      );
+      ).timeout(groqTimeout);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);

@@ -201,36 +201,41 @@ void main() {
     expect(find.descendant(of: sheet, matching: find.text('Les élèves étudient.')), findsOneWidget);
   });
 
-  testWidgets('says in the app language when a page could not be read', (tester) async {
-    usePhoneSize(tester);
-    // What the scraper stores for a page that refused it.
-    await tester.pumpWidget(localizedApp(
-      locale: const Locale('fr'),
-      home: const Scaffold(
-        body: SingleChildScrollView(
-          child: SourcesSection(searchResults: [
-            {
-              'title': 'Le jaguar',
-              'url': 'https://example.com/page',
-              'scrapedContent': 'Failed to load page: 403',
-            },
-          ]),
+  for (final (name, stored) in [
+    // Without a description from the search provider either.
+    ('now', ''),
+    ('in older saved threads', 'Failed to load page: 403'),
+  ]) {
+    testWidgets('says in the app language when a page could not be read, as stored $name', (tester) async {
+      usePhoneSize(tester);
+      await tester.pumpWidget(localizedApp(
+        locale: const Locale('fr'),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SourcesSection(searchResults: [
+              {
+                'title': 'Le jaguar',
+                'url': 'https://example.com/page',
+                'scrapedContent': stored,
+              },
+            ]),
+          ),
         ),
-      ),
-    ));
-    await tester.tap(find.text('Sources'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('example.com'));
-    await tester.pumpAndSettle();
+      ));
+      await tester.tap(find.text('Sources'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('example.com'));
+      await tester.pumpAndSettle();
 
-    final sheet = find.byType(BottomSheet);
-    expect(
-        find.descendant(
-            of: sheet,
-            matching: find.text('Impossible de charger le texte de cette page.')),
-        findsOneWidget);
-    expect(find.textContaining('Failed to load page'), findsNothing);
-  });
+      final sheet = find.byType(BottomSheet);
+      expect(
+          find.descendant(
+              of: sheet,
+              matching: find.text('Impossible de charger le texte de cette page.')),
+          findsOneWidget);
+      expect(find.textContaining('Failed to load page'), findsNothing);
+    });
+  }
 }
 
 class _FakeContext extends Fake implements BuildContext {}

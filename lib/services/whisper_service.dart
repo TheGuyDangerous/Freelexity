@@ -1,6 +1,7 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../utils/timeouts.dart';
 
 class WhisperService {
   static const String _baseUrl =
@@ -35,8 +36,10 @@ class WhisperService {
       request.fields['model'] = 'whisper-large-v3';
       request.fields['response_format'] = 'json';
 
-      final response = await (_client?.send(request) ?? request.send());
-      final responseBody = await response.stream.bytesToString();
+      final response = await (_client?.send(request) ?? request.send())
+          .timeout(groqTimeout);
+      final responseBody =
+          await response.stream.bytesToString().timeout(groqTimeout);
 
       if (response.statusCode == 200) {
         final data = jsonDecode(responseBody);
