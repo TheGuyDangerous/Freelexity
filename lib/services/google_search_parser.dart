@@ -47,10 +47,81 @@ final _scriptImagePattern = RegExp(
 );
 final _jsUnicodeEscape = RegExp(r'\\u([0-9a-fA-F]{4})');
 
+/// Everything read from one Google web results page, from a single parse.
+class GoogleWebPage {
+  const GoogleWebPage({
+    required this.results,
+    required this.hasNextPage,
+    this.blockReason,
+  });
+
+  final List<SearchResult> results;
+  final bool hasNextPage;
+
+  /// Set when the page is an interstitial instead of results.
+  final SearchBlockReason? blockReason;
+}
+
+/// Everything read from one Google Images page, from a single parse.
+class GoogleImagePage {
+  const GoogleImagePage({required this.results, this.blockReason});
+
+  final List<ImageResult> results;
+  final SearchBlockReason? blockReason;
+}
+
+/// Parses a web results page once: block check, results and next link.
+GoogleWebPage parseGoogleWebPage(String html, {int maxResults = 10}) {
+  final document = html_parser.parse(html);
+  final blockReason = _blockReason(document, html);
+  if (blockReason != null) {
+    return GoogleWebPage(
+      results: const [],
+      hasNextPage: false,
+      blockReason: blockReason,
+    );
+  }
+  return GoogleWebPage(
+    hasNextPage: _hasNextPage(document),
+    results: _webResults(document, maxResults),
+  );
+}
+
+/// Parses a Google Images page once: block check and image results.
+GoogleImagePage parseGoogleImagePage(String html, {int maxResults = 10}) {
+  final document = html_parser.parse(html);
+  final blockReason = _blockReason(document, html);
+  if (blockReason != null) {
+    return GoogleImagePage(results: const [], blockReason: blockReason);
+  }
+  return GoogleImagePage(results: _imageResults(document, maxResults));
+}
+
 /// The organic web results on a Google results page, in page order, without
 /// ads, "People also ask" answers, Google's own links or duplicates.
-List<SearchResult> parseGoogleWebResults(String html, {int maxResults = 10}) {
-  final document = html_parser.parse(html);
+List<SearchResult> parseGoogleWebResults(String html, {int maxResults = 10}) =>
+    _webResults(html_parser.parse(html), maxResults);
+
+/// The image results on a Google Images page, in page order.
+///
+/// Uses the result tiles first. Google now often inlines thumbnails as
+/// `data:` URIs, in which case the full-size URLs are read from the page's
+/// script data instead.
+List<ImageResult> parseGoogleImageResults(String html, {int maxResults = 10}) =>
+    _imageResults(html_parser.parse(html), maxResults);
+
+/// Whether the page links to a next page of results.
+bool hasNextGooglePage(String html) => _hasNextPage(html_parser.parse(html));
+
+/// Recognises the pages Google serves instead of results.
+///
+/// Returns null for a normal results page, including one without any
+/// matches. A page that has results is never treated as blocked, even when a
+/// snippet happens to quote one of the phrases checked here.
+SearchBlockReason? detectGoogleBlockPage(String html) =>
+    _blockReason(html_parser.parse(html), html);
+
+List<SearchResult> _webResults(Document document, int maxResults) {
   final root = _resultsRoot(document);
   if (root == null) return [];
 
@@ -88,13 +159,7 @@ List<SearchResult> parseGoogleWebResults(String html, {int maxResults = 10}) {
   return results;
 }
 
-/// The image results on a Google Images page, in page order.
-///
-/// Uses the result tiles first. Google now often inlines thumbnails as
-/// `data:` URIs, in which case the full-size URLs are read from the page's
-/// script data instead.
-List<ImageResult> parseGoogleImageResults(String html, {int maxResults = 10}) {
-  final document = html_parser.parse(html);
+List<ImageResult> _imageResults(Document document, int maxResults) {
   final results = <ImageResult>[];
   final seen = <String>{};
 
@@ -139,19 +204,10 @@ List<ImageResult> parseGoogleImageResults(String html, {int maxResults = 10}) {
   return results;
 }
 
-/// Whether the page links to a next page of results.
-bool hasNextGooglePage(String html) {
-  final document = html_parser.parse(html);
-  return document.querySelector('a#pnnext, a[aria-label="Next page"]') != null;
-}
+bool _hasNextPage(Document document) =>
+    document.querySelector('a#pnnext, a[aria-label="Next page"]') != null;
 
-/// Recognises the pages Google serves instead of results.
-///
-/// Returns null for a normal results page, including one without any
-/// matches. A page that has results is never treated as blocked, even when a
-/// snippet happens to quote one of the phrases checked here.
-SearchBlockReason? detectGoogleBlockPage(String html) {
-  final document = html_parser.parse(html);
+SearchBlockReason? _blockReason(Document document, String html) {
   final hasResults = document.querySelector('#rso, #islrg') != null ||
       document.querySelector('#search a h3, #main a h3') != null;
   if (hasResults) return null;

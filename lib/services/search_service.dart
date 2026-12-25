@@ -33,7 +33,8 @@ class SearchService {
     try {
       if (useGoogleSearch) {
         try {
-          return await _googleSearchService.search(query);
+          final results = await _googleSearchService.search(query);
+          return results.map((result) => result.toMap()).toList();
         } catch (e) {
           debugPrint('Error getting basic search results: $e');
           return [];
@@ -80,7 +81,9 @@ class SearchService {
 
       if (useGoogleSearch) {
         try {
-          searchResults = await _googleSearchService.search(query);
+          searchResults = (await _googleSearchService.search(query))
+              .map((result) => result.toMap())
+              .toList();
         } catch (e) {
           if (context.mounted) {
             _handleApiError(context,

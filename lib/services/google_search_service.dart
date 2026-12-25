@@ -1,275 +1,230 @@
-import 'package:http/http.dart' as http;
-import 'package:html/parser.dart' show parse;
 import 'dart:math';
-import 'package:flutter/material.dart';
 
-class GoogleSearchService {
-  static const String _baseUrl = 'https://www.google.com/search';
-  static const int _maxRetries = 3;
-  static const Duration _minDelayBetweenRequests = Duration(seconds: 2);
-  DateTime? _lastRequestTime;
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 
-  final List<String> _userAgents = [
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Edge/122.0.0.0 Safari/537.36',
-    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15',
+import '../utils/rate_limiter.dart';
+import 'google_search_parser.dart';
+import 'search_provider.dart';
+
+/// Picks a browser user agent for each request, never the same one twice in
+/// a row, so requests do not all carry one fingerprint.
+class UserAgentRotator {
+  UserAgentRotator({List<String>? userAgents, Random? random})
+      : _userAgents = List.unmodifiable(userAgents ?? defaultUserAgents),
+        _random = random ?? Random() {
+    if (_userAgents.isEmpty) {
+      throw ArgumentError.value(userAgents, 'userAgents', 'must not be empty');
+    }
+  }
+
+  static const defaultUserAgents = [
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36 Edg/143.0.0.0',
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15',
+    'Mozilla/5.0 (X11; Linux x86_64; rv:146.0) Gecko/20100101 Firefox/146.0',
   ];
 
-  String _getRandomUserAgent() {
-    final random = Random();
-    return _userAgents[random.nextInt(_userAgents.length)];
-  }
+  final List<String> _userAgents;
+  final Random _random;
+  int? _lastIndex;
 
-  Future<void> _enforceRateLimit() async {
-    if (_lastRequestTime != null) {
-      final timeSinceLastRequest = DateTime.now().difference(_lastRequestTime!);
-      if (timeSinceLastRequest < _minDelayBetweenRequests) {
-        await Future.delayed(_minDelayBetweenRequests - timeSinceLastRequest);
-      }
+  String next() {
+    var index = _random.nextInt(_userAgents.length);
+    if (index == _lastIndex && _userAgents.length > 1) {
+      index = (index + 1) % _userAgents.length;
     }
-    _lastRequestTime = DateTime.now();
-  }
-
-  Future<List<Map<String, String?>>> searchImages(String query,
-      {int maxResults = 5}) async {
-    debugPrint('Starting image search for query: $query');
-    await _enforceRateLimit();
-    final url = Uri.parse('$_baseUrl?q=${Uri.encodeComponent(query)}&tbm=isch');
-    debugPrint('Image search URL: $url');
-
-    try {
-      final response = await _makeRequest(url);
-      debugPrint('Got response from Google Images. Length: ${response.length}');
-      final document = parse(response);
-      final imageResults = <Map<String, String?>>[];
-
-      // Try multiple selectors to find image containers
-      final imageContainers = document.querySelectorAll(
-          'div.isv-r, div.eA0Zlc, div[jscontroller="Um3BXb"], div.F0uyec');
-      debugPrint('Found ${imageContainers.length} image containers');
-
-      for (var container in imageContainers) {
-        try {
-          // Extract image URL from data attributes or img tags
-          String? imageUrl;
-
-          // Try multiple selectors for image elements
-          final imgElement = container.querySelector(
-              'img.rg_i, img.YQ4gaf, img[jsname="Q4LuWd"], img.mNsIhb');
-
-          if (imgElement != null) {
-            imageUrl = imgElement.attributes['src'] ??
-                imgElement.attributes['data-src'] ??
-                imgElement.attributes['data-iurl'];
-
-            // If still no URL found, try data-src attribute
-            if (imageUrl == null || imageUrl.startsWith('data:')) {
-              imageUrl = imgElement.attributes['data-iurl'] ??
-                  imgElement.attributes['data-src'];
-            }
-          }
-
-          // Try alternate method if image URL not found
-          if (imageUrl == null) {
-            final aElement = container.querySelector('a');
-            if (aElement != null) {
-              final onclickAttr = aElement.attributes['onclick'] ?? '';
-              final urlMatch =
-                  RegExp(r'imgurl=([^&]+)').firstMatch(onclickAttr);
-              if (urlMatch != null) {
-                imageUrl = Uri.decodeComponent(urlMatch.group(1)!);
-              }
-            }
-          }
-
-          debugPrint('Found image URL: $imageUrl');
-
-          if (imageUrl != null &&
-              !imageUrl.contains('gstatic.com') &&
-              !imageUrl.contains('favicon')) {
-            // Extract website name from URL
-            String websiteName;
-            try {
-              final uri = Uri.parse(imageUrl);
-              websiteName = uri.host.replaceFirst('www.', '');
-              // Get the domain without subdomain
-              final parts = websiteName.split('.');
-              if (parts.length > 2) {
-                websiteName = parts.sublist(parts.length - 2).join('.');
-              }
-            } catch (e) {
-              debugPrint('Error extracting website name: $e');
-              websiteName = 'Unknown';
-            }
-
-            final imageData = {
-              'url': imageUrl,
-              'websiteName': websiteName,
-              'favicon':
-                  'https://www.google.com/s2/favicons?domain=$websiteName&sz=64',
-            };
-            debugPrint('Adding image data: $imageData');
-            imageResults.add(imageData);
-
-            if (imageResults.length >= maxResults) {
-              debugPrint('Reached maximum results ($maxResults)');
-              break;
-            }
-          }
-        } catch (e) {
-          debugPrint('Error processing image container: $e');
-          continue;
-        }
-      }
-
-      debugPrint('Final image results count: ${imageResults.length}');
-      return imageResults;
-    } catch (e) {
-      debugPrint('Error fetching images: $e');
-      return [];
-    }
-  }
-
-  Future<List<Map<String, dynamic>>> search(String query,
-      {int maxResults = 5}) async {
-    debugPrint('Starting web search for query: $query');
-    await _enforceRateLimit();
-    final searchResults = <Map<String, dynamic>>[];
-    int currentPage = 0;
-    int resultsFound = 0;
-
-    while (resultsFound < maxResults && currentPage < 2) {
-      final start = currentPage * 10;
-      final url = Uri.parse(
-          '$_baseUrl?q=${Uri.encodeComponent(query)}&start=$start&num=10');
-      debugPrint('Searching page $currentPage, URL: $url');
-
-      try {
-        final response = await _makeRequest(url);
-        final document = parse(response);
-
-        final results = document.querySelectorAll('div.g');
-        debugPrint(
-            'Found ${results.length} search results on page $currentPage');
-
-        for (var result in results) {
-          if (resultsFound >= maxResults) break;
-
-          final searchResult = _extractSearchResult(result);
-          if (searchResult != null) {
-            searchResults.add(searchResult);
-            resultsFound++;
-          }
-        }
-
-        final nextButton = document.querySelector('a#pnnext');
-        if (nextButton == null) {
-          debugPrint('No next page button found');
-          break;
-        }
-
-        currentPage++;
-        await _enforceRateLimit();
-      } catch (e) {
-        debugPrint('Error on page $currentPage: $e');
-        break;
-      }
-    }
-
-    // Fetch images and add them to the first search result
-    try {
-      debugPrint('Fetching images for search results');
-      final imageResults = await searchImages(query);
-      debugPrint('Got ${imageResults.length} image results');
-
-      if (searchResults.isNotEmpty && imageResults.isNotEmpty) {
-        searchResults.first['images'] = imageResults;
-        debugPrint(
-            'Added ${imageResults.length} images to first search result');
-      } else {
-        debugPrint(
-            'Could not add images: searchResults.isEmpty=${searchResults.isEmpty}, imageResults.isEmpty=${imageResults.isEmpty}');
-      }
-    } catch (e) {
-      debugPrint('Error adding images to search results: $e');
-    }
-
-    return searchResults;
-  }
-
-  Future<String> _makeRequest(Uri url) async {
-    int retryCount = 0;
-    while (retryCount < _maxRetries) {
-      try {
-        final response = await http.get(
-          url,
-          headers: {
-            'User-Agent': _getRandomUserAgent(),
-            'Accept':
-                'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-            'Accept-Language': 'en-US,en;q=0.9',
-            'Accept-Encoding': 'gzip, deflate',
-            'DNT': '1',
-            'Connection': 'keep-alive',
-            'Upgrade-Insecure-Requests': '1',
-            'Sec-Fetch-Dest': 'document',
-            'Sec-Fetch-Mode': 'navigate',
-            'Sec-Fetch-Site': 'none',
-            'Sec-Fetch-User': '?1',
-            'Cache-Control': 'max-age=0',
-          },
-        );
-
-        if (response.statusCode == 200) {
-          return response.body;
-        } else if (response.statusCode == 429 || response.statusCode == 403) {
-          retryCount++;
-          await Future.delayed(Duration(seconds: pow(2, retryCount).toInt()));
-          continue;
-        } else {
-          throw Exception('Failed to perform search: ${response.statusCode}');
-        }
-      } catch (e) {
-        retryCount++;
-        if (retryCount >= _maxRetries) {
-          throw Exception(
-              'Failed to perform search after $_maxRetries retries: $e');
-        }
-        await Future.delayed(Duration(seconds: pow(2, retryCount).toInt()));
-      }
-    }
-    throw Exception('Failed to perform search after $_maxRetries retries');
-  }
-
-  Map<String, dynamic>? _extractSearchResult(var result) {
-    final titleElement = result.querySelector('h3');
-    final linkElement = result.querySelector('a');
-    final snippetElement = result.querySelector('div.VwiC3b');
-    final dateElement = result.querySelector('span.MUxGbd.wuQ4Ob.WZ8Tjf');
-
-    if (titleElement != null && linkElement != null) {
-      final href = linkElement.attributes['href'];
-      if (href != null && href.startsWith('http')) {
-        final url = href.split('&sa=')[0];
-        final domain = Uri.parse(url).host.replaceFirst('www.', '');
-        final date = dateElement?.text ?? '';
-
-        return {
-          'title': titleElement.text,
-          'url': url,
-          'description': snippetElement?.text ?? '',
-          'meta': {
-            'title': titleElement.text,
-            'description': snippetElement?.text ?? '',
-            'date': date,
-          },
-          'favicon': 'https://www.google.com/s2/favicons?domain=$domain&sz=64',
-          'language': 'en',
-          'family_friendly': true,
-        };
-      }
-    }
-    return null;
+    _lastIndex = index;
+    return _userAgents[index];
   }
 }
+
+/// Google results scraped from the regular search pages.
+///
+/// Requests are spaced out by a [RateLimiter] with jitter, rotate user
+/// agents, and retry with exponential backoff on 429 and 5xx. When Google
+/// answers with a CAPTCHA, consent or "enable JavaScript" page the search
+/// fails with a [SearchBlockedException]; after a CAPTCHA or "unusual
+/// traffic" page, further searches fail straight away for [blockCooldown]
+/// instead of making the block worse.
+class GoogleSearchService implements SearchProvider {
+  GoogleSearchService({
+    http.Client? client,
+    Clock? clock,
+    Random? random,
+    Sleep? sleep,
+    RateLimiter? rateLimiter,
+    UserAgentRotator? userAgents,
+    this.maxRetries = 3,
+    this.maxPages = 2,
+    this.requestTimeout = const Duration(seconds: 15),
+    this.blockCooldown = const Duration(minutes: 5),
+  })  : _client = client ?? http.Client(),
+        _clock = clock ?? DateTime.now,
+        _sleep = sleep ?? _realSleep,
+        _rateLimiter = rateLimiter ??
+            RateLimiter(
+              minInterval: const Duration(seconds: 2),
+              maxJitter: const Duration(milliseconds: 1500),
+              clock: clock,
+              random: random,
+              sleep: sleep,
+            ),
+        _userAgents = userAgents ?? UserAgentRotator(random: random);
+
+  static const _host = 'www.google.com';
+
+  final http.Client _client;
+  final Clock _clock;
+  final Sleep _sleep;
+  final RateLimiter _rateLimiter;
+  final UserAgentRotator _userAgents;
+
+  /// Attempts per page before giving up on 429, 5xx or network errors.
+  final int maxRetries;
+
+  /// Result pages to read at most when the first has too few results.
+  final int maxPages;
+  final Duration requestTimeout;
+  final Duration blockCooldown;
+
+  DateTime? _blockedUntil;
+  SearchBlockReason? _blockReason;
+
+  @override
+  SearchProviderType get type => SearchProviderType.google;
+
+  @override
+  Future<List<SearchResult>> search(String query, {int maxResults = 5}) async {
+    final results = <SearchResult>[];
+    final seen = <String>{};
+
+    for (var page = 0; page < maxPages && results.length < maxResults; page++) {
+      final GoogleWebPage webPage;
+      try {
+        webPage = await _load(
+          Uri.https(_host, '/search', {
+            'q': query,
+            'hl': 'en',
+            if (page > 0) 'start': '${page * 10}',
+          }),
+          (html) => compute(_parseWebPage, html),
+          (parsed) => parsed.blockReason,
+        );
+      } on SearchException {
+        // A later page failing should not throw away the first one.
+        if (results.isNotEmpty) break;
+        rethrow;
+      }
+
+      for (final result in webPage.results) {
+        if (results.length >= maxResults) break;
+        if (seen.add(result.url)) results.add(result);
+      }
+      if (!webPage.hasNextPage) break;
+    }
+
+    debugPrint('Google search found ${results.length} results');
+    return results;
+  }
+
+  @override
+  Future<List<ImageResult>> searchImages(
+    String query, {
+    int maxResults = 5,
+  }) async {
+    final imagePage = await _load(
+      Uri.https(_host, '/search', {'q': query, 'hl': 'en', 'udm': '2'}),
+      (html) => compute(_parseImagePage, html),
+      (parsed) => parsed.blockReason,
+    );
+    return imagePage.results.take(maxResults).toList();
+  }
+
+  /// Fetches [url] and parses the body with [parse] (off the UI isolate),
+  /// retrying 429, 5xx and network errors with exponential backoff.
+  Future<P> _load<P>(
+    Uri url,
+    Future<P> Function(String html) parse,
+    SearchBlockReason? Function(P page) blockReasonOf,
+  ) async {
+    _throwIfCoolingDown();
+
+    for (var attempt = 1;; attempt++) {
+      await _rateLimiter.acquire();
+
+      final http.Response response;
+      try {
+        response = await _client
+            .get(url, headers: _headers())
+            .timeout(requestTimeout);
+      } on Exception catch (e) {
+        if (attempt >= maxRetries) throw SearchNetworkException(type, e);
+        await _backoff(attempt);
+        continue;
+      }
+
+      // Google's CAPTCHA arrives with a 429, so look at the page before
+      // deciding whether a retry makes sense.
+      final page = await parse(response.body);
+      final blockReason = blockReasonOf(page);
+      if (blockReason != null) {
+        debugPrint('Google served a ${blockReason.name} page');
+        _startCooldown(blockReason);
+        throw SearchBlockedException(type, blockReason);
+      }
+
+      final status = response.statusCode;
+      if (status == 200) return page;
+
+      final retryable = status == 429 || status >= 500;
+      if (!retryable) throw SearchHttpException(type, status);
+      if (attempt >= maxRetries) {
+        throw status == 429
+            ? SearchRateLimitException(type)
+            : SearchHttpException(type, status);
+      }
+      await _backoff(attempt);
+    }
+  }
+
+  Map<String, String> _headers() => {
+        'User-Agent': _userAgents.next(),
+        'Accept':
+            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9',
+        'DNT': '1',
+        'Upgrade-Insecure-Requests': '1',
+        'Sec-Fetch-Dest': 'document',
+        'Sec-Fetch-Mode': 'navigate',
+        'Sec-Fetch-Site': 'none',
+        'Sec-Fetch-User': '?1',
+      };
+
+  Future<void> _backoff(int attempt) =>
+      _sleep(Duration(seconds: pow(2, attempt).toInt()));
+
+  void _startCooldown(SearchBlockReason reason) {
+    if (reason == SearchBlockReason.captcha ||
+        reason == SearchBlockReason.unusualTraffic) {
+      _blockReason = reason;
+      _blockedUntil = _clock().add(blockCooldown);
+    }
+  }
+
+  void _throwIfCoolingDown() {
+    final until = _blockedUntil;
+    final reason = _blockReason;
+    if (until == null || reason == null) return;
+    if (_clock().isBefore(until)) throw SearchBlockedException(type, reason);
+    _blockedUntil = null;
+    _blockReason = null;
+  }
+}
+
+Future<void> _realSleep(Duration duration) => Future<void>.delayed(duration);
+
+GoogleWebPage _parseWebPage(String html) => parseGoogleWebPage(html);
+
+GoogleImagePage _parseImagePage(String html) => parseGoogleImagePage(html);
