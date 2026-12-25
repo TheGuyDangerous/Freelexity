@@ -11,6 +11,7 @@ import '../../widgets/thread/image_section.dart';
 import '../../widgets/thread/related_questions.dart';
 import '../../widgets/thread/follow_up_input.dart';
 import '../../widgets/thread/disambiguation_info_widget.dart';
+import '../../services/audio_session.dart';
 import '../../services/saved_threads.dart';
 import '../../services/search_service.dart';
 import '../../utils/audio_helpers.dart';
@@ -248,14 +249,13 @@ class ThreadScreenState extends State<ThreadScreen>
 
   Future<void> _toggleSpeech(String text) async {
     if (_isSpeaking) {
-      await _flutterTts.stop();
-      setState(() => _isSpeaking = false);
+      _stopSpeaking();
     } else {
       setState(() => _isSpeaking = true);
-      await _flutterTts.speak(text);
       _flutterTts.setCompletionHandler(() {
-        setState(() => _isSpeaking = false);
+        if (mounted) setState(() => _isSpeaking = false);
       });
+      await speakAloud(_flutterTts, text);
     }
   }
 
@@ -522,9 +522,12 @@ class ThreadScreenState extends State<ThreadScreen>
     );
   }
 
-  void _stopSpeaking() {
-    _flutterTts.stop();
+  Future<void> _stopSpeaking() async {
+    if (!_isSpeaking) return;
     setState(() => _isSpeaking = false);
+    await _flutterTts.stop();
+    // The plugin only does this when the text was read to the end.
+    await releaseAudioSession();
   }
 
   void _handleFollowUpQuestion(String question) {

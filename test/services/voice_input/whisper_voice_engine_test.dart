@@ -1,10 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_input/voice_engine.dart';
 import 'package:freelexity/services/voice_input/whisper_voice_engine.dart';
 import 'package:record/record.dart';
+
+import '../../helpers/plugin_mocks.dart';
 
 /// A recorder that writes a small file instead of using the microphone.
 class FakeRecorder extends Fake implements AudioRecorder {
@@ -138,6 +141,24 @@ void main() {
     expect(directory.listSync(), isEmpty);
     expect(await engine.result(), '');
     expect(transcribed, isEmpty);
+  });
+
+  test('gives the sound back to other apps on iOS after recording', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    addTearDown(() => debugDefaultTargetPlatformOverride = null);
+    final session = mockAudioSessionChannel();
+
+    await engine.start(events);
+    expect(session, isEmpty);
+    await engine.stop();
+    expect(session.map((call) => call.method), ['release']);
+    await engine.cancel();
+    expect(session, hasLength(1), reason: 'nothing was recording');
+
+    await engine.start(events);
+    await engine.cancel();
+    expect(session, hasLength(2));
   });
 
   test('disposing frees the recorder', () async {
