@@ -37,7 +37,8 @@ MockClient _fakeApis({http.Response? groq, Object? braveImages}) {
       return groq ?? _groqReply({'content': ''});
     }
     if (request.url.path == '/res/v1/images/search') {
-      return http.Response(jsonEncode(braveImages ?? {'results': []}), 200);
+      return http.Response(
+          jsonEncode(braveImages ?? {'results': <dynamic>[]}), 200);
     }
     return http.Response('', 404);
   });
@@ -154,7 +155,7 @@ void main() {
         (tester) async {
       for (final reply in [
         _groqReply({'role': 'assistant'}),
-        http.Response(jsonEncode({'choices': []}), 200),
+        http.Response(jsonEncode({'choices': <dynamic>[]}), 200),
         http.Response('not json', 200),
       ]) {
         await pumpThreadWithKeys(tester, _fakeApis(groq: reply));

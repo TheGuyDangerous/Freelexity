@@ -148,7 +148,7 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
 
   void _navigateToThreadScreen(Map<String, dynamic> data) {
     Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) => ThreadScreen(
           query: data['query'] as String,
           searchResults: List<Map<String, dynamic>>.from(

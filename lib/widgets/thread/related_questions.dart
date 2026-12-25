@@ -4,7 +4,7 @@ import '../../l10n/l10n.dart';
 
 class RelatedQuestions extends StatelessWidget {
   final List<String> questions;
-  final Function(String) onQuestionSelected;
+  final ValueChanged<String> onQuestionSelected;
 
   const RelatedQuestions({
     super.key,

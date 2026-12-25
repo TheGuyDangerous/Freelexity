@@ -11,7 +11,7 @@ class CustomSearchBar extends StatefulWidget {
   /// Whether spoken words are still being turned into text.
   final bool isProcessingVoice;
   final bool useWhisperModel;
-  final Function(String) onSubmitted;
+  final ValueChanged<String> onSubmitted;
   final VoidCallback onListenPressed;
   final FocusNode? focusNode;
 

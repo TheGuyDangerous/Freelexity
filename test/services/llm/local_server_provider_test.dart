@@ -153,7 +153,7 @@ void main() {
         connectTimeout: const Duration(milliseconds: 20),
         client: MockClient((_) async {
           await Future<void>.delayed(const Duration(seconds: 2));
-          return _json({'data': []});
+          return _json({'data': <dynamic>[]});
         }),
       );
 

@@ -26,7 +26,7 @@ class GoogleSearchService {
     if (_lastRequestTime != null) {
       final timeSinceLastRequest = DateTime.now().difference(_lastRequestTime!);
       if (timeSinceLastRequest < _minDelayBetweenRequests) {
-        await Future.delayed(_minDelayBetweenRequests - timeSinceLastRequest);
+        await Future<void>.delayed(_minDelayBetweenRequests - timeSinceLastRequest);
       }
     }
     _lastRequestTime = DateTime.now();
@@ -226,7 +226,7 @@ class GoogleSearchService {
           return response.body;
         } else if (response.statusCode == 429 || response.statusCode == 403) {
           retryCount++;
-          await Future.delayed(Duration(seconds: pow(2, retryCount).toInt()));
+          await Future<void>.delayed(Duration(seconds: pow(2, retryCount).toInt()));
           continue;
         } else {
           throw Exception('Failed to perform search: ${response.statusCode}');
@@ -237,7 +237,7 @@ class GoogleSearchService {
           throw Exception(
               'Failed to perform search after $_maxRetries retries: $e');
         }
-        await Future.delayed(Duration(seconds: pow(2, retryCount).toInt()));
+        await Future<void>.delayed(Duration(seconds: pow(2, retryCount).toInt()));
       }
     }
     throw Exception('Failed to perform search after $_maxRetries retries');

@@ -214,7 +214,7 @@ class SourcesSectionState extends State<SourcesSection> {
 
   void _showSourceDetails(BuildContext context, Map<String, dynamic> result) {
     final theme = Theme.of(context);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (context) => Container(

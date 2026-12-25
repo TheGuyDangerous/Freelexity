@@ -68,7 +68,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showWhisperInfoDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -88,7 +88,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showImageSearchInfoDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -214,7 +214,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showAmbiguityInfoDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -414,7 +414,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                     () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => const LicenseScreen()),
+                        MaterialPageRoute<void>(builder: (context) => const LicenseScreen()),
                       );
                     },
                   ),
@@ -515,7 +515,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     String subtitle,
     IconData iconData,
     bool value,
-    Function(bool) onChanged, {
+    ValueChanged<bool> onChanged, {
     VoidCallback? onInfoPressed,
   }) {
     final theme = Theme.of(context);
@@ -782,7 +782,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showGoogleSearchInfoDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -823,7 +823,7 @@ class SettingsScreenState extends State<SettingsScreen> {
       Colors.pink,
     ];
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) {
         final themeProvider = Provider.of<ThemeProvider>(context);

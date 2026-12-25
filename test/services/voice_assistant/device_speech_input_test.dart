@@ -46,7 +46,7 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
   bool get isListening => listening;
 
   @override
-  Future listen({
+  Future<void> listen({
     stt.SpeechResultListener? onResult,
     Duration? listenFor,
     Duration? pauseFor,

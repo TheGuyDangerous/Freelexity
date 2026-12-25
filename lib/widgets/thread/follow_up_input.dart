@@ -4,7 +4,7 @@ import '../../l10n/l10n.dart';
 
 class FollowUpInput extends StatelessWidget {
   final TextEditingController controller;
-  final Function(String) onSubmitted;
+  final ValueChanged<String> onSubmitted;
   final bool? isDarkMode;
 
   const FollowUpInput({

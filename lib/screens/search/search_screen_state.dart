@@ -110,7 +110,7 @@ class SearchScreenState extends State<SearchScreen>
     _voice.cancel();
     dismissKeyboard();
     Navigator.of(context).push(
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) =>
             ThreadLoadingScreen(query: query),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {

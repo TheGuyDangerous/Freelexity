@@ -533,8 +533,8 @@ class ThreadScreenState extends State<ThreadScreen>
 
 class ThreadSectionWidget extends StatelessWidget {
   final ThreadSection section;
-  final Function(String) onFollowUpSelected;
-  final Function(String) onSpeakPressed;
+  final ValueChanged<String> onFollowUpSelected;
+  final ValueChanged<String> onSpeakPressed;
   final bool isSpeaking;
 
   const ThreadSectionWidget({

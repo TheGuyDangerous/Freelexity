@@ -101,7 +101,7 @@ class SearchService {
         if (response.statusCode != 200) {
           if (response.statusCode == 429 && _retryCount < _maxRetries) {
             _retryCount++;
-            await Future.delayed(
+            await Future<void>.delayed(
                 Duration(seconds: pow(2, _retryCount).toInt()));
             if (!context.mounted) return null;
             return performSearch(context, query);

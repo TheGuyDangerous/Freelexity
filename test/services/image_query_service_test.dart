@@ -151,7 +151,7 @@ void main() {
       for (final response in [
         _groqAnswer('   '),
         http.Response('not json', 200),
-        http.Response(jsonEncode({'choices': []}), 200),
+        http.Response(jsonEncode({'choices': <dynamic>[]}), 200),
         http.Response(
             jsonEncode({
               'choices': [

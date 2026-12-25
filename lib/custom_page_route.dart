@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class CustomPageRoute extends PageRouteBuilder {
+class CustomPageRoute extends PageRouteBuilder<void> {
   final Widget child;
 
   CustomPageRoute({required this.child})

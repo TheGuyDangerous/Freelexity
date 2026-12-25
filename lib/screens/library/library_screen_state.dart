@@ -183,7 +183,7 @@ class LibraryScreenState extends State<LibraryScreen> {
     final totalSaved = _searchHistory.where((item) => item['isSaved'] == true).length;
     final totalHistory = _searchHistory.length - totalSaved;
     
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       builder: (context) => Container(
         padding: const EdgeInsets.all(20),
@@ -357,7 +357,7 @@ class LibraryScreenState extends State<LibraryScreen> {
 
   void _performNewSearch(String query) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) => ThreadLoadingScreen(query: query),
       ),
     );

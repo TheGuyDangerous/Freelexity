@@ -4,7 +4,7 @@ import '../../l10n/l10n.dart';
 
 class SummaryCard extends StatelessWidget {
   final String summary;
-  final Function(String) onSpeakPressed;
+  final ValueChanged<String> onSpeakPressed;
   final bool isSpeaking;
 
   const SummaryCard({

@@ -6,7 +6,7 @@ import '../../models/ambiguity_detection_model.dart';
 class AmbiguityResolutionWidget extends StatelessWidget {
   final AmbiguityDetectionResult ambiguityResult;
   final List<DisambiguationOption> options;
-  final Function(DisambiguationOption) onOptionSelected;
+  final ValueChanged<DisambiguationOption> onOptionSelected;
   final VoidCallback onContinueWithOriginal;
 
   const AmbiguityResolutionWidget({

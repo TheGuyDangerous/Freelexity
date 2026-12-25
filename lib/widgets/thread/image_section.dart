@@ -107,7 +107,7 @@ class ImageSection extends StatelessWidget {
   void _openFullScreenImage(
       BuildContext context, Map<String, String?> imageData) {
     Navigator.of(context).push(
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         opaque: false,
         pageBuilder: (BuildContext context, _, __) {
           return FullScreenImage(

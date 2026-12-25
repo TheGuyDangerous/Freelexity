@@ -7,9 +7,9 @@ import 'offline_label.dart';
 
 class HistoryList extends StatelessWidget {
   final List<Map<String, dynamic>> searchHistory;
-  final Function(int) onDeleteItem;
+  final ValueChanged<int> onDeleteItem;
   final VoidCallback onClearAll;
-  final Function(Map<String, dynamic>) onItemTap;
+  final ValueChanged<Map<String, dynamic>> onItemTap;
 
   const HistoryList({
     super.key,

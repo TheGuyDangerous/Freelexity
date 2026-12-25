@@ -66,7 +66,7 @@ class _InfiniteScrollRowState extends State<_InfiniteScrollRow> {
 
     // Navigate to search
     Navigator.of(context).push(
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         pageBuilder: (context, animation, secondaryAnimation) =>
             ThreadLoadingScreen(query: suggestion.text),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
