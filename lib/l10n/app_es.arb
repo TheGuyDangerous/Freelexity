@@ -259,5 +259,20 @@
   "downloadInterrupted": "La descarga se interrumpió. Comprueba tu conexión y toca Descargar para reanudarla.",
   "downloadSaveFailed": "No se pudo guardar el modelo ({reason}). Libera espacio y toca Descargar para reanudar la descarga.",
   "downloadIncomplete": "La descarga terminó antes de tiempo ({received} de {total} bytes). Toca Descargar para reanudarla.",
-  "downloadCorrupt": "El archivo descargado estaba dañado y se ha eliminado. Descárgalo de nuevo."
+  "downloadCorrupt": "El archivo descargado estaba dañado y se ha eliminado. Descárgalo de nuevo.",
+  "photoSearchReading": "Analizando tu foto...",
+  "photoSearchNeedsKey": "Añade tu clave de API de Groq en Ajustes para buscar con una foto.",
+  "photoSearchFailed": "No se pudo buscar con esa foto. Inténtalo de nuevo.",
+  "photoSearchTimeout": "Groq tardó demasiado en responder. Inténtalo de nuevo en un momento.",
+  "photoSearchUnreachable": "No se pudo conectar con Groq. Comprueba tu conexión e inténtalo de nuevo.",
+  "photoSearchKeyRejected": "Groq rechazó tu clave de API. Revísala en Ajustes.",
+  "photoSearchTooLarge": "La imagen es demasiado grande. Prueba con una más pequeña.",
+  "photoSearchRateLimited": "Groq está limitando las solicitudes. Inténtalo de nuevo en un momento.",
+  "photoSearchUnreadable": "Groq no pudo leer la imagen (error {status}).",
+  "photoSearchNothingFound": "No se encontró nada que buscar en esa imagen.",
+  "photoCameraDenied": "{appName} no tiene permiso para usar la cámara. Permítelo en los ajustes del teléfono e inténtalo de nuevo.",
+  "photoGalleryDenied": "{appName} no tiene permiso para abrir tus fotos. Permítelo en los ajustes del teléfono e inténtalo de nuevo.",
+  "photoNoCamera": "Este dispositivo no tiene una cámara que {appName} pueda usar.",
+  "photoCameraFailed": "No se pudo abrir la cámara.",
+  "photoGalleryFailed": "No se pudieron abrir tus fotos."
 }

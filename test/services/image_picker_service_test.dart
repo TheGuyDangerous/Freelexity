@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/image_picker_service.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../helpers/l10n.dart';
+
 /// An [ImagePicker] that records how it was asked and returns [result].
 class FakeImagePicker extends ImagePicker {
   FakeImagePicker({this.result, this.error});
@@ -170,6 +172,39 @@ void main() {
     test('uses JPEG for unknown or missing extensions', () {
       expect(mimeTypeForPath('photo'), 'image/jpeg');
       expect(mimeTypeForPath('photo.bin'), 'image/jpeg');
+    });
+  });
+
+  group('messages in the app language', () {
+    Future<String> messageFor(String code, ImagePickSource source) async {
+      final picker = FakeImagePicker(error: PlatformException(code: code));
+      try {
+        await PluginImagePickerService(picker: picker).pick(source);
+      } on ImagePickException catch (e) {
+        return e.message;
+      }
+      fail('no ImagePickException');
+    }
+
+    test('explains a denied camera in Spanish', () async {
+      useLocale('es');
+
+      expect(await messageFor('camera_access_denied', ImagePickSource.camera),
+          'Freelexity no tiene permiso para usar la cámara. Permítelo en los ajustes del teléfono e inténtalo de nuevo.');
+    });
+
+    test('explains a missing camera in French', () async {
+      useLocale('fr');
+
+      expect(await messageFor('no_available_camera', ImagePickSource.camera),
+          "Cet appareil n'a pas d'appareil photo utilisable par Freelexity.");
+    });
+
+    test('says the photos could not be opened in Hindi', () async {
+      useLocale('hi');
+
+      expect(await messageFor('boom', ImagePickSource.gallery),
+          'आपकी फ़ोटो नहीं खुल सकीं।');
     });
   });
 }

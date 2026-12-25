@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
+
 import '../../services/image_picker_service.dart';
 import '../../services/image_query_service.dart';
 import '../../services/quick_actions/quick_action_router.dart';
@@ -23,12 +25,6 @@ class QuickActionListener extends StatefulWidget {
   final VoidCallback onStartVoice;
   final ValueChanged<String> onQuery;
   final Widget child;
-
-  static const String readingPhotoMessage = 'Looking at your photo...';
-  static const String missingKeyMessage =
-      'Add your Groq API key in Settings to search with a photo.';
-  static const String failedMessage =
-      'Could not search with that photo. Please try again.';
 
   @override
   State<QuickActionListener> createState() => _QuickActionListenerState();
@@ -79,25 +75,26 @@ class _QuickActionListenerState extends State<QuickActionListener> {
     if (imageSearch == null || _searchingPhoto) return;
     _searchingPhoto = true;
     final messenger = ScaffoldMessenger.maybeOf(context);
+    final l10n = context.l10n;
     try {
       final query = await imageSearch.queryFromImage(
         source,
-        onPicked: () => messenger?.showSnackBar(const SnackBar(
-          content: Text(QuickActionListener.readingPhotoMessage),
-          duration: Duration(minutes: 1),
+        onPicked: () => messenger?.showSnackBar(SnackBar(
+          content: Text(l10n.photoSearchReading),
+          duration: const Duration(minutes: 1),
         )),
       );
       messenger?.hideCurrentSnackBar();
       if (query != null && mounted) widget.onQuery(query);
     } on MissingGroqApiKeyException {
-      _showMessage(messenger, QuickActionListener.missingKeyMessage);
+      _showMessage(messenger, l10n.photoSearchNeedsKey);
     } on ImagePickException catch (error) {
       _showMessage(messenger, error.message);
     } on ImageQueryException catch (error) {
       _showMessage(messenger, error.message);
     } catch (error) {
       debugPrint('Photo search failed: $error');
-      _showMessage(messenger, QuickActionListener.failedMessage);
+      _showMessage(messenger, l10n.photoSearchFailed);
     } finally {
       _searchingPhoto = false;
     }

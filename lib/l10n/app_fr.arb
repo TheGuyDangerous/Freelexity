@@ -259,5 +259,20 @@
   "downloadInterrupted": "Le téléchargement a été interrompu. Vérifiez votre connexion et touchez Télécharger pour reprendre.",
   "downloadSaveFailed": "Impossible d'enregistrer le modèle ({reason}). Libérez de l'espace et touchez Télécharger pour reprendre.",
   "downloadIncomplete": "Le téléchargement s'est arrêté trop tôt ({received} octets sur {total}). Touchez Télécharger pour reprendre.",
-  "downloadCorrupt": "Le fichier téléchargé était corrompu et a été supprimé. Téléchargez-le à nouveau."
+  "downloadCorrupt": "Le fichier téléchargé était corrompu et a été supprimé. Téléchargez-le à nouveau.",
+  "photoSearchReading": "Analyse de votre photo...",
+  "photoSearchNeedsKey": "Ajoutez votre clé d'API Groq dans les paramètres pour rechercher avec une photo.",
+  "photoSearchFailed": "Impossible de rechercher avec cette photo. Réessayez.",
+  "photoSearchTimeout": "Groq a mis trop de temps à répondre. Réessayez dans un instant.",
+  "photoSearchUnreachable": "Impossible de joindre Groq. Vérifiez votre connexion et réessayez.",
+  "photoSearchKeyRejected": "Groq a refusé votre clé d'API. Vérifiez-la dans les paramètres.",
+  "photoSearchTooLarge": "Cette image est trop grande. Essayez-en une plus petite.",
+  "photoSearchRateLimited": "Groq limite le nombre de requêtes. Réessayez dans un instant.",
+  "photoSearchUnreadable": "Groq n'a pas pu lire l'image (erreur {status}).",
+  "photoSearchNothingFound": "Aucun élément à rechercher n'a été trouvé dans cette image.",
+  "photoCameraDenied": "{appName} n'est pas autorisé à utiliser l'appareil photo. Autorisez-le dans les paramètres du téléphone et réessayez.",
+  "photoGalleryDenied": "{appName} n'est pas autorisé à ouvrir vos photos. Autorisez-le dans les paramètres du téléphone et réessayez.",
+  "photoNoCamera": "Cet appareil n'a pas d'appareil photo utilisable par {appName}.",
+  "photoCameraFailed": "Impossible d'ouvrir l'appareil photo.",
+  "photoGalleryFailed": "Impossible d'ouvrir vos photos."
 }

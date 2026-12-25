@@ -1402,5 +1402,89 @@
   "downloadCorrupt": "The downloaded file was corrupt and has been deleted. Please download it again.",
   "@downloadCorrupt": {
     "description": "Error: the downloaded file failed its checksum."
+  },
+  "photoSearchReading": "Looking at your photo...",
+  "@photoSearchReading": {
+    "description": "Snack bar while a photo taken from the home screen widget is turned into a search."
+  },
+  "photoSearchNeedsKey": "Add your Groq API key in Settings to search with a photo.",
+  "@photoSearchNeedsKey": {
+    "description": "Snack bar: searching with a photo needs a Groq API key."
+  },
+  "photoSearchFailed": "Could not search with that photo. Please try again.",
+  "@photoSearchFailed": {
+    "description": "Snack bar: searching with a photo failed for an unexpected reason."
+  },
+  "photoSearchTimeout": "Groq took too long to answer. Try again in a moment.",
+  "@photoSearchTimeout": {
+    "description": "Error: Groq was too slow to describe the photo."
+  },
+  "photoSearchUnreachable": "Could not reach Groq. Check your connection and try again.",
+  "@photoSearchUnreachable": {
+    "description": "Error: Groq could not be reached for a photo search."
+  },
+  "photoSearchKeyRejected": "Groq rejected your API key. Check it in Settings.",
+  "@photoSearchKeyRejected": {
+    "description": "Error: Groq refused the API key during a photo search."
+  },
+  "photoSearchTooLarge": "That image is too large. Try a smaller one.",
+  "@photoSearchTooLarge": {
+    "description": "Error: the photo is too big to send."
+  },
+  "photoSearchRateLimited": "Groq is rate limiting requests. Try again in a moment.",
+  "@photoSearchRateLimited": {
+    "description": "Error: too many photo searches in a short time."
+  },
+  "photoSearchUnreadable": "Groq could not read the image (error {status}).",
+  "@photoSearchUnreadable": {
+    "description": "Error: Groq could not read the photo; status is an HTTP status code.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "500"
+      }
+    }
+  },
+  "photoSearchNothingFound": "Could not find anything to search for in that image.",
+  "@photoSearchNothingFound": {
+    "description": "Error: nothing in the photo could be searched for."
+  },
+  "photoCameraDenied": "{appName} is not allowed to use the camera. Allow it in your phone settings and try again.",
+  "@photoCameraDenied": {
+    "description": "Error: the app may not use the camera; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "photoGalleryDenied": "{appName} is not allowed to open your photos. Allow it in your phone settings and try again.",
+  "@photoGalleryDenied": {
+    "description": "Error: the app may not open the user's photos; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "photoNoCamera": "This device has no camera {appName} can use.",
+  "@photoNoCamera": {
+    "description": "Error: the device has no usable camera; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "photoCameraFailed": "Could not open the camera.",
+  "@photoCameraFailed": {
+    "description": "Error: the camera could not be opened."
+  },
+  "photoGalleryFailed": "Could not open your photos.",
+  "@photoGalleryFailed": {
+    "description": "Error: the photo gallery could not be opened."
   }
 }
