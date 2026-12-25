@@ -5,6 +5,7 @@ import './screens/onboarding_screen.dart';
 import './screens/home/home_screen.dart';
 import 'theme/theme_provider.dart';
 import './utils/constants.dart';
+import './screens/assistant/assistant_app.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -37,3 +38,8 @@ class MyApp extends StatelessWidget {
     );
   }
 }
+
+/// Entry point of the Android assistant overlay (AssistantActivity runs it
+/// in its own engine instead of [main]).
+@pragma('vm:entry-point')
+void assistantMain() => runAssistant();
