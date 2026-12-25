@@ -8,7 +8,7 @@ import '../../custom_page_route.dart';
 import '../../services/voice_input/device_voice_engine.dart';
 import '../../services/voice_input/whisper_voice_engine.dart';
 import '../../utils/audio_helpers.dart';
-import '../../utils/clipboard_helper.dart';
+import '../../utils/share_helper.dart';
 import '../../widgets/keyboard_dismisser.dart';
 import '../../widgets/search/search_app_bar.dart';
 import '../../widgets/search/search_initial_view.dart';
@@ -127,11 +127,12 @@ class SearchScreenState extends State<SearchScreen>
         .push(fadePageRoute(context, ThreadLoadingScreen(query: query)));
   }
 
-  void _shareApp() {
+  void _shareApp(Rect button) {
     final l10n = context.l10n;
-    copyToClipboard(
+    shareText(
       l10n.shareAppText(AppConstants.appName, AppConstants.githubUrl),
-      message: l10n.shareLinkCopied,
+      origin: button,
+      copiedMessage: l10n.shareLinkCopied,
     );
   }
 

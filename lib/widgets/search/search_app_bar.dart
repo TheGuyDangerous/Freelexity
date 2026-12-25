@@ -3,7 +3,8 @@ import 'package:iconsax/iconsax.dart';
 import '../../utils/constants.dart';
 
 class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final VoidCallback onSharePressed;
+  /// Called with the place of the share button on screen.
+  final ValueChanged<Rect> onSharePressed;
 
   const SearchAppBar({super.key, required this.onSharePressed});
 
@@ -23,9 +24,14 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
-        IconButton(
-          icon: Icon(Iconsax.export),
-          onPressed: onSharePressed,
+        Builder(
+          builder: (context) => IconButton(
+            icon: Icon(Iconsax.export),
+            onPressed: () {
+              final button = context.findRenderObject()! as RenderBox;
+              onSharePressed(button.localToGlobal(Offset.zero) & button.size);
+            },
+          ),
         ),
         SizedBox(width: 8),
       ],
