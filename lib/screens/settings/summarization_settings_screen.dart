@@ -62,6 +62,8 @@ class _SummarizationSettingsScreenState
   void initState() {
     super.initState();
     _viewModel.load().then((_) {
+      // The controllers are gone if the screen closed while loading.
+      if (!mounted) return;
       final settings = _viewModel.settings;
       _endpointController.text = settings.serverEndpoint;
       _modelController.text = settings.serverModel;

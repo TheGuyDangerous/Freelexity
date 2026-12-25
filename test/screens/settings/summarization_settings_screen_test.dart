@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -14,6 +15,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/model_manager_fakes.dart';
 import '../../helpers/pump.dart';
+
+/// Holds [load] back until [gate] completes.
+class _SlowViewModel extends SummarizationSettingsViewModel {
+  _SlowViewModel(this.gate, {required super.modelStore});
+
+  final Completer<void> gate;
+
+  @override
+  Future<void> load() async {
+    await gate.future;
+    await super.load();
+  }
+}
 
 void main() {
   late Directory dir;
@@ -140,5 +154,24 @@ void main() {
     await pumpScreen(tester);
 
     expect(find.text('No model selected'), findsOneWidget);
+  });
+
+  testWidgets('closing the screen before the settings load is safe',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(
+        {LlmSettingsStore.serverEndpointKey: 'http://192.168.1.5:11434'});
+    final gate = Completer<void>();
+    final slow = _SlowViewModel(gate,
+        modelStore: ModelStore(directory: () async => dir));
+    addTearDown(slow.dispose);
+    await tester.pumpWidget(
+        MaterialApp(home: SummarizationSettingsScreen(viewModel: slow)));
+
+    await tester.pumpWidget(const SizedBox());
+    gate.complete();
+    await tester.pump();
+
+    expect(slow.isLoaded, isTrue);
+    expect(tester.takeException(), isNull);
   });
 }
