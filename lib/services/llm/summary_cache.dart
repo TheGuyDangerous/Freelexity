@@ -88,7 +88,10 @@ class SummaryCache {
       prefsKey,
       jsonEncode({
         for (final e in entries.entries)
-          e.key: {'s': e.value.summary, 't': e.value.savedAt.millisecondsSinceEpoch},
+          e.key: {
+            's': e.value.summary,
+            't': e.value.savedAt.millisecondsSinceEpoch
+          },
       }),
     );
   }

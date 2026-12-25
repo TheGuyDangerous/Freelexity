@@ -52,7 +52,8 @@ void main() {
     });
 
     testWidgets('goes home when onboarding was already seen', (tester) async {
-      SharedPreferences.setMockInitialValues({AppConstants.kFirstLaunchKey: false});
+      SharedPreferences.setMockInitialValues(
+          {AppConstants.kFirstLaunchKey: false});
 
       await tester.pumpWidget(_app());
       await tester.pump(const Duration(milliseconds: 1600));

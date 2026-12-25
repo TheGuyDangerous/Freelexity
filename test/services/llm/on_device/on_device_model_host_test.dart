@@ -28,7 +28,8 @@ void main() {
   });
 
   test('loads a model with the host context size', () async {
-    final small = OnDeviceModelHost(createRuntime: () => runtime, contextSize: 1024);
+    final small =
+        OnDeviceModelHost(createRuntime: () => runtime, contextSize: 1024);
 
     await small.load('/models/a.gguf');
 
@@ -57,8 +58,11 @@ void main() {
     await host.load('/models/a.gguf');
     await host.load('/models/b.gguf');
 
-    expect(runtime.events,
-        ['load /models/a.gguf', 'unload /models/a.gguf', 'load /models/b.gguf']);
+    expect(runtime.events, [
+      'load /models/a.gguf',
+      'unload /models/a.gguf',
+      'load /models/b.gguf'
+    ]);
     expect(host.isLoaded('/models/b.gguf'), isTrue);
   });
 
@@ -83,8 +87,8 @@ void main() {
 
     await expectLater(
       host.load('/models/bad.gguf'),
-      throwsA(isA<SummarizationException>().having((e) => e.message,
-          'message', 'Could not load bad.gguf: unsupported GGUF architecture')),
+      throwsA(isA<SummarizationException>().having((e) => e.message, 'message',
+          'Could not load bad.gguf: unsupported GGUF architecture')),
     );
     expect(host.state, ModelLoadState.failed);
     expect(host.error, 'unsupported GGUF architecture');
@@ -129,8 +133,8 @@ void main() {
     await expectLater(
       host.generate(
           modelPath: '/models/a.gguf', system: 's', user: 'u', maxTokens: 8),
-      throwsA(isA<SummarizationException>().having((e) => e.message,
-          'message', contains('failed while summarizing: context full'))),
+      throwsA(isA<SummarizationException>().having((e) => e.message, 'message',
+          contains('failed while summarizing: context full'))),
     );
     expect(host.isGenerating, isFalse);
   });

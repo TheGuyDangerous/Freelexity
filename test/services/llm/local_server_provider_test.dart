@@ -37,8 +37,7 @@ void main() {
       expect(normalize('http://host:8080/v1/chat/completions'),
           'http://host:8080');
       expect(normalize('http://host:11434/api/tags'), 'http://host:11434');
-      expect(normalize('https://example.com/v1/models'),
-          'https://example.com');
+      expect(normalize('https://example.com/v1/models'), 'https://example.com');
     });
 
     test('keeps a reverse-proxy prefix', () {
@@ -149,7 +148,8 @@ void main() {
         client: MockClient((_) async => http.Response('<html></html>', 200)),
       );
 
-      await expectLater(provider.listModels(), _failsWith('not with a model list'));
+      await expectLater(
+          provider.listModels(), _failsWith('not with a model list'));
     });
 
     test('rejects an invalid address without sending anything', () async {
@@ -163,7 +163,8 @@ void main() {
         }),
       );
 
-      await expectLater(provider.listModels(), _failsWith('not a valid server'));
+      await expectLater(
+          provider.listModels(), _failsWith('not a valid server'));
       expect(calls, 0);
     });
   });
@@ -171,7 +172,9 @@ void main() {
   group('testConnection', () {
     MockClient serverWith(List<String> models) => MockClient(
           (_) async => _json({
-            'data': [for (final m in models) {'id': m}],
+            'data': [
+              for (final m in models) {'id': m}
+            ],
           }),
         );
 
@@ -227,8 +230,8 @@ void main() {
 
       expect(summary, 'Local summary.');
       expect(sent.method, 'POST');
-      expect(sent.url.toString(),
-          'http://192.168.1.5:11434/v1/chat/completions');
+      expect(
+          sent.url.toString(), 'http://192.168.1.5:11434/v1/chat/completions');
       expect(sent.headers.containsKey('Authorization'), isFalse);
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
       expect(body['model'], 'llama3.2:1b');

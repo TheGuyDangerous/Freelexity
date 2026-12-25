@@ -170,7 +170,8 @@ class ModelDownloader {
       throw const DownloadCancelledException();
     }
 
-    final sink = part.openWrite(mode: append ? FileMode.append : FileMode.write);
+    final sink =
+        part.openWrite(mode: append ? FileMode.append : FileMode.write);
     var received = offset;
     onProgress?.call(received, model.sizeBytes);
 
@@ -191,7 +192,9 @@ class ModelDownloader {
     );
     cancelToken?._onCancel = () {
       subscription.cancel();
-      if (!done.isCompleted) done.completeError(const DownloadCancelledException());
+      if (!done.isCompleted) {
+        done.completeError(const DownloadCancelledException());
+      }
     };
 
     try {

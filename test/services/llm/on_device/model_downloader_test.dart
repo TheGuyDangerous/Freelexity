@@ -175,7 +175,8 @@ void main() {
     );
 
     await expectLater(
-      downloader.download(_model(), cancelToken: DownloadCancelToken()..cancel()),
+      downloader.download(_model(),
+          cancelToken: DownloadCancelToken()..cancel()),
       throwsA(isA<DownloadCancelledException>()),
     );
     expect(calls, 0);

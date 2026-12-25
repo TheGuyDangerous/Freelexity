@@ -23,7 +23,8 @@ class _CountingProvider implements SummarizationProvider {
   String get displayName => id;
 
   @override
-  Future<String> summarize({required String content, required String query}) async {
+  Future<String> summarize(
+      {required String content, required String query}) async {
     calls++;
     if (fail) throw const SummarizationException('model offline');
     return '$id summary #$calls of "$query"';

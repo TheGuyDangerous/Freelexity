@@ -27,7 +27,8 @@ void main() {
   });
 
   test('ids and file names are unique, smallest model first', () {
-    expect(curatedModels.map((m) => m.id).toSet(), hasLength(curatedModels.length));
+    expect(curatedModels.map((m) => m.id).toSet(),
+        hasLength(curatedModels.length));
     expect(curatedModels.map((m) => m.fileName).toSet(),
         hasLength(curatedModels.length));
     final sizes = curatedModels.map((m) => m.sizeBytes).toList();
@@ -36,7 +37,8 @@ void main() {
   });
 
   test('finds the catalog entry for a stored file name', () {
-    final llama = curatedModels.firstWhere((m) => m.id.startsWith('llama-3.2-1b'));
+    final llama =
+        curatedModels.firstWhere((m) => m.id.startsWith('llama-3.2-1b'));
 
     expect(curatedModelForFile(llama.fileName), same(llama));
     expect(curatedModelForFile('my-own-model.gguf'), isNull);

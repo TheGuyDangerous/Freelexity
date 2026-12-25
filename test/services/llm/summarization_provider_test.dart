@@ -29,8 +29,8 @@ void main() {
     });
 
     test('leaves ordinary replies alone', () {
-      expect(SummarizationPrompt.cleanReply('Plain summary.'),
-          'Plain summary.');
+      expect(
+          SummarizationPrompt.cleanReply('Plain summary.'), 'Plain summary.');
     });
   });
 
