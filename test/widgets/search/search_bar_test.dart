@@ -137,4 +137,21 @@ void main() {
       expect(find.text(hint), findsOneWidget, reason: language);
     }
   });
+
+  testWidgets('names its buttons in the app language', (tester) async {
+    await pumpBar(tester, locale: const Locale('es'));
+    expect(find.byTooltip('Buscar por voz'), findsOneWidget);
+
+    await pumpBar(tester, locale: const Locale('es'), isListening: true);
+    expect(find.byTooltip('Dejar de escuchar'), findsOneWidget);
+
+    controller.text = 'quién';
+    await tester.pump();
+    expect(find.byTooltip('Buscar'), findsOneWidget);
+
+    controller.clear();
+    await pumpBar(tester, locale: const Locale('es'), isProcessingVoice: true);
+    expect(
+        find.bySemanticsLabel('Convirtiendo la voz en texto'), findsOneWidget);
+  });
 }

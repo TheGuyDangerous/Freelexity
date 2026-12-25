@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../l10n/l10n.dart';
+
 /// Closes the on-screen keyboard, if a text field has it open.
 ///
 /// The field also loses its place in the focus history, so the keyboard does
@@ -167,7 +169,7 @@ class _HideKeyboardBar extends StatelessWidget {
                 child: Semantics(
                   container: true,
                   button: true,
-                  label: 'Hide keyboard',
+                  label: context.l10n.keyboardHide,
                   child: InkResponse(
                     onTap: dismissKeyboard,
                     radius: 24,

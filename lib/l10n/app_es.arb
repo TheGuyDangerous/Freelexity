@@ -296,5 +296,16 @@
   "assistantCircleIdle": "Toca para preguntar a {appName}",
   "assistantCircleListening": "Escuchando. Toca cuando termines.",
   "assistantCircleProcessing": "Buscando una respuesta. Toca para cancelar.",
-  "assistantCircleResponding": "Leyendo la respuesta. Toca para detenerla."
+  "assistantCircleResponding": "Leyendo la respuesta. Toca para detenerla.",
+  "keyboardHide": "Ocultar teclado",
+  "searchStopListening": "Dejar de escuchar",
+  "searchTranscribing": "Convirtiendo la voz en texto",
+  "searchSend": "Buscar",
+  "searchByVoice": "Buscar por voz",
+  "voiceProblemPermission": "El micrófono está desactivado para {appName}. Para buscar por voz, permite que {appName} use el micrófono y el reconocimiento de voz en los ajustes del teléfono.",
+  "voiceProblemUnavailable": "La entrada de voz no está disponible en este teléfono.",
+  "voiceProblemNothingHeard": "No se ha oído nada. Toca el micrófono para volver a intentarlo.",
+  "voiceProblemFailed": "La entrada de voz ha dejado de funcionar. Inténtalo de nuevo.",
+  "voiceProblemTranscription": "No se pudo convertir la grabación en texto. Comprueba tu conexión a internet y tu clave de API de Groq.",
+  "messageDismiss": "Descartar"
 }

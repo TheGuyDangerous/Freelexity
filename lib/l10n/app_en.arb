@@ -1610,5 +1610,55 @@
   "assistantCircleResponding": "Speaking the answer. Tap to stop.",
   "@assistantCircleResponding": {
     "description": "Screen reader label of the voice circle while the answer is read out."
+  },
+  "keyboardHide": "Hide keyboard",
+  "@keyboardHide": {
+    "description": "Screen reader label of the button above the iPhone keyboard that closes it."
+  },
+  "searchStopListening": "Stop listening",
+  "@searchStopListening": {
+    "description": "Tooltip of the button that turns the microphone off during voice search."
+  },
+  "searchTranscribing": "Turning speech into text",
+  "@searchTranscribing": {
+    "description": "Screen reader label of the spinner while spoken words are turned into text."
+  },
+  "searchSend": "Search",
+  "@searchSend": {
+    "description": "Tooltip of the button that searches for the typed text."
+  },
+  "searchByVoice": "Search by voice",
+  "@searchByVoice": {
+    "description": "Tooltip of the microphone button in the search bar."
+  },
+  "voiceProblemPermission": "The microphone is turned off for {appName}. To search by voice, allow the microphone and speech recognition for {appName} in your phone's Settings app.",
+  "@voiceProblemPermission": {
+    "description": "Under the search bar when voice search may not use the microphone; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "voiceProblemUnavailable": "Voice input is not available on this phone.",
+  "@voiceProblemUnavailable": {
+    "description": "Under the search bar when the phone has no voice input."
+  },
+  "voiceProblemNothingHeard": "Did not hear anything. Tap the microphone to try again.",
+  "@voiceProblemNothingHeard": {
+    "description": "Under the search bar when voice search heard nothing."
+  },
+  "voiceProblemFailed": "Voice input stopped working. Try again.",
+  "@voiceProblemFailed": {
+    "description": "Under the search bar when voice input failed."
+  },
+  "voiceProblemTranscription": "Could not turn the recording into text. Check your internet connection and Groq API key.",
+  "@voiceProblemTranscription": {
+    "description": "Under the search bar when Whisper could not transcribe the recording."
+  },
+  "messageDismiss": "Dismiss",
+  "@messageDismiss": {
+    "description": "Tooltip of the button that hides a voice search message."
   }
 }

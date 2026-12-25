@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/l10n.dart';
 import '../../screens/search/voice_input_controller.dart';
+import '../../utils/constants.dart';
 
 /// Says above the search bar why voice input ended without words.
 class VoiceProblemMessage extends StatelessWidget {
@@ -13,19 +15,14 @@ class VoiceProblemMessage extends StatelessWidget {
   final VoiceInputProblem problem;
   final VoidCallback onDismissed;
 
-  static String textFor(VoiceInputProblem problem) => switch (problem) {
+  static String textFor(VoiceInputProblem problem, AppLocalizations l10n) =>
+      switch (problem) {
         VoiceInputProblem.permissionDenied =>
-          'The microphone is turned off for Freelexity. To search by voice, '
-              'allow the microphone and speech recognition for Freelexity in '
-              'your phone\'s Settings app.',
-        VoiceInputProblem.unavailable =>
-          'Voice input is not available on this phone.',
-        VoiceInputProblem.nothingHeard =>
-          'Did not hear anything. Tap the microphone to try again.',
-        VoiceInputProblem.failed => 'Voice input stopped working. Try again.',
-        VoiceInputProblem.transcriptionFailed =>
-          'Could not turn the recording into text. Check your internet '
-              'connection and Groq API key.',
+          l10n.voiceProblemPermission(AppConstants.appName),
+        VoiceInputProblem.unavailable => l10n.voiceProblemUnavailable,
+        VoiceInputProblem.nothingHeard => l10n.voiceProblemNothingHeard,
+        VoiceInputProblem.failed => l10n.voiceProblemFailed,
+        VoiceInputProblem.transcriptionFailed => l10n.voiceProblemTranscription,
       };
 
   @override
@@ -38,14 +35,14 @@ class VoiceProblemMessage extends StatelessWidget {
           const SizedBox(width: 16),
           Expanded(
             child: Text(
-              textFor(problem),
+              textFor(problem, context.l10n),
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ),
           IconButton(
-            tooltip: 'Dismiss',
+            tooltip: context.l10n.messageDismiss,
             icon: const Icon(Icons.close, size: 18),
             onPressed: onDismissed,
           ),

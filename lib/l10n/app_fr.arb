@@ -296,5 +296,16 @@
   "assistantCircleIdle": "Touchez pour interroger {appName}",
   "assistantCircleListening": "Écoute en cours. Touchez quand vous avez terminé.",
   "assistantCircleProcessing": "Recherche d'une réponse. Touchez pour annuler.",
-  "assistantCircleResponding": "Lecture de la réponse. Touchez pour arrêter."
+  "assistantCircleResponding": "Lecture de la réponse. Touchez pour arrêter.",
+  "keyboardHide": "Masquer le clavier",
+  "searchStopListening": "Arrêter l'écoute",
+  "searchTranscribing": "Transcription de la voix en cours",
+  "searchSend": "Rechercher",
+  "searchByVoice": "Rechercher par la voix",
+  "voiceProblemPermission": "Le micro est désactivé pour {appName}. Pour rechercher par la voix, autorisez {appName} à utiliser le micro et la reconnaissance vocale dans les réglages du téléphone.",
+  "voiceProblemUnavailable": "La saisie vocale n'est pas disponible sur ce téléphone.",
+  "voiceProblemNothingHeard": "Aucun son n'a été entendu. Touchez le micro pour réessayer.",
+  "voiceProblemFailed": "La saisie vocale a cessé de fonctionner. Réessayez.",
+  "voiceProblemTranscription": "Impossible de transcrire l'enregistrement. Vérifiez votre connexion Internet et votre clé d'API Groq.",
+  "messageDismiss": "Ignorer"
 }

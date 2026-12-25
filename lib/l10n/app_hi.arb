@@ -296,5 +296,16 @@
   "assistantCircleIdle": "{appName} से पूछने के लिए टैप करें",
   "assistantCircleListening": "सुना जा रहा है। बोल लें तो टैप करें।",
   "assistantCircleProcessing": "जवाब खोजा जा रहा है। रद्द करने के लिए टैप करें।",
-  "assistantCircleResponding": "जवाब सुनाया जा रहा है। रोकने के लिए टैप करें।"
+  "assistantCircleResponding": "जवाब सुनाया जा रहा है। रोकने के लिए टैप करें।",
+  "keyboardHide": "कीबोर्ड छिपाएँ",
+  "searchStopListening": "सुनना बंद करें",
+  "searchTranscribing": "आवाज़ को टेक्स्ट में बदला जा रहा है",
+  "searchSend": "खोजें",
+  "searchByVoice": "आवाज़ से खोजें",
+  "voiceProblemPermission": "{appName} के लिए माइक्रोफ़ोन बंद है। आवाज़ से खोजने के लिए फ़ोन की सेटिंग्स में {appName} को माइक्रोफ़ोन और बोली पहचानने की अनुमति दें।",
+  "voiceProblemUnavailable": "इस फ़ोन पर आवाज़ से लिखने की सुविधा उपलब्ध नहीं है।",
+  "voiceProblemNothingHeard": "कुछ सुनाई नहीं दिया। फिर से कोशिश करने के लिए माइक्रोफ़ोन पर टैप करें।",
+  "voiceProblemFailed": "आवाज़ से लिखने की सुविधा ने काम करना बंद कर दिया। फिर से कोशिश करें।",
+  "voiceProblemTranscription": "रिकॉर्डिंग को टेक्स्ट में नहीं बदला जा सका। अपना इंटरनेट कनेक्शन और Groq API कुंजी जाँचें।",
+  "messageDismiss": "हटाएँ"
 }
