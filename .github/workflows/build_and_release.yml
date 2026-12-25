@@ -39,7 +39,10 @@ jobs:
         id: version
         run: |
           if [ "$GITHUB_REF" = refs/heads/main ]; then
-            latest_tag=$(git describe --tags --abbrev=0 2>/dev/null || echo v0.0.0)
+            # Not git describe: when this push came during another release, the tag of that
+            # release is on a later commit than this one.
+            latest_tag=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-version:refname | head -n 1)
+            latest_tag=${latest_tag:-v0.0.0}
             major=$(echo "$latest_tag" | cut -d. -f1 | tr -d v)
             minor=$(echo "$latest_tag" | cut -d. -f2)
             patch=$(echo "$latest_tag" | cut -d. -f3)
@@ -181,9 +184,20 @@ jobs:
       VERSION_NAME: ${{ needs.version.outputs.name }}
       VERSION_NUMBER: ${{ needs.version.outputs.number }}
     steps:
+      # main as it is now, not the pushed commit: another release may have changed the version since.
       - uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 0
+
+      # Re-running an old failed release would replace the files of a newer one.
+      - name: Check that no other run released this version
+        run: |
+          if released=$(git show "v$VERSION_NAME:pubspec.yaml" 2>/dev/null) &&
+              ! grep -qx "version: $VERSION_NAME+$VERSION_NUMBER" <<< "$released"; then
+            echo "::error::Another run already released $VERSION_NAME. Re-run all jobs to get a new version."
+            exit 1
+          fi
 
       - name: Collect the APKs and the IPA
         uses: actions/download-artifact@v8
@@ -201,13 +215,17 @@ jobs:
       - name: Commit and push the version bump
         id: bump
         run: |
-          sed -i "s/^version: .*/version: $VERSION_NAME+$VERSION_NUMBER/" pubspec.yaml
-          git config user.name "TheGuyDangerous"
-          git config user.email "sannidhyadubey@gmail.com"
-          git add pubspec.yaml
-          git commit -m "Bump version to $VERSION_NAME+$VERSION_NUMBER"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          sed "s/^version: .*/version: $VERSION_NAME+$VERSION_NUMBER/" pubspec.yaml > bumped.yaml
+          mv bumped.yaml pubspec.yaml
+          # Already pushed when an earlier attempt failed after this step.
+          if ! git diff --quiet; then
+            git config user.name "TheGuyDangerous"
+            git config user.email "sannidhyadubey@gmail.com"
+            git add pubspec.yaml
+            git commit -m "Bump version to $VERSION_NAME+$VERSION_NUMBER"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Publish the release
