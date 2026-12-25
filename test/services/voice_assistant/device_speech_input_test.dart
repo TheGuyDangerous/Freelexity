@@ -82,7 +82,7 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
   }
 
   void result(String words, {bool isFinal = false}) => resultListener!(
-      SpeechRecognitionResult([SpeechRecognitionWords(words, 0.9)], isFinal));
+      SpeechRecognitionResult([SpeechRecognitionWords(words, null, 0.9)], isFinal));
   void status(String status) => statusCallback!(status);
   void error(String message) =>
       errorCallback!(SpeechRecognitionError(message, true));

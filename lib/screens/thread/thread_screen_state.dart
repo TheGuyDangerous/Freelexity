@@ -424,6 +424,8 @@ class ThreadScreenState extends State<ThreadScreen>
                 child: FadeTransition(
                   opacity: _animation,
                   child: ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: EdgeInsets.only(top: 8),
                     children: [
                       // Display disambiguation info if available
