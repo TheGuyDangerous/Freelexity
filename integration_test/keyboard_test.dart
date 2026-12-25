@@ -17,7 +17,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 const _pause = Duration(seconds: int.fromEnvironment('PAUSE_SECONDS'));
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  // The simulator turns accessibility on shortly after the start. When that
+  // happens during the test, the framework takes it for a leak of the test.
+  setUpAll(() async {
+    for (var i = 0; i < 100 && !binding.semanticsEnabled; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    }
+  });
 
   testWidgets('the keyboard closes in every way and frees the navigation bar',
       (tester) async {
