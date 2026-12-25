@@ -20,6 +20,18 @@ env:
   FLUTTER_VERSION: '3.44.8'
 
 jobs:
+  workflows:
+    name: Lint workflow files
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # A broken workflow file fails silently on push ("workflow file issue"), so check them here.
+      - name: actionlint
+        run: |
+          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          ./actionlint -color
+
   test:
     name: Analyze and test
     runs-on: ubuntu-latest
