@@ -4,6 +4,8 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/widgets/settings/summarization_settings_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
+
 void main() {
   Future<void> pumpTile(WidgetTester tester, {VoidCallback? onChanged}) async {
     await tester.pumpWidget(MaterialApp(
@@ -47,5 +49,19 @@ void main() {
 
     expect(find.text('Using On this device'), findsOneWidget);
     expect(changed, 1);
+  });
+
+  testWidgets('names the provider in the app language', (tester) async {
+    SharedPreferences.setMockInitialValues(
+        {LlmSettingsStore.providerKey: 'onDevice'});
+
+    await tester.pumpWidget(localizedApp(
+      locale: const Locale('es'),
+      home: const Scaffold(body: SummarizationSettingsTile()),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Proveedor de resúmenes'), findsOneWidget);
+    expect(find.text('Usando: En este dispositivo'), findsOneWidget);
   });
 }

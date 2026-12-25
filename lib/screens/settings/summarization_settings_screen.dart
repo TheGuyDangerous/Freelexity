@@ -9,19 +9,21 @@ import 'summarization_settings_view_model.dart';
 
 /// Names and explanations of the providers, for settings UI.
 extension SummarizationProviderLabels on SummarizationProviderType {
-  String get label => switch (this) {
-        SummarizationProviderType.groq => 'Groq (cloud)',
-        SummarizationProviderType.localServer => 'Local server',
-        SummarizationProviderType.onDevice => 'On this device',
+  String label(AppLocalizations l10n) => switch (this) {
+        SummarizationProviderType.groq => l10n.summarizationProviderGroq,
+        SummarizationProviderType.localServer =>
+          l10n.summarizationProviderLocalServer,
+        SummarizationProviderType.onDevice =>
+          l10n.summarizationProviderOnDevice,
       };
 
-  String get description => switch (this) {
+  String description(AppLocalizations l10n) => switch (this) {
         SummarizationProviderType.groq =>
-          'Fast and accurate. Needs a Groq API key and an internet connection.',
+          l10n.summarizationProviderGroqDescription,
         SummarizationProviderType.localServer =>
-          'Ollama, LM Studio or a llama.cpp server on your network. No Groq key needed.',
+          l10n.summarizationProviderLocalServerDescription,
         SummarizationProviderType.onDevice =>
-          'Runs a GGUF model on your phone, fully offline. Slower, and uses RAM and storage.',
+          l10n.summarizationProviderOnDeviceDescription,
       };
 
   IconData get icon => switch (this) {
@@ -99,9 +101,10 @@ class _SummarizationSettingsScreenState
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = context.l10n;
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-      appBar: AppBar(title: const Text('Summarization')),
+      appBar: AppBar(title: Text(l10n.summarizationTitle)),
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
@@ -113,7 +116,7 @@ class _SummarizationSettingsScreenState
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             children: [
               Text(
-                'Choose what writes the answer summary for your searches.',
+                l10n.summarizationIntro,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
@@ -141,16 +144,17 @@ class _SummarizationSettingsScreenState
   Widget _buildServerSection(ThemeData theme) {
     final result = _viewModel.testResult;
     final models = _viewModel.serverModels;
+    final l10n = context.l10n;
     return _Panel(
-      title: 'Local server',
+      title: l10n.summarizationProviderLocalServer,
       children: [
         TextField(
           key: const Key('server-endpoint'),
           controller: _endpointController,
           keyboardType: TextInputType.url,
           autocorrect: false,
-          decoration: const InputDecoration(
-            labelText: 'Server address',
+          decoration: InputDecoration(
+            labelText: l10n.summarizationServerAddress,
             hintText: 'http://192.168.1.10:11434',
           ),
           onChanged: _viewModel.setServerEndpoint,
@@ -161,14 +165,14 @@ class _SummarizationSettingsScreenState
           controller: _modelController,
           autocorrect: false,
           decoration: InputDecoration(
-            labelText: 'Model',
+            labelText: l10n.summarizationServerModel,
             hintText: 'llama3.2:1b',
             suffixIcon: models.isEmpty
                 ? null
                 : PopupMenuButton<String>(
                     key: const Key('server-model-picker'),
                     icon: const Icon(Icons.arrow_drop_down),
-                    tooltip: 'Models on the server',
+                    tooltip: l10n.summarizationServerModelsTooltip,
                     onSelected: (model) {
                       _modelController.text = model;
                       _viewModel.setServerModel(model);
@@ -187,7 +191,8 @@ class _SummarizationSettingsScreenState
           controller: _apiKeyController,
           obscureText: true,
           autocorrect: false,
-          decoration: const InputDecoration(labelText: 'API key (optional)'),
+          decoration:
+              InputDecoration(labelText: l10n.summarizationServerApiKey),
           onChanged: _viewModel.setServerApiKey,
         ),
         const SizedBox(height: 16),
@@ -201,7 +206,7 @@ class _SummarizationSettingsScreenState
                   child: CircularProgressIndicator(strokeWidth: 2),
                 )
               : const Icon(Iconsax.wifi, size: 18),
-          label: const Text('Test connection'),
+          label: Text(l10n.summarizationTestConnection),
         ),
         if (result != null) ...[
           const SizedBox(height: 12),
@@ -215,11 +220,7 @@ class _SummarizationSettingsScreenState
         ],
         const SizedBox(height: 16),
         Text(
-          'Ollama: start it with OLLAMA_HOST=0.0.0.0 (port 11434). '
-          'LM Studio: turn on serving on the local network (port 1234). '
-          'llama.cpp: llama-server --host 0.0.0.0 (port 8080). '
-          'Use your computer\'s IP address, not localhost; the Android '
-          'emulator reaches its host at 10.0.2.2.',
+          l10n.summarizationServerHelp,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
@@ -232,22 +233,22 @@ class _SummarizationSettingsScreenState
     final model = _viewModel.onDeviceModel;
     final missing =
         model == null && _viewModel.settings.onDeviceModelFile != null;
+    final l10n = context.l10n;
     final String title;
     final String subtitle;
     if (model != null) {
       title = model.displayName;
-      final l10n = context.l10n;
-      subtitle =
-          '${formatBytes(model.sizeBytes, l10n)} on disk, needs about ${formatBytes(model.ramBytes, l10n)} of RAM';
+      subtitle = l10n.summarizationModelSize(formatBytes(model.sizeBytes, l10n),
+          formatBytes(model.ramBytes, l10n));
     } else if (missing) {
-      title = 'Selected model is missing';
-      subtitle = 'Download or import it again.';
+      title = l10n.summarizationModelMissing;
+      subtitle = l10n.summarizationModelMissingHint;
     } else {
-      title = 'No model selected';
-      subtitle = 'Download or import a GGUF model to summarize offline.';
+      title = l10n.summarizationNoModel;
+      subtitle = l10n.summarizationNoModelHint;
     }
     return _Panel(
-      title: 'On-device model',
+      title: l10n.summarizationOnDeviceTitle,
       children: [
         Text(title,
             key: const Key('on-device-model'),
@@ -264,7 +265,7 @@ class _SummarizationSettingsScreenState
           key: const Key('manage-models'),
           onPressed: _openModelManager,
           icon: const Icon(Iconsax.cpu, size: 18),
-          label: const Text('Manage models'),
+          label: Text(l10n.summarizationManageModels),
         ),
       ],
     );
@@ -286,6 +287,7 @@ class _ProviderOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final l10n = context.l10n;
     return Material(
       color: scheme.surface,
       shape: RoundedRectangleBorder(
@@ -309,11 +311,11 @@ class _ProviderOption extends StatelessWidget {
           ),
           child: Icon(type.icon, color: scheme.primary, size: 20),
         ),
-        title: Text(type.label,
+        title: Text(type.label(l10n),
             style:
                 theme.textTheme.titleMedium?.copyWith(color: scheme.onSurface)),
         subtitle: Text(
-          type.description,
+          type.description(l10n),
           style: theme.textTheme.bodyMedium
               ?.copyWith(color: scheme.onSurface.withValues(alpha: 0.7)),
         ),

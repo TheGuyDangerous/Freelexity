@@ -655,5 +655,752 @@
   "licenseTranslationNote": "Only the English text of this license is legally binding.",
   "@licenseTranslationNote": {
     "description": "Shown under a translated license only (never in English): the English original is the one that applies."
+  },
+  "loading": "Loading...",
+  "@loading": {
+    "description": "Shown while something loads."
+  },
+  "dialogCancel": "Cancel",
+  "@dialogCancel": {
+    "description": "Dialog button that cancels."
+  },
+  "dialogDelete": "Delete",
+  "@dialogDelete": {
+    "description": "Dialog button that confirms deleting."
+  },
+  "durationSeconds": "{count, plural, =1{1 second} other{{count} seconds}}",
+  "@durationSeconds": {
+    "description": "A length of time in seconds, used inside other messages.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "durationMinutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@durationMinutes": {
+    "description": "A length of time in minutes, used inside other messages.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summarizationTitle": "Summarization",
+  "@summarizationTitle": {
+    "description": "Title of the screen that chooses what writes the answer summaries."
+  },
+  "summarizationIntro": "Choose what writes the answer summary for your searches.",
+  "@summarizationIntro": {
+    "description": "Explanation at the top of the summarization screen."
+  },
+  "summarizationProviderGroq": "Groq (cloud)",
+  "@summarizationProviderGroq": {
+    "description": "Summary provider option: Groq's cloud service."
+  },
+  "summarizationProviderLocalServer": "Local server",
+  "@summarizationProviderLocalServer": {
+    "description": "Summary provider option: a model server on the user's own network."
+  },
+  "summarizationProviderOnDevice": "On this device",
+  "@summarizationProviderOnDevice": {
+    "description": "Summary provider option: a model that runs on the phone."
+  },
+  "summarizationProviderGroqDescription": "Fast and accurate. Needs a Groq API key and an internet connection.",
+  "@summarizationProviderGroqDescription": {
+    "description": "Under the Groq option."
+  },
+  "summarizationProviderLocalServerDescription": "Ollama, LM Studio or a llama.cpp server on your network. No Groq key needed.",
+  "@summarizationProviderLocalServerDescription": {
+    "description": "Under the local server option. Ollama, LM Studio and llama.cpp are product names."
+  },
+  "summarizationProviderOnDeviceDescription": "Runs a GGUF model on your phone, fully offline. Slower, and uses RAM and storage.",
+  "@summarizationProviderOnDeviceDescription": {
+    "description": "Under the on-device option. GGUF is a model file format."
+  },
+  "summarizationServerAddress": "Server address",
+  "@summarizationServerAddress": {
+    "description": "Label of the field for the local server's address."
+  },
+  "summarizationServerModel": "Model",
+  "@summarizationServerModel": {
+    "description": "Label of the field for the model the local server runs."
+  },
+  "summarizationServerModelsTooltip": "Models on the server",
+  "@summarizationServerModelsTooltip": {
+    "description": "Tooltip of the button that lists the server's models."
+  },
+  "summarizationServerApiKey": "API key (optional)",
+  "@summarizationServerApiKey": {
+    "description": "Label of the field for the local server's optional API key."
+  },
+  "summarizationTestConnection": "Test connection",
+  "@summarizationTestConnection": {
+    "description": "Button that checks the local server answers."
+  },
+  "summarizationServerHelp": "Ollama: start it with OLLAMA_HOST=0.0.0.0 (port 11434). LM Studio: turn on serving on the local network (port 1234). llama.cpp: llama-server --host 0.0.0.0 (port 8080). Use your computer's IP address, not localhost; the Android emulator reaches its host at 10.0.2.2.",
+  "@summarizationServerHelp": {
+    "description": "How to start each kind of local server. Keep commands, ports and addresses exactly as they are."
+  },
+  "summarizationOnDeviceTitle": "On-device model",
+  "@summarizationOnDeviceTitle": {
+    "description": "Heading of the on-device model panel."
+  },
+  "summarizationModelSize": "{size} on disk, needs about {ram} of RAM",
+  "@summarizationModelSize": {
+    "description": "Under the selected on-device model: size is its file size, ram the memory it needs.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "ram": {
+        "type": "String"
+      }
+    }
+  },
+  "summarizationModelMissing": "Selected model is missing",
+  "@summarizationModelMissing": {
+    "description": "The selected on-device model's file is gone."
+  },
+  "summarizationModelMissingHint": "Download or import it again.",
+  "@summarizationModelMissingHint": {
+    "description": "Under the missing model message."
+  },
+  "summarizationNoModel": "No model selected",
+  "@summarizationNoModel": {
+    "description": "No on-device model is selected yet."
+  },
+  "summarizationNoModelHint": "Download or import a GGUF model to summarize offline.",
+  "@summarizationNoModelHint": {
+    "description": "Under the no-model message."
+  },
+  "summarizationManageModels": "Manage models",
+  "@summarizationManageModels": {
+    "description": "Button that opens the on-device model manager."
+  },
+  "summarizationSettingTitle": "Summarization provider",
+  "@summarizationSettingTitle": {
+    "description": "Settings entry that opens the summarization screen."
+  },
+  "summarizationSettingUsing": "Using {provider}",
+  "@summarizationSettingUsing": {
+    "description": "Under the summarization entry; provider is the chosen option, such as Local server.",
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsTitle": "On-device models",
+  "@modelsTitle": {
+    "description": "Title of the on-device model manager."
+  },
+  "modelsKeepOpen": "Keep this screen open while a model downloads. An interrupted download resumes where it stopped.",
+  "@modelsKeepOpen": {
+    "description": "Note in the model manager about downloads."
+  },
+  "modelsDownloadHeading": "Download a model",
+  "@modelsDownloadHeading": {
+    "description": "Heading of the list of models the app offers to download."
+  },
+  "modelsOwnHeading": "Your own GGUF models",
+  "@modelsOwnHeading": {
+    "description": "Heading of the models the user imported."
+  },
+  "modelsImportHint": "Import any GGUF chat model from your files. Small instruct models (up to about 4B parameters, Q4) work best.",
+  "@modelsImportHint": {
+    "description": "Shown when no model was imported yet. 4B and Q4 are model size and quantization terms."
+  },
+  "modelsImportedSize": "{size} · needs about {ram} of RAM (estimated)",
+  "@modelsImportedSize": {
+    "description": "Under an imported model: its size and the memory it probably needs.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "ram": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsImporting": "Importing...",
+  "@modelsImporting": {
+    "description": "Import button while a file is being imported."
+  },
+  "modelsImport": "Import a GGUF file",
+  "@modelsImport": {
+    "description": "Button that imports a GGUF file."
+  },
+  "modelsDeleteTitle": "Delete {name}?",
+  "@modelsDeleteTitle": {
+    "description": "Title of the dialog that confirms deleting a model.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsDeleteBody": "This frees {size}.",
+  "@modelsDeleteBody": {
+    "description": "Text of the delete dialog: size is the space it frees.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsLoadingFile": "Loading {file}...",
+  "@modelsLoadingFile": {
+    "description": "In-memory status while a model loads.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsSummarizing": "{file} (summarizing)",
+  "@modelsSummarizing": {
+    "description": "In-memory status while the loaded model writes a summary.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "modelLoadFailed": "Could not load {file}: {error}",
+  "@modelLoadFailed": {
+    "description": "A model could not be loaded; error is the technical reason.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsNoneLoaded": "None. A model loads on the first search, or tap Load.",
+  "@modelsNoneLoaded": {
+    "description": "In-memory status when no model is loaded. Load is the name of the Load button."
+  },
+  "modelsLoadingNote": "Loading keeps the model in RAM for faster searches; unload it to free the memory.",
+  "@modelsLoadingNote": {
+    "description": "Under the model status card."
+  },
+  "modelsStorageUsed": "Storage used",
+  "@modelsStorageUsed": {
+    "description": "Label: storage the models take."
+  },
+  "modelsDeviceRam": "Device RAM",
+  "@modelsDeviceRam": {
+    "description": "Label: the phone's memory."
+  },
+  "modelsRamUnknown": "Not reported on this device",
+  "@modelsRamUnknown": {
+    "description": "When the phone does not report its memory."
+  },
+  "modelsRamFree": "{free} free of {total}",
+  "@modelsRamFree": {
+    "description": "Free memory out of all memory.",
+    "placeholders": {
+      "free": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsInMemory": "In memory",
+  "@modelsInMemory": {
+    "description": "Label: the model loaded in memory."
+  },
+  "modelsUnload": "Unload",
+  "@modelsUnload": {
+    "description": "Button that takes a model out of memory (not delete it)."
+  },
+  "modelsLoad": "Load",
+  "@modelsLoad": {
+    "description": "Button that loads a model into memory."
+  },
+  "modelsUse": "Use",
+  "@modelsUse": {
+    "description": "Button that picks a model for summaries."
+  },
+  "modelsInUse": "In use",
+  "@modelsInUse": {
+    "description": "Marks the model that writes the summaries."
+  },
+  "modelsRecommended": "Recommended",
+  "@modelsRecommended": {
+    "description": "Badge on the model the app suggests first."
+  },
+  "modelsChecking": "Checking the file...",
+  "@modelsChecking": {
+    "description": "While a downloaded file's checksum is computed."
+  },
+  "modelsProgress": "{received} of {total} ({percent})",
+  "@modelsProgress": {
+    "description": "Download progress: received and total are sizes, percent a percentage.",
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsResume": "Resume ({percent})",
+  "@modelsResume": {
+    "description": "Button that continues an interrupted download; percent is how much is already in.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsDownload": "Download {size}",
+  "@modelsDownload": {
+    "description": "Button that downloads a model; size is its file size.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsDetails": "{parameters} · {quantization} · {size} · needs about {ram} of RAM",
+  "@modelsDetails": {
+    "description": "Under a model's name: parameter count, quantization, file size and memory needed.",
+    "placeholders": {
+      "parameters": {
+        "type": "String"
+      },
+      "quantization": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      },
+      "ram": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsLicense": "License: {license}",
+  "@modelsLicense": {
+    "description": "A model's license; license is its name, such as Apache 2.0.",
+    "placeholders": {
+      "license": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsTooLarge": "Probably too large for this phone ({total} of RAM).",
+  "@modelsTooLarge": {
+    "description": "Warning: the model probably does not fit the phone's memory; total is all its memory.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsRamTight": "Only {free} of RAM is free now; close other apps before loading.",
+  "@modelsRamTight": {
+    "description": "Warning: little free memory right now.",
+    "placeholders": {
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "modelDescriptionQwenSmall": "Smallest and fastest. Shorter, simpler summaries; fine on older phones.",
+  "@modelDescriptionQwenSmall": {
+    "description": "Description of the smallest downloadable model."
+  },
+  "modelDescriptionLlamaSmall": "Good balance of quality and speed. A sensible first model.",
+  "@modelDescriptionLlamaSmall": {
+    "description": "Description of the recommended downloadable model."
+  },
+  "modelDescriptionQwenMedium": "Noticeably better summaries than the 1B class, still quick.",
+  "@modelDescriptionQwenMedium": {
+    "description": "Description of a mid-size downloadable model."
+  },
+  "modelDescriptionLlamaMedium": "Strong summaries. Wants a phone with 6 GB of RAM or more.",
+  "@modelDescriptionLlamaMedium": {
+    "description": "Description of a larger downloadable model."
+  },
+  "modelDescriptionPhi": "Best quality in this list, and the slowest. Wants 8 GB of RAM.",
+  "@modelDescriptionPhi": {
+    "description": "Description of the largest downloadable model."
+  },
+  "modelsReady": "{name} is ready.",
+  "@modelsReady": {
+    "description": "Snack bar after a model downloaded.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsDownloadPaused": "Download paused. Tap Resume to continue.",
+  "@modelsDownloadPaused": {
+    "description": "Snack bar after a download was cancelled. Resume is the name of the Resume button."
+  },
+  "modelsDownloadFailed": "Download failed: {error}",
+  "@modelsDownloadFailed": {
+    "description": "Snack bar when a download failed; error is the technical reason.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsSelected": "{name} will summarize your searches.",
+  "@modelsSelected": {
+    "description": "Snack bar after a model was picked for summaries.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsDeleted": "{name} deleted.",
+  "@modelsDeleted": {
+    "description": "Snack bar after a model was deleted.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsImported": "{file} imported.",
+  "@modelsImported": {
+    "description": "Snack bar after a model file was imported.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsImportFailed": "Import failed: {error}",
+  "@modelsImportFailed": {
+    "description": "Snack bar when an import failed; error is the technical reason.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsLoaded": "{name} is loaded.",
+  "@modelsLoaded": {
+    "description": "Snack bar after a model was loaded into memory.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsUnloaded": "Model unloaded; its memory is free again.",
+  "@modelsUnloaded": {
+    "description": "Snack bar after the model was taken out of memory."
+  },
+  "modelsPickerTitle": "Choose a GGUF model",
+  "@modelsPickerTitle": {
+    "description": "Title of the file picker for model files."
+  },
+  "localServerNoAddress": "Enter the local server address in Settings, for example http://192.168.1.10:11434.",
+  "@localServerNoAddress": {
+    "description": "Error: no local server address was entered. Keep the example address as it is."
+  },
+  "localServerBadAddress": "\"{endpoint}\" is not a valid server address. Use http://<computer IP>:<port>.",
+  "@localServerBadAddress": {
+    "description": "Error: the typed server address is not valid; endpoint is what was typed.",
+    "placeholders": {
+      "endpoint": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerTimeout": "{base} did not answer within {duration}.",
+  "@localServerTimeout": {
+    "description": "Error: the server did not answer in time; duration is a length of time such as 8 seconds.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerTls": "Could not open a secure connection to {base}. Local servers usually use plain HTTP, so try http:// instead of https://.",
+  "@localServerTls": {
+    "description": "Error: an https:// address for a server that speaks plain HTTP.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerUnreachable": "Could not reach the local server at {base}. Make sure it is running and listening on your network (for Ollama, set OLLAMA_HOST=0.0.0.0), and use the computer's LAN address, not localhost.",
+  "@localServerUnreachable": {
+    "description": "Error: the local server could not be reached.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerNoModelList": "{base} answered, but not with a model list (HTTP {status}). Is it an Ollama, LM Studio or llama.cpp server?",
+  "@localServerNoModelList": {
+    "description": "Error: the address answered but is not a model server; status is an HTTP status code.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerRefused": "The server at {base} refused the request (HTTP {status}). Check the API key.",
+  "@localServerRefused": {
+    "description": "Error: the server refused the API key; status is an HTTP status code.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerNoModels": "Connected to {base}, but it has no models. Pull or load one first.",
+  "@localServerNoModels": {
+    "description": "Connection test: the server has no models.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerModelMissing": "Connected to {base}, but it has no model named \"{model}\". Pick one from the list.",
+  "@localServerModelMissing": {
+    "description": "Connection test: the server lacks the chosen model.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerConnected": "Connected to {base} ({count, plural, =1{1 model} other{{count} models}} available).",
+  "@localServerConnected": {
+    "description": "Connection test succeeded; count is how many models the server offers.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "localServerTestFailed": "The connection test failed: {error}",
+  "@localServerTestFailed": {
+    "description": "Connection test failed for an unexpected reason; error is the technical reason.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerChooseModel": "Choose a model for the local server in Settings > Summarization.",
+  "@localServerChooseModel": {
+    "description": "Error: no model is set for the local server. Settings > Summarization must match those screens' names."
+  },
+  "localServerCouldNotRun": "The server at {base} could not run model \"{model}\": {error}",
+  "@localServerCouldNotRun": {
+    "description": "Error: the server could not run the model; error is the server's own message.",
+    "placeholders": {
+      "base": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerFailed": "The local server failed (HTTP {status}): {error}",
+  "@localServerFailed": {
+    "description": "Error: the server failed; status is an HTTP status code, error the server's message.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "localServerUnreadable": "The local server sent a response the app could not read.",
+  "@localServerUnreadable": {
+    "description": "Error: the server's answer could not be read."
+  },
+  "localServerEmptySummary": "The local model returned an empty summary.",
+  "@localServerEmptySummary": {
+    "description": "Error: the local model wrote nothing."
+  },
+  "localServerNoDetails": "no details given",
+  "@localServerNoDetails": {
+    "description": "Stands in for a server error message that was empty."
+  },
+  "groqNoKey": "Groq API key is not set. Please add it in the settings.",
+  "@groqNoKey": {
+    "description": "Error: no Groq API key is saved."
+  },
+  "groqTimeout": "Groq did not answer within {duration}. Please try again.",
+  "@groqTimeout": {
+    "description": "Error: Groq did not answer in time; duration is a length of time such as 60 seconds.",
+    "placeholders": {
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "groqUnreachable": "Could not reach Groq. Please check your internet connection.",
+  "@groqUnreachable": {
+    "description": "Error: Groq could not be reached."
+  },
+  "groqInvalidKey": "Invalid API key. Please check your Groq API key in the settings.",
+  "@groqInvalidKey": {
+    "description": "Error: Groq refused the API key."
+  },
+  "groqRateLimited": "Rate limit exceeded. Please try again later.",
+  "@groqRateLimited": {
+    "description": "Error: too many requests to Groq."
+  },
+  "groqFailed": "Failed to summarize content: {status} - {body}",
+  "@groqFailed": {
+    "description": "Error: Groq failed; status is an HTTP status code, body Groq's answer.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      },
+      "body": {
+        "type": "String"
+      }
+    }
+  },
+  "groqEmptySummary": "Groq returned an empty summary.",
+  "@groqEmptySummary": {
+    "description": "Error: Groq wrote nothing."
+  },
+  "groqUnreadable": "Groq sent a response the app could not read.",
+  "@groqUnreadable": {
+    "description": "Error: Groq's answer could not be read."
+  },
+  "onDeviceNoModel": "No on-device model is selected. Download or import one in Settings > Summarization.",
+  "@onDeviceNoModel": {
+    "description": "Error: no on-device model is chosen. Settings > Summarization must match those screens' names."
+  },
+  "onDeviceModelMissing": "The model file {file} is missing. Download or import it again in Settings > Summarization.",
+  "@onDeviceModelMissing": {
+    "description": "Error: the chosen model's file is gone; file is its name.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "onDeviceEmptySummary": "The on-device model returned an empty summary.",
+  "@onDeviceEmptySummary": {
+    "description": "Error: the on-device model wrote nothing."
+  },
+  "onDeviceFailed": "The on-device model failed while summarizing: {error}",
+  "@onDeviceFailed": {
+    "description": "Error: the on-device model failed; error is the technical reason.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "modelFileGone": "The chosen file no longer exists.",
+  "@modelFileGone": {
+    "description": "Error: the picked file disappeared before it was imported."
+  },
+  "modelNotGguf": "{file} is not a GGUF model file.",
+  "@modelNotGguf": {
+    "description": "Error: the picked file is not a GGUF model; file is its name.",
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "modelCopyFailed": "Could not copy the model: {error}. Is there enough free storage?",
+  "@modelCopyFailed": {
+    "description": "Error: copying the model failed; error is the technical reason.",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadNoAnswer": "The download server did not answer. Check your connection and try again.",
+  "@downloadNoAnswer": {
+    "description": "Error: the download server did not answer."
+  },
+  "downloadHttpFailed": "The download failed (HTTP {status}). Try again later.",
+  "@downloadHttpFailed": {
+    "description": "Error: the download failed; status is an HTTP status code.",
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadStalled": "The download stalled. Tap Download to resume where it stopped.",
+  "@downloadStalled": {
+    "description": "Error: the download stopped receiving data. Download is the name of the Download button."
+  },
+  "downloadInterrupted": "The download was interrupted. Check your connection and tap Download to resume.",
+  "@downloadInterrupted": {
+    "description": "Error: the connection dropped during a download."
+  },
+  "downloadSaveFailed": "Could not save the model ({reason}). Free up some storage and tap Download to resume.",
+  "@downloadSaveFailed": {
+    "description": "Error: the download could not be written; reason is the technical reason.",
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadIncomplete": "The download stopped early ({received} of {total} bytes). Tap Download to resume.",
+  "@downloadIncomplete": {
+    "description": "Error: the download ended early; received and total are byte counts.",
+    "placeholders": {
+      "received": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadCorrupt": "The downloaded file was corrupt and has been deleted. Please download it again.",
+  "@downloadCorrupt": {
+    "description": "Error: the downloaded file failed its checksum."
   }
 }

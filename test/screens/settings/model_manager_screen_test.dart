@@ -15,6 +15,7 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_local_llm_runtime.dart';
+import '../../helpers/l10n.dart';
 import '../../helpers/model_manager_fakes.dart';
 import '../../helpers/pump.dart';
 
@@ -50,12 +51,14 @@ void main() {
     root.deleteSync(recursive: true);
   });
 
-  Future<void> pumpScreen(WidgetTester tester) async {
+  Future<void> pumpScreen(WidgetTester tester, {Locale? locale}) async {
     tester.view.physicalSize = const Size(1000, 8000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester
-        .pumpWidget(MaterialApp(home: ModelManagerScreen(viewModel: vm)));
+    await tester.pumpWidget(locale == null
+        ? MaterialApp(home: ModelManagerScreen(viewModel: vm))
+        : localizedApp(
+            locale: locale, home: ModelManagerScreen(viewModel: vm)));
     await pumpUntil(tester, () => vm.isLoaded);
     await tester.pump();
   }
@@ -179,5 +182,68 @@ void main() {
 
     expect(find.text('${llama.name} will summarize your searches.'),
         findsOneWidget);
+  });
+
+  group('in other languages', () {
+    for (final locale in translatedLocales) {
+      testWidgets('fits a phone in ${locale.languageCode}', (tester) async {
+        final strings = stringsFor(locale.languageCode);
+        await pumpScreen(tester, locale: locale);
+        // A 360 dp wide phone, tall enough for the whole list.
+        tester.view.physicalSize = const Size(1080, 24000);
+        tester.view.devicePixelRatio = 3;
+        await tester.pump();
+
+        expect(find.text(strings.modelsTitle), findsOneWidget);
+        expect(find.text(strings.modelsDownloadHeading), findsOneWidget);
+        expect(find.text(strings.modelsRecommended), findsOneWidget);
+        expect(find.text(strings.modelDescriptionPhi), findsOneWidget);
+        expect(find.text(strings.modelsNoneLoaded), findsOneWidget);
+        expect(find.text('Download a model'), findsNothing);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('writes sizes and RAM the French way', (tester) async {
+      await pumpScreen(tester, locale: const Locale('fr'));
+
+      expect(tester.widget<Text>(find.byKey(const Key('storage-used'))).data,
+          '0\u00A0o');
+      expect(tester.widget<Text>(find.byKey(const Key('device-ram'))).data,
+          '1,50\u00A0Go libres sur 4,00\u00A0Go');
+      expect(find.text('Télécharger 808\u00A0Mo'), findsOneWidget);
+      final phi = find.byKey(Key('curated-${catalog('phi-3.5').id}'));
+      expect(
+          find.descendant(
+              of: phi,
+              matching: find.text(
+                  'Sans doute trop lourd pour ce téléphone (4,00\u00A0Go de RAM).')),
+          findsOneWidget);
+    });
+
+    testWidgets('shows download progress and the pause message in Spanish',
+        (tester) async {
+      final qwen = catalog('qwen2.5-0.5b');
+      server.body = StreamController<List<int>>();
+      await pumpScreen(tester, locale: const Locale('es'));
+
+      await tester.tap(find.byKey(Key('download-${qwen.id}')));
+      await pumpUntil(tester,
+          () => find.byKey(Key('progress-${qwen.id}')).evaluate().isNotEmpty);
+      expect(find.textContaining('de 491 MB (0\u00A0%)'), findsOneWidget);
+      expect(find.text('Cancelar'), findsOneWidget);
+
+      server.body!.add(fakeGgufBytes.sublist(0, 1200));
+      final part = File(p.join(modelsDir.path, '${qwen.fileName}.part'));
+      await pumpUntil(
+          tester, () => part.existsSync() && part.lengthSync() == 1200);
+      await tester.tap(find.byKey(Key('cancel-${qwen.id}')));
+      await pumpUntil(
+          tester, () => find.text('Reanudar (0\u00A0%)').evaluate().isNotEmpty);
+
+      expect(find.text('Descarga en pausa. Toca Reanudar para continuar.'),
+          findsOneWidget);
+      await tester.runAsync(() => server.body!.close());
+    });
   });
 }

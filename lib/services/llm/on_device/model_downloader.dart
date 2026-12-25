@@ -5,6 +5,8 @@ import 'dart:isolate';
 import 'package:crypto/crypto.dart' as crypto;
 import 'package:http/http.dart' as http;
 
+import '../../../l10n/l10n.dart';
+import '../../../utils/number_formatter.dart';
 import 'model_catalog.dart';
 import 'model_store.dart';
 
@@ -148,8 +150,7 @@ class ModelDownloader {
     try {
       response = await client.send(request).timeout(connectTimeout);
     } on TimeoutException {
-      throw const ModelDownloadException(
-          'The download server did not answer. Check your connection and try again.');
+      throw ModelDownloadException(L10n.current.downloadNoAnswer);
     } on SocketException {
       throw _interrupted;
     } on http.ClientException {
@@ -172,7 +173,7 @@ class ModelDownloader {
       default:
         await _drain(response);
         throw ModelDownloadException(
-            'The download failed (HTTP ${response.statusCode}). Try again later.');
+            L10n.current.downloadHttpFailed('${response.statusCode}'));
     }
 
     if (cancelToken?.isCancelled ?? false) {
@@ -229,8 +230,7 @@ class ModelDownloader {
     } on DownloadCancelledException {
       rethrow;
     } on TimeoutException {
-      throw const ModelDownloadException(
-          'The download stalled. Tap Download to resume where it stopped.');
+      throw ModelDownloadException(L10n.current.downloadStalled);
     } on _WriteFailure catch (e) {
       throw _saveFailed(e.error);
     } catch (_) {
@@ -243,16 +243,14 @@ class ModelDownloader {
     }
   }
 
-  static const _interrupted = ModelDownloadException(
-      'The download was interrupted. Check your connection and tap Download to resume.');
+  static ModelDownloadException get _interrupted =>
+      ModelDownloadException(L10n.current.downloadInterrupted);
 
   static ModelDownloadException _saveFailed(Object error) {
     final reason = error is FileSystemException
         ? (error.osError?.message ?? error.message)
         : '$error';
-    return ModelDownloadException(
-        'Could not save the model ($reason). Free up some storage and tap '
-        'Download to resume.');
+    return ModelDownloadException(L10n.current.downloadSaveFailed(reason));
   }
 
   static Future<void> _drain(http.StreamedResponse response) async {
@@ -266,14 +264,14 @@ class ModelDownloader {
   Future<void> _verify(CuratedModel model, File part) async {
     final size = await part.length();
     if (size != model.sizeBytes) {
-      throw ModelDownloadException(
-          'The download stopped early ($size of ${model.sizeBytes} bytes). Tap Download to resume.');
+      throw ModelDownloadException(L10n.current.downloadIncomplete(
+          formatNumber(size, L10n.current),
+          formatNumber(model.sizeBytes, L10n.current)));
     }
     final digest = await _hasher(part.path);
     if (digest.toLowerCase() != model.sha256.toLowerCase()) {
       await part.delete();
-      throw const ModelDownloadException(
-          'The downloaded file was corrupt and has been deleted. Please download it again.');
+      throw ModelDownloadException(L10n.current.downloadCorrupt);
     }
   }
 

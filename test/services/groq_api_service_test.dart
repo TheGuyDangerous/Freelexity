@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -6,6 +7,8 @@ import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../helpers/l10n.dart';
 
 http.Response _completion(String text) => http.Response(
       jsonEncode({
@@ -174,6 +177,39 @@ void main() {
 
       expect(await rejected.validateApiKey('k'), isFalse);
       expect(await offline.validateApiKey('k'), isFalse);
+    });
+  });
+
+  group('in the app language', () {
+    test('explains a rejected key in Spanish', () async {
+      useLocale('es');
+      SharedPreferences.setMockInitialValues({'groqApiKey': 'k'});
+      final service = GroqApiService(
+        client: MockClient((_) async => http.Response('nope', 401)),
+      );
+
+      await expectLater(service.summarizeContent('c', 'q'),
+          _failsWith('Clave de API no válida.'));
+    });
+
+    test('names the timeout in French', () async {
+      useLocale('fr');
+      SharedPreferences.setMockInitialValues({'groqApiKey': 'k'});
+      final service = GroqApiService(
+        timeout: const Duration(seconds: 60),
+        client: MockClient((_) async => throw TimeoutException('slow')),
+      );
+
+      await expectLater(service.summarizeContent('c', 'q'),
+          _failsWith("Groq n'a pas répondu en moins de 60 secondes."));
+    });
+
+    test('asks for a key in Hindi', () async {
+      useLocale('hi');
+      SharedPreferences.setMockInitialValues({});
+
+      await expectLater(GroqApiService().summarizeContent('c', 'q'),
+          _failsWith('Groq API कुंजी सेट नहीं है।'));
     });
   });
 }
