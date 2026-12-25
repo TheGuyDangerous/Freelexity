@@ -25,11 +25,13 @@ class FakeScraper implements WebScraperService {
 class FakeGroq implements GroqApiService {
   String? content;
   String? query;
+  Exception? failure;
 
   @override
   Future<String> summarizeContent(String content, String userQuery) async {
     this.content = content;
     query = userQuery;
+    if (failure != null) throw failure!;
     return 'A short answer.';
   }
 
@@ -309,6 +311,28 @@ void main() {
       return tester.element(find.text('loading'));
     }
 
+    /// Searches the way ThreadLoadingScreen does: it closes itself when
+    /// performSearch returns null.
+    Future<Map<String, dynamic>?> searchFromLoadingScreen(
+      WidgetTester tester,
+      SearchService service,
+      BuildContext context,
+    ) async {
+      final result = await tester.runAsync(() async {
+        final result = await service.performSearch(context, 'flutter');
+        if (context.mounted && result == null) Navigator.of(context).pop();
+        return result;
+      });
+      await tester.pumpAndSettle();
+      return result;
+    }
+
+    void expectBackHome() {
+      expect(find.text('loading'), findsNothing);
+      expect(find.text('home'), findsOneWidget,
+          reason: 'only the loading screen closes, not the screen below it');
+    }
+
     testWidgets('scrapes, summarizes and returns the shared result shape',
         (tester) async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
@@ -329,20 +353,18 @@ void main() {
       expect(errors, isEmpty);
     });
 
-    testWidgets('a Google CAPTCHA closes the loading screen with a clear message',
-        (tester) async {
+    testWidgets('a Google CAPTCHA closes only the loading screen, with a '
+        'clear message', (tester) async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
       googlePage = fixture('captcha.html');
       googleStatus = 429;
       final context = await openLoadingScreen(tester);
-      final service = buildService();
 
       final result =
-          await tester.runAsync(() => service.performSearch(context, 'flutter'));
-      await tester.pumpAndSettle();
+          await searchFromLoadingScreen(tester, buildService(), context);
 
       expect(result, isNull);
-      expect(find.text('loading'), findsNothing);
+      expectBackHome();
       expect(errors, [
         const SearchBlockedException(
           SearchProviderType.google,
@@ -351,8 +373,53 @@ void main() {
       ]);
     });
 
-    testWidgets('a missing Brave key only shows the message', (tester) async {
+    testWidgets('the enable-JavaScript page Google serves today does the same',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+      googlePage = fixture('enable_javascript.html');
+      final context = await openLoadingScreen(tester);
+
+      final result =
+          await searchFromLoadingScreen(tester, buildService(), context);
+
+      expect(result, isNull);
+      expectBackHome();
+      expect(errors.single, contains('full web browsers'));
+    });
+
+    testWidgets('a missing Brave key closes only the loading screen',
+        (tester) async {
       SharedPreferences.setMockInitialValues({});
+      final context = await openLoadingScreen(tester);
+
+      final result =
+          await searchFromLoadingScreen(tester, buildService(), context);
+
+      expect(result, isNull);
+      expectBackHome();
+      expect(errors.single, contains('Brave Search API key'));
+    });
+
+    testWidgets('a failing summary closes only the loading screen',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+      groq.failure = Exception('Groq is down');
+      final context = await openLoadingScreen(tester);
+
+      final result =
+          await searchFromLoadingScreen(tester, buildService(), context);
+
+      expect(result, isNull);
+      expectBackHome();
+      expect(errors.single, contains('check your internet connection'));
+    });
+
+    testWidgets('a failed search never navigates by itself', (tester) async {
+      // ThreadScreen runs follow-up searches with its own context; a failure
+      // must not close the thread.
+      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+      googlePage = fixture('unusual_traffic.html');
+      googleStatus = 403;
       final context = await openLoadingScreen(tester);
       final service = buildService();
 
@@ -361,9 +428,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(result, isNull);
-      expect(find.text('loading'), findsOneWidget,
-          reason: 'the caller closes the loading screen, as before');
-      expect(errors.single, contains('Brave Search API key'));
+      expect(find.text('loading'), findsOneWidget);
+      expect(errors.single, contains('unusual traffic'));
     });
   });
 }

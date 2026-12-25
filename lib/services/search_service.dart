@@ -121,6 +121,11 @@ class SearchService {
     }
   }
 
+  /// Searches, reads the top results and summarizes them.
+  ///
+  /// On failure the error is shown and null is returned. This method does
+  /// not navigate: the caller closes its own loading screen when it gets
+  /// null. [context] only decides whether the error is still worth showing.
   Future<Map<String, dynamic>?> performSearch(
       BuildContext context, String query) async {
     if (query.trim().isEmpty) {
@@ -137,7 +142,7 @@ class SearchService {
       } on SearchException catch (e) {
         debugPrint('Search failed: $e');
         if (context.mounted) {
-          _handleApiError(context, e.userMessage);
+          _showErrorToast(e.userMessage);
         }
         return null;
       }
@@ -170,7 +175,7 @@ class SearchService {
       };
     } catch (e) {
       if (context.mounted) {
-        _handleApiError(context,
+        _showErrorToast(
             'An error occurred. Please check your internet connection and try again.');
       }
       return null;
@@ -184,11 +189,6 @@ class SearchService {
   }
 
   void _showErrorToast(String message) => _showError(message);
-
-  void _handleApiError(BuildContext context, String message) {
-    Navigator.of(context).pop(); // Remove loading screen
-    _showError(message);
-  }
 
   static void _showToast(String message) {
     Fluttertoast.showToast(
