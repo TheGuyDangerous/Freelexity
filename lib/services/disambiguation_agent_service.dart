@@ -10,6 +10,12 @@ class DisambiguationAgentService {
   static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
   final _uuid = Uuid();
 
+  /// [client] lets tests stub the network. Without it each request goes
+  /// through the top-level `http` functions, as before.
+  DisambiguationAgentService({http.Client? client}) : _client = client;
+
+  final http.Client? _client;
+
   Future<List<DisambiguationOption>> generateOptions(
       AmbiguityDetectionResult ambiguityResult, List<Map<String, dynamic>> searchResults) async {
     if (!ambiguityResult.isAmbiguous) {
@@ -99,7 +105,8 @@ class DisambiguationAgentService {
     }).join('\n');
 
     try {
-      final response = await http.post(
+      final post = _client?.post ?? http.post;
+      final response = await post(
         Uri.parse(_baseUrl),
         headers: {
           'Content-Type': 'application/json',
@@ -156,7 +163,9 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
       );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        // JSON is UTF-8, but package:http decodes a body as latin1 when the
+        // Content-Type has no charset, as Groq's does.
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
         final aiResponse = data['choices'][0]['message']['content'];
         
         try {
@@ -201,7 +210,8 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
     String groqApiKey
   ) async {
     try {
-      final response = await http.post(
+      final post = _client?.post ?? http.post;
+      final response = await post(
         Uri.parse(_baseUrl),
         headers: {
           'Content-Type': 'application/json',
@@ -256,7 +266,9 @@ Create options that are specific, plausible, and distinct from each other.'''
       );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
+        // JSON is UTF-8, but package:http decodes a body as latin1 when the
+        // Content-Type has no charset, as Groq's does.
+        final data = jsonDecode(utf8.decode(response.bodyBytes));
         final aiResponse = data['choices'][0]['message']['content'];
         
         try {
