@@ -13,7 +13,9 @@ import 'speech_input.dart';
 ///
 /// Whisper has no live results, so the words only appear once [stop] has
 /// transcribed the recording. The end of the question is found from the
-/// input level with a [SilenceDetector].
+/// input level with a [SilenceDetector]. When it only ever hears quiet, the
+/// recording is reported as "no speech" and never sent: Whisper tends to
+/// invent words (such as "Thank you.") for silent audio.
 class WhisperSpeechInput implements SpeechInput {
   WhisperSpeechInput({
     AudioRecorder? recorder,
@@ -61,7 +63,12 @@ class WhisperSpeechInput implements SpeechInput {
       callbacks.onLevel(level);
       if (!ended && detector.add(level, levelInterval * ticks)) {
         ended = true;
-        callbacks.onEnd();
+        if (detector.heardSpeech) {
+          callbacks.onEnd();
+        } else {
+          callbacks.onError(const SpeechInputException(
+              SpeechInputErrorKind.noSpeech, 'Only silence was recorded'));
+        }
       }
     });
   }

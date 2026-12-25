@@ -2,10 +2,14 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/models/voice_assistant_models.dart';
+import 'package:freelexity/screens/assistant/voice_assistant_controller.dart';
 import 'package:freelexity/services/voice_assistant/silence_detector.dart';
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
 import 'package:freelexity/services/voice_assistant/whisper_speech_input.dart';
 import 'package:record/record.dart';
+
+import '../../helpers/voice_assistant_fakes.dart';
 
 /// Stands in for the `record` plugin. On stop() it writes [audio] to the
 /// requested path, like the real recorder leaves an .m4a file behind.
@@ -58,6 +62,7 @@ void main() {
   late WhisperSpeechInput input;
   late List<double> levels;
   late int ends;
+  late List<SpeechInputException> errors;
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('whisper_input_test');
@@ -78,6 +83,7 @@ void main() {
     );
     levels = [];
     ends = 0;
+    errors = [];
   });
 
   tearDown(() async {
@@ -89,7 +95,7 @@ void main() {
         onWords: (_) {},
         onLevel: levels.add,
         onEnd: () => ends++,
-        onError: (_) {},
+        onError: errors.add,
       ));
 
   test('prepare follows the recorder permission', () async {
@@ -120,6 +126,40 @@ void main() {
     expect(levels.take(3), everyElement(greaterThan(0.8)));
     expect(levels.skip(3), everyElement(0.0));
     expect(ends, 1, reason: '300 ms of quiet after speech, reported once');
+  });
+
+  test('only quiet ends as "no speech" instead of a question', () async {
+    await start();
+
+    for (var i = 0; i < 12; i++) {
+      recorder.level(-70); // 1.2 s of quiet, past the 1 s no-speech timeout
+    }
+    await pumpEventQueue();
+
+    expect(ends, 0, reason: 'a silent clip must not be sent to Whisper');
+    expect(errors.map((e) => e.kind), [SpeechInputErrorKind.noSpeech]);
+  });
+
+  test('the assistant says it heard nothing and never transcribes silence',
+      () async {
+    final controller = VoiceAssistantController(
+      speechInput: input,
+      answerEngine: FakeAnswerEngine(),
+      speechOutput: FakeSpeechOutput(),
+    );
+    addTearDown(controller.dispose);
+
+    await controller.startListening();
+    expect(controller.status, VoiceAssistantStatus.listening);
+    for (var i = 0; i < 12; i++) {
+      recorder.level(-70);
+    }
+    await pumpEventQueue();
+
+    expect(controller.status, VoiceAssistantStatus.error);
+    expect(controller.error!.kind, VoiceAssistantErrorKind.noSpeech);
+    expect(transcribed, isEmpty);
+    expect(recorder.cancelCalls, 1, reason: 'the silent clip is dropped');
   });
 
   test('stop sends the recording to Whisper and deletes it', () async {
