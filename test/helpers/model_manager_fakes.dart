@@ -34,6 +34,8 @@ CuratedModel fakeCuratedModel({String id = 'tiny', int ramBytes = 1000}) =>
 /// Serves [fakeGgufBytes] for any download, in 500-byte chunks. Set [body]
 /// to control the stream yourself.
 class FakeModelServer {
+  // The test that sets it closes it.
+  // ignore: close_sinks
   StreamController<List<int>>? body;
   int requests = 0;
 

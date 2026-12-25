@@ -14,6 +14,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// Zero unless PAUSE_SECONDS is set, which the analyzer cannot know.
+// ignore: use_named_constants
 const _pause = Duration(seconds: int.fromEnvironment('PAUSE_SECONDS'));
 
 void main() {
