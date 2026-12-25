@@ -46,6 +46,26 @@ void main() {
         expect(QuickActionRouter.parse(Uri.parse(uri)), isNotNull, reason: uri);
       }
     });
+
+    test('opens the running MainActivity instead of a second copy', () {
+      final source = _read('$_widgets/QuickActionUris.kt');
+      final launch = RegExp(r'fun launch\([\s\S]*?\n    \}')
+          .firstMatch(source)
+          ?.group(0);
+
+      expect(launch, isNotNull);
+      // home_widget only hands URIs of its own launch action to Dart.
+      expect(launch,
+          contains('action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION'));
+      expect(launch, contains('Intent(context, MainActivity::class.java)'));
+      // Without these a tap while a Custom Tab or the camera is on top of the
+      // app starts a second app on top of it.
+      expect(
+          launch,
+          contains('flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or '
+              'Intent.FLAG_ACTIVITY_SINGLE_TOP'));
+      expect(launch, contains('PendingIntent.FLAG_IMMUTABLE'));
+    });
   });
 
   group('the widget providers', () {
@@ -120,6 +140,17 @@ void main() {
           activity,
           matches(RegExp(r'android:name="flutter_deeplinking_enabled"\s*'
               r'android:value="false"')));
+    });
+
+    test('keeps MainActivity singleTop so a widget tap reuses it', () {
+      // The widgets launch with FLAG_ACTIVITY_CLEAR_TOP. Without singleTop
+      // that would destroy the running app and start it again.
+      final activity = RegExp(r'<activity\s[^>]*android:name="\.MainActivity"'
+              r'[^>]*>')
+          .firstMatch(manifest)
+          ?.group(0);
+
+      expect(activity, contains('android:launchMode="singleTop"'));
     });
   });
 
