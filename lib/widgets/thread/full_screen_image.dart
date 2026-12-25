@@ -1,8 +1,11 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-class FullScreenImage extends StatelessWidget {
+/// Shows one image on black. The close button or a swipe down closes it.
+class FullScreenImage extends StatefulWidget {
   final String imageUrl;
   final String websiteName;
   final String? favicon;
@@ -15,19 +18,68 @@ class FullScreenImage extends StatelessWidget {
   });
 
   @override
+  State<FullScreenImage> createState() => _FullScreenImageState();
+}
+
+class _FullScreenImageState extends State<FullScreenImage> {
+  /// A drag this far down, or a flick this fast, closes the image.
+  static const double _closeDistance = 100;
+  static const double _closeVelocity = 700;
+
+  /// How far the finger has pulled the image down.
+  double _drag = 0;
+  bool _dragging = false;
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    setState(() {
+      _dragging = true;
+      _drag = max(0, _drag + details.delta.dy);
+    });
+  }
+
+  void _onDragEnd(DragEndDetails details) {
+    if (_drag > _closeDistance ||
+        (_drag > 0 && details.velocity.pixelsPerSecond.dy > _closeVelocity)) {
+      Navigator.of(context).pop();
+    } else {
+      _onDragCancel();
+    }
+  }
+
+  void _onDragCancel() {
+    setState(() {
+      _dragging = false;
+      _drag = 0;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
+      // The page below shows through while the image is pulled away.
+      backgroundColor:
+          Colors.black.withValues(alpha: max(0.4, 1 - _drag / 400)),
       body: Stack(
         children: [
-          Hero(
-            tag: imageUrl,
-            child: Center(
-              child: CachedNetworkImage(
-                imageUrl: imageUrl,
-                fit: BoxFit.contain,
-                placeholder: (context, url) => CircularProgressIndicator(),
-                errorWidget: (context, url, error) => Icon(Iconsax.image),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onVerticalDragUpdate: _onDragUpdate,
+            onVerticalDragEnd: _onDragEnd,
+            onVerticalDragCancel: _onDragCancel,
+            child: AnimatedContainer(
+              duration:
+                  _dragging ? Duration.zero : const Duration(milliseconds: 200),
+              transform: Matrix4.translationValues(0, _drag, 0),
+              child: Hero(
+                tag: widget.imageUrl,
+                child: Center(
+                  child: CachedNetworkImage(
+                    imageUrl: widget.imageUrl,
+                    fit: BoxFit.contain,
+                    placeholder: (context, url) => CircularProgressIndicator(),
+                    errorWidget: (context, url, error) => Icon(Iconsax.image),
+                  ),
+                ),
               ),
             ),
           ),
@@ -43,9 +95,9 @@ class FullScreenImage extends StatelessWidget {
                   ),
                   Row(
                     children: [
-                      if (favicon != null)
+                      if (widget.favicon != null)
                         Image.network(
-                          favicon!,
+                          widget.favicon!,
                           width: 16,
                           height: 16,
                           errorBuilder: (context, error, stackTrace) =>
@@ -53,7 +105,7 @@ class FullScreenImage extends StatelessWidget {
                         ),
                       SizedBox(width: 8),
                       Text(
-                        websiteName,
+                        widget.websiteName,
                         style: TextStyle(color: Colors.white),
                       ),
                     ],

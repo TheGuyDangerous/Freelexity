@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
+import 'package:freelexity/custom_page_route.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:freelexity/widgets/search/grid_background.dart';
 import 'package:freelexity/widgets/search/search_initial_view.dart';
@@ -12,11 +13,11 @@ import '../../helpers/plugin_mocks.dart';
 
 /// Records the routes pushed on top of the first one.
 class RouteRecorder extends NavigatorObserver {
-  final pushed = <PageRouteBuilder<dynamic>>[];
+  final pushed = <CustomPageRoute>[];
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (previousRoute != null) pushed.add(route as PageRouteBuilder<dynamic>);
+    if (previousRoute != null) pushed.add(route as CustomPageRoute);
   }
 }
 
@@ -106,11 +107,7 @@ void main() {
     expect(routes.pushed, hasLength(1));
     final route = routes.pushed.single;
     expect(route.transitionDuration, const Duration(milliseconds: 300));
-    final page = route.pageBuilder(
-      tester.element(find.byType(SearchInitialView)),
-      kAlwaysCompleteAnimation,
-      kAlwaysDismissedAnimation,
-    );
+    final page = route.child;
     expect(page, isA<ThreadLoadingScreen>());
     expect((page as ThreadLoadingScreen).query, 'Who owns Antarctica?');
 

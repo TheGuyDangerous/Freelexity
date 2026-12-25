@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
 import '../../l10n/l10n.dart';
+import '../../custom_page_route.dart';
 import '../../models/search_suggestion.dart';
 import 'grid_background.dart';
 import 'sparkle_logo.dart';
@@ -66,15 +67,7 @@ class _InfiniteScrollRowState extends State<_InfiniteScrollRow> {
 
     // Navigate to search
     Navigator.of(context).push(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            ThreadLoadingScreen(query: suggestion.text),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        transitionDuration: const Duration(milliseconds: 300),
-      ),
-    );
+        fadePageRoute(context, ThreadLoadingScreen(query: suggestion.text)));
 
     // Resume scrolling after a short delay
     Future.delayed(const Duration(milliseconds: 100), () {

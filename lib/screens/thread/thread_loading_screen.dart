@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'dart:io';
 import '../../l10n/l10n.dart';
+import '../../custom_page_route.dart';
 import '../../widgets/thread/loading_shimmer.dart';
 import '../../services/search_service.dart';
 import '../../services/determiner_agent_service.dart';
@@ -158,8 +159,9 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   void _navigateToThreadScreen(Map<String, dynamic> data) {
     if (!_isOnTop) return;
     Navigator.of(context).pushReplacement(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) => ThreadScreen(
+      fadePageRoute(
+        context,
+        ThreadScreen(
           query: data['query'],
           searchResults: List<Map<String, dynamic>>.from(data['searchResults']),
           summary: data['summary'],
@@ -170,10 +172,6 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
             'originalQuery': _ambiguityResult!.originalQuery,
           } : null,
         ),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        transitionDuration: Duration(milliseconds: 300),
       ),
     );
   }

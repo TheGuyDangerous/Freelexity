@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/l10n.dart';
+import '../../custom_page_route.dart';
 import '../../services/voice_input/device_voice_engine.dart';
 import '../../services/voice_input/whisper_voice_engine.dart';
 import '../../utils/audio_helpers.dart';
@@ -109,16 +110,8 @@ class SearchScreenState extends State<SearchScreen>
 
     _voice.cancel();
     dismissKeyboard();
-    Navigator.of(context).push(
-      PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            ThreadLoadingScreen(query: query),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        transitionDuration: Duration(milliseconds: 300),
-      ),
-    );
+    Navigator.of(context)
+        .push(fadePageRoute(context, ThreadLoadingScreen(query: query)));
   }
 
   void _shareApp() {
