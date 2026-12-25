@@ -27,6 +27,7 @@ class HistoryList extends StatelessWidget {
         Expanded(
           child: ListView.builder(
             physics: const BouncingScrollPhysics(),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.only(bottom: 16),
             itemCount: searchHistory.length,
             itemBuilder: (context, index) {

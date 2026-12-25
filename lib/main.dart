@@ -6,6 +6,7 @@ import './screens/home/home_screen.dart';
 import 'theme/theme_provider.dart';
 import './utils/constants.dart';
 import './screens/assistant/assistant_app.dart';
+import './widgets/keyboard_dismisser.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +29,7 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: AppConstants.appName,
           theme: themeProvider.theme,
+          builder: (context, child) => KeyboardDismisser(child: child!),
           home: const SplashScreen(),
           routes: {
             '/onboarding': (context) => const OnboardingScreen(),
