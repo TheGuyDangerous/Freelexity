@@ -68,6 +68,12 @@ Before you begin, ensure you have met the following requirements:
    flutter run
    ```
 
+To run on an iPhone or iPad you need a Mac with Xcode and CocoaPods. Put your own Apple team id in `ios/Flutter/Local.xcconfig` (gitignored, so it stays on your Mac):
+
+```
+DEVELOPMENT_TEAM = ABCDE12345
+```
+
 ## API Keys
 
 To use Freelexity, you need to obtain API keys for both Brave Search and Groq. Here's how:
