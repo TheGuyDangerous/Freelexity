@@ -106,7 +106,8 @@ void main() {
       expect(body['model'], 'llama-3.3-70b-versatile');
       expect(body['max_tokens'], 100);
       expect(body['temperature'], 0.1);
-      final messages = body['messages'] as List<dynamic>;
+      final messages =
+          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
       expect(messages.first['role'], 'system');
       expect(messages.first['content'], contains('Ambiguity Determiner Agent'));
       expect(messages.last, {'role': 'user', 'content': 'jaguar speed'});
@@ -175,6 +176,48 @@ void main() {
       final result = await service.detectAmbiguity('jaguar');
 
       expect(result.isAmbiguous, isFalse);
+      expect(result.ambiguityType, 'parsing_error');
+    });
+
+    test('reports a reply that is not a JSON object as a parsing error',
+        () async {
+      final service = serviceReplying(groqReply('[true, 0.9, "homonym"]'));
+
+      final result = await service.detectAmbiguity('jaguar');
+
+      expect(result.isAmbiguous, isFalse);
+      expect(result.ambiguityType, 'parsing_error');
+    });
+
+    test('reports fields of the wrong type as a parsing error', () async {
+      for (final reply in [
+        '{"isAmbiguous": "yes", "confidenceScore": 0.9}',
+        '{"isAmbiguous": true, "confidenceScore": "high"}',
+        '{"isAmbiguous": true, "confidenceScore": 0.9, "ambiguityType": 3}',
+      ]) {
+        final service = serviceReplying(groqReply(reply));
+
+        final result = await service.detectAmbiguity('jaguar');
+
+        expect(result.isAmbiguous, isFalse, reason: reply);
+        expect(result.ambiguityType, 'parsing_error', reason: reply);
+      }
+    });
+
+    test('reports a message without text as a parsing error', () async {
+      final service = serviceReplying(http.Response(
+        jsonEncode({
+          'choices': [
+            {
+              'message': {'role': 'assistant', 'content': null},
+            },
+          ],
+        }),
+        200,
+      ));
+
+      final result = await service.detectAmbiguity('jaguar');
+
       expect(result.ambiguityType, 'parsing_error');
     });
 

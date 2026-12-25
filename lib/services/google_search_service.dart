@@ -1,4 +1,5 @@
 import 'package:http/http.dart' as http;
+import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart' show parse;
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -242,7 +243,7 @@ class GoogleSearchService {
     throw Exception('Failed to perform search after $_maxRetries retries');
   }
 
-  Map<String, dynamic>? _extractSearchResult(var result) {
+  Map<String, dynamic>? _extractSearchResult(dom.Element result) {
     final titleElement = result.querySelector('h3');
     final linkElement = result.querySelector('a');
     final snippetElement = result.querySelector('div.VwiC3b');

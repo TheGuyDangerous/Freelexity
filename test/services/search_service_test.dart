@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -16,10 +17,18 @@ const _toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
 /// Answers Brave search, the result pages and a local LLM server, and
 /// records every request, so a search runs end to end without a network.
 class _FakeInternet {
-  _FakeInternet({this.chatStatus = 200, this.braveStatus = 200});
+  _FakeInternet({
+    this.chatStatus = 200,
+    this.braveStatus = 200,
+    this.braveResults = const [
+      {'title': 'One', 'url': 'https://one.example/a'},
+      {'title': 'Two', 'url': 'https://two.example/b'},
+    ],
+  });
 
   final int chatStatus;
   final int braveStatus;
+  final List<Map<String, dynamic>> braveResults;
   final List<http.Request> requests = [];
 
   Iterable<http.Request> get chatRequests =>
@@ -32,12 +41,7 @@ class _FakeInternet {
       if (braveStatus != 200) return http.Response('', braveStatus);
       return http.Response(
         jsonEncode({
-          'web': {
-            'results': [
-              {'title': 'One', 'url': 'https://one.example/a'},
-              {'title': 'Two', 'url': 'https://two.example/b'},
-            ],
-          },
+          'web': {'results': braveResults},
         }),
         200,
       );
@@ -64,7 +68,15 @@ class _FakeInternet {
   });
 }
 
+/// The text of the last message in a chat completion [request].
+String _lastMessage(http.Request request) {
+  final body = jsonDecode(request.body) as Map<String, dynamic>;
+  final messages = body['messages'] as List<dynamic>;
+  return (messages.last as Map<String, dynamic>)['content'] as String;
+}
+
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   late List<String> toasts;
 
   setUp(() {
@@ -93,9 +105,9 @@ void main() {
   /// and returns its context.
   Future<BuildContext> pumpLoadingPage(WidgetTester tester) async {
     await tester.pumpWidget(const MaterialApp(home: Text('home')));
-    Navigator.of(tester.element(find.text('home'))).push(
+    unawaited(Navigator.of(tester.element(find.text('home'))).push(
       MaterialPageRoute<void>(builder: (_) => const Text('loading')),
-    );
+    ));
     await tester.pumpAndSettle();
     return tester.element(find.text('loading'));
   }
@@ -123,12 +135,29 @@ void main() {
     expect(result['query'], 'what is dart');
     expect(
         internet.requests.where((r) => r.url.host == 'api.groq.com'), isEmpty);
-    final prompt = jsonDecode(internet.chatRequests.single.body)['messages']
-        .last['content'] as String;
+    final prompt = _lastMessage(internet.chatRequests.single);
     expect(prompt, contains('Query: what is dart'));
     expect(prompt, contains('Text of one.example'));
     expect(prompt, contains('Text of two.example'));
     expect(toasts, isEmpty);
+  });
+
+  testWidgets('keeps a result without a URL but reads only the others',
+      (tester) async {
+    final internet = _FakeInternet(braveResults: [
+      {'title': 'No link'},
+      {'title': 'Two', 'url': 'https://two.example/b'},
+    ]);
+    final context = await pumpLoadingPage(tester);
+
+    final result = await search(tester, context, internet);
+
+    final results = result!['searchResults'] as List<Map<String, dynamic>>;
+    expect(results.map((r) => r['title']), ['No link', 'Two']);
+    expect(results.first.containsKey('scrapedContent'), isFalse);
+    expect(results.last['scrapedContent'], 'Text of two.example');
+    expect(_lastMessage(internet.chatRequests.single),
+        contains('Text of two.example'));
   });
 
   testWidgets('a repeated search reuses the cached summary', (tester) async {
@@ -180,5 +209,45 @@ void main() {
     expect(result, isNull);
     expect(toasts, [strings.searchFailed]);
     expect(find.text('home'), findsOneWidget);
+  });
+
+  group('getBasicSearchResults', () {
+    Future<List<Map<String, dynamic>>> basicResults(http.Client client) {
+      return http.runWithClient(
+        () => SearchService().getBasicSearchResults('what is dart'),
+        () => client,
+      );
+    }
+
+    test('returns the Brave web results as they are', () async {
+      final results = await basicResults(_FakeInternet().client);
+
+      expect(results, [
+        {'title': 'One', 'url': 'https://one.example/a'},
+        {'title': 'Two', 'url': 'https://two.example/b'},
+      ]);
+    });
+
+    test('returns nothing when Brave sends no web results', () async {
+      for (final body in [
+        '{"type": "search"}',
+        '{"web": {"type": "search"}}',
+        '{"web": {"results": [{"title": "One"}, "Two"]}}',
+        '[]',
+        'not json',
+      ]) {
+        final results = await basicResults(
+            MockClient((_) async => http.Response(body, 200)));
+
+        expect(results, isEmpty, reason: body);
+      }
+    });
+
+    test('returns nothing when the Brave search fails', () async {
+      final results =
+          await basicResults(_FakeInternet(braveStatus: 500).client);
+
+      expect(results, isEmpty);
+    });
   });
 }

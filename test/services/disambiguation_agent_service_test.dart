@@ -99,7 +99,8 @@ void main() {
       expect(body['model'], 'llama-3.3-70b-versatile');
       expect(body['max_tokens'], 1000);
       expect(body['temperature'], 0.7);
-      final messages = body['messages'] as List<dynamic>;
+      final messages =
+          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
       expect(messages.first['content'], contains('ambiguous query of type: "homonym"'));
       final userMessage = messages.last['content'] as String;
       expect(userMessage, contains('Query: jaguar'));
@@ -179,6 +180,43 @@ void main() {
       expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
     });
 
+    test('returns nothing when an option is not a JSON object', () async {
+      final service = serviceReplying(
+          groqReply('[{"displayText": "Jaguar (animal)"}, "Jaguar Cars"]'));
+
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+    });
+
+    test('returns nothing when a field of an option is not a string', () async {
+      for (final field in ['displayText', 'description', 'context', 'enhancedQuery']) {
+        final service = serviceReplying(groqReply(jsonEncode([
+          {'displayText': 'Jaguar (animal)', field: 7},
+        ])));
+
+        expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty,
+            reason: field);
+      }
+    });
+
+    test('returns nothing when the message has no text', () async {
+      final service = serviceReplying(http.Response(
+        jsonEncode({
+          'choices': [
+            {'message': {'role': 'assistant'}},
+          ],
+        }),
+        200,
+      ));
+
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+    });
+
+    test('returns nothing for a response that is not a chat completion', () async {
+      final service = serviceReplying(http.Response('{"choices": []}', 200));
+
+      expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
+    });
+
     test('returns nothing when the request fails', () async {
       final service = serviceReplying(http.Response('rate limited', 429));
 
@@ -251,7 +289,8 @@ void main() {
       expect(options[3].enhancedQuery, query);
 
       final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
-      final messages = body['messages'] as List<dynamic>;
+      final messages =
+          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
       expect(messages.first['content'], contains('a person named "Trapti Sharma"'));
       expect(messages.last['content'], contains('Title: Jaguar Cars'));
     });
@@ -292,6 +331,20 @@ void main() {
       final service = serviceReplying(groqReply('not json'));
 
       expect(await service.generateOptions(ambiguous(query), searchResults), hasLength(2));
+    });
+
+    test('keeps the fixed profiles when an extra profile is malformed', () async {
+      final service = serviceReplying(groqReply(jsonEncode([
+        {'displayText': 'Trapti Sharma - Cardiologist'},
+        {'displayText': 42},
+      ])));
+
+      final options = await service.generateOptions(ambiguous(query), searchResults);
+
+      expect(options.map((o) => o.displayText), [
+        'Dr. Trapti Sharma - VIT Bhopal (PHD)',
+        'Trapti Sharma - Senior System Engineer',
+      ]);
     });
 
     test('keeps the fixed profiles on a network error', () async {

@@ -55,8 +55,7 @@ class SearchService {
           return [];
         }
 
-        final data = json.decode(response.body);
-        return List<Map<String, dynamic>>.from(data['web']['results']);
+        return _braveResults(response.body);
       }
     } catch (e) {
       debugPrint('Error getting basic search results: $e');
@@ -113,15 +112,14 @@ class SearchService {
           return null;
         }
 
-        final data = json.decode(response.body);
-        searchResults = List<Map<String, dynamic>>.from(data['web']['results']);
+        searchResults = _braveResults(response.body);
       }
 
       final processedResults = await Future.wait(
         searchResults.take(5).map((result) async {
           try {
             final scrapedContent =
-                await _webScraperService.scrapeContent(result['url']);
+                await _webScraperService.scrapeContent(result['url'] as String);
             result['scrapedContent'] = _preprocessContent(scrapedContent);
             return result;
           } catch (e) {
@@ -156,6 +154,14 @@ class SearchService {
       }
       return null;
     }
+  }
+
+  /// The `web.results` of a Brave web search response [body]. Throws when
+  /// the body has another shape.
+  static List<Map<String, dynamic>> _braveResults(String body) {
+    final data = json.decode(body) as Map<String, dynamic>;
+    final web = data['web'] as Map<String, dynamic>;
+    return List<Map<String, dynamic>>.from(web['results'] as List<dynamic>);
   }
 
   String _preprocessContent(String content) {

@@ -299,7 +299,8 @@ void main() {
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
       expect(body['model'], 'llama3.2:1b');
       expect(body['stream'], isFalse);
-      final messages = body['messages'] as List<dynamic>;
+      final messages =
+          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
       expect(messages.first['content'], SummarizationPrompt.system);
       expect(messages.last['content'], 'Query: q\nContent: page');
     });

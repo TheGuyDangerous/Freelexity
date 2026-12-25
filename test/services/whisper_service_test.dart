@@ -71,6 +71,19 @@ void main() {
       expect(await service.transcribeAudio(audio), '');
     });
 
+    test('fails when the reply is not a JSON object with text', () async {
+      for (final reply in ['["what is a jaguar"]', '{"text": 42}', 'not json']) {
+        final service = serviceReplying(http.Response(reply, 200));
+
+        await expectLater(
+          service.transcribeAudio(audio),
+          throwsA(isA<Exception>().having((e) => e.toString(), 'message',
+              contains('Error transcribing audio'))),
+          reason: reply,
+        );
+      }
+    });
+
     test('includes the status and body of a failed request in the error', () async {
       final service = serviceReplying(http.Response('{"error": "invalid key"}', 401));
 

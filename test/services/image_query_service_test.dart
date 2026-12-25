@@ -50,11 +50,14 @@ void main() {
       expect(sent.headers['Authorization'], 'Bearer test-key');
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
       expect(body['model'], ImageQueryService.defaultModel);
-      final content = body['messages'][0]['content'] as List<dynamic>;
+      final messages =
+          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
+      final content = (messages[0]['content'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
       expect(content[0]['type'], 'text');
       expect(content[1]['type'], 'image_url');
-      expect(content[1]['image_url']['url'],
-          'data:image/png;base64,${base64Encode(image)}');
+      expect(content[1]['image_url'],
+          {'url': 'data:image/png;base64,${base64Encode(image)}'});
     });
 
     test('throws MissingGroqApiKeyException without calling Groq', () async {
@@ -149,6 +152,22 @@ void main() {
         _groqAnswer('   '),
         http.Response('not json', 200),
         http.Response(jsonEncode({'choices': []}), 200),
+        http.Response(
+            jsonEncode({
+              'choices': [
+                {'message': <String, dynamic>{}},
+              ],
+            }),
+            200),
+        http.Response(
+            jsonEncode({
+              'choices': [
+                {
+                  'message': {'content': 42},
+                },
+              ],
+            }),
+            200),
       ]) {
         final service =
             ImageQueryService(client: MockClient((_) async => response));

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/ambiguity_detection_model.dart';
+import 'llm/chat_completion.dart';
 
 class DeterminerAgentService {
   static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
@@ -103,17 +104,19 @@ The confidence score should range from 0.0 to 1.0, where 1.0 means completely am
       );
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final aiResponse = data['choices'][0]['message']['content'];
+        final aiResponse = chatCompletionContent(jsonDecode(response.body));
         
         try {
-          final jsonResponse = jsonDecode(aiResponse);
+          if (aiResponse is! String) {
+            throw const FormatException('The reply has no text');
+          }
+          final jsonResponse = jsonDecode(aiResponse) as Map<String, dynamic>;
           
-          final bool isAmbiguous = jsonResponse['isAmbiguous'] ?? false;
-          final double confidenceScore = jsonResponse['confidenceScore'] is int 
-              ? (jsonResponse['confidenceScore'] as int).toDouble() 
-              : jsonResponse['confidenceScore'] ?? 0.0;
-          final String ambiguityType = jsonResponse['ambiguityType'] ?? 'none';
+          final bool isAmbiguous = jsonResponse['isAmbiguous'] as bool? ?? false;
+          final double confidenceScore =
+              (jsonResponse['confidenceScore'] as num?)?.toDouble() ?? 0.0;
+          final String ambiguityType =
+              jsonResponse['ambiguityType'] as String? ?? 'none';
           
           // Apply threshold check
           final bool exceedsThreshold = confidenceScore >= ambiguityThreshold;

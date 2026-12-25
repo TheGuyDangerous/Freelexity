@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../models/disambiguation_option_model.dart';
 import '../models/ambiguity_detection_model.dart';
 import '../l10n/l10n.dart';
+import 'llm/chat_completion.dart';
 
 class DisambiguationAgentService {
   static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
@@ -166,25 +167,22 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
       if (response.statusCode == 200) {
         // JSON is UTF-8, but package:http decodes a body as latin1 when the
         // Content-Type has no charset, as Groq's does.
-        final data = jsonDecode(utf8.decode(response.bodyBytes));
-        final aiResponse = data['choices'][0]['message']['content'];
+        final aiResponse =
+            chatCompletionContent(jsonDecode(utf8.decode(response.bodyBytes)));
         
         try {
           // Extract JSON array from response
+          if (aiResponse is! String) {
+            throw const FormatException('The reply has no text');
+          }
           final String jsonContent = aiResponse.trim();
           final jsonResponse = jsonDecode(jsonContent);
           
           if (jsonResponse is List) {
-            return jsonResponse.map<DisambiguationOption>((option) {
-              return DisambiguationOption(
-                id: _uuid.v4(),
-                displayText: option['displayText'] ??
-                    L10n.current.ambiguityUnknownOption,
-                description: option['description'] ?? '',
-                context: option['context'] ?? '',
-                enhancedQuery: option['enhancedQuery'] ?? query,
-              );
-            }).toList();
+            return jsonResponse
+                .map((option) =>
+                    _optionFromJson(option as Map<String, dynamic>, query))
+                .toList();
           } else {
             debugPrint('Invalid response format: $jsonResponse');
             return [];
@@ -270,25 +268,22 @@ Create options that are specific, plausible, and distinct from each other.'''
       if (response.statusCode == 200) {
         // JSON is UTF-8, but package:http decodes a body as latin1 when the
         // Content-Type has no charset, as Groq's does.
-        final data = jsonDecode(utf8.decode(response.bodyBytes));
-        final aiResponse = data['choices'][0]['message']['content'];
+        final aiResponse =
+            chatCompletionContent(jsonDecode(utf8.decode(response.bodyBytes)));
         
         try {
           // Extract JSON array from response
+          if (aiResponse is! String) {
+            throw const FormatException('The reply has no text');
+          }
           final String jsonContent = aiResponse.trim();
           final jsonResponse = jsonDecode(jsonContent);
           
           if (jsonResponse is List) {
-            return jsonResponse.map<DisambiguationOption>((option) {
-              return DisambiguationOption(
-                id: _uuid.v4(),
-                displayText: option['displayText'] ??
-                    L10n.current.ambiguityUnknownOption,
-                description: option['description'] ?? '',
-                context: option['context'] ?? '',
-                enhancedQuery: option['enhancedQuery'] ?? query,
-              );
-            }).toList();
+            return jsonResponse
+                .map((option) =>
+                    _optionFromJson(option as Map<String, dynamic>, query))
+                .toList();
           }
         } catch (e) {
           debugPrint('Error parsing dynamic disambiguation options: $e');
@@ -299,5 +294,19 @@ Create options that are specific, plausible, and distinct from each other.'''
     }
     
     return [];
+  }
+
+  /// One option of the model's reply. Throws when one of its fields is not
+  /// a string.
+  DisambiguationOption _optionFromJson(
+      Map<String, dynamic> option, String query) {
+    return DisambiguationOption(
+      id: _uuid.v4(),
+      displayText: option['displayText'] as String? ??
+          L10n.current.ambiguityUnknownOption,
+      description: option['description'] as String? ?? '',
+      context: option['context'] as String? ?? '',
+      enhancedQuery: option['enhancedQuery'] as String? ?? query,
+    );
   }
 } 

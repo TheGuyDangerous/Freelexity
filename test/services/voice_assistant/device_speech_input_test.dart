@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_assistant/device_speech_input.dart';
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
@@ -28,7 +30,7 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
   Future<bool> initialize({
     stt.SpeechErrorListener? onError,
     stt.SpeechStatusListener? onStatus,
-    debugLogging = false,
+    Object? debugLogging = false,
     Duration finalTimeout = stt.SpeechToText.defaultFinalTimeout,
     List<stt.SpeechConfigOption>? options,
   }) async {
@@ -50,11 +52,11 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
     Duration? pauseFor,
     String? localeId,
     stt.SpeechSoundLevelChange? onSoundLevelChange,
-    cancelOnError = false,
-    partialResults = true,
-    onDevice = false,
+    Object? cancelOnError = false,
+    Object? partialResults = true,
+    Object? onDevice = false,
     stt.ListenMode listenMode = stt.ListenMode.confirmation,
-    sampleRate = 0,
+    Object? sampleRate = 0,
     stt.SpeechListenOptions? listenOptions,
   }) async {
     resultListener = onResult;
@@ -71,7 +73,7 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
     listening = false;
     final words = finalAfterStop;
     if (words != null) {
-      Future.microtask(() => result(words, isFinal: true));
+      unawaited(Future.microtask(() => result(words, isFinal: true)));
     }
   }
 

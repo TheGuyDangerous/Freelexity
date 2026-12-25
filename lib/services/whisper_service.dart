@@ -39,8 +39,8 @@ class WhisperService {
       final responseBody = await response.stream.bytesToString();
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(responseBody);
-        return data['text'] ?? '';
+        final data = jsonDecode(responseBody) as Map<String, dynamic>;
+        return data['text'] as String? ?? '';
       } else {
         throw Exception(
             'Failed to transcribe audio: ${response.statusCode} - $responseBody');
