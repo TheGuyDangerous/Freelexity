@@ -103,6 +103,25 @@ void main() {
       expect(await engine.search('q'), isEmpty);
       expect(search.queries, ['q']);
     });
+
+    test('the provider picked in settings wins over the old Google switch',
+        () async {
+      SharedPreferences.setMockInitialValues({
+        'searchProvider': 'google',
+        'useGoogleSearch': false,
+        'groqApiKey': 'groq',
+      });
+      expect(await engine.search('q'), isEmpty);
+      expect(search.queries, ['q']);
+
+      SharedPreferences.setMockInitialValues({
+        'searchProvider': 'brave',
+        'useGoogleSearch': true,
+        'groqApiKey': 'groq',
+      });
+      await expectLater(engine.search('q'),
+          throwsA(isA<AnswerEngineNotConfiguredException>()));
+    });
   });
 
   group('search', () {

@@ -2,6 +2,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/voice_assistant_models.dart';
 import '../groq_api_service.dart';
+import '../search_provider_preference.dart';
 import '../search_service.dart';
 import '../web_scraper_service.dart';
 import 'answer_engine.dart';
@@ -39,8 +40,8 @@ class SearchAnswerEngine implements AnswerEngine {
   final Duration pageTimeout;
 
   static const missingSearchKeyMessage =
-      'Add a Brave Search API key or turn on Google Search in Freelexity '
-      'settings.';
+      'Add a Brave Search API key or choose Google as the search provider in '
+      'Freelexity settings.';
   static const missingGroqKeyMessage =
       'Add a Groq API key in Freelexity settings to get spoken answers.';
 
@@ -51,10 +52,10 @@ class SearchAnswerEngine implements AnswerEngine {
   @override
   Future<List<AnswerSource>> search(String query) async {
     final prefs = await SharedPreferences.getInstance();
-    final useGoogleSearch = prefs.getBool('useGoogleSearch') ?? false;
+    final provider = SearchProviderPreference.read(prefs);
     final braveApiKey = prefs.getString('braveApiKey') ?? '';
     final groqApiKey = prefs.getString('groqApiKey') ?? '';
-    if (!useGoogleSearch && braveApiKey.isEmpty) {
+    if (provider.requiresApiKey && braveApiKey.isEmpty) {
       throw const AnswerEngineNotConfiguredException(missingSearchKeyMessage);
     }
     if (groqApiKey.isEmpty) {
