@@ -45,6 +45,7 @@
   "threadFollowUpHint": "आगे कुछ और पूछें...",
   "sourceNoTitle": "कोई शीर्षक नहीं",
   "sourceVisitWebsite": "वेबसाइट खोलें",
+  "sourceContentUnavailable": "इस पेज का टेक्स्ट लोड नहीं हो सका।",
   "imageSourceUnknown": "अज्ञात",
   "ambiguityQuestion": "आपकी खोज के कई मतलब हो सकते हैं",
   "ambiguityDidYouMean": "क्या आपका मतलब है:",

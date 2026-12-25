@@ -45,6 +45,7 @@
   "threadFollowUpHint": "Posez une autre question...",
   "sourceNoTitle": "Sans titre",
   "sourceVisitWebsite": "Visiter le site",
+  "sourceContentUnavailable": "Impossible de charger le texte de cette page.",
   "imageSourceUnknown": "Inconnu",
   "ambiguityQuestion": "Votre recherche peut avoir plusieurs sens",
   "ambiguityDidYouMean": "Vouliez-vous dire :",

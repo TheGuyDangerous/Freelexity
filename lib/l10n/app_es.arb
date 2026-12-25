@@ -45,6 +45,7 @@
   "threadFollowUpHint": "Haz otra pregunta...",
   "sourceNoTitle": "Sin título",
   "sourceVisitWebsite": "Visitar sitio web",
+  "sourceContentUnavailable": "No se pudo cargar el texto de esta página.",
   "imageSourceUnknown": "Desconocido",
   "ambiguityQuestion": "Tu búsqueda puede tener varios significados",
   "ambiguityDidYouMean": "Quizás quisiste decir:",

@@ -206,6 +206,10 @@
   "@sourceVisitWebsite": {
     "description": "Button that opens a source web page in the browser."
   },
+  "sourceContentUnavailable": "Could not load the text of this page.",
+  "@sourceContentUnavailable": {
+    "description": "Source details sheet: shown instead of the page text when the app could not download or read the page."
+  },
   "imageSourceUnknown": "Unknown",
   "@imageSourceUnknown": {
     "description": "Shown instead of the website name of an image whose site is not known."

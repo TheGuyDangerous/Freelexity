@@ -3,6 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
+import '../../services/web_scraper_service.dart';
 
 class SourcesSection extends StatefulWidget {
   final List<Map<String, dynamic>> searchResults;
@@ -234,7 +235,11 @@ class SourcesSectionState extends State<SourcesSection> {
     final theme = Theme.of(context);
     final title = _cleanText(result['title'] ?? '');
     String cleanTitle = title.isEmpty ? context.l10n.sourceNoTitle : title;
-    String cleanContent = _cleanText(result['scrapedContent'] ?? '');
+    final content = _cleanText(result['scrapedContent'] ?? '');
+    // The scraper's note for a page it could not read is in English.
+    String cleanContent = WebScraperService.isFailure(content)
+        ? context.l10n.sourceContentUnavailable
+        : content;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
