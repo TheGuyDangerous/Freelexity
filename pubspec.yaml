@@ -52,6 +52,7 @@ dev_dependencies:
   flutter_lints: ^5.0.0
   url_launcher_platform_interface: ^2.3.2
   plugin_platform_interface: ^2.1.8
+  xml: ^7.0.1
 
 # llamadart's build hook downloads prebuilt llama.cpp libraries. Ship only the
 # GGUF runtime (no LiteRT-LM) and only the CPU backend on Android to keep the
@@ -69,10 +70,16 @@ hooks:
 
 flutter_icons:
        android: true
-       ios: false
+       ios: true
        image_path: "assets/icon/icon.png"
+       # iOS icons are opaque and icon.png is black on transparent, so iOS gets the white
+       # logo already drawn on the background of the Android adaptive icon.
+       image_path_ios: "assets/icon/icon_ios.png"
+       remove_alpha_ios: true
+       background_color_ios: "#121212"
        adaptive_icon_background: "#121212" # or any color
        adaptive_icon_foreground: "assets/icon/icon_foreground.png"
+       adaptive_icon_foreground_inset: 0 # the default would shrink the Android logo by 16%
 
 flutter:
   uses-material-design: true
