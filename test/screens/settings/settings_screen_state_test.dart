@@ -7,6 +7,8 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/widgets/settings/language_settings_tile.dart';
 import 'package:freelexity/widgets/settings/summarization_settings_tile.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -108,6 +110,20 @@ void main() {
     expect(messages(tester), ['Groq API key is invalid']);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('useGoogleSearch'), isNull);
+  });
+
+  testWidgets('saves a copied key without the spaces around it',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(
+        {LlmSettingsStore.providerKey: 'onDevice'});
+    await ignoringListTileInk(() => http.runWithClient(() async {
+          await pumpSettings(tester);
+          await tester.enterText(find.byType(TextField).last, ' gsk_copied ');
+          await enableGoogleAndSave(tester);
+        }, () => MockClient((_) async => http.Response('{}', 200))));
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('groqApiKey'), 'gsk_copied');
   });
 
   group('in other languages', () {

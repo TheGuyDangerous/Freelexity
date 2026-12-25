@@ -118,6 +118,10 @@ class SettingsScreenState extends State<SettingsScreen> {
 
   Future<void> _validateApiKeys() async {
     final l10n = context.l10n;
+    // Copied keys often bring a space along.
+    for (final key in [_braveApiController, _groqApiController]) {
+      if (key.text != key.text.trim()) key.text = key.text.trim();
+    }
     setState(() {
       _isValidating = true;
       _isBraveApiKeyValid = false;
