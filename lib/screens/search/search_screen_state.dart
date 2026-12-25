@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/l10n.dart';
+import '../../custom_page_route.dart';
 import '../../services/voice_input/device_voice_engine.dart';
 import '../../services/voice_input/whisper_voice_engine.dart';
 import '../../utils/audio_helpers.dart';
-import '../../utils/clipboard_helper.dart';
+import '../../utils/share_helper.dart';
 import '../../widgets/keyboard_dismisser.dart';
 import '../../widgets/search/search_app_bar.dart';
 import '../../widgets/search/search_initial_view.dart';
@@ -23,7 +24,6 @@ class SearchScreenState extends State<SearchScreen>
     with WidgetsBindingObserver {
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
-  late final Future<void> _settingsReady;
   final FlutterTts _flutterTts = FlutterTts();
   late final VoiceInputController _voice = VoiceInputController(
     deviceEngine: DeviceVoiceEngine(),
@@ -36,16 +36,17 @@ class SearchScreenState extends State<SearchScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _settingsReady = _loadSettings();
+    _loadSettings();
     initializeTts(_flutterTts);
   }
 
-  Future<void> _startVoiceFromQuickAction() async {
-    // A widget tap can arrive before the settings load.
+  Future<void> _startVoice() async {
+    // A widget tap can arrive before the settings load, and settings can still
+    // be saved after this tab was opened again.
     try {
-      await _settingsReady;
+      await _loadSettings();
     } catch (_) {}
-    if (mounted) await _voice.start();
+    if (mounted && widget.isShown) await _voice.start();
   }
 
   void _searchFromQuickAction(String query) {
@@ -59,6 +60,19 @@ class SearchScreenState extends State<SearchScreen>
     setState(() {
       _voice.useWhisper = prefs.getBool('useWhisperModel') ?? false;
     });
+  }
+
+  @override
+  void didUpdateWidget(SearchScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isShown == oldWidget.isShown) return;
+    if (widget.isShown) {
+      // They may have been changed in the settings tab.
+      _loadSettings();
+    } else {
+      // Another tab takes the microphone away, like another screen does.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _voice.cancel());
+    }
   }
 
   @override
@@ -83,7 +97,7 @@ class SearchScreenState extends State<SearchScreen>
     if (_voice.isListening) {
       _voice.stop();
     } else {
-      _voice.start();
+      _startVoice();
     }
   }
 
@@ -109,23 +123,16 @@ class SearchScreenState extends State<SearchScreen>
 
     _voice.cancel();
     dismissKeyboard();
-    Navigator.of(context).push(
-      PageRouteBuilder<void>(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            ThreadLoadingScreen(query: query),
-        transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(opacity: animation, child: child);
-        },
-        transitionDuration: const Duration(milliseconds: 300),
-      ),
-    );
+    Navigator.of(context)
+        .push(fadePageRoute(context, ThreadLoadingScreen(query: query)));
   }
 
-  void _shareApp() {
+  void _shareApp(Rect button) {
     final l10n = context.l10n;
-    copyToClipboard(
+    shareText(
       l10n.shareAppText(AppConstants.appName, AppConstants.githubUrl),
-      message: l10n.shareLinkCopied,
+      origin: button,
+      copiedMessage: l10n.shareLinkCopied,
     );
   }
 
@@ -136,26 +143,32 @@ class SearchScreenState extends State<SearchScreen>
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: SearchAppBar(onSharePressed: _shareApp),
-      body: LayoutBuilder(
-        builder: (context, constraints) => Column(
-          children: [
-            const Expanded(child: SearchInitialView()),
-            // In landscape the keyboard leaves less room than a few lines of
-            // text need. The field then scrolls instead of overflowing.
-            ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: constraints.maxHeight),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
-                // Runs the home screen widget taps: focus, voice or photo search.
-                child: QuickActionListener(
-                  onFocusSearch: _searchFocusNode.requestFocus,
-                  onStartVoice: _startVoiceFromQuickAction,
-                  onQuery: _searchFromQuickAction,
-                  child: _buildInput(),
+      // In landscape the Dynamic Island takes a part of the left or right side.
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            children: [
+              Expanded(child: SearchInitialView()),
+              // In landscape the keyboard leaves less room than a few lines of
+              // text need. The field then scrolls instead of overflowing.
+              ConstrainedBox(
+                constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+                  // Runs the home screen widget taps: focus, voice or photo search.
+                  child: QuickActionListener(
+                    onFocusSearch: _searchFocusNode.requestFocus,
+                    onStartVoice: _startVoice,
+                    onQuery: _searchFromQuickAction,
+                    child: _buildInput(),
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

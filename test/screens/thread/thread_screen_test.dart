@@ -271,11 +271,7 @@ void main() {
     final dir = (await tester
         .runAsync(() => Directory.systemTemp.createTemp('thread_test')))!;
     addTearDown(() => dir.deleteSync(recursive: true));
-    const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
-    final messenger =
-        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(pathProvider, (call) async => dir.path);
-    addTearDown(() => messenger.setMockMethodCallHandler(pathProvider, null));
+    mockDocumentsFolder(dir.path);
     SharedPreferences.setMockInitialValues({
       'search_history': [
         jsonEncode({'query': 'jaguar', 'timestamp': '2024-12-01T08:00:00.000'}),
@@ -304,7 +300,7 @@ void main() {
         .map((item) => (jsonDecode(item) as Map<String, dynamic>)['query'])
         .toList();
     expect(history, ['puma']);
-    final file = File(saved.single['path'] as String);
+    final file = File('${dir.path}/${saved.single['path']}');
     final thread = jsonDecode((await tester.runAsync(file.readAsString))!)
         as Map<String, dynamic>;
     expect(thread['query'], 'jaguar');

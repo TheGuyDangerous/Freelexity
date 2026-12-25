@@ -1,5 +1,8 @@
 import 'dart:async';
+import 'dart:ui';
 
+import 'package:flutter/foundation.dart';
+import 'package:record/record.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
@@ -8,10 +11,24 @@ import 'voice_engine.dart';
 
 /// [VoiceEngine] on the phone's own recogniser.
 class DeviceVoiceEngine implements VoiceEngine {
-  DeviceVoiceEngine({SpeechToText? speech})
-      : _speech = speech ?? SpeechToText();
+  DeviceVoiceEngine({
+    SpeechToText? speech,
+    Future<bool> Function()? askForMicrophone,
+    List<Locale> Function()? languages,
+  })  : _speech = speech ?? SpeechToText(),
+        _askForMicrophone = askForMicrophone ?? _askWithRecorder,
+        _languages = languages ?? (() => PlatformDispatcher.instance.locales);
 
   final SpeechToText _speech;
+
+  /// Whether the microphone is allowed. Asks when that is not decided yet.
+  final Future<bool> Function() _askForMicrophone;
+
+  /// The phone's languages, the most wanted first.
+  final List<Locale> Function() _languages;
+
+  /// The language to listen for. Null leaves it to the recogniser.
+  String? _localeId;
 
   /// How long to wait for the microphone to report that it is on.
   static const Duration _openTimeout = Duration(seconds: 1);
@@ -53,7 +70,18 @@ class DeviceVoiceEngine implements VoiceEngine {
     _speech
       ..errorListener = _onError
       ..statusListener = _onStatus;
-    if (ready) return SpeechReadiness.ready;
+    if (ready) {
+      if (defaultTargetPlatform != TargetPlatform.iOS) {
+        return SpeechReadiness.ready;
+      }
+      // Once speech recognition is allowed, iOS calls the recogniser ready
+      // also when the microphone is not allowed.
+      if (!await _speech.hasPermission && !await _askForMicrophone()) {
+        return SpeechReadiness.permissionDenied;
+      }
+      _localeId = await _phoneLanguage();
+      return SpeechReadiness.ready;
+    }
     return await _speech.hasPermission
         ? SpeechReadiness.unavailable
         : SpeechReadiness.permissionDenied;
@@ -68,11 +96,60 @@ class DeviceVoiceEngine implements VoiceEngine {
     _ending = null;
     final opening = _opening = _Wait(_openTimeout);
     try {
-      await _speech.listen(onResult: _onResult);
+      await _listen();
       await opening.done;
       if (!_open) throw StateError('The recogniser did not start listening');
     } finally {
       opening.end();
+    }
+  }
+
+  Future<void> _listen() async {
+    final localeId = _localeId;
+    if (localeId != null) {
+      try {
+        await _speech.listen(onResult: _onResult, localeId: localeId);
+        return;
+      } on ListenFailedException catch (error) {
+        // The list of languages can name one that has no recogniser.
+        debugPrint('Cannot listen in $localeId: $error');
+        _localeId = null;
+      }
+    }
+    await _speech.listen(onResult: _onResult);
+  }
+
+  /// The first of the phone's languages that can be recognised. iOS would
+  /// otherwise only consider the languages the app itself is translated to.
+  Future<String?> _phoneLanguage() async {
+    try {
+      final available = [
+        for (final locale in await _speech.locales()) locale.localeId,
+      ];
+      for (final wanted in _languages()) {
+        final sameLanguage = available
+            .where((id) => id.split(_separator).first == wanted.languageCode);
+        if (sameLanguage.isEmpty) continue;
+        return sameLanguage.firstWhere(
+          (id) => id.split(_separator).last == wanted.countryCode,
+          orElse: () => sameLanguage.first,
+        );
+      }
+    } catch (error) {
+      debugPrint('Could not look up the speech languages: $error');
+    }
+    return null;
+  }
+
+  /// iOS writes "hi-IN" and "hi_IN".
+  static final _separator = RegExp('[-_]');
+
+  static Future<bool> _askWithRecorder() async {
+    final recorder = AudioRecorder();
+    try {
+      return await recorder.hasPermission();
+    } finally {
+      await recorder.dispose();
     }
   }
 

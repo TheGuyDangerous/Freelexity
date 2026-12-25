@@ -19,6 +19,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
+import '../../helpers/pump.dart';
 
 String entry(String query, String timestamp, {String? path}) {
   return jsonEncode({
@@ -308,15 +309,21 @@ void main() {
       await letToastExpire(tester);
     });
 
-    testWidgets('searches again when the saved thread file is gone',
+    testWidgets('offers to search again when the saved thread file is gone',
         (tester) async {
       mockToastChannel();
+      mockDocumentsFolder('/missing');
       final routes = RouteRecorder();
       await pumpLibrary(tester, routes: routes);
 
       await tester.tap(find.text('Saved jaguar'));
-      await waitForPush(tester, routes);
+      final searchAgain = find.text('Search again');
+      await pumpUntil(tester, () => searchAgain.evaluate().isNotEmpty);
+      await tester.pump(const Duration(seconds: 1));
+      expect(routes.pushed, isEmpty);
 
+      await tester.tap(searchAgain);
+      await tester.pump();
       final pages = routes.pages(tester);
       expect(pages, [isA<ThreadLoadingScreen>()]);
       expect((pages.single as ThreadLoadingScreen).query, 'Saved jaguar');
@@ -361,6 +368,37 @@ void main() {
       expect(thread.savedSections, isNull);
 
       await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('opens a thread saved before iOS moved the app folder',
+        (tester) async {
+      mockTtsChannel();
+      final dir = Directory.systemTemp.createTempSync('library_test');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      mockDocumentsFolder(dir.path);
+      File('${dir.path}/thread_1.json').writeAsStringSync(jsonEncode({
+        'query': 'Saved jaguar',
+        'summary': 'Jaguars are big cats.',
+        'searchResults': <Object>[],
+      }));
+
+      // A full path from an older version of the app, and just the name.
+      for (final path in [
+        '/Application/OLD-UUID/Documents/thread_1.json',
+        'thread_1.json'
+      ]) {
+        SharedPreferences.setMockInitialValues({
+          'saved_threads': [entry('Saved jaguar', savedTimestamp, path: path)],
+        });
+        final routes = RouteRecorder();
+        await tester.pumpWidget(const SizedBox());
+        await pumpLibrary(tester, routes: routes);
+        await tester.tap(find.text('Saved jaguar'));
+        await waitForPush(tester, routes);
+
+        expect(routes.pages(tester), [isA<ThreadScreen>()], reason: path);
+        await tester.pump(const Duration(seconds: 1));
+      }
     });
   });
 
@@ -437,21 +475,31 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('searches again when the saved thread file is not JSON',
-        (tester) async {
-      mockToastChannel();
-      await saveThreadFile(tester, 'not json');
+    for (final (name, contents) in [
+      ('not JSON', 'not json'),
+      ('not a JSON object', '["Saved jaguar"]'),
+      ('missing its answer', '{"query": "Saved jaguar", "searchResults": []}'),
+      (
+        'of the wrong shape',
+        '{"query": "Saved jaguar", "summary": "Big cats.", "searchResults": {}}'
+      ),
+    ]) {
+      testWidgets('offers to search again when the saved thread file is $name',
+          (tester) async {
+        await saveThreadFile(tester, contents);
+        final routes = RouteRecorder();
+        await pumpLibrary(tester, routes: routes);
 
-      final pages = await openSavedJaguar(tester);
+        await tester.tap(find.text('Saved jaguar'));
+        await pumpUntil(
+            tester, () => find.text('Search again').evaluate().isNotEmpty);
 
-      expect(pages, [isA<ThreadLoadingScreen>()]);
-      expect((pages.single as ThreadLoadingScreen).query, 'Saved jaguar');
-
-      // Lets ThreadLoadingScreen show its toast, then the toast time out.
-      for (var i = 0; i < 5; i++) {
-        await tester.pump(const Duration(seconds: 1));
-      }
-    });
+        expect(routes.pushed, isEmpty);
+        expect(find.text(stringsFor('en').librarySavedThreadFailed),
+            findsOneWidget);
+        await tester.pump(const Duration(seconds: 5));
+      });
+    }
   });
 
   group('in other languages', () {

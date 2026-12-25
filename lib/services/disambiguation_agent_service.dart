@@ -7,6 +7,7 @@ import '../models/disambiguation_option_model.dart';
 import '../models/ambiguity_detection_model.dart';
 import '../l10n/l10n.dart';
 import 'llm/chat_completion.dart';
+import '../utils/timeouts.dart';
 
 class DisambiguationAgentService {
   static const String _baseUrl =
@@ -164,7 +165,7 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
           'max_tokens': 1000,
           'temperature': 0.7,
         }),
-      );
+      ).timeout(groqTimeout);
 
       if (response.statusCode == 200) {
         // JSON is UTF-8, but package:http decodes a body as latin1 when the
@@ -262,7 +263,7 @@ Create options that are specific, plausible, and distinct from each other.'''
           'max_tokens': 1000,
           'temperature': 0.7,
         }),
-      );
+      ).timeout(groqTimeout);
 
       if (response.statusCode == 200) {
         // JSON is UTF-8, but package:http decodes a body as latin1 when the

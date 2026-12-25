@@ -8,6 +8,7 @@ import '../services/web_scraper_service.dart';
 import '../services/llm/summarization_provider.dart';
 import '../services/llm/summarizer.dart';
 import '../services/google_search_service.dart';
+import '../utils/timeouts.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 class SearchService {
@@ -38,7 +39,9 @@ class SearchService {
     try {
       if (useGoogleSearch) {
         try {
-          return await _googleSearchService.search(query);
+          return await _googleSearchService
+              .search(query)
+              .timeout(searchTimeout);
         } catch (e) {
           debugPrint('Error getting basic search results: $e');
           return [];
@@ -49,7 +52,7 @@ class SearchService {
         final response = await http.get(
           url,
           headers: {'X-Subscription-Token': braveApiKey},
-        );
+        ).timeout(searchTimeout);
 
         if (response.statusCode != 200) {
           return [];
@@ -63,6 +66,11 @@ class SearchService {
     }
   }
 
+  /// Searches, reads the top results and summarizes them.
+  ///
+  /// On failure the error is shown and null is returned. This method does not
+  /// navigate: the caller decides what happens to its own screen. [context]
+  /// only tells whether the error is still worth showing.
   Future<Map<String, dynamic>?> performSearch(
       BuildContext context, String query) async {
     if (query.trim().isEmpty) {
@@ -83,10 +91,11 @@ class SearchService {
 
       if (useGoogleSearch) {
         try {
-          searchResults = await _googleSearchService.search(query);
+          searchResults =
+              await _googleSearchService.search(query).timeout(searchTimeout);
         } catch (e) {
           if (context.mounted) {
-            _handleApiError(context, L10n.current.searchGoogleFailed);
+            _showErrorToast(L10n.current.searchGoogleFailed);
           }
           return null;
         }
@@ -96,7 +105,7 @@ class SearchService {
         final response = await http.get(
           url,
           headers: {'X-Subscription-Token': braveApiKey},
-        );
+        ).timeout(searchTimeout);
 
         if (response.statusCode != 200) {
           if (response.statusCode == 429 && _retryCount < _maxRetries) {
@@ -107,7 +116,7 @@ class SearchService {
             return performSearch(context, query);
           }
           if (context.mounted) {
-            _handleApiError(context, L10n.current.searchFailed);
+            _showErrorToast(L10n.current.searchFailed);
           }
           return null;
         }
@@ -120,7 +129,13 @@ class SearchService {
           try {
             final scrapedContent =
                 await _webScraperService.scrapeContent(result['url'] as String);
-            result['scrapedContent'] = _preprocessContent(scrapedContent);
+            // A page that is slow or does not load is answered from what the
+            // search provider says about it.
+            result['scrapedContent'] = _preprocessContent(
+                WebScraperService.isFailure(scrapedContent)
+                    ? '${result['description'] ?? ''}'
+                        .replaceAll(RegExp('<[^>]*>'), '')
+                    : scrapedContent);
             return result;
           } catch (e) {
             debugPrint('Error processing content for ${result['url']}: $e');
@@ -145,12 +160,12 @@ class SearchService {
       };
     } on SummarizationException catch (e) {
       if (context.mounted) {
-        _handleApiError(context, e.message);
+        _showErrorToast(e.message);
       }
       return null;
     } catch (e) {
       if (context.mounted) {
-        _handleApiError(context, L10n.current.searchConnectionError);
+        _showErrorToast(L10n.current.searchConnectionError);
       }
       return null;
     }
@@ -175,21 +190,11 @@ class SearchService {
         msg: message,
         toastLength: Toast.LENGTH_LONG,
         gravity: ToastGravity.BOTTOM,
-        timeInSecForIosWeb: 3,
+        // iOS ignores toastLength; four seconds are enough to read a sentence.
+        timeInSecForIosWeb: 4,
         backgroundColor: Colors.red,
         textColor: Colors.white,
         fontSize: 16.0);
-  }
-
-  void _handleApiError(BuildContext context, String message) {
-    Navigator.of(context).pop(); // Remove loading screen
-    Fluttertoast.showToast(
-      msg: message,
-      toastLength: Toast.LENGTH_LONG,
-      gravity: ToastGravity.BOTTOM,
-      backgroundColor: Colors.red,
-      textColor: Colors.white,
-    );
   }
 
   Future<bool> validateBraveApiKey(String apiKey) async {
@@ -199,7 +204,7 @@ class SearchService {
       final response = await http.get(
         url,
         headers: {'X-Subscription-Token': apiKey},
-      );
+      ).timeout(searchTimeout);
       return response.statusCode == 200;
     } catch (e) {
       debugPrint('Error validating Brave API key: $e');

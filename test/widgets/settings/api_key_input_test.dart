@@ -44,4 +44,15 @@ void main() {
     expect(controller.text, 'gsk_newer');
     expect(changes, 2);
   });
+
+  testWidgets('tells the keyboard to leave a typed key alone', (tester) async {
+    await pumpInput(tester);
+    await tester.showKeyboard(find.byType(TextField));
+
+    final keyboard = tester.testTextInput.setClientArgs!;
+    expect(keyboard['autocorrect'], isFalse);
+    expect(keyboard['enableSuggestions'], isFalse);
+    expect(keyboard['smartDashesType'], '${SmartDashesType.disabled.index}');
+    expect(keyboard['smartQuotesType'], '${SmartQuotesType.disabled.index}');
+  });
 }

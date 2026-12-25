@@ -20,14 +20,20 @@ class _FakeInternet {
   _FakeInternet({
     this.chatStatus = 200,
     this.braveStatus = 200,
+    this.pageStatus = 200,
     this.braveResults = const [
-      {'title': 'One', 'url': 'https://one.example/a'},
+      {
+        'title': 'One',
+        'url': 'https://one.example/a',
+        'description': 'About <strong>one</strong>.',
+      },
       {'title': 'Two', 'url': 'https://two.example/b'},
     ],
   });
 
   final int chatStatus;
   final int braveStatus;
+  final int pageStatus;
   final List<Map<String, dynamic>> braveResults;
   final List<http.Request> requests = [];
 
@@ -64,7 +70,7 @@ class _FakeInternet {
     }
     return http.Response(
         '<html><body><main><p>Text of ${url.host}</p></main></body></html>',
-        200);
+        pageStatus);
   });
 }
 
@@ -160,6 +166,19 @@ void main() {
         contains('Text of two.example'));
   });
 
+  testWidgets('a page that does not load is replaced by its description',
+      (tester) async {
+    final internet = _FakeInternet(pageStatus: 503);
+    final context = await pumpLoadingPage(tester);
+
+    final result = await search(tester, context, internet);
+
+    final results = result!['searchResults'] as List<Map<String, dynamic>>;
+    expect(results.first['scrapedContent'], 'About one.');
+    expect(internet.chatRequests.single.body, contains('About one.'));
+    expect(internet.chatRequests.single.body, isNot(contains('503')));
+  });
+
   testWidgets('a repeated search reuses the cached summary', (tester) async {
     final internet = _FakeInternet();
     final context = await pumpLoadingPage(tester);
@@ -171,7 +190,7 @@ void main() {
     expect(internet.chatRequests, hasLength(1));
   });
 
-  testWidgets('shows the summarizer error and leaves the loading page',
+  testWidgets('shows the summarizer error and leaves the screens to the caller',
       (tester) async {
     final internet = _FakeInternet(chatStatus: 404);
     final context = await pumpLoadingPage(tester);
@@ -181,8 +200,7 @@ void main() {
 
     expect(result, isNull);
     expect(toasts.single, contains('model "llama3.2:1b" not found'));
-    expect(find.text('loading'), findsNothing);
-    expect(find.text('home'), findsOneWidget);
+    expect(find.text('loading'), findsOneWidget);
   });
 
   testWidgets('asks for API keys in the app language', (tester) async {
@@ -208,7 +226,7 @@ void main() {
 
     expect(result, isNull);
     expect(toasts, [strings.searchFailed]);
-    expect(find.text('home'), findsOneWidget);
+    expect(find.text('loading'), findsOneWidget);
   });
 
   group('getBasicSearchResults', () {
@@ -223,7 +241,11 @@ void main() {
       final results = await basicResults(_FakeInternet().client);
 
       expect(results, [
-        {'title': 'One', 'url': 'https://one.example/a'},
+        {
+          'title': 'One',
+          'url': 'https://one.example/a',
+          'description': 'About <strong>one</strong>.',
+        },
         {'title': 'Two', 'url': 'https://two.example/b'},
       ]);
     });

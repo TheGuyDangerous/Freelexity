@@ -3,7 +3,7 @@ description: "An open-source answer engine built with Flutter."
 
 publish_to: 'none'
 
-version: 0.28.18+95
+version: 0.28.19+97
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -44,6 +44,7 @@ dependencies:
   path: ^1.9.1
   crypto: ^3.0.8
   file_picker: ^11.0.3
+  share_plus: ^11.1.0
   flutter_localizations:
     sdk: flutter
 

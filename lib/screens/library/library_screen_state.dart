@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
 import 'dart:convert';
-import 'dart:io';
 import '../../widgets/library/history_list.dart';
 import '../../widgets/library/empty_state.dart';
 import '../../widgets/library/incognito_message.dart';
@@ -15,6 +14,7 @@ import '../thread/thread_loading_screen.dart';
 import '../../services/llm/summary_cache.dart';
 import '../../l10n/l10n.dart';
 import '../../utils/number_formatter.dart';
+import '../../services/saved_threads.dart';
 
 const int maxHistoryItems = 50;
 
@@ -209,6 +209,12 @@ class LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
+  /// Centers [message], and lets it scroll where it does not fit, as on an
+  /// iPhone in landscape.
+  Widget _fillOrScroll(Widget message) => CustomScrollView(
+        slivers: [SliverFillRemaining(hasScrollBody: false, child: message)],
+      );
+
   Widget _buildStatRow(String label, String value) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -296,9 +302,9 @@ class LibraryScreenState extends State<LibraryScreen> {
                 controller: _refreshController,
                 onRefresh: _onRefresh,
                 child: _isIncognitoMode
-                    ? const IncognitoMessage()
+                    ? _fillOrScroll(const IncognitoMessage())
                     : _filteredHistory.isEmpty
-                        ? const EmptyState()
+                        ? _fillOrScroll(const EmptyState())
                         : HistoryList(
                             searchHistory: _filteredHistory,
                             onDeleteItem: _onDeleteItem,
@@ -315,34 +321,46 @@ class LibraryScreenState extends State<LibraryScreen> {
 
   Future<void> _handleItemTap(Map<String, dynamic> item) async {
     final savedThreadPath = item['path'] as String?;
-    debugPrint('Tapped item with savedThreadPath: $savedThreadPath');
-
-    if (savedThreadPath != null) {
-      final file = File(savedThreadPath);
-      if (await file.exists()) {
-        try {
-          final jsonString = await file.readAsString();
-          final threadData = json.decode(jsonString);
-          if (mounted) {
-            unawaited(Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) =>
-                    _savedThread(threadData as Map<String, dynamic>),
-              ),
-            ));
-          }
-        } catch (e) {
-          debugPrint('Error loading saved thread: $e');
-          _performNewSearch(item['query'] as String);
-        }
-      } else {
-        debugPrint('Saved thread file does not exist: $savedThreadPath');
-        _performNewSearch(item['query'] as String);
-      }
-    } else {
+    if (savedThreadPath == null) {
       debugPrint('No saved thread path found');
-      _performNewSearch(item['query'] as String);
+      _performNewSearch(item['query']);
+      return;
     }
+
+    final Widget thread;
+    try {
+      final file = await const SavedThreads().find(savedThreadPath);
+      if (file == null) {
+        debugPrint('Saved thread file does not exist: $savedThreadPath');
+        _offerNewSearch(item['query']);
+        return;
+      }
+      final threadData = json.decode(await file.readAsString());
+      thread = _savedThread(threadData as Map<String, dynamic>);
+    } catch (e) {
+      debugPrint('Error loading saved thread: $e');
+      _offerNewSearch(item['query']);
+      return;
+    }
+    if (!mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => thread));
+  }
+
+  /// A new search gives another answer and needs the network, so the user
+  /// decides about it.
+  void _offerNewSearch(String query) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        content: Text(context.l10n.librarySavedThreadFailed),
+        action: SnackBarAction(
+          label: context.l10n.librarySearchAgain,
+          onPressed: () {
+            if (mounted) _performNewSearch(query);
+          },
+        ),
+      ));
   }
 
   /// The thread saved in a file, from the file's decoded JSON.

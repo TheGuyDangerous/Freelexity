@@ -1,4 +1,7 @@
+import 'dart:ui';
+
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_input/device_voice_engine.dart';
 import 'package:freelexity/services/voice_input/voice_engine.dart';
@@ -16,6 +19,17 @@ class FakeSpeechToText extends Fake implements SpeechToText {
   bool micOn = false;
   bool initialized = false;
   SpeechResultListener? onResult;
+
+  /// What locales() lists, and the languages listen() was called with.
+  List<String> languages = [];
+  final List<String?> listenedIn = [];
+
+  /// A language that is listed but has no recogniser.
+  String? missing;
+
+  @override
+  Future<List<LocaleName>> locales() async =>
+      [for (final id in languages) LocaleName(id, id)];
 
   @override
   SpeechStatusListener? statusListener;
@@ -55,6 +69,10 @@ class FakeSpeechToText extends Fake implements SpeechToText {
     dynamic sampleRate = 0,
     SpeechListenOptions? listenOptions,
   }) async {
+    listenedIn.add(localeId);
+    if (localeId != null && localeId == missing) {
+      throw ListenFailedException('No recognizer');
+    }
     this.onResult = onResult;
     if (!opens) return;
     micOn = true;
@@ -257,6 +275,69 @@ void main() {
       speech.statusListener!('done');
       time.elapse(const Duration(seconds: 1));
       expect(events, ['second stopped']);
+    });
+  });
+
+  group('on iOS', () {
+    late bool microphone;
+    late List<Locale> phoneLanguages;
+
+    setUp(() {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      microphone = false;
+      phoneLanguages = const [Locale('en', 'US')];
+      engine = DeviceVoiceEngine(
+        speech: speech,
+        askForMicrophone: () async => microphone,
+        languages: () => phoneLanguages,
+      );
+    });
+    tearDown(() => debugDefaultTargetPlatformOverride = null);
+
+    test('notices that only the microphone is not allowed', () async {
+      speech.allowed = false;
+      expect(await engine.prepare(), SpeechReadiness.permissionDenied);
+
+      // Asked for just now, and allowed.
+      microphone = true;
+      expect(await engine.prepare(), SpeechReadiness.ready);
+    });
+
+    Future<List<String?>> listenedIn() async {
+      speech.listenedIn.clear();
+      await engine.prepare();
+      await engine.start(record());
+      await engine.cancel();
+      return speech.listenedIn;
+    }
+
+    test('listens in the first language of the phone it knows', () async {
+      speech.languages = ['en-GB', 'en_US', 'hi-IN', 'zh-CN'];
+
+      phoneLanguages = const [Locale('hi', 'IN'), Locale('en', 'IN')];
+      expect(await listenedIn(), ['hi-IN']);
+      phoneLanguages = const [Locale('en', 'US')];
+      expect(await listenedIn(), ['en_US']);
+      phoneLanguages = const [Locale('tlh'), Locale('en', 'IN')];
+      expect(await listenedIn(), ['en-GB']);
+      phoneLanguages = const [
+        Locale.fromSubtags(
+            languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+      ];
+      expect(await listenedIn(), ['zh-CN']);
+    });
+
+    test('leaves the language to iOS when it knows none of them', () async {
+      speech.languages = ['en-US'];
+      phoneLanguages = const [Locale('tlh')];
+      expect(await listenedIn(), [null]);
+
+      // iOS lists the phone's own language also when it cannot recognise it.
+      speech
+        ..languages = ['pa-IN']
+        ..missing = 'pa-IN';
+      phoneLanguages = const [Locale('pa', 'IN')];
+      expect(await listenedIn(), ['pa-IN', null]);
     });
   });
 }
