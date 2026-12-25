@@ -223,7 +223,7 @@ class SourcesSectionState extends State<SourcesSection> {
       useSafeArea: true,
       constraints:
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
-      builder: (context) => Container(
+      builder: (context) => DecoratedBox(
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainer,
           borderRadius: const BorderRadius.only(
@@ -242,12 +242,13 @@ class SourcesSectionState extends State<SourcesSection> {
   Widget _buildPanel(BuildContext context, Map<String, dynamic> result) {
     final theme = Theme.of(context);
     final title = _cleanText(result['title'] as String? ?? '');
-    String cleanTitle = title.isEmpty ? context.l10n.sourceNoTitle : title;
+    final String cleanTitle =
+        title.isEmpty ? context.l10n.sourceNoTitle : title;
     final content = _cleanText(result['scrapedContent'] as String? ?? '');
     // Empty when the page could not be read and the search provider had no
     // description either. Older saved threads have the scraper's own note,
     // which is in English.
-    String cleanContent =
+    final String cleanContent =
         content.isEmpty || WebScraperService.isFailure(content)
             ? context.l10n.sourceContentUnavailable
             : content;

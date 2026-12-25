@@ -76,8 +76,10 @@ class _FullScreenImageState extends State<FullScreenImage> {
                   child: CachedNetworkImage(
                     imageUrl: widget.imageUrl,
                     fit: BoxFit.contain,
-                    placeholder: (context, url) => CircularProgressIndicator(),
-                    errorWidget: (context, url, error) => Icon(Iconsax.image),
+                    placeholder: (context, url) =>
+                        const CircularProgressIndicator(),
+                    errorWidget: (context, url, error) =>
+                        const Icon(Iconsax.image),
                   ),
                 ),
               ),
@@ -106,7 +108,7 @@ class _FullScreenImageState extends State<FullScreenImage> {
                       const SizedBox(width: 8),
                       Text(
                         widget.websiteName,
-                        style: TextStyle(color: Colors.white),
+                        style: const TextStyle(color: Colors.white),
                       ),
                     ],
                   ),

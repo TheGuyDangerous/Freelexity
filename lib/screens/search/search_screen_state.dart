@@ -150,7 +150,7 @@ class SearchScreenState extends State<SearchScreen>
         child: LayoutBuilder(
           builder: (context, constraints) => Column(
             children: [
-              Expanded(child: SearchInitialView()),
+              const Expanded(child: SearchInitialView()),
               // In landscape the keyboard leaves less room than a few lines of
               // text need. The field then scrolls instead of overflowing.
               ConstrainedBox(

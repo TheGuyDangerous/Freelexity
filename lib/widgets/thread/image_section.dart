@@ -40,7 +40,7 @@ class ImageSection extends StatelessWidget {
           Expanded(
             flex: 1,
             child: Padding(
-              padding: EdgeInsets.only(left: 8, right: 16),
+              padding: const EdgeInsets.only(left: 8, right: 16),
               child: LayoutBuilder(
                 builder: (context, constraints) =>
                     _buildGrid(context, constraints.maxWidth, themeProvider),

@@ -22,8 +22,8 @@ class LicenseScreen extends StatelessWidget {
         ),
       ),
       body: SingleChildScrollView(
-        padding:
-            EdgeInsets.all(16) + MediaQuery.paddingOf(context).copyWith(top: 0),
+        padding: const EdgeInsets.all(16) +
+            MediaQuery.paddingOf(context).copyWith(top: 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

@@ -26,7 +26,7 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         Builder(
           builder: (context) => IconButton(
-            icon: Icon(Iconsax.export),
+            icon: const Icon(Iconsax.export),
             onPressed: () {
               final button = context.findRenderObject()! as RenderBox;
               onSharePressed(button.localToGlobal(Offset.zero) & button.size);

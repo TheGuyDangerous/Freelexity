@@ -17,7 +17,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues(
       {'braveApiKey': 'key', 'groqApiKey': 'key'}));
 
-  final ambiguous = AmbiguityDetectionResult(
+  const ambiguous = AmbiguityDetectionResult(
     isAmbiguous: true,
     confidenceScore: 1,
     ambiguityType: 'homonym',
