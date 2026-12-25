@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io' show SocketException;
+import 'dart:io' show SocketException, TlsException;
 
 import 'package:http/http.dart' as http;
 
@@ -125,6 +125,12 @@ class LocalServerProvider implements SummarizationProvider {
     } on TimeoutException {
       throw SummarizationException(
           '$base did not answer within ${_describe(timeout)}.');
+    } on TlsException {
+      // http.Client passes TLS failures through unwrapped. The usual cause
+      // is an https:// address for a server that only speaks plain HTTP.
+      throw SummarizationException(
+          'Could not open a secure connection to $base. Local servers '
+          'usually use plain HTTP, so try http:// instead of https://.');
     } on SocketException {
       throw SummarizationException(_unreachable(base));
     } on http.ClientException {
@@ -230,6 +236,10 @@ class LocalServerProvider implements SummarizationProvider {
       );
     } on SummarizationException catch (e) {
       return ConnectionTestResult(success: false, message: e.message);
+    } catch (e) {
+      // The settings screen waits on this result, so nothing may escape.
+      return ConnectionTestResult(
+          success: false, message: 'The connection test failed: $e');
     }
   }
 

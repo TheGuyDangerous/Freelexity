@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/local_server_provider.dart';
@@ -127,6 +128,21 @@ void main() {
       );
     });
 
+    test('explains a TLS failure, as https:// to a plain HTTP server gives',
+        () async {
+      final provider = LocalServerProvider(
+        endpoint: 'https://10.0.0.9:11434',
+        model: '',
+        client: MockClient((_) async =>
+            throw const HandshakeException('WRONG_VERSION_NUMBER')),
+      );
+
+      await expectLater(
+        provider.listModels(),
+        _failsWith('try http:// instead of https://'),
+      );
+    });
+
     test('gives up after the connect timeout', () async {
       final provider = LocalServerProvider(
         endpoint: 'http://10.0.0.9:11434',
@@ -200,6 +216,29 @@ void main() {
       expect(result.success, isFalse);
       expect(result.models, ['a']);
       expect(result.message, contains('no model named "missing"'));
+    });
+
+    test('reports a TLS failure instead of throwing', () async {
+      final result = await LocalServerProvider(
+        endpoint: 'https://host:11434',
+        model: '',
+        client: MockClient(
+            (_) async => throw const HandshakeException('handshake failed')),
+      ).testConnection();
+
+      expect(result.success, isFalse);
+      expect(result.message, contains('try http://'));
+    });
+
+    test('reports an unexpected error instead of throwing', () async {
+      final result = await LocalServerProvider(
+        endpoint: 'http://host:11434',
+        model: '',
+        client: MockClient((_) async => throw StateError('client closed')),
+      ).testConnection();
+
+      expect(result.success, isFalse);
+      expect(result.message, contains('client closed'));
     });
 
     test('reports failures instead of throwing', () async {

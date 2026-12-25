@@ -123,6 +123,26 @@ void main() {
     expect(vm.settings.serverModel, 'mistral');
   });
 
+  test('a TLS failure ends the test with advice instead of hanging', () async {
+    final vm = SummarizationSettingsViewModel(
+      modelStore: modelStore,
+      createServer: (settings) => LocalServerProvider(
+        endpoint: settings.serverEndpoint,
+        model: settings.serverModel,
+        client: MockClient((_) async =>
+            throw const HandshakeException('WRONG_VERSION_NUMBER')),
+      ),
+    );
+    await vm.load();
+    await vm.setServerEndpoint('https://192.168.1.5:11434');
+
+    await vm.testConnection();
+
+    expect(vm.isTesting, isFalse);
+    expect(vm.testResult!.success, isFalse);
+    expect(vm.testResult!.message, contains('try http://'));
+  });
+
   test('changing the address clears an old test result', () async {
     final vm = build();
     await vm.load();
