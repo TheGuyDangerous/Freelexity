@@ -92,5 +92,21 @@ void main() {
             allOf(contains('Error transcribing audio'), contains('offline')))),
       );
     });
+
+    test('sends the upload through the default client when none is injected', () async {
+      // request.send() asks http for a default client, and runWithClient
+      // supplies this one; the app never passes a client.
+      final text = await http.runWithClient(
+        () => WhisperService().transcribeAudio(audio),
+        () => MockClient((request) async {
+          requests.add(request);
+          return http.Response('{"text": "default client"}', 200);
+        }),
+      );
+
+      expect(requests.single.url, Uri.parse('https://api.groq.com/openai/v1/audio/transcriptions'));
+      expect(requests.single.headers['Authorization'], 'Bearer test-key');
+      expect(text, 'default client');
+    });
   });
 }

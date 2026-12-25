@@ -205,5 +205,23 @@ void main() {
 
       expect(result.ambiguityType, 'service_error');
     });
+
+    test('uses the default http client when none is injected', () async {
+      // runWithClient hands this client to the top-level http functions,
+      // which is what the app uses, as it never passes a client.
+      final result = await http.runWithClient(
+        () => DeterminerAgentService().detectAmbiguity('jaguar'),
+        () => MockClient((request) async {
+          requests.add(request);
+          return groqReply(
+              '{"isAmbiguous": true, "confidenceScore": 0.9, "ambiguityType": "homonym"}');
+        }),
+      );
+
+      expect(requests.single.url, Uri.parse('https://api.groq.com/openai/v1/chat/completions'));
+      expect(requests.single.headers['Authorization'], 'Bearer test-key');
+      expect(result.isAmbiguous, isTrue);
+      expect(result.ambiguityType, 'homonym');
+    });
   });
 }

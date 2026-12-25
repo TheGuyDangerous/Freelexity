@@ -139,5 +139,23 @@ void main() {
       expect(text, startsWith('Error scraping content: '));
       expect(text, contains('offline'));
     });
+
+    test('uses the default http client when none is injected', () async {
+      // runWithClient hands this client to the top-level http functions,
+      // which is what the app uses, as it never passes a client.
+      final sent = <http.Request>[];
+
+      final text = await http.runWithClient(
+        () => WebScraperService().scrapeContent('https://example.com/default'),
+        () => MockClient((request) async {
+          sent.add(request);
+          return http.Response('<p>Default client</p>', 200);
+        }),
+      );
+
+      expect(sent.single.method, 'GET');
+      expect(sent.single.url, Uri.parse('https://example.com/default'));
+      expect(text, 'Default client');
+    });
   });
 }

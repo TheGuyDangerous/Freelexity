@@ -190,6 +190,23 @@ void main() {
 
       expect(await service.generateOptions(ambiguous('jaguar'), searchResults), isEmpty);
     });
+
+    test('uses the default http client when none is injected', () async {
+      // runWithClient hands this client to the top-level http functions,
+      // which is what the app uses, as it never passes a client.
+      final options = await http.runWithClient(
+        () => DisambiguationAgentService().generateOptions(ambiguous('jaguar'), searchResults),
+        () => MockClient((request) async {
+          requests.add(request);
+          return groqReply(jsonEncode([
+            {'displayText': 'Jaguar Cars', 'enhancedQuery': 'Jaguar car brand'},
+          ]));
+        }),
+      );
+
+      expect(requests.single.url, Uri.parse('https://api.groq.com/openai/v1/chat/completions'));
+      expect(options.single.displayText, 'Jaguar Cars');
+    });
   });
 
   group('DisambiguationAgentService.generateOptions for "Trapti Sharma"', () {
@@ -281,6 +298,21 @@ void main() {
       );
 
       expect(await service.generateOptions(ambiguous(query), searchResults), hasLength(2));
+    });
+
+    test('asks the default http client for extra profiles when none is injected', () async {
+      final options = await http.runWithClient(
+        () => DisambiguationAgentService().generateOptions(ambiguous(query), searchResults),
+        () => MockClient((request) async {
+          requests.add(request);
+          return groqReply(jsonEncode([
+            {'displayText': 'Trapti Sharma - Architect'},
+          ]));
+        }),
+      );
+
+      expect(requests, hasLength(1));
+      expect(options.map((o) => o.displayText), contains('Trapti Sharma - Architect'));
     });
   });
 }
