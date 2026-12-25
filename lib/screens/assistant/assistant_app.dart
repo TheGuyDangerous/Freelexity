@@ -1,0 +1,153 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../models/voice_assistant_models.dart';
+import '../../services/voice_assistant/assistant_platform_bridge.dart';
+import '../../services/voice_assistant/device_speech_input.dart';
+import '../../services/voice_assistant/preferred_speech_input.dart';
+import '../../services/voice_assistant/search_answer_engine.dart';
+import '../../services/voice_assistant/tts_speech_output.dart';
+import '../../services/voice_assistant/whisper_speech_input.dart';
+import '../../theme/theme_provider.dart';
+import '../../utils/assistant_launch.dart';
+import '../../utils/constants.dart';
+import '../thread/thread_screen.dart';
+import 'assistant_screen.dart';
+import 'voice_assistant_controller.dart';
+
+/// Starts the assistant overlay. Called from `assistantMain` in main.dart,
+/// the Dart entry point `AssistantActivity` runs in its own engine, so the
+/// overlay does not go through the splash screen or onboarding.
+void runAssistant() {
+  final binding = WidgetsFlutterBinding.ensureInitialized();
+  // AssistantActivity puts the intent details in the initial route.
+  final launch =
+      AssistantLaunch.fromRoute(binding.platformDispatcher.defaultRouteName);
+  runApp(
+    ChangeNotifierProvider(
+      create: (context) => ThemeProvider(),
+      child: AssistantApp(
+        launch: launch,
+        bridge: AssistantPlatformBridge(),
+        controller: VoiceAssistantController(
+          speechInput: PreferredSpeechInput(
+            device: DeviceSpeechInput(),
+            whisper: WhisperSpeechInput(),
+          ),
+          answerEngine: SearchAnswerEngine(),
+          speechOutput: TtsSpeechOutput(),
+        ),
+      ),
+    ),
+  );
+}
+
+Future<void> _openExternally(String url) async {
+  final uri = Uri.tryParse(url);
+  if (uri == null) return;
+  await launchUrl(uri, mode: LaunchMode.externalApplication);
+}
+
+Widget _threadFor(VoiceAnswer answer) => ThreadScreen(
+      query: answer.query,
+      searchResults: [
+        for (final source in answer.sources) source.toSearchResult(),
+      ],
+      summary: answer.summary,
+    );
+
+/// The overlay app: [AssistantScreen] on a transparent window, using the
+/// app's theme. It owns [controller] and disposes it.
+class AssistantApp extends StatefulWidget {
+  const AssistantApp({
+    super.key,
+    required this.launch,
+    required this.controller,
+    required this.bridge,
+    this.openUrl = _openExternally,
+    this.threadBuilder = _threadFor,
+  });
+
+  final AssistantLaunch launch;
+  final VoiceAssistantController controller;
+  final AssistantPlatformBridge bridge;
+
+  /// Opens a source link (in the browser by default).
+  final Future<void> Function(String url) openUrl;
+
+  /// The full answer page "Open in app" shows (the thread screen by default).
+  final Widget Function(VoiceAnswer answer) threadBuilder;
+
+  @override
+  State<AssistantApp> createState() => _AssistantAppState();
+}
+
+class _AssistantAppState extends State<AssistantApp> {
+  final _navigatorKey = GlobalKey<NavigatorState>();
+
+  VoiceAssistantController get _controller => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.bridge.setRelaunchHandler(_relaunch);
+  }
+
+  @override
+  void dispose() {
+    widget.bridge.setRelaunchHandler(null);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  /// The assist gesture fired again while the overlay is open: go back to
+  /// the circle and start over.
+  Future<void> _relaunch(AssistantLaunch launch) async {
+    _navigatorKey.currentState?.popUntil((route) => route.isFirst);
+    await _controller.cancel();
+    if (launch.autoListen) await _controller.startListening();
+  }
+
+  void _openAnswer(VoiceAnswer answer) {
+    _navigatorKey.currentState?.push(MaterialPageRoute<void>(
+      builder: (context) => widget.threadBuilder(answer),
+    ));
+  }
+
+  Widget _buildOverlay(BuildContext context) => AssistantScreen(
+        controller: _controller,
+        autoListen: widget.launch.autoListen,
+        onDismiss: widget.bridge.finish,
+        onOpenAnswer: _openAnswer,
+        onOpenSource: (source) => widget.openUrl(source.url),
+        onOpenPermissionSettings: widget.bridge.openAppSettings,
+        onOpenApp: widget.bridge.openApp,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    return Consumer<ThemeProvider>(
+      builder: (context, themeProvider, _) => MaterialApp(
+        title: AppConstants.appName,
+        debugShowCheckedModeBanner: false,
+        navigatorKey: _navigatorKey,
+        theme: themeProvider.theme,
+        // The platform's initial route (/assistant?source=...) only carries
+        // launch details, so always start on the overlay alone instead of
+        // letting the Navigator look the route up.
+        onGenerateInitialRoutes: (_) => [
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: Navigator.defaultRouteName),
+            builder: _buildOverlay,
+          ),
+        ],
+        onGenerateRoute: (settings) =>
+            settings.name == Navigator.defaultRouteName
+                ? MaterialPageRoute<void>(
+                    settings: settings, builder: _buildOverlay)
+                : null,
+      ),
+    );
+  }
+}
