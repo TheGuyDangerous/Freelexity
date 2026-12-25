@@ -356,9 +356,9 @@ class LibraryScreenState extends State<LibraryScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
-        content: Text('This saved thread could not be opened.'),
+        content: Text(context.l10n.librarySavedThreadFailed),
         action: SnackBarAction(
-          label: 'Search again',
+          label: context.l10n.librarySearchAgain,
           onPressed: () {
             if (mounted) _performNewSearch(query);
           },

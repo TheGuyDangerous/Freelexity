@@ -580,11 +580,11 @@ class ThreadSectionWidget extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('This question could not be answered.'),
+                Text(context.l10n.threadQuestionFailed),
                 SizedBox(height: 8),
                 FilledButton.tonal(
                   onPressed: onRetry,
-                  child: Text('Try again'),
+                  child: Text(context.l10n.threadTryAgain),
                 ),
               ],
             ),

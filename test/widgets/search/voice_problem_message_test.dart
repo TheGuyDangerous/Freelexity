@@ -96,4 +96,22 @@ void main() {
 
     expect(settings, findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+  testWidgets('the settings button is in the app language and fits',
+      (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(375, 667);
+    addTearDown(tester.view.reset);
+    for (final (language, label) in [
+      ('es', 'Abrir Ajustes'),
+      ('fr', 'Ouvrir les réglages'),
+      ('hi', 'सेटिंग्स खोलें'),
+    ]) {
+      await pumpMessage(tester, VoiceInputProblem.permissionDenied,
+          locale: Locale(language));
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(tester.takeException(), isNull);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

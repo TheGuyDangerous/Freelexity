@@ -14,6 +14,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_search_service.dart';
+import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
 
 void main() {
@@ -26,14 +27,17 @@ void main() {
   });
 
   Future<void> pumpThread(WidgetTester tester,
-      {List<String> related = const [], List<dynamic>? sections}) async {
+      {List<String> related = const [],
+      List<dynamic>? sections,
+      Locale locale = const Locale('en')}) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(430, 2000);
     addTearDown(tester.view.reset);
     await tester.pumpWidget(ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
-      child: MaterialApp(
+      child: localizedApp(
+        locale: locale,
         home: ThreadScreen(
           query: 'jaguar',
           summary: 'Answer to jaguar',
@@ -152,5 +156,16 @@ void main() {
     await tester.tap(find.text('Try again'));
     await tester.pump();
     expect(service.queries, ['puma']);
+  });
+
+  testWidgets('says in the app language that a question failed',
+      (tester) async {
+    await pumpThread(tester, locale: const Locale('hi'), sections: [
+      {'query': 'jaguar', 'summary': 'Answer to jaguar'},
+      {'query': 'puma', 'summary': null},
+    ]);
+
+    expect(find.text('इस सवाल का जवाब नहीं मिल सका।'), findsOneWidget);
+    expect(find.text('फिर से कोशिश करें'), findsOneWidget);
   });
 }

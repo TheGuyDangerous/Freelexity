@@ -206,35 +206,35 @@ void main() {
     ('now', ''),
     ('in older saved threads', 'Failed to load page: 403'),
   ]) {
-  testWidgets('says in the app language when a page could not be read, as stored $name', (tester) async {
-    usePhoneSize(tester);
-    await tester.pumpWidget(localizedApp(
-      locale: const Locale('fr'),
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: SourcesSection(searchResults: [
-            {
-              'title': 'Le jaguar',
-              'url': 'https://example.com/page',
-              'scrapedContent': stored,
-            },
-          ]),
+    testWidgets('says in the app language when a page could not be read, as stored $name', (tester) async {
+      usePhoneSize(tester);
+      await tester.pumpWidget(localizedApp(
+        locale: const Locale('fr'),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SourcesSection(searchResults: [
+              {
+                'title': 'Le jaguar',
+                'url': 'https://example.com/page',
+                'scrapedContent': stored,
+              },
+            ]),
+          ),
         ),
-      ),
-    ));
-    await tester.tap(find.text('Sources'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('example.com'));
-    await tester.pumpAndSettle();
+      ));
+      await tester.tap(find.text('Sources'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('example.com'));
+      await tester.pumpAndSettle();
 
-    final sheet = find.byType(BottomSheet);
-    expect(
-        find.descendant(
-            of: sheet,
-            matching: find.text('Impossible de charger le texte de cette page.')),
-        findsOneWidget);
-    expect(find.textContaining('Failed to load page'), findsNothing);
-  });
+      final sheet = find.byType(BottomSheet);
+      expect(
+          find.descendant(
+              of: sheet,
+              matching: find.text('Impossible de charger le texte de cette page.')),
+          findsOneWidget);
+      expect(find.textContaining('Failed to load page'), findsNothing);
+    });
   }
 }
 

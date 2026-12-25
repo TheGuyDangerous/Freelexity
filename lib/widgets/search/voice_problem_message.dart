@@ -51,7 +51,7 @@ class VoiceProblemMessage extends StatelessWidget {
           if (canOpenSettings)
             TextButton(
               onPressed: () => launchUrl(_appSettings),
-              child: const Text('Open Settings'),
+              child: Text(context.l10n.voiceProblemOpenSettings),
             ),
           IconButton(
             tooltip: context.l10n.messageDismiss,
