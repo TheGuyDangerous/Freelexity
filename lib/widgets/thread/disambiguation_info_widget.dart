@@ -57,10 +57,10 @@ class DisambiguationInfoWidget extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer.withOpacity(0.3),
+        color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: theme.colorScheme.secondary.withOpacity(0.3),
+          color: theme.colorScheme.secondary.withValues(alpha: 0.3),
           width: 1,
         ),
       ),
@@ -88,7 +88,7 @@ class DisambiguationInfoWidget extends StatelessWidget {
                   Text(
                     l10n.ambiguityOriginalQuery(originalQuery),
                     style: theme.textTheme.bodySmall!.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer.withOpacity(0.7),
+                      color: theme.colorScheme.onSecondaryContainer.withValues(alpha: 0.7),
                     ),
                   ),
                 ],

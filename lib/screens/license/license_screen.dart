@@ -43,7 +43,7 @@ class LicenseScreen extends StatelessWidget {
               l10n.licenseCopyright(
                   '${DateTime.now().year}', 'Sannidhya Dubey'),
               style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.7),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 24),
@@ -59,7 +59,7 @@ class LicenseScreen extends StatelessWidget {
             Text(
               l10n.licenseDisclaimer,
               style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.7),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
             ),
             const SizedBox(height: 24),
@@ -99,7 +99,7 @@ class LicenseScreen extends StatelessWidget {
           Icon(
             Iconsax.tick_square,
             size: 16,
-            color: theme.colorScheme.primary.withOpacity(0.7),
+            color: theme.colorScheme.primary.withValues(alpha: 0.7),
           ),
           const SizedBox(width: 8),
           Expanded(

@@ -94,7 +94,7 @@ class HistoryList extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: theme.colorScheme.outlineVariant.withOpacity(0.5),
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
               width: 1,
             ),
           ),
@@ -143,7 +143,7 @@ class HistoryList extends StatelessWidget {
                             _truncateSummary(item['summary'] as String? ??
                                 context.l10n.libraryNoSummary),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurface.withOpacity(0.7),
+                              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -177,7 +177,7 @@ class HistoryList extends StatelessWidget {
                     Text(
                       formatTimestamp(item['timestamp'] as String? ?? '', context.l10n),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withOpacity(0.6),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                     Row(
@@ -188,7 +188,7 @@ class HistoryList extends StatelessWidget {
                             size: 20,
                             color: isSaved 
                                 ? theme.colorScheme.primary 
-                                : theme.colorScheme.onSurface.withOpacity(0.7),
+                                : theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           onPressed: () {
                             // Placeholder for save/bookmark functionality
@@ -211,7 +211,7 @@ class HistoryList extends StatelessWidget {
                           icon: Icon(
                             Iconsax.trash,
                             size: 20,
-                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                           ),
                           onPressed: () => onDeleteItem(index),
                           visualDensity: VisualDensity.compact,

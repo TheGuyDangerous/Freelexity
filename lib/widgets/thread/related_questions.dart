@@ -51,7 +51,7 @@ class RelatedQuestions extends StatelessWidget {
               ),
               trailing: Icon(
                 Iconsax.arrow_right_3,
-                color: theme.colorScheme.onSurface.withOpacity(0.7),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 size: 18,
               ),
               contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

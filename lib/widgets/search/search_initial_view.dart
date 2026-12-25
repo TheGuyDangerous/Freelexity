@@ -198,7 +198,7 @@ class SearchInitialView extends StatelessWidget {
                                   style:
                                       theme.textTheme.headlineSmall?.copyWith(
                                     color: theme.colorScheme.onSurface
-                                        .withOpacity(0.8),
+                                        .withValues(alpha: 0.8),
                                   ),
                                 ),
                               ),
@@ -276,10 +276,10 @@ class _SuggestionChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05),
+            color: Colors.white.withValues(alpha: 0.05),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: theme.colorScheme.onSurface.withOpacity(0.12),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.12),
             ),
           ),
           child: Row(
@@ -294,7 +294,7 @@ class _SuggestionChip extends StatelessWidget {
               Text(
                 suggestion.text,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.8),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
                 ),
               ),
             ],

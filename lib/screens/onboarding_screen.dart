@@ -96,7 +96,7 @@ class OnboardingScreen extends StatelessWidget {
                           subtitle,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge?.copyWith(
-                            color: contentColor.withOpacity(0.7),
+                            color: contentColor.withValues(alpha: 0.7),
                           ),
                         ),
                       ],

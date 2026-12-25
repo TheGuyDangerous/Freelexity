@@ -74,7 +74,7 @@ class ThemeProvider with ChangeNotifier {
 
   Future<void> _saveSeedColorToPrefs() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('seedColor', _seedColor.value);
+    await prefs.setInt('seedColor', _seedColor.toARGB32());
   }
 
   static ThemeProvider of(BuildContext context) {
