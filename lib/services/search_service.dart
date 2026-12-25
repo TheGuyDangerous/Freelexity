@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/web_scraper_service.dart';
-import '../services/groq_api_service.dart';
+import '../services/llm/summarization_provider.dart';
+import '../services/llm/summarizer.dart';
 import '../services/google_search_service.dart';
 import '../utils/ttl_cache.dart';
 import 'brave_search_provider.dart';
@@ -15,14 +16,14 @@ class SearchService {
     http.Client? httpClient,
     GoogleSearchService? googleSearchService,
     WebScraperService? webScraperService,
-    GroqApiService? groqApiService,
+    Summarizer? summarizer,
     TtlCache<String, List<SearchResult>>? resultCache,
     TtlCache<String, List<ImageResult>>? imageCache,
     void Function(String message)? showError,
   })  : _httpClient = httpClient ?? _sharedHttpClient,
         _googleSearchService = googleSearchService ?? _sharedGoogleSearch,
         _webScraperService = webScraperService ?? WebScraperService(),
-        _groqApiService = groqApiService ?? GroqApiService(),
+        _summarizer = summarizer ?? Summarizer(),
         _resultCache = resultCache ?? _sharedResultCache,
         _imageCache = imageCache ?? _sharedImageCache,
         _showError = showError ?? _showToast;
@@ -43,7 +44,7 @@ class SearchService {
   final http.Client _httpClient;
   final GoogleSearchService _googleSearchService;
   final WebScraperService _webScraperService;
-  final GroqApiService _groqApiService;
+  final Summarizer _summarizer;
   final TtlCache<String, List<SearchResult>> _resultCache;
   final TtlCache<String, List<ImageResult>> _imageCache;
   final void Function(String message) _showError;
@@ -165,14 +166,21 @@ class SearchService {
           .map((result) => result['scrapedContent'] ?? '')
           .join(' ');
 
-      final summary =
-          await _groqApiService.summarizeContent(combinedContent, query);
+      // The provider picked in settings: Groq, a local server or an
+      // on-device model. Only Groq needs a Groq key.
+      final summary = await _summarizer.summarize(
+          content: combinedContent, query: query);
 
       return {
         'query': query,
         'searchResults': processedResults,
         'summary': summary,
       };
+    } on SummarizationException catch (e) {
+      if (context.mounted) {
+        _showErrorToast(e.message);
+      }
+      return null;
     } catch (e) {
       if (context.mounted) {
         _showErrorToast(

@@ -10,6 +10,7 @@ import 'package:pull_to_refresh/pull_to_refresh.dart';
 import 'library_screen.dart';
 import '../thread/thread_screen.dart';
 import '../thread/thread_loading_screen.dart';
+import '../../services/llm/summary_cache.dart';
 
 const int maxHistoryItems = 50;
 
@@ -133,6 +134,8 @@ class LibraryScreenState extends State<LibraryScreen> {
       _filteredHistory.clear();
     });
     await _saveSearchHistory();
+    // Cached summaries would otherwise keep past searches for a week.
+    await SummaryCache().clear();
   }
 
   Future<void> _saveSearchHistory() async {

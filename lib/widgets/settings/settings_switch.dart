@@ -20,11 +20,12 @@ class SettingsSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    // A Material rather than a coloured Container: the tile paints its ink
+    // splash on the nearest Material, which a Container's colour would hide.
+    return Material(
+      color: theme.colorScheme.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(12),
+      clipBehavior: Clip.antiAlias,
       child: SwitchListTile(
         title: Text(
           title,

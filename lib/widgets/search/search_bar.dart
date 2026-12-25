@@ -3,10 +3,19 @@ import 'package:iconsax/iconsax.dart';
 
 class CustomSearchBar extends StatefulWidget {
   final TextEditingController controller;
+
+  /// Whether the microphone is on. The stop button shows for as long as it is.
   final bool isListening;
+
+  /// Whether spoken words are still being turned into text.
+  final bool isProcessingVoice;
   final bool useWhisperModel;
   final Function(String) onSubmitted;
   final VoidCallback onListenPressed;
+  final FocusNode? focusNode;
+
+  /// Called when the user types, not when the text is set from code.
+  final ValueChanged<String>? onChanged;
 
   const CustomSearchBar({
     super.key,
@@ -15,6 +24,9 @@ class CustomSearchBar extends StatefulWidget {
     required this.useWhisperModel,
     required this.onSubmitted,
     required this.onListenPressed,
+    this.focusNode,
+    this.isProcessingVoice = false,
+    this.onChanged,
   });
 
   @override
@@ -64,6 +76,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
           Expanded(
             child: TextField(
               controller: widget.controller,
+              focusNode: widget.focusNode,
               style: TextStyle(color: theme.colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText: 'Ask anything...',
@@ -76,26 +89,47 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
               textInputAction: TextInputAction.newline,
               minLines: 1,
               maxLines: 4,
+              onChanged: widget.onChanged,
               onSubmitted: widget.onSubmitted,
             ),
           ),
-          // Show send button if there's text, otherwise show mic button
+          if (widget.isListening)
+            IconButton(
+              tooltip: 'Stop listening',
+              icon: Icon(
+                Iconsax.stop_circle,
+                color: theme.colorScheme.error,
+              ),
+              onPressed: widget.onListenPressed,
+            )
+          else if (widget.isProcessingVoice)
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: SizedBox.square(
+                dimension: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  semanticsLabel: 'Turning speech into text',
+                ),
+              ),
+            ),
+          // Next to the stop button, never instead of it.
           if (_hasText)
             IconButton(
+              tooltip: 'Search',
               icon: Icon(
                 Iconsax.send_1,
                 color: theme.colorScheme.primary,
               ),
               onPressed: () => widget.onSubmitted(widget.controller.text),
             )
-          else
+          else if (!widget.isListening && !widget.isProcessingVoice)
             IconButton(
+              tooltip: 'Search by voice',
               icon: Icon(
-                widget.isListening
-                    ? Iconsax.stop_circle
-                    : (widget.useWhisperModel
-                        ? Iconsax.microphone_2
-                        : Iconsax.microphone),
+                widget.useWhisperModel
+                    ? Iconsax.microphone_2
+                    : Iconsax.microphone,
                 color: theme.colorScheme.onSurface,
               ),
               onPressed: widget.onListenPressed,

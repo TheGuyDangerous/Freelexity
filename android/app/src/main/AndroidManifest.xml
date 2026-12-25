@@ -34,9 +34,63 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- The home screen widgets open this activity with freelexity:// URIs that
+                 home_widget hands to Dart. Flutter's own deep linking would also push
+                 them as routes (a second splash screen, or an unknown route error). -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false"
+              />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <!-- Home screen widgets. They open MainActivity with a freelexity:// URI
+             (see widgets/QuickActionUris.kt). -->
+        <receiver
+            android:name=".widgets.SearchBarWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_search_bar_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_search_bar_info" />
+        </receiver>
+        <receiver
+            android:name=".widgets.QuickActionsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_quick_actions_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_actions_info" />
+        </receiver>
+        <!-- Voice assistant overlay. ACTION_ASSIST is what lets Freelexity be
+             picked under Settings > Apps > Default apps > Digital assistant
+             app; the system then opens this activity for the assist gesture.
+             ACTION_VOICE_COMMAND comes from headset buttons. -->
+        <activity
+            android:name=".AssistantActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.sannidhya.freelexity.assistant"
+            android:excludeFromRecents="true"
+            android:theme="@style/AssistantTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VOICE_COMMAND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
@@ -54,6 +108,16 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+    </queries>
+    <!-- The assistant overlay talks to the system speech recogniser
+         (speech_to_text) and text-to-speech engine (flutter_tts). -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
         </intent>
     </queries>
 </manifest>

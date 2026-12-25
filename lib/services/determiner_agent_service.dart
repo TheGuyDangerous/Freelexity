@@ -8,6 +8,12 @@ class DeterminerAgentService {
   static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
   static const double _defaultAmbiguityThreshold = 0.45;
 
+  /// [client] lets tests stub the network. Without it each request goes
+  /// through the top-level `http` functions, as before.
+  DeterminerAgentService({http.Client? client}) : _client = client;
+
+  final http.Client? _client;
+
   Future<AmbiguityDetectionResult> detectAmbiguity(String query) async {
     if (query.trim().isEmpty) {
       return AmbiguityDetectionResult(
@@ -53,7 +59,8 @@ class DeterminerAgentService {
     }
 
     try {
-      final response = await http.post(
+      final post = _client?.post ?? http.post;
+      final response = await post(
         Uri.parse(_baseUrl),
         headers: {
           'Content-Type': 'application/json',

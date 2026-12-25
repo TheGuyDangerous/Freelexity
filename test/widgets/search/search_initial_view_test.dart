@@ -1,0 +1,131 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/widgets/search/grid_background.dart';
+import 'package:freelexity/widgets/search/search_initial_view.dart';
+import 'package:freelexity/widgets/search/sparkle_logo.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/plugin_mocks.dart';
+
+/// Records the routes pushed on top of the first one.
+class RouteRecorder extends NavigatorObserver {
+  final pushed = <PageRouteBuilder<dynamic>>[];
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (previousRoute != null) pushed.add(route as PageRouteBuilder<dynamic>);
+  }
+}
+
+void main() {
+  late RouteRecorder routes;
+
+  setUp(() {
+    routes = RouteRecorder();
+    SharedPreferences.setMockInitialValues({});
+  });
+
+  Future<void> pumpView(WidgetTester tester) {
+    return tester.pumpWidget(MaterialApp(
+      navigatorObservers: [routes],
+      home: const Scaffold(body: SearchInitialView()),
+    ));
+  }
+
+  /// The scroll controllers of the two scrolling suggestion rows.
+  List<ScrollController> rows(WidgetTester tester) {
+    return tester.widgetList<ListView>(find.byType(ListView)).map((list) => list.controller!).toList();
+  }
+
+  testWidgets('shows the logo, tagline, grid and suggestions', (tester) async {
+    await pumpView(tester);
+
+    expect(find.byType(SparkleLogo), findsOneWidget);
+    expect(find.text('Where knowledge begins'), findsOneWidget);
+    final grid = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .map((paint) => paint.painter)
+        .whereType<GridBackgroundPainter>()
+        .single;
+    expect(grid.gridSize, 100);
+    expect(grid.opacity, 0.03);
+    expect(find.text('What is love hormone?'), findsWidgets);
+    expect(find.text('💝'), findsWidgets);
+    expect(find.text('How did pagers work?'), findsWidgets);
+    expect(find.text("What's open source?"), findsOneWidget);
+    expect(rows(tester), hasLength(2));
+  });
+
+  testWidgets('scrolls the first row left and the second row right', (tester) async {
+    await pumpView(tester);
+    final [first, second] = rows(tester);
+    expect(first.offset, 0);
+
+    // The rows move one pixel every 16 ms. The second row starts by jumping
+    // to its far end and then moves back towards the start.
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(first.offset, 1);
+    final secondStart = second.offset;
+    expect(secondStart, greaterThan(1000));
+
+    await tester.pump(const Duration(milliseconds: 160));
+    expect(first.offset, 11);
+    expect(second.offset, secondStart - 10);
+  });
+
+  testWidgets('wraps a row around when it reaches the end', (tester) async {
+    await pumpView(tester);
+    final [first, second] = rows(tester);
+
+    // Lay out the end of the first row so its scroll extent is exact.
+    first.jumpTo(first.position.maxScrollExtent);
+    await tester.pump();
+    first.jumpTo(first.position.maxScrollExtent - 0.5);
+    second.jumpTo(0.5);
+    final secondEnd = second.position.maxScrollExtent;
+    await tester.pump(const Duration(milliseconds: 16));
+
+    expect(first.offset, 0);
+    expect(second.offset, secondEnd);
+  });
+
+  testWidgets('searches for a tapped suggestion', (tester) async {
+    mockToastChannel();
+    await pumpView(tester);
+
+    await tester.tap(find.text('Who owns Antarctica?').first);
+    await tester.pump();
+
+    expect(routes.pushed, hasLength(1));
+    final route = routes.pushed.single;
+    expect(route.transitionDuration, const Duration(milliseconds: 300));
+    final page = route.pageBuilder(
+      tester.element(find.byType(SearchInitialView)),
+      kAlwaysCompleteAnimation,
+      kAlwaysDismissedAnimation,
+    );
+    expect(page, isA<ThreadLoadingScreen>());
+    expect((page as ThreadLoadingScreen).query, 'Who owns Antarctica?');
+
+    // Without API keys the loading screen closes again; let its toast expire.
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('pauses scrolling briefly after a tap', (tester) async {
+    mockToastChannel();
+    await pumpView(tester);
+    final first = rows(tester).first;
+    await tester.pump(const Duration(milliseconds: 160));
+    final before = first.offset;
+
+    await tester.tap(find.text('What is love hormone?').first);
+    await tester.pump(const Duration(milliseconds: 80));
+    expect(first.offset, before);
+
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(first.offset, greaterThan(before));
+
+    await tester.pump(const Duration(seconds: 5));
+  });
+}

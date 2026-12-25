@@ -1,117 +1,117 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:record/record.dart';
-import 'dart:io';
-import 'package:path_provider/path_provider.dart';
-import '../../services/whisper_service.dart';
+import '../../services/voice_input/device_voice_engine.dart';
+import '../../services/voice_input/whisper_voice_engine.dart';
 import '../../utils/audio_helpers.dart';
 import '../../utils/clipboard_helper.dart';
+import '../../widgets/keyboard_dismisser.dart';
 import '../../widgets/search/search_app_bar.dart';
 import '../../widgets/search/search_initial_view.dart';
 import '../../widgets/search/search_bar.dart';
+import '../../widgets/quick_actions/quick_action_listener.dart';
+import '../../widgets/search/voice_problem_message.dart';
 import 'search_screen.dart';
+import 'voice_input_controller.dart';
 import '../../screens/thread/thread_loading_screen.dart';
 import '../../utils/constants.dart';
 
-class SearchScreenState extends State<SearchScreen> {
+class SearchScreenState extends State<SearchScreen>
+    with WidgetsBindingObserver {
   final TextEditingController _searchController = TextEditingController();
-  final WhisperService _whisperService = WhisperService();
-  late stt.SpeechToText _speech;
-  late FlutterTts _flutterTts;
-  bool _isListening = false;
-  bool _useWhisperModel = false;
-  final _audioRecorder = AudioRecorder();
-  String? _recordingPath;
+  final FocusNode _searchFocusNode = FocusNode();
+  late final Future<void> _settingsReady;
+  final FlutterTts _flutterTts = FlutterTts();
+  late final VoiceInputController _voice = VoiceInputController(
+    deviceEngine: DeviceVoiceEngine(),
+    whisperEngine: WhisperVoiceEngine(),
+    onWords: _showWords,
+    onFinished: (_) => _performSearch(),
+  );
 
   @override
   void initState() {
     super.initState();
-    _initializeServices();
+    WidgetsBinding.instance.addObserver(this);
+    _settingsReady = _loadSettings();
+    initializeTts(_flutterTts);
   }
 
-  Future<void> _initializeServices() async {
-    _speech = stt.SpeechToText();
-    _flutterTts = FlutterTts();
-    await initializeSpeech(_speech);
-    await initializeTts(_flutterTts);
-    await _loadSettings();
+  Future<void> _startVoiceFromQuickAction() async {
+    // A widget tap can arrive before the settings load.
+    try {
+      await _settingsReady;
+    } catch (_) {}
+    if (mounted) await _voice.start();
+  }
+
+  void _searchFromQuickAction(String query) {
+    _searchController.text = query;
+    _performSearch();
   }
 
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     setState(() {
-      _useWhisperModel = prefs.getBool('useWhisperModel') ?? false;
+      _voice.useWhisper = prefs.getBool('useWhisperModel') ?? false;
     });
   }
 
-  Future<void> _toggleListening() async {
-    if (_isListening) {
-      await _stopListening();
-    } else {
-      await _startListening();
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Another screen on top of this one takes the microphone away.
+    if (ModalRoute.isCurrentOf(context) == false) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _voice.cancel());
     }
   }
 
-  Future<void> _startListening() async {
-    setState(() => _isListening = true);
-
-    if (_useWhisperModel) {
-      final tempDir = await getTemporaryDirectory();
-      final tempPath = tempDir.path;
-      final fileName = 'audio_${DateTime.now().millisecondsSinceEpoch}.m4a';
-      _recordingPath = '$tempPath/$fileName';
-
-      await _audioRecorder.start(RecordConfig(), path: _recordingPath!);
-    } else {
-      bool available = await _speech.initialize();
-      if (available) {
-        _speech.listen(
-          onResult: (result) => setState(() {
-            _searchController.text = result.recognizedWords;
-          }),
-        );
-      }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Not on "inactive": the permission question causes that one too.
+    if (state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused) {
+      _voice.cancel();
     }
   }
 
-  Future<void> _stopListening() async {
-    setState(() => _isListening = false);
-
-    if (_useWhisperModel) {
-      final path = await _audioRecorder.stop();
-      if (path != null) {
-        final file = File(path);
-        final bytes = await file.readAsBytes();
-
-        try {
-          final transcription = await _whisperService.transcribeAudio(bytes);
-          setState(() {
-            _searchController.text = transcription;
-          });
-          _performSearch();
-        } catch (e) {
-          debugPrint('Error transcribing audio: $e');
-        }
-
-        await file.delete();
-      }
+  void _toggleListening() {
+    if (_voice.isListening) {
+      _voice.stop();
     } else {
-      _speech.stop();
-      _performSearch();
+      _voice.start();
     }
   }
 
-  Future<void> _performSearch() async {
-    if (_searchController.text.trim().isEmpty) {
+  void _showWords(String words) {
+    _searchController.value = TextEditingValue(
+      text: words,
+      selection: TextSelection.collapsed(offset: words.length),
+    );
+  }
+
+  /// The user types instead: whatever voice input still hears is not wanted.
+  void _onTyped(String _) {
+    _voice
+      ..cancel()
+      ..clearProblem();
+  }
+
+  void _performSearch() {
+    final query = _searchController.text;
+    if (query.trim().isEmpty) {
       return;
     }
 
+    _voice.cancel();
+    dismissKeyboard();
     Navigator.of(context).push(
       PageRouteBuilder(
         pageBuilder: (context, animation, secondaryAnimation) =>
-            ThreadLoadingScreen(query: _searchController.text),
+            ThreadLoadingScreen(query: query),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(opacity: animation, child: child);
         },
@@ -134,15 +134,50 @@ class SearchScreenState extends State<SearchScreen> {
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: SearchAppBar(onSharePressed: _shareApp),
-      body: Column(
+      body: LayoutBuilder(
+        builder: (context, constraints) => Column(
+          children: [
+            Expanded(child: SearchInitialView()),
+            // In landscape the keyboard leaves less room than a few lines of
+            // text need. The field then scrolls instead of overflowing.
+            ConstrainedBox(
+              constraints: BoxConstraints(maxHeight: constraints.maxHeight),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+                // Runs the home screen widget taps: focus, voice or photo search.
+                child: QuickActionListener(
+                  onFocusSearch: _searchFocusNode.requestFocus,
+                  onStartVoice: _startVoiceFromQuickAction,
+                  onQuery: _searchFromQuickAction,
+                  child: _buildInput(),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInput() {
+    return ListenableBuilder(
+      listenable: _voice,
+      builder: (context, _) => Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(child: SearchInitialView()),
-          Padding(
-            padding: const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+          if (_voice.problem case final problem?)
+            VoiceProblemMessage(
+              problem: problem,
+              onDismissed: _voice.clearProblem,
+            ),
+          Flexible(
             child: CustomSearchBar(
               controller: _searchController,
-              isListening: _isListening,
-              useWhisperModel: _useWhisperModel,
+              focusNode: _searchFocusNode,
+              isListening: _voice.isListening,
+              isProcessingVoice: _voice.isProcessing,
+              useWhisperModel: _voice.useWhisper,
+              onChanged: _onTyped,
               onSubmitted: (_) => _performSearch(),
               onListenPressed: _toggleListening,
             ),
@@ -154,10 +189,11 @@ class SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _voice.dispose();
     _searchController.dispose();
-    _speech.cancel();
+    _searchFocusNode.dispose();
     _flutterTts.stop();
-    _audioRecorder.dispose();
     super.dispose();
   }
 }

@@ -1,0 +1,293 @@
+import 'package:flutter/material.dart';
+
+import '../../models/voice_assistant_models.dart';
+import '../../widgets/assistant/assistant_answer_card.dart';
+import '../../widgets/assistant/voice_circle.dart';
+import 'voice_assistant_controller.dart';
+
+/// The translucent overlay the system assistant gesture opens: a dimmed
+/// backdrop, the answer or error card, what was heard, and the voice circle.
+///
+/// Tapping the backdrop or the close button dismisses it; the screen itself
+/// only reports that through [onDismiss] (the app closes the activity).
+class AssistantScreen extends StatefulWidget {
+  const AssistantScreen({
+    super.key,
+    required this.controller,
+    required this.onDismiss,
+    this.autoListen = true,
+    this.onOpenAnswer,
+    this.onOpenSource,
+    this.onOpenPermissionSettings,
+    this.onOpenApp,
+  });
+
+  final VoiceAssistantController controller;
+
+  /// Start listening as soon as the overlay is shown.
+  final bool autoListen;
+
+  final VoidCallback onDismiss;
+
+  /// "Open in app" on the answer card.
+  final ValueChanged<VoiceAnswer>? onOpenAnswer;
+
+  /// A source chip on the answer card.
+  final ValueChanged<AnswerSource>? onOpenSource;
+
+  /// "Open settings" after the microphone permission was denied.
+  final VoidCallback? onOpenPermissionSettings;
+
+  /// "Open Freelexity" when API keys still have to be set up.
+  final VoidCallback? onOpenApp;
+
+  static VoiceCircleMode circleModeFor(VoiceAssistantStatus status) {
+    switch (status) {
+      case VoiceAssistantStatus.idle:
+      case VoiceAssistantStatus.error:
+        return VoiceCircleMode.idle;
+      case VoiceAssistantStatus.listening:
+        return VoiceCircleMode.listening;
+      case VoiceAssistantStatus.processing:
+        return VoiceCircleMode.processing;
+      case VoiceAssistantStatus.responding:
+        return VoiceCircleMode.responding;
+    }
+  }
+
+  @override
+  State<AssistantScreen> createState() => _AssistantScreenState();
+}
+
+class _AssistantScreenState extends State<AssistantScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  VoiceAssistantController get _controller => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    // Leaving the overlay (home button, another app) ends the session so
+    // the mic and the voice do not keep running in the background.
+    _lifecycle = AppLifecycleListener(onHide: _controller.cancel);
+    if (widget.autoListen) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _controller.startListening();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  Future<void> _dismiss() async {
+    await _controller.cancel();
+    widget.onDismiss();
+  }
+
+  Future<void> _openAnswer(VoiceAnswer answer) async {
+    await _controller.cancel();
+    widget.onOpenAnswer?.call(answer);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: GestureDetector(
+              key: const ValueKey('assistant-scrim'),
+              behavior: HitTestBehavior.opaque,
+              onTap: _dismiss,
+              child: const ColoredBox(color: Color(0x66000000)),
+            ),
+          ),
+          SafeArea(
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: ListenableBuilder(
+                listenable: _controller,
+                builder: (context, _) => _buildPanel(context),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPanel(BuildContext context) {
+    final status = _controller.status;
+    final answer = _controller.answer;
+    final error = _controller.error;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (status == VoiceAssistantStatus.error && error != null)
+            _ErrorCard(
+              error: error,
+              onRetry: _controller.startListening,
+              onOpenPermissionSettings: widget.onOpenPermissionSettings,
+              onOpenApp: widget.onOpenApp,
+            )
+          else if (answer != null)
+            AssistantAnswerCard(
+              answer: answer,
+              onOpenInApp: () => _openAnswer(answer),
+              onOpenSource: widget.onOpenSource,
+            ),
+          const SizedBox(height: 20),
+          _StatusText(controller: _controller),
+          const SizedBox(height: 16),
+          VoiceCircle(
+            mode: AssistantScreen.circleModeFor(status),
+            level: _controller.level,
+            onTap: _controller.toggle,
+          ),
+          const SizedBox(height: 8),
+          IconButton(
+            key: const ValueKey('assistant-close'),
+            tooltip: 'Close',
+            color: Colors.white70,
+            icon: const Icon(Icons.close),
+            onPressed: _dismiss,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// What was heard, or what the assistant is doing, above the circle.
+class _StatusText extends StatelessWidget {
+  const _StatusText({required this.controller});
+
+  final VoiceAssistantController controller;
+
+  String? _hint() {
+    switch (controller.status) {
+      case VoiceAssistantStatus.idle:
+        return controller.answer == null
+            ? 'Tap the circle and ask anything'
+            : null;
+      case VoiceAssistantStatus.listening:
+        return controller.transcript.isEmpty ? 'Listening…' : null;
+      case VoiceAssistantStatus.processing:
+        switch (controller.processingStep) {
+          case ProcessingStep.transcribing:
+            return 'Got it…';
+          case ProcessingStep.summarizing:
+            return 'Putting the answer together…';
+          case ProcessingStep.searching:
+          case null:
+            return 'Searching the web…';
+        }
+      case VoiceAssistantStatus.responding:
+      case VoiceAssistantStatus.error:
+        return null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final transcript = controller.transcript;
+    final showTranscript = transcript.isNotEmpty && controller.answer == null;
+    final hint = _hint();
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (showTranscript)
+          Text(
+            transcript,
+            key: const ValueKey('assistant-transcript'),
+            textAlign: TextAlign.center,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
+          ),
+        if (hint != null)
+          Padding(
+            padding: EdgeInsets.only(top: showTranscript ? 6 : 0),
+            child: Text(
+              hint,
+              key: const ValueKey('assistant-hint'),
+              textAlign: TextAlign.center,
+              style:
+                  theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _ErrorCard extends StatelessWidget {
+  const _ErrorCard({
+    required this.error,
+    required this.onRetry,
+    this.onOpenPermissionSettings,
+    this.onOpenApp,
+  });
+
+  final VoiceAssistantError error;
+  final VoidCallback onRetry;
+  final VoidCallback? onOpenPermissionSettings;
+  final VoidCallback? onOpenApp;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (String label, VoidCallback? action) = switch (error.kind) {
+      VoiceAssistantErrorKind.permissionDenied => (
+          'Open settings',
+          onOpenPermissionSettings
+        ),
+      VoiceAssistantErrorKind.notConfigured => ('Open Freelexity', onOpenApp),
+      _ => ('Try again', onRetry),
+    };
+
+    return Material(
+      key: const ValueKey('assistant-error'),
+      color: theme.colorScheme.surface,
+      elevation: 6,
+      borderRadius: BorderRadius.circular(20),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(18, 16, 12, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.error_outline, color: theme.colorScheme.error),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(error.message, style: theme.textTheme.bodyLarge),
+                ),
+              ],
+            ),
+            if (action != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  key: const ValueKey('assistant-error-action'),
+                  onPressed: action,
+                  child: Text(label),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

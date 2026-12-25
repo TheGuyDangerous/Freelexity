@@ -161,64 +161,74 @@ class SearchInitialView extends StatelessWidget {
           ),
           size: Size.infinite,
         ),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Column(
-              children: [
-                const Spacer(flex: 2),
-                Center(
+        // Fills the space when there is enough of it, and scrolls when the
+        // keyboard leaves too little.
+        CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 600),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      SparkleLogo(
-                        size: 64,
-                        color: const Color(0xFF7EB6FF),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        'Where knowledge begins',
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.headlineSmall?.copyWith(
-                          color: theme.colorScheme.onSurface.withOpacity(0.8),
+                      const Spacer(flex: 2),
+                      Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SparkleLogo(
+                              size: 64,
+                              color: const Color(0xFF7EB6FF),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              'Where knowledge begins',
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.headlineSmall?.copyWith(
+                                color: theme.colorScheme.onSurface.withOpacity(0.8),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+                      const Spacer(flex: 2),
+                      SizedBox(
+                        height: 48,
+                        child: _InfiniteScrollRow(
+                          suggestions: firstRowSuggestions,
+                          scrollLeft: true,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 48,
+                        child: _InfiniteScrollRow(
+                          suggestions: secondRowSuggestions,
+                          scrollLeft: false,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        height: 48,
+                        child: Center(
+                          child: _SuggestionChip(
+                            suggestion: thirdRowSuggestions[0],
+                            onTap: () {
+                              // TODO: Handle suggestion tap
+                            },
+                          ),
+                        ),
+                      ),
+                      const Spacer(),
+                      const SizedBox(height: 80),
                     ],
                   ),
                 ),
-                const Spacer(flex: 2),
-                SizedBox(
-                  height: 48,
-                  child: _InfiniteScrollRow(
-                    suggestions: firstRowSuggestions,
-                    scrollLeft: true,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 48,
-                  child: _InfiniteScrollRow(
-                    suggestions: secondRowSuggestions,
-                    scrollLeft: false,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                SizedBox(
-                  height: 48,
-                  child: Center(
-                    child: _SuggestionChip(
-                      suggestion: thirdRowSuggestions[0],
-                      onTap: () {
-                        // TODO: Handle suggestion tap
-                      },
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                const SizedBox(height: 80),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ],
     );

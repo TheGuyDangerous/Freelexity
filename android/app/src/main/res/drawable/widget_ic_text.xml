@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material icon, filled. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="28dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/widget_on_surface"
+        android:pathData="M20,5 H4 c-1.1,0,-1.99,0.9,-1.99,2 L2,17 c0,1.1,0.9,2,2,2 h16 c1.1,0,2,-0.9,2,-2 V7 c0,-1.1,-0.9,-2,-2,-2 z m-9,3 h2 v2 h-2 V8 z m0,3 h2 v2 h-2 v-2 z M8,8 h2 v2 H8 V8 z m0,3 h2 v2 H8 v-2 z m-1,2 H5 v-2 h2 v2 z m0,-3 H5 V8 h2 v2 z m9,7 H8 v-2 h8 v2 z m0,-4 h-2 v-2 h2 v2 z m0,-3 h-2 V8 h2 v2 z m3,3 h-2 v-2 h2 v2 z m0,-3 h-2 V8 h2 v2 z" />
+</vector>

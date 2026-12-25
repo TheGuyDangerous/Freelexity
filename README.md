@@ -23,6 +23,10 @@ Freelexity is an open-source answer engine built with Flutter. It leverages the 
 | GitHub   | ![Static Badge](https://img.shields.io/badge/GitHub-Released-green?logo=GitHub&logoColor=%239fd900)                |
 | F-Droid   | ![F-Droid](https://img.shields.io/badge/FDroid-Coming%20Soon-green?logo=F-Droid&logoColor=%239fd900&label=F-Droid) |
 
+### iPhone and iPad
+
+Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) also has a `Freelexity-v<version>-ios-unsigned.ipa` for iOS 15 and later. It is not signed, so install it with [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io), which sign it with your own Apple ID. With a free Apple ID the app has to be signed again every 7 days.
+
 ## Features
 
 - Dark-themed UI for comfortable viewing
@@ -67,6 +71,12 @@ Before you begin, ensure you have met the following requirements:
    ```bash
    flutter run
    ```
+
+To run on an iPhone or iPad you need a Mac with Xcode and CocoaPods. Put your own Apple team id in `ios/Flutter/Local.xcconfig` (gitignored, so it stays on your Mac):
+
+```
+DEVELOPMENT_TEAM = ABCDE12345
+```
 
 ## API Keys
 

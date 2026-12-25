@@ -3,9 +3,14 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/google_search_service.dart';
 import 'package:freelexity/services/groq_api_service.dart';
+import 'package:freelexity/services/llm/groq_provider.dart';
+import 'package:freelexity/services/llm/llm_settings.dart';
+import 'package:freelexity/services/llm/summarization_provider.dart';
+import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:freelexity/services/search_provider.dart';
 import 'package:freelexity/services/search_service.dart';
 import 'package:freelexity/services/web_scraper_service.dart';
@@ -22,7 +27,7 @@ class FakeScraper implements WebScraperService {
   Future<String> scrapeContent(String url) async => 'Content   of\n$url';
 }
 
-class FakeGroq implements GroqApiService {
+class FakeGroq extends Fake implements GroqApiService {
   String? content;
   String? query;
   Exception? failure;
@@ -34,9 +39,6 @@ class FakeGroq implements GroqApiService {
     if (failure != null) throw failure!;
     return 'A short answer.';
   }
-
-  @override
-  Future<bool> validateApiKey(String apiKey) async => true;
 }
 
 class NoJitter implements Random {
@@ -72,6 +74,57 @@ const braveImagesBody = {
     },
   ],
 };
+
+const _toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
+
+/// Answers Brave search, the result pages and a local LLM server, and
+/// records every request, so a search runs end to end without a network.
+class _FakeInternet {
+  _FakeInternet({this.chatStatus = 200});
+
+  final int chatStatus;
+  final List<http.Request> requests = [];
+
+  Iterable<http.Request> get chatRequests =>
+      requests.where((r) => r.url.path == '/v1/chat/completions');
+
+  late final MockClient client = MockClient((request) async {
+    requests.add(request);
+    final url = request.url;
+    if (url.host == 'api.search.brave.com') {
+      return http.Response(
+        jsonEncode({
+          'web': {
+            'results': [
+              {'title': 'One', 'url': 'https://one.example/a'},
+              {'title': 'Two', 'url': 'https://two.example/b'},
+            ],
+          },
+        }),
+        200,
+      );
+    }
+    if (url.host == '192.168.1.5') {
+      if (chatStatus != 200) {
+        return http.Response(
+            jsonEncode({'error': 'model "llama3.2:1b" not found'}), chatStatus);
+      }
+      return http.Response(
+        jsonEncode({
+          'choices': [
+            {
+              'message': {'content': 'Summary from the local model.'}
+            }
+          ],
+        }),
+        200,
+      );
+    }
+    return http.Response(
+        '<html><body><main><p>Text of ${url.host}</p></main></body></html>',
+        200);
+  });
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -116,7 +169,9 @@ void main() {
       }),
       googleSearchService: google,
       webScraperService: FakeScraper(),
-      groqApiService: groq,
+      summarizer: Summarizer(
+        createProvider: (_) async => GroqProvider(api: groq),
+      ),
       resultCache: TtlCache(ttl: const Duration(minutes: 10)),
       imageCache: TtlCache(ttl: const Duration(minutes: 10)),
       showError: errors.add,
@@ -294,45 +349,51 @@ void main() {
     });
   });
 
-  group('performSearch', () {
-    Future<BuildContext> openLoadingScreen(WidgetTester tester) async {
-      await tester.pumpWidget(MaterialApp(
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const Text('loading')),
-            ),
-            child: const Text('home'),
+  Future<BuildContext> openLoadingScreen(WidgetTester tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(builder: (_) => const Text('loading')),
           ),
+          child: const Text('home'),
         ),
-      ));
-      await tester.tap(find.text('home'));
-      await tester.pumpAndSettle();
-      return tester.element(find.text('loading'));
-    }
+      ),
+    ));
+    await tester.tap(find.text('home'));
+    await tester.pumpAndSettle();
+    return tester.element(find.text('loading'));
+  }
 
-    /// Searches the way ThreadLoadingScreen does: it closes itself when
-    /// performSearch returns null.
-    Future<Map<String, dynamic>?> searchFromLoadingScreen(
-      WidgetTester tester,
-      SearchService service,
-      BuildContext context,
-    ) async {
-      final result = await tester.runAsync(() async {
-        final result = await service.performSearch(context, 'flutter');
-        if (context.mounted && result == null) Navigator.of(context).pop();
-        return result;
-      });
-      await tester.pumpAndSettle();
+  /// Searches the way ThreadLoadingScreen does: it closes itself when
+  /// performSearch returns null.
+  Future<Map<String, dynamic>?> searchFromLoadingScreen(
+    WidgetTester tester,
+    SearchService service,
+    BuildContext context, {
+    String query = 'flutter',
+    http.Client? client,
+  }) async {
+    final result = await tester.runAsync(() async {
+      Future<Map<String, dynamic>?> perform() =>
+          service.performSearch(context, query);
+      final result = await (client == null
+          ? perform()
+          : http.runWithClient(perform, () => client));
+      if (context.mounted && result == null) Navigator.of(context).pop();
       return result;
-    }
+    });
+    await tester.pumpAndSettle();
+    return result;
+  }
 
-    void expectBackHome() {
-      expect(find.text('loading'), findsNothing);
-      expect(find.text('home'), findsOneWidget,
-          reason: 'only the loading screen closes, not the screen below it');
-    }
+  void expectBackHome() {
+    expect(find.text('loading'), findsNothing);
+    expect(find.text('home'), findsOneWidget,
+        reason: 'only the loading screen closes, not the screen below it');
+  }
 
+  group('performSearch', () {
     testWidgets('scrapes, summarizes and returns the shared result shape',
         (tester) async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
@@ -414,6 +475,20 @@ void main() {
       expect(errors.single, contains('check your internet connection'));
     });
 
+    testWidgets('a summarizer error is shown in its own words',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+      groq.failure = const SummarizationException('Groq needs a key.');
+      final context = await openLoadingScreen(tester);
+
+      final result =
+          await searchFromLoadingScreen(tester, buildService(), context);
+
+      expect(result, isNull);
+      expectBackHome();
+      expect(errors, ['Groq needs a key.']);
+    });
+
     testWidgets('a failed search never navigates by itself', (tester) async {
       // ThreadScreen runs follow-up searches with its own context; a failure
       // must not close the thread.
@@ -430,6 +505,92 @@ void main() {
       expect(result, isNull);
       expect(find.text('loading'), findsOneWidget);
       expect(errors.single, contains('unusual traffic'));
+    });
+  });
+
+  group('performSearch with the providers from settings', () {
+    late List<String> toasts;
+
+    setUp(() {
+      SharedPreferences.setMockInitialValues({
+        'braveApiKey': 'brave-key',
+        LlmSettingsStore.providerKey: 'localServer',
+        LlmSettingsStore.serverEndpointKey: 'http://192.168.1.5:11434',
+        LlmSettingsStore.serverModelKey: 'llama3.2:1b',
+      });
+      toasts = [];
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_toastChannel, (call) async {
+        if (call.method == 'showToast') {
+          toasts.add((call.arguments as Map)['msg'] as String);
+        }
+        return true;
+      });
+    });
+
+    tearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(_toastChannel, null);
+    });
+
+    Future<Map<String, dynamic>?> search(
+      WidgetTester tester,
+      BuildContext context,
+      _FakeInternet internet,
+    ) {
+      // The page scraper and the local server use the zone's client. The app
+      // shares one search client and one result cache; each test has its own.
+      final service = SearchService(
+        httpClient: internet.client,
+        resultCache: TtlCache(ttl: const Duration(minutes: 10)),
+      );
+      return searchFromLoadingScreen(tester, service, context,
+          query: 'what is dart', client: internet.client);
+    }
+
+    testWidgets('summarizes with the local server and no Groq key',
+        (tester) async {
+      final internet = _FakeInternet();
+      final context = await openLoadingScreen(tester);
+
+      final result = await search(tester, context, internet);
+
+      expect(result, isNotNull);
+      expect(result!['summary'], 'Summary from the local model.');
+      expect(result['query'], 'what is dart');
+      expect(
+          internet.requests.where((r) => r.url.host == 'api.groq.com'), isEmpty);
+      final prompt = jsonDecode(internet.chatRequests.single.body)['messages']
+          .last['content'] as String;
+      expect(prompt, contains('Query: what is dart'));
+      expect(prompt, contains('Text of one.example'));
+      expect(prompt, contains('Text of two.example'));
+      expect(toasts, isEmpty);
+    });
+
+    testWidgets('a repeated search reuses the cached summary', (tester) async {
+      final internet = _FakeInternet();
+      final context = await openLoadingScreen(tester);
+
+      await search(tester, context, internet);
+      final again = await search(tester, context, internet);
+
+      expect(again!['summary'], 'Summary from the local model.');
+      expect(internet.chatRequests, hasLength(1));
+    });
+
+    testWidgets('shows the summarizer error and leaves the loading page',
+        (tester) async {
+      final internet = _FakeInternet(chatStatus: 404);
+      final context = await openLoadingScreen(tester);
+
+      final result = await search(tester, context, internet);
+      await tester.pumpAndSettle();
+
+      expect(result, isNull);
+      expect(toasts.single, contains('model "llama3.2:1b" not found'));
+      expect(find.text('loading'), findsNothing);
+      expect(find.text('home'), findsOneWidget);
     });
   });
 }

@@ -6,6 +6,12 @@ class WhisperService {
   static const String _baseUrl =
       'https://api.groq.com/openai/v1/audio/transcriptions';
 
+  /// [client] lets tests stub the network. Without it the request is sent
+  /// with its own short-lived client, as before.
+  WhisperService({http.Client? client}) : _client = client;
+
+  final http.Client? _client;
+
   Future<String> transcribeAudio(List<int> audioBytes) async {
     final prefs = await SharedPreferences.getInstance();
     final groqApiKey = prefs.getString('groqApiKey') ?? '';
@@ -29,7 +35,7 @@ class WhisperService {
       request.fields['model'] = 'whisper-large-v3';
       request.fields['response_format'] = 'json';
 
-      final response = await request.send();
+      final response = await (_client?.send(request) ?? request.send());
       final responseBody = await response.stream.bytesToString();
 
       if (response.statusCode == 200) {
