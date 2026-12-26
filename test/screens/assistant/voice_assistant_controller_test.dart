@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/models/voice_assistant_error.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/screens/assistant/voice_assistant_controller.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';

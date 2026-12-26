@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:freelexity/screens/assistant/assistant_speech_output.dart';
+import 'package:freelexity/services/voice_assistant/fallback_speech_output.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';

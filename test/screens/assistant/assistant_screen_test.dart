@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:freelexity/models/voice_assistant_error.dart';
+import 'package:freelexity/widgets/assistant/voice_circle_mode.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -197,23 +199,23 @@ void main() {
 
   testWidgets('maps every controller status to a circle mode', (tester) async {
     expect(
-      AssistantScreen.circleModeFor(VoiceAssistantStatus.idle),
+      VoiceCircleMode.forStatus(VoiceAssistantStatus.idle),
       VoiceCircleMode.idle,
     );
     expect(
-      AssistantScreen.circleModeFor(VoiceAssistantStatus.listening),
+      VoiceCircleMode.forStatus(VoiceAssistantStatus.listening),
       VoiceCircleMode.listening,
     );
     expect(
-      AssistantScreen.circleModeFor(VoiceAssistantStatus.processing),
+      VoiceCircleMode.forStatus(VoiceAssistantStatus.processing),
       VoiceCircleMode.processing,
     );
     expect(
-      AssistantScreen.circleModeFor(VoiceAssistantStatus.responding),
+      VoiceCircleMode.forStatus(VoiceAssistantStatus.responding),
       VoiceCircleMode.responding,
     );
     expect(
-      AssistantScreen.circleModeFor(VoiceAssistantStatus.error),
+      VoiceCircleMode.forStatus(VoiceAssistantStatus.error),
       VoiceCircleMode.idle,
     );
   });

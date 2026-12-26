@@ -2,27 +2,21 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/voice_assistant_models.dart';
-import '../../screens/thread/thread_screen.dart';
+import '../../models/voice_answer.dart';
+import '../../screens/assistant/answer_thread.dart';
 import '../../services/voice_assistant/assistant_handoff.dart';
 
-Widget _threadFor(VoiceAnswer answer) => ThreadScreen(
-  query: answer.query,
-  searchResults: [for (final source in answer.sources) source.toSearchResult()],
-  summary: answer.summary,
-);
-
 class AssistantAnswerReceiver extends StatefulWidget {
+  final Widget child;
+  final AssistantHandoff handoff;
+  final Widget Function(VoiceAnswer answer) threadBuilder;
+
   const AssistantAnswerReceiver({
     super.key,
     required this.child,
     this.handoff = const AssistantHandoff(),
-    this.threadBuilder = _threadFor,
+    this.threadBuilder = AnswerThread.new,
   });
-
-  final Widget child;
-  final AssistantHandoff handoff;
-  final Widget Function(VoiceAnswer answer) threadBuilder;
 
   @override
   State<AssistantAnswerReceiver> createState() =>
