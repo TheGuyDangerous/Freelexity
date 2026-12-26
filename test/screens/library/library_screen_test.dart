@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
-import 'package:freelexity/screens/library/library_screen_state.dart';
+import 'package:freelexity/services/library_store.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/theme/theme_provider.dart';
@@ -232,7 +232,7 @@ void main() {
       await tester.pump();
 
       final stored = await storedQueries('search_history');
-      expect(stored, hasLength(maxHistoryItems));
+      expect(stored, hasLength(LibraryStore.maxItems));
       expect(stored.first, 'Search 50');
       expect(stored, isNot(contains('Search 51')));
       expect(stored, isNot(contains('Search 0')));
