@@ -26,7 +26,7 @@ class AnswerText extends StatelessWidget {
   Widget build(BuildContext context) {
     return MarkdownBody(
       data: isBeingWritten ? writableMarkdown(text) : text,
-      styleSheet: answerTextStyle(Theme.of(context)),
+      styleSheet: answerTextStyle(context),
       softLineBreak: true,
       onTapLink: (text, address, title) => _openLink(address),
       imageBuilder: (address, title, description) => const SizedBox.shrink(),

@@ -9,12 +9,12 @@ class AnswerSkeleton extends StatelessWidget {
   const AnswerSkeleton({super.key});
 
   static double heightIn(BuildContext context) =>
-      SkeletonLine.heightOf(context, answerTextStyle(Theme.of(context)).p) *
+      SkeletonLine.heightOf(context, answerTextStyle(context).p) *
       _lines.length;
 
   @override
   Widget build(BuildContext context) {
-    final style = answerTextStyle(Theme.of(context)).p;
+    final style = answerTextStyle(context).p;
 
     return Column(
       children: [

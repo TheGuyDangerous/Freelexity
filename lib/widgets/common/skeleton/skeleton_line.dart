@@ -18,6 +18,7 @@ class SkeletonLine extends StatelessWidget {
     final height = heightOf(context, style);
 
     return SizedBox(
+      width: double.infinity,
       height: height,
       child: FractionallySizedBox(
         widthFactor: part,

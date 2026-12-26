@@ -34,7 +34,7 @@ class SiteFavicon extends StatelessWidget {
       height: 24,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: theme.colorScheme.surface,
+        color: Colors.white,
         border: Border.all(color: theme.colorScheme.outlineVariant),
       ),
       child: ClipOval(child: favicon),

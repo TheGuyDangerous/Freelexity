@@ -1,7 +1,8 @@
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:material_ui/material_ui.dart';
 
-MarkdownStyleSheet answerTextStyle(ThemeData theme) {
+MarkdownStyleSheet answerTextStyle(BuildContext context) {
+  final theme = Theme.of(context);
   final colors = theme.colorScheme;
   final texts = theme.textTheme;
   final body = texts.bodyLarge!.copyWith(height: 1.5);
@@ -29,7 +30,7 @@ MarkdownStyleSheet answerTextStyle(ThemeData theme) {
     h2Padding: const EdgeInsets.only(top: 8),
     h3Padding: const EdgeInsets.only(top: 8),
     blockSpacing: 12,
-    listIndent: 22,
+    listIndent: MediaQuery.textScalerOf(context).scale(28),
     listBullet: body.copyWith(color: colors.primary),
     checkbox: body,
     code: small?.copyWith(fontFamily: 'monospace', fontSize: 13.5),
