@@ -13,21 +13,18 @@ class PickedFile {
 }
 
 abstract interface class GgufFilePicker {
-  Future<PickedFile?> pick({void Function(bool copying)? onCopying});
+  Future<PickedFile?> pick();
 }
 
 class PlatformGgufFilePicker implements GgufFilePicker {
   const PlatformGgufFilePicker();
 
   @override
-  Future<PickedFile?> pick({void Function(bool copying)? onCopying}) async {
+  Future<PickedFile?> pick() async {
     final file = await FilePicker.pickFile(
       dialogTitle: L10n.current.modelsPickerTitle,
       type: FileType.any,
-      onFileLoading: (status) =>
-          onCopying?.call(status == FilePickerStatus.picking),
     );
-    onCopying?.call(false);
     final path = file?.path;
     if (path == null) return null;
     return PickedFile(
