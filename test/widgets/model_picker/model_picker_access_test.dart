@@ -58,6 +58,10 @@ void main() {
       tester.getRect(button).right,
       lessThanOrEqualTo(tester.getRect(mic).left),
     );
+    expect(
+      tester.getRect(find.text('Opus 5.5')).left,
+      tester.getRect(find.byType(EditableText)).left,
+    );
 
     await tester.tap(mic);
     await phone.settle();

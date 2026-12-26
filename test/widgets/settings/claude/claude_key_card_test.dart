@@ -67,6 +67,10 @@ void main() {
 
     expect(find.textContaining('sk-ant-api'), findsOneWidget);
     expect(claude.requests, isEmpty);
+
+    await tester.enterText(find.byType(TextField), 'sk');
+    await tester.pump();
+    expect(find.textContaining('sk-ant-api'), findsNothing);
   });
 
   testWidgets('a refused key is not saved', (tester) async {

@@ -257,6 +257,7 @@
   "claudeModelMissing": "Votre compte Claude ne peut pas utiliser ce modèle. Choisissez-en un autre.",
   "claudeTooLarge": "C'était trop long à lire en une fois pour Claude.",
   "claudeRateLimited": "Trop de questions à la fois pour Claude. Patientez un instant et réessayez.",
+  "claudeTokenLimited": "Claude n'accepte pas de questions avec ce jeton d’accès pour le moment. Si attendre ne suffit pas, utilisez une clé d'API Claude dans les paramètres.",
   "claudeBusy": "Claude est très sollicité en ce moment. Réessayez dans un instant ou choisissez un autre modèle.",
   "claudeOffline": "Impossible de joindre Claude. Vérifiez votre connexion internet.",
   "claudeTimeout": "Claude a mis trop de temps à répondre. Veuillez réessayer.",
