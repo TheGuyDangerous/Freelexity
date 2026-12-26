@@ -3,7 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
 import '../../services/web_scraper_service.dart';
-import 'site_favicon.dart';
+import 'source_title.dart';
 
 class SourceDetails extends StatelessWidget {
   final Map<String, dynamic> source;
@@ -38,21 +38,9 @@ class SourceDetails extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              SiteFavicon(url: _url),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  title.isEmpty ? l10n.sourceNoTitle : title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            ],
+          SourceTitle(
+            url: _url,
+            title: title.isEmpty ? l10n.sourceNoTitle : title,
           ),
           const SizedBox(height: 8),
           Text(
