@@ -270,13 +270,13 @@
   "@googleCheckTitle": {
     "description": "Title of the sheet that shows Google's own page asking whether the user is a robot or for cookie consent."
   },
-  "googleCheckMessage": "Google wants a quick check. Your search continues right after.",
+  "googleCheckMessage": "Google wants a quick check.\nYour search continues right after.",
   "@googleCheckMessage": {
-    "description": "Under googleCheckTitle."
+    "description": "Under googleCheckTitle, two short lines."
   },
-  "googleCheckAgain": "One more, sorry. Google likes to be sure, and your search is still waiting for you.",
+  "googleCheckAgain": "One more, sorry. Google likes to be sure.\nYour search is still waiting for you.",
   "@googleCheckAgain": {
-    "description": "Under googleCheckTitle when Google asks once more right after a check."
+    "description": "Under googleCheckTitle when Google asks once more right after a check, two short lines."
   },
   "googleCheckSolvedTitle": "All set",
   "@googleCheckSolvedTitle": {

@@ -5,8 +5,9 @@ import 'package:flutter/widgets.dart';
 import '../../services/search/search_answer_builder.dart';
 import '../../services/search/search_exceptions.dart';
 import '../../services/search/search_service.dart';
+import '../../utils/safe_change_notifier.dart';
 
-class ThreadSearchController with ChangeNotifier {
+class ThreadSearchController extends SafeChangeNotifier {
   final SearchService _searchService;
   final Duration _slowAfter;
 
@@ -14,7 +15,6 @@ class ThreadSearchController with ChangeNotifier {
   bool isSlow = false;
   bool isPaused = false;
   Timer? _slowTimer;
-  bool _isClosed = false;
 
   ThreadSearchController(this._slowAfter, {SearchService? searchService})
     : _searchService = searchService ?? SearchService();
@@ -38,7 +38,7 @@ class ThreadSearchController with ChangeNotifier {
 
   void _showStage(SearchStage newStage) {
     _slowTimer?.cancel();
-    if (_isClosed) return;
+    if (isDisposed) return;
     _slowTimer = Timer(_slowAfter, () => _update(() => isSlow = true));
     _update(() {
       stage = newStage;
@@ -47,14 +47,13 @@ class ThreadSearchController with ChangeNotifier {
   }
 
   void _update(VoidCallback change) {
-    if (_isClosed) return;
+    if (isDisposed) return;
     change();
     notifyListeners();
   }
 
   @override
   void dispose() {
-    _isClosed = true;
     _slowTimer?.cancel();
     super.dispose();
   }

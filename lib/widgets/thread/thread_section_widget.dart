@@ -39,7 +39,8 @@ class ThreadSectionWidget extends StatelessWidget {
             ),
           ),
         ),
-        if (section.failed) QuestionFailed(onRetry: onRetry),
+        if (section.failed)
+          QuestionFailed(problem: section.problem, onRetry: onRetry),
         if (section.searchResults != null)
           SourcesSection(searchResults: section.searchResults!),
         if (section.images != null) ImageSection(images: section.images!),

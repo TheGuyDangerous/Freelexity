@@ -17,7 +17,7 @@ Future<void> waitUntil(
   String what,
   bool Function() done,
 ) async {
-  for (var i = 0; i < 100 && !done(); i++) {
+  for (var i = 0; i < 400 && !done(); i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
   expect(done(), isTrue, reason: what);

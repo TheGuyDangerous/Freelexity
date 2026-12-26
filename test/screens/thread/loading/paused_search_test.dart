@@ -53,5 +53,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(inSection('How fast?', 'Try again'), findsOneWidget);
+    expect(find.textContaining('Your question is safe'), findsOneWidget);
   });
 }

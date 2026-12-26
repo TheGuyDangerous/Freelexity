@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/custom_page_route.dart';
+import '../../l10n/l10n.dart';
 import '../../widgets/thread/loading/search_paused.dart';
 import '../../widgets/thread/loading/thread_loading_app_bar.dart';
 import '../../widgets/thread/loading/thread_loading_body.dart';
@@ -52,11 +53,15 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, child) => Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: const ThreadLoadingAppBar(),
+        appBar: ThreadLoadingAppBar(
+          title: _controller.isPaused ? l10n.threadTitle : l10n.threadSearching,
+        ),
         body: _controller.isPaused
             ? SearchPaused(query: widget.query, onRetry: _search)
             : ThreadLoadingBody(controller: _controller),

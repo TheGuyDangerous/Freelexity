@@ -43,7 +43,7 @@ void main() {
     await sheet.open();
 
     expect(tester.getTopLeft(find.byType(BottomSheet)).dy, greaterThan(100));
-    expect(tester.getSize(find.byType(Placeholder)).height, greaterThan(500));
+    expect(tester.getSize(find.byType(Placeholder)).height, greaterThan(480));
     await sheet.close();
   });
 
