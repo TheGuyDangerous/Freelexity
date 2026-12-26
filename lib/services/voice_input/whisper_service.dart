@@ -13,6 +13,10 @@ class WhisperService {
 
   final http.Client? _client;
 
+  static bool isChosen(SharedPreferences prefs) =>
+      (prefs.getBool('useWhisperModel') ?? false) &&
+      (prefs.getString('groqApiKey') ?? '').isNotEmpty;
+
   Future<String> transcribeAudio(List<int> audioBytes) async {
     final prefs = await SharedPreferences.getInstance();
     final groqApiKey = prefs.getString('groqApiKey') ?? '';

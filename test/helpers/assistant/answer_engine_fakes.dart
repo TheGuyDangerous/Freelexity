@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:freelexity/services/search/search_exceptions.dart';
@@ -27,6 +28,8 @@ class FakeSummarizer extends Fake implements Summarizer {
   Future<String> summarize({
     required String content,
     required String query,
+    ValueChanged<String>? onText,
+    ValueChanged<String>? onModel,
   }) async {
     this.content = content;
     this.query = query;

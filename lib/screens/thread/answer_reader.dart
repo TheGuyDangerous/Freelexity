@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../services/voice_input/audio_session.dart';
 import '../../utils/audio_helpers.dart';
+import '../../utils/safe_change_notifier.dart';
 
-class AnswerReader with ChangeNotifier {
+class AnswerReader extends SafeChangeNotifier {
   final FlutterTts _flutterTts = FlutterTts();
   bool _isSpeaking = false;
 
@@ -37,7 +37,6 @@ class AnswerReader with ChangeNotifier {
 
   @override
   void dispose() {
-    _flutterTts.setCompletionHandler(() {});
     unawaited(_flutterTts.stop());
     super.dispose();
   }

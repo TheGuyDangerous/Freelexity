@@ -1,6 +1,7 @@
 class ThreadSection {
   final String query;
   String? summary;
+  String? model;
   List<Map<String, dynamic>>? searchResults;
   List<String>? relatedQuestions;
   List<Map<String, String?>>? images;
@@ -9,16 +10,24 @@ class ThreadSection {
   ThreadSection({
     required this.query,
     this.summary,
+    this.model,
     this.searchResults,
     this.relatedQuestions,
     this.images,
     this.failed = false,
   });
 
+  void showAnswer(Map<String, dynamic>? answer) {
+    searchResults = answer?['searchResults'] as List<Map<String, dynamic>>?;
+    summary = answer?['summary'] as String?;
+    model = answer?['model'] as String?;
+  }
+
   factory ThreadSection.fromJson(Map<String, dynamic> json) {
     return ThreadSection(
       query: json['query'] as String,
       summary: json['summary'] as String?,
+      model: json['model'] as String?,
       searchResults: (json['searchResults'] as List<dynamic>?)
           ?.map((item) => item as Map<String, dynamic>)
           .toList(),
@@ -37,6 +46,7 @@ class ThreadSection {
   Map<String, dynamic> toJson() => {
     'query': query,
     'summary': summary,
+    'model': model,
     'searchResults': searchResults,
     'relatedQuestions': relatedQuestions,
     'images': images,

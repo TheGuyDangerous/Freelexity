@@ -11,6 +11,7 @@ import 'groq_reply.dart';
 
 class GroqApiService {
   static const String model = 'llama-3.3-70b-versatile';
+  static const String modelName = 'Llama 3.3 70B';
   static const String _url = 'https://api.groq.com/openai/v1/chat/completions';
 
   final http.Client? _client;

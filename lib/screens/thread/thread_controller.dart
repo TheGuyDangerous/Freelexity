@@ -6,13 +6,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/thread_section.dart';
 import '../../services/llm/related_questions_service.dart';
 import '../../services/search/search_service.dart';
+import '../../utils/safe_change_notifier.dart';
 
-class ThreadController with ChangeNotifier {
+class ThreadController extends SafeChangeNotifier {
   final SearchService _searchService;
   final RelatedQuestionsService _relatedQuestions;
   final List<ThreadSection> sections = [];
   bool _isLoading = false;
-  bool _isClosed = false;
 
   ThreadController({
     SearchService? searchService,
@@ -49,18 +49,20 @@ class ThreadController with ChangeNotifier {
     });
     Map<String, dynamic>? result;
     try {
-      result = await _searchService.performSearch(context, section.query);
+      result = await _searchService.performSearch(
+        context,
+        section.query,
+        onDraft: (draft) => _update(() => section.showAnswer(draft)),
+      );
     } catch (e) {
       debugPrint('Error performing search: $e');
     }
     _update(() {
-      section.searchResults =
-          result?['searchResults'] as List<Map<String, dynamic>>?;
-      section.summary = result?['summary'] as String?;
+      section.showAnswer(result);
       section.failed = result == null;
       _isLoading = false;
     });
-    if (result == null || _isClosed) return;
+    if (result == null || isDisposed) return;
 
     await _loadRelatedQuestions(section);
     await _loadImages(section);
@@ -85,14 +87,7 @@ class ThreadController with ChangeNotifier {
   }
 
   void _update(VoidCallback change) {
-    if (_isClosed) return;
     change();
     notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _isClosed = true;
-    super.dispose();
   }
 }

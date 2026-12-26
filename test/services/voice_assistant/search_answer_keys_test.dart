@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/assistant/answer_engine_setup.dart';
 import '../../helpers/l10n/l10n.dart';
+import '../../helpers/llm/fake_claude.dart';
 
 void main() {
   setUpAnswerEngine();
@@ -34,10 +36,25 @@ void main() {
         isA<AnswerEngineNotConfiguredException>().having(
           (e) => e.message,
           'message',
-          SearchAnswerEngine.missingGroqKeyMessage,
+          stringsFor('en').assistantNeedsGroqKey('Freelexity'),
         ),
       ),
     );
+  });
+
+  test('needs a Claude key when Claude writes the summary', () async {
+    SharedPreferences.setMockInitialValues({
+      'searchProvider': 'google',
+      LlmSettingsStore.providerKey: 'claude',
+    });
+    forgetClaudeKey();
+    await expectLater(
+      engine.search('q'),
+      throwsA(isA<AnswerEngineNotConfiguredException>()),
+    );
+
+    saveClaudeKey();
+    expect(await engine.search('q'), isEmpty);
   });
 
   test('asks for the missing keys in the app language', () async {

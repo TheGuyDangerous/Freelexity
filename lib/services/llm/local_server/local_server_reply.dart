@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../l10n/l10n.dart';
 import '../../../utils/format/short_text.dart';
+import '../chat_completion.dart';
 import '../summarization_provider.dart';
 
 String readServerReply(
@@ -36,15 +37,7 @@ String readServerReply(
 
 String? _readText(String body) {
   try {
-    final data = jsonDecode(body);
-    if (data is! Map<String, dynamic>) return null;
-    final choices = data['choices'];
-    if (choices is! List || choices.isEmpty) return null;
-    final first = choices.first;
-    if (first is! Map) return null;
-    final message = first['message'];
-    if (message is! Map) return null;
-    final text = message['content'];
+    final text = chatCompletionContent(jsonDecode(body));
     return text is String ? text : null;
   } on FormatException {
     return null;

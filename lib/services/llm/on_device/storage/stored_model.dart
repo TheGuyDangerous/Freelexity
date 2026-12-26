@@ -32,7 +32,7 @@ class StoredModel {
 
   bool get isImported => curated == null;
 
-  String get displayName => curated?.name ?? fileName;
+  String get displayName => modelFileName(fileName);
 
   int get ramBytes => curated?.ramBytes ?? estimateRamBytes(sizeBytes);
 }
