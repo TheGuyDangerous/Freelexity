@@ -5,6 +5,7 @@ import 'bar/search_bar_buttons.dart';
 import 'bar/search_field.dart';
 
 class CustomSearchBar extends StatelessWidget {
+  final Widget? modelButton;
   final TextEditingController controller;
   final bool isListening;
   final bool isProcessingVoice;
@@ -17,6 +18,7 @@ class CustomSearchBar extends StatelessWidget {
 
   const CustomSearchBar({
     super.key,
+    this.modelButton,
     required this.controller,
     required this.isListening,
     required this.useWhisperModel,
@@ -38,9 +40,10 @@ class CustomSearchBar extends StatelessWidget {
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(30),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
+          Flexible(
             child: SearchField(
               controller: controller,
               focusNode: focusNode,
@@ -48,17 +51,27 @@ class CustomSearchBar extends StatelessWidget {
               onSubmitted: onSubmitted,
             ),
           ),
-          ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => SearchBarButtons(
-              hasText: controller.text.isNotEmpty,
-              isListening: isListening,
-              isProcessingVoice: isProcessingVoice,
-              useWhisperModel: useWhisperModel,
-              onSend: () => onSubmitted(controller.text),
-              onListenPressed: onListenPressed,
-              onPhotoSearch: onPhotoSearch,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: modelButton,
+                ),
+              ),
+              ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => SearchBarButtons(
+                  hasText: controller.text.isNotEmpty,
+                  isListening: isListening,
+                  isProcessingVoice: isProcessingVoice,
+                  useWhisperModel: useWhisperModel,
+                  onSend: () => onSubmitted(controller.text),
+                  onListenPressed: onListenPressed,
+                  onPhotoSearch: onPhotoSearch,
+                ),
+              ),
+            ],
           ),
         ],
       ),

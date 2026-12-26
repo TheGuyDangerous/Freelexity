@@ -7,8 +7,10 @@ void main() {
   for (final useWhisper in [false, true]) {
     testWidgets('without the permission it says what to do '
         '(${useWhisper ? 'Whisper' : 'phone recogniser'})', (tester) async {
-      final phone = FakePhone(tester, settings: {'useWhisperModel': useWhisper})
-        ..micAllowed = false;
+      final phone = FakePhone(
+        tester,
+        settings: {'useWhisperModel': useWhisper, 'groqApiKey': 'gsk'},
+      )..micAllowed = false;
       await phone.openApp();
       await tester.tap(
         useWhisper

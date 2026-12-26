@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../screens/search/voice/voice_input_controller.dart';
 import '../../services/photo/picked_image.dart';
+import '../model_picker/model_button.dart';
 import '../quick_actions/quick_action_host.dart';
 import 'search_bar.dart';
 import 'voice_problem_message.dart';
@@ -45,6 +46,7 @@ class SearchInput extends StatelessWidget {
             ),
           Flexible(
             child: CustomSearchBar(
+              modelButton: const ModelButton(),
               controller: controller,
               focusNode: focusNode,
               isListening: voice.isListening,

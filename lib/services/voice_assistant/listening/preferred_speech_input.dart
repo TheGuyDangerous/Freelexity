@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../voice_input/whisper_service.dart';
 import 'speech_input.dart';
 
 class PreferredSpeechInput implements SpeechInput {
@@ -8,8 +9,6 @@ class PreferredSpeechInput implements SpeechInput {
     required this._whisper,
     Future<bool> Function()? useWhisper,
   }) : _useWhisper = useWhisper ?? _readUseWhisper;
-
-  static const useWhisperKey = 'useWhisperModel';
 
   final SpeechInput _device;
   final SpeechInput _whisper;
@@ -20,7 +19,7 @@ class PreferredSpeechInput implements SpeechInput {
 
   static Future<bool> _readUseWhisper() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(useWhisperKey) ?? false;
+    return WhisperService.isChosen(prefs);
   }
 
   @override

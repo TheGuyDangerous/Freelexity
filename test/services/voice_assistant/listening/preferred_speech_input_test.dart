@@ -35,8 +35,19 @@ void main() {
     expect(whisper.prepareCalls, 0);
   });
 
-  test('uses Whisper when it is turned on in settings', () async {
+  test('uses the device recogniser when Whisper has no Groq key', () async {
     SharedPreferences.setMockInitialValues({'useWhisperModel': true});
+
+    await input.prepare();
+
+    expect(input.current, same(device));
+  });
+
+  test('uses Whisper when it is turned on in settings', () async {
+    SharedPreferences.setMockInitialValues({
+      'useWhisperModel': true,
+      'groqApiKey': 'gsk',
+    });
 
     expect(await input.prepare(), SpeechReadiness.ready);
     await input.start(callbacks);
@@ -66,7 +77,10 @@ void main() {
   });
 
   test('passes on the readiness of the chosen input', () async {
-    SharedPreferences.setMockInitialValues({'useWhisperModel': true});
+    SharedPreferences.setMockInitialValues({
+      'useWhisperModel': true,
+      'groqApiKey': 'gsk',
+    });
     whisper.readiness = SpeechReadiness.permissionDenied;
 
     expect(await input.prepare(), SpeechReadiness.permissionDenied);

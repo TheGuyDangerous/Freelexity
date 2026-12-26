@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 
 class ReplyingProvider implements SummarizationProvider {
@@ -15,8 +16,11 @@ class ReplyingProvider implements SummarizationProvider {
   String get displayName => 'Test';
 
   @override
-  Future<String> summarize({required String content, required String query}) =>
-      throw UnimplementedError();
+  Future<String> summarize({
+    required String content,
+    required String query,
+    ValueChanged<String>? onText,
+  }) => throw UnimplementedError();
 
   @override
   Future<String> complete({

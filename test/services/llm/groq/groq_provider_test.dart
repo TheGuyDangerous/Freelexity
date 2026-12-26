@@ -15,7 +15,7 @@ void main() {
     final SummarizationProvider provider = GroqProvider();
 
     expect(provider.id, 'groq:${GroqApiService.model}');
-    expect(provider.displayName, 'Groq');
+    expect(provider.displayName, 'Llama 3.3 70B');
   });
 
   test('summarizes through the Groq API with the stored key', () async {

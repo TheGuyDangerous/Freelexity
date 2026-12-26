@@ -4,10 +4,12 @@ import '../../../l10n/l10n.dart';
 import '../../../screens/settings/summarization/local_server_form.dart';
 import '../../../screens/settings/summarization/summarization_settings_controller.dart';
 import '../../../services/llm/llm_settings.dart';
+import '../claude/claude_key_card.dart';
 import '../common/muted_style.dart';
 import 'local_server/local_server_panel.dart';
 import 'on_device_panel.dart';
 import 'on_device_unsupported.dart';
+import 'summarization_panel.dart';
 import 'summarization_provider_option.dart';
 
 class SummarizationSettingsList extends StatelessWidget {
@@ -47,6 +49,11 @@ class SummarizationSettingsList extends StatelessWidget {
           ),
           const SizedBox(height: 12),
         ],
+        if (provider == SummarizationProviderType.claude)
+          SummarizationPanel(
+            title: context.l10n.claudeKeyLabel,
+            children: const [ClaudeKeyCard()],
+          ),
         if (provider == SummarizationProviderType.localServer)
           LocalServerPanel(
             controller: controller,

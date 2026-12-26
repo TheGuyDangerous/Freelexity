@@ -49,14 +49,16 @@ class ThreadController with ChangeNotifier {
     });
     Map<String, dynamic>? result;
     try {
-      result = await _searchService.performSearch(context, section.query);
+      result = await _searchService.performSearch(
+        context,
+        section.query,
+        onDraft: (draft) => _update(() => section.showAnswer(draft)),
+      );
     } catch (e) {
       debugPrint('Error performing search: $e');
     }
     _update(() {
-      section.searchResults =
-          result?['searchResults'] as List<Map<String, dynamic>>?;
-      section.summary = result?['summary'] as String?;
+      section.showAnswer(result);
       section.failed = result == null;
       _isLoading = false;
     });

@@ -12,11 +12,13 @@ class FakeSearchService extends Fake implements SearchService {
 
   final List<Completer<List<Map<String, String?>>>> imageSearches = [];
 
-  void answer(String query) => _searches.remove(query)!.complete({
-    'query': query,
-    'searchResults': <Map<String, dynamic>>[],
-    'summary': 'Answer to $query',
-  });
+  void answer(String query, {String? model}) =>
+      _searches.remove(query)!.complete({
+        'query': query,
+        'model': model,
+        'searchResults': <Map<String, dynamic>>[],
+        'summary': 'Answer to $query',
+      });
 
   void fail(String query) => _searches.remove(query)!.complete(null);
 
@@ -30,15 +32,18 @@ class FakeSearchService extends Fake implements SearchService {
   }
 
   ValueChanged<SearchStage>? onStage;
+  ValueChanged<Map<String, dynamic>>? onDraft;
 
   @override
   Future<Map<String, dynamic>?> performSearch(
     BuildContext context,
     String query, {
     ValueChanged<SearchStage>? onStage,
+    ValueChanged<Map<String, dynamic>>? onDraft,
   }) {
     queries.add(query);
     this.onStage = onStage;
+    this.onDraft = onDraft;
     return (_searches[query] = Completer()).future;
   }
 }

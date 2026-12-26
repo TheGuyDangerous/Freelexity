@@ -5,6 +5,7 @@ class ApiKeyInput extends StatelessWidget {
   final TextEditingController controller;
   final IconData icon;
   final VoidCallback onChanged;
+  final bool isHidden;
 
   const ApiKeyInput({
     super.key,
@@ -12,6 +13,7 @@ class ApiKeyInput extends StatelessWidget {
     required this.controller,
     required this.icon,
     required this.onChanged,
+    this.isHidden = false,
   });
 
   @override
@@ -28,6 +30,7 @@ class ApiKeyInput extends StatelessWidget {
         leading: Icon(icon, color: theme.colorScheme.onSurfaceVariant),
         title: TextField(
           controller: controller,
+          obscureText: isHidden,
           autocorrect: false,
           enableSuggestions: false,
           smartDashesType: SmartDashesType.disabled,

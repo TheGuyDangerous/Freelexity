@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 
 class FollowUpInput extends StatelessWidget {
+  final Widget? modelButton;
   final TextEditingController controller;
   final ValueChanged<String> onSubmitted;
   final bool? isDarkMode;
 
   const FollowUpInput({
     super.key,
+    this.modelButton,
     required this.controller,
     required this.onSubmitted,
     this.isDarkMode,
@@ -25,23 +27,34 @@ class FollowUpInput extends StatelessWidget {
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(30),
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: TextField(
-              controller: controller,
-              style: TextStyle(color: theme.colorScheme.onSurface),
-              decoration: InputDecoration(
-                hintText: context.l10n.threadFollowUpHint,
-                hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-                border: InputBorder.none,
-              ),
-              onSubmitted: (_) => onSubmitted(controller.text),
+          TextField(
+            controller: controller,
+            style: TextStyle(color: theme.colorScheme.onSurface),
+            decoration: InputDecoration(
+              hintText: context.l10n.threadFollowUpHint,
+              hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
+              border: InputBorder.none,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(vertical: 8),
             ),
+            onSubmitted: (_) => onSubmitted(controller.text),
           ),
-          IconButton(
-            icon: Icon(Iconsax.send_1, color: theme.colorScheme.primary),
-            onPressed: () => onSubmitted(controller.text),
+          Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: modelButton,
+                ),
+              ),
+              IconButton(
+                icon: Icon(Iconsax.send_1, color: theme.colorScheme.primary),
+                onPressed: () => onSubmitted(controller.text),
+              ),
+            ],
           ),
         ],
       ),

@@ -77,6 +77,6 @@ void main() {
 
     expect(a.id, 'server:http://host:1234:a');
     expect(b.id, 'server:http://host:1234:b');
-    expect(a.displayName, 'Local server');
+    expect(a.displayName, 'a');
   });
 }

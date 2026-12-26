@@ -11,6 +11,7 @@ import '../search/search_provider_preference.dart';
 import '../search/search_service.dart';
 import '../search/web_scraper_service.dart';
 import 'answer_engine.dart';
+import 'missing_model_key.dart';
 import 'page_excerpt.dart';
 
 class SearchAnswerEngine implements AnswerEngine {
@@ -40,9 +41,6 @@ class SearchAnswerEngine implements AnswerEngine {
   static String get missingSearchKeyMessage =>
       L10n.current.assistantNeedsSearchKey(AppConstants.appName);
 
-  static String get missingGroqKeyMessage =>
-      L10n.current.assistantNeedsGroqKey(AppConstants.appName);
-
   @override
   Future<List<AnswerSource>> search(String query) async {
     await _checkKeys();
@@ -65,12 +63,12 @@ class SearchAnswerEngine implements AnswerEngine {
     final prefs = await SharedPreferences.getInstance();
     final provider = SearchProviderPreference.read(prefs);
     final braveApiKey = prefs.getString('braveApiKey') ?? '';
-    final groqApiKey = prefs.getString('groqApiKey') ?? '';
     if (provider.requiresApiKey && braveApiKey.isEmpty) {
       throw AnswerEngineNotConfiguredException(missingSearchKeyMessage);
     }
-    if (groqApiKey.isEmpty && (await _llmSettings.load()).requiresGroqKey) {
-      throw AnswerEngineNotConfiguredException(missingGroqKeyMessage);
+    final missingKey = await missingModelKey(await _llmSettings.load());
+    if (missingKey != null) {
+      throw AnswerEngineNotConfiguredException(missingKey);
     }
   }
 
