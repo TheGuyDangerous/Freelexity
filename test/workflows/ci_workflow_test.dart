@@ -30,6 +30,16 @@ void main() {
     expect(analyze, greaterThan(format));
   });
 
+  test('pull requests fail on any analyzer issue, infos and lints too', () {
+    final analyze =
+        commands.singleWhere((run) => run.startsWith('flutter analyze'));
+
+    // The rules added in analysis_options.yaml are info-level lints.
+    expect(analyze, contains('--fatal-infos'));
+    expect(analyze, contains('--fatal-warnings'));
+    expect(analyze, isNot(contains('--no-fatal')));
+  });
+
   test(
       'the iOS build is only skipped where the release workflow builds the IPA',
       () {

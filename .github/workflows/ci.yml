@@ -61,8 +61,10 @@ jobs:
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
 
+      # Infos fail too: the lint rules of analysis_options.yaml report at info
+      # level, so --no-fatal-infos would let every one of them through.
       - name: Analyze
-        run: flutter analyze --no-fatal-infos
+        run: flutter analyze --fatal-infos --fatal-warnings
 
       - name: Run tests
         run: flutter test --coverage --reporter expanded
