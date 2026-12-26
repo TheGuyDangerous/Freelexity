@@ -3,8 +3,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/search_result.dart';
 import '../../services/search_provider_preference.dart';
+import '../../utils/safe_change_notifier.dart';
 
-class SettingsController with ChangeNotifier {
+class SettingsController extends SafeChangeNotifier {
   final TextEditingController braveApiKey = TextEditingController();
   final TextEditingController groqApiKey = TextEditingController();
   SearchProviderType searchProvider = SearchProviderType.brave;
@@ -14,14 +15,13 @@ class SettingsController with ChangeNotifier {
   bool detectAmbiguity = true;
   double ambiguityThreshold = 0.6;
   bool _hasUnsavedChanges = false;
-  bool _isDisposed = false;
 
   bool get useGoogleSearch => searchProvider == SearchProviderType.google;
   bool get hasUnsavedChanges => _hasUnsavedChanges;
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    if (_isDisposed) return;
+    if (isDisposed) return;
     braveApiKey.text = prefs.getString('braveApiKey') ?? '';
     groqApiKey.text = prefs.getString('groqApiKey') ?? '';
     isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
@@ -43,7 +43,6 @@ class SettingsController with ChangeNotifier {
     await prefs.setBool('enableAmbiguityDetection', detectAmbiguity);
     await prefs.setBool('enableImageSearch', enableImageSearch);
     await prefs.setDouble('ambiguityThreshold', ambiguityThreshold);
-    if (_isDisposed) return;
     _hasUnsavedChanges = false;
     notifyListeners();
   }
@@ -66,7 +65,6 @@ class SettingsController with ChangeNotifier {
 
   @override
   void dispose() {
-    _isDisposed = true;
     braveApiKey.dispose();
     groqApiKey.dispose();
     super.dispose();

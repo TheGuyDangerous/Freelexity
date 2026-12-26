@@ -1,0 +1,40 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/l10n.dart';
+import 'server_model_picker.dart';
+
+class ServerModelField extends StatelessWidget {
+  final TextEditingController controller;
+  final List<String> models;
+  final ValueChanged<String> onChanged;
+
+  const ServerModelField({
+    super.key,
+    required this.controller,
+    required this.models,
+    required this.onChanged,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      key: const Key('server-model'),
+      controller: controller,
+      autocorrect: false,
+      decoration: InputDecoration(
+        labelText: context.l10n.summarizationServerModel,
+        hintText: 'llama3.2:1b',
+        suffixIcon: models.isEmpty
+            ? null
+            : ServerModelPicker(
+                models: models,
+                onSelected: (model) {
+                  controller.text = model;
+                  onChanged(model);
+                },
+              ),
+      ),
+      onChanged: onChanged,
+    );
+  }
+}
