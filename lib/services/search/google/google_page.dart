@@ -45,7 +45,9 @@ class GooglePage {
   bool get isOutsideSearch =>
       !isCheck && !isLeft && !address.path.startsWith('/search');
 
-  bool get isFinished => state == 'complete' && hasSearchPage;
+  bool get isComplete => state == 'complete';
+
+  bool get isFinished => isComplete && hasSearchPage;
 
   bool get hasUnknownLayout => results.isEmpty && links >= linksOfARealPage;
 

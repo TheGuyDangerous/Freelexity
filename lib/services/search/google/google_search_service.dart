@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 import '../../../models/search_result.dart';
 import '../../../utils/one_at_a_time.dart';
 import '../../../utils/rate_limiter.dart';
@@ -12,7 +14,6 @@ import 'google_links.dart';
 import 'google_page.dart';
 import 'google_page_reader.dart';
 import 'google_result.dart';
-import 'spread_sites.dart';
 import 'web_view_google_browser.dart';
 
 class GoogleSearchService implements SearchProvider {
@@ -46,11 +47,16 @@ class GoogleSearchService implements SearchProvider {
     String query, {
     int maxResults = 5,
     IsCancelled isCancelled = neverCancelled,
+    ValueChanged<List<SearchResult>>? onFound,
   }) async {
-    final address = googleSearchUrl(query);
-    final page = await _read(address, 'results', maxResults, isCancelled);
-    final found = page.results.map(googleSearchResult).toList();
-    return spreadSites(found).take(maxResults).toList();
+    final page = await _read(
+      googleSearchUrl(query),
+      'results',
+      maxResults,
+      isCancelled,
+      (page) => onFound?.call(googleSearchResults(page, maxResults)),
+    );
+    return googleSearchResults(page, maxResults);
   }
 
   @override
@@ -68,8 +74,9 @@ class GoogleSearchService implements SearchProvider {
     Uri address,
     String scriptName,
     int wanted,
-    IsCancelled isCancelled,
-  ) {
+    IsCancelled isCancelled, [
+    ValueChanged<GooglePage>? onPage,
+  ]) {
     final timesLeft = checks.timesLeft;
     return _queue.run(() async {
       if (checks.timesLeft != timesLeft) {
@@ -82,6 +89,7 @@ class GoogleSearchService implements SearchProvider {
         scriptName,
         wanted: wanted,
         isCancelled: isCancelled,
+        onPage: onPage,
       );
       if (page.hasUnknownLayout) throw SearchLayoutException(type);
       return page;

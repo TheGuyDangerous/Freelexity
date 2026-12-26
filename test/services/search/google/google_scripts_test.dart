@@ -21,7 +21,7 @@ void main() {
     final results = await rows('real_results_english', 'results');
 
     expect(results, hasLength(5));
-    for (final [title, url, hidden, _, snippet] in results) {
+    for (final [title, url, hidden, _, snippet, ...] in results) {
       expect(title, isNotEmpty);
       expect(url, startsWith('https://www.google.com/goto?url=hidden-'));
       expect(hidden, isTrue);
@@ -49,12 +49,24 @@ void main() {
     );
   }, skip: skip);
 
+  test('finds the icon, the picture and the play mark of a video', () async {
+    final results = await rows('video_results', 'results');
+
+    expect(results.first.skip(5), [
+      startsWith('data:image/png;base64,'),
+      'https://encrypted-tbn0.gstatic.com/images?q=tbn:video',
+      isTrue,
+    ]);
+    expect(results.last.skip(5), [isNull, isNull, isFalse]);
+  }, skip: skip);
+
   test('finds the full pictures of a real page', () async {
     final results = await rows('real_images', 'images');
 
     expect(results, hasLength(3));
     expect(results[1], [
       startsWith('https://res.cloudinary.com/roundglass/image/upload/v16'),
+      startsWith('https://encrypted-tbn0.gstatic.com/images?q=tbn:'),
       'https://roundglasssustain.com/photo-stories/kingfishers-india',
     ]);
   }, skip: skip);

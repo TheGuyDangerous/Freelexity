@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../models/search_result.dart';
 
 typedef IsCancelled = bool Function();
@@ -11,6 +13,7 @@ abstract interface class SearchProvider {
     String query, {
     int maxResults = 5,
     IsCancelled isCancelled = neverCancelled,
+    ValueChanged<List<SearchResult>>? onFound,
   });
 
   Future<List<ImageResult>> searchImages(

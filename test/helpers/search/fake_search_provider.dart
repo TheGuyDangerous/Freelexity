@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:freelexity/models/search_result.dart';
 import 'package:freelexity/services/search/search_provider.dart';
 
@@ -16,6 +17,7 @@ class FakeSearchProvider implements SearchProvider {
   Object? failure;
   Completer<void>? gate;
   IsCancelled isCancelled = neverCancelled;
+  ValueChanged<List<SearchResult>>? onFound;
 
   @override
   SearchProviderType get type => SearchProviderType.google;
@@ -25,8 +27,10 @@ class FakeSearchProvider implements SearchProvider {
     String query, {
     int maxResults = 5,
     IsCancelled isCancelled = neverCancelled,
+    ValueChanged<List<SearchResult>>? onFound,
   }) async {
     queries.add(query);
+    this.onFound = onFound;
     this.isCancelled = isCancelled;
     await gate?.future;
     if (failure != null) throw failure!;

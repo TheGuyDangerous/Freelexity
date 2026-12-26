@@ -37,10 +37,19 @@ class SearchService {
     String query, {
     int maxResults = resultCount,
     IsCancelled isCancelled = neverCancelled,
+    ValueChanged<List<Map<String, dynamic>>>? onFound,
   }) async {
-    final results = await _search.results(query, maxResults, isCancelled);
-    return results.map((result) => result.toMap()).toList();
+    final results = await _search.results(
+      query,
+      maxResults,
+      isCancelled,
+      (found) => onFound?.call(_rows(found)),
+    );
+    return _rows(results);
   }
+
+  List<Map<String, dynamic>> _rows(List<SearchResult> results) =>
+      results.map((result) => result.toMap()).toList();
 
   Future<List<Map<String, String?>>> searchImages(
     String query, {
@@ -61,12 +70,18 @@ class SearchService {
     if (query.trim().isEmpty) return null;
 
     onStage?.call(SearchStage.searching);
-    final results = await search(query, isCancelled: () => !context.mounted);
+    void showSources(List<Map<String, dynamic>> found) =>
+        onDraft?.call({'query': query, 'searchResults': found});
+    final results = await search(
+      query,
+      isCancelled: () => !context.mounted,
+      onFound: showSources,
+    );
     if (!context.mounted) return null;
     if (results.isEmpty) {
       throw const SearchNothingFoundException(SearchProviderType.google);
     }
-    onDraft?.call({'query': query, 'searchResults': results});
+    showSources(results);
     return _answerBuilder.build(
       query,
       results,

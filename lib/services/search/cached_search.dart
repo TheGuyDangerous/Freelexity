@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../models/search_result.dart';
 import '../../utils/search_language.dart';
 import '../../utils/ttl_cache.dart';
@@ -18,15 +20,23 @@ class CachedSearch {
     String query,
     int count,
     IsCancelled isCancelled,
-  ) => _load(
-    resultCache,
-    _key(query, count),
-    () => provider.search(
-      query.trim(),
-      maxResults: count,
-      isCancelled: isCancelled,
-    ),
-  );
+    ValueChanged<List<SearchResult>>? onFound,
+  ) {
+    final key = _key(query, count);
+    return _load(
+      resultCache,
+      key,
+      () => provider.search(
+        query.trim(),
+        maxResults: count,
+        isCancelled: isCancelled,
+        onFound: (found) {
+          if (resultCache.get(key) != null) resultCache.set(key, found);
+          onFound?.call(found);
+        },
+      ),
+    );
+  }
 
   Future<List<ImageResult>> images(
     String query,

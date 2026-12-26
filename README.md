@@ -152,10 +152,9 @@ lib/
 ## Workflow
 
 1. **Search Screen**: The main interface where users input their queries.
-2. **Thread Loading Screen**: Displays a loading animation while processing the search.
-3. **Thread Screen**: Shows the search results, summary, and related questions.
-4. **Library Screen**: Displays the user's search history.
-5. **Settings Screen**: Allows users to input API keys and view app information.
+2. **Thread Screen**: Opens at once and fills in the sources, images, answer, and related questions as they arrive.
+3. **Library Screen**: Displays the user's search history.
+4. **Settings Screen**: Allows users to input API keys and view app information.
 
 - The main entry point (`main.dart`)
 - Custom route transition (`app/custom_page_route.dart`)

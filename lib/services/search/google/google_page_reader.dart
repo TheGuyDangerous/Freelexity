@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../../../models/search_result.dart';
 import '../../../utils/rate_limiter.dart';
 import '../search_exceptions.dart';
@@ -7,6 +9,7 @@ import '../search_provider.dart';
 import 'google_browser.dart';
 import 'google_checks.dart';
 import 'google_page.dart';
+import 'late_pictures.dart';
 
 class GooglePageReader {
   static const Duration timeLimit = Duration(seconds: 12);
@@ -18,24 +21,40 @@ class GooglePageReader {
   final Clock _clock;
   final Sleep _sleep;
 
-  const GooglePageReader(this._browser, this._checks, this._clock, this._sleep);
+  late final LatePictures _latePictures = LatePictures(_browser, _sleep);
+
+  GooglePageReader(this._browser, this._checks, this._clock, this._sleep);
 
   Future<GooglePage> read(
     Uri address,
     String scriptName, {
     required int wanted,
     required IsCancelled isCancelled,
+    ValueChanged<GooglePage>? onPage,
   }) async {
     if (isCancelled()) throw const SearchCancelledException();
+    await _latePictures.stop();
     try {
       await _browser.open(address);
     } on Object {
       throw const SearchNetworkException(SearchProviderType.google);
     }
+    GooglePage? page;
     try {
-      return await _waitForResults(address, scriptName, wanted, isCancelled);
+      page = await _waitForResults(
+        address,
+        scriptName,
+        wanted,
+        isCancelled,
+        onPage,
+      );
+      return page;
     } finally {
-      unawaited(_browser.leave());
+      if (page == null || page.isComplete || onPage == null) {
+        unawaited(_browser.leave());
+      } else {
+        _latePictures.watch(scriptName, isCancelled, onPage);
+      }
     }
   }
 
@@ -44,6 +63,7 @@ class GooglePageReader {
     String scriptName,
     int wanted,
     IsCancelled isCancelled,
+    ValueChanged<GooglePage>? onPage,
   ) async {
     Future<GooglePage?> look() async =>
         GooglePage.tryParse(await _browser.run(scriptName));
@@ -63,6 +83,7 @@ class GooglePageReader {
           continue;
         }
         if (page.hasEnough(wanted)) return page;
+        if (page.results.isNotEmpty) onPage?.call(page);
         if (page.isFinished && ++emptyLooks == _looksAtAnEmptyPage) return page;
       }
       if (_browser.hasFailed) break;

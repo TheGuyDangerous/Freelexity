@@ -25,9 +25,12 @@ void main() {
     await tester.pump();
     await tester.tap(find.byIcon(Iconsax.send_1));
     await settle(tester);
+    expect(find.text('Try again'), findsOneWidget);
+    await show(tester, 'a failed search');
+    await tester.tap(find.byIcon(Iconsax.close_square));
+    await settle(tester);
     expect(find.byType(ThreadScreen), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
-    await show(tester, 'home after a failed search');
 
     unawaited(
       tester

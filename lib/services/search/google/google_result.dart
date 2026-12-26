@@ -1,6 +1,11 @@
 import '../../../models/search_result.dart';
+import 'google_page.dart';
+import 'spread_sites.dart';
 
-SearchResult googleSearchResult(Map<String, dynamic> row) {
+List<SearchResult> googleSearchResults(GooglePage page, int count) =>
+    spreadSites(page.results.map(_searchResult).toList()).take(count).toList();
+
+SearchResult _searchResult(Map<String, dynamic> row) {
   final url = row['url'] as String;
   final isLinkHidden = row['hidden'] as bool;
   return SearchResult(
