@@ -3,10 +3,8 @@ import '../../../utils/words.dart';
 const int _fewestSharedWords = 2;
 
 final RegExp _source = RegExp(r'^\[(\d+)\] (.*)$', multiLine: true);
-final RegExp _sentence = RegExp(
-  r'[^\s][^\n]*?(?:[.!?।]+(?=\s|$)|$)',
-  multiLine: true,
-);
+final RegExp _sentence = RegExp(r'\S.*?[.!?।]+(?=\s|$)');
+final RegExp _headingOrTable = RegExp(r'^\s*[#|]');
 final RegExp _end = RegExp(r'[.!?।]*$');
 
 String withSourceNumbers(String answer, String content) {
@@ -14,13 +12,24 @@ String withSourceNumbers(String answer, String content) {
     for (final source in _source.allMatches(content))
       source[1]!: _telling(source[2]!),
   };
-  return answer.replaceAllMapped(_sentence, (match) {
-    final sentence = match[0]!;
-    final number = _closest(_telling(sentence), sources);
-    if (number == null) return sentence;
-    return sentence.replaceFirstMapped(_end, (end) => ' [$number]${end[0]}');
-  });
+  var isCode = false;
+  return answer
+      .split('\n')
+      .map((line) {
+        if (line.startsWith('```')) isCode = !isCode;
+        if (isCode || _headingOrTable.hasMatch(line)) return line;
+        return _numbered(line, sources);
+      })
+      .join('\n');
 }
+
+String _numbered(String line, Map<String, Set<String>> sources) =>
+    line.replaceAllMapped(_sentence, (match) {
+      final sentence = match[0]!;
+      final number = _closest(_telling(sentence), sources);
+      if (number == null) return sentence;
+      return sentence.replaceFirstMapped(_end, (end) => ' [$number]${end[0]}');
+    });
 
 String? _closest(Set<String> words, Map<String, Set<String>> sources) {
   String? closest;

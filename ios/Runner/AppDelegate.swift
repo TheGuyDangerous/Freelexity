@@ -14,6 +14,31 @@ import UIKit
   func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     registerAudioSessionChannel(with: engineBridge.applicationRegistrar.messenger())
+    registerDeviceChannel(with: engineBridge.applicationRegistrar.messenger())
+  }
+
+  private func registerDeviceChannel(with messenger: FlutterBinaryMessenger) {
+    let channel = FlutterMethodChannel(
+      name: "com.sannidhya.freelexity/device", binaryMessenger: messenger)
+    channel.setMethodCallHandler { [weak self] call, result in
+      guard call.method == "conditions" else {
+        result(FlutterMethodNotImplemented)
+        return
+      }
+      result([
+        "thermal": self?.androidThermalStatus ?? 0,
+        "batterySaver": ProcessInfo.processInfo.isLowPowerModeEnabled,
+      ])
+    }
+  }
+
+  private var androidThermalStatus: Int {
+    switch ProcessInfo.processInfo.thermalState {
+    case .fair: return 1
+    case .serious: return 2
+    case .critical: return 4
+    default: return 0
+    }
   }
 
   private func registerAudioSessionChannel(with messenger: FlutterBinaryMessenger) {

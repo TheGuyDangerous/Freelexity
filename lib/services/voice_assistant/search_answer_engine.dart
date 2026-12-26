@@ -82,6 +82,7 @@ class SearchAnswerEngine implements AnswerEngine {
       return await _summarizer.summarize(
         content: answerContent(sources),
         query: query,
+        isShort: true,
       );
     } on SummarizationException catch (e) {
       throw AnswerEngineException(e.message);

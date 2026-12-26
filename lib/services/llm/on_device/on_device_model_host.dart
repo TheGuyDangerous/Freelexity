@@ -11,7 +11,7 @@ import 'speed/model_speed_recorder.dart';
 import 'speed/model_speed_store.dart';
 
 class OnDeviceModelHost extends ChangeNotifier {
-  static const int defaultContextSize = 2048;
+  static const int defaultContextSize = 4096;
 
   static final OnDeviceModelHost instance = OnDeviceModelHost();
 
@@ -73,6 +73,7 @@ class OnDeviceModelHost extends ChangeNotifier {
     required String user,
     required int maxTokens,
     double temperature = 0.2,
+    String? grammar,
     ValueChanged<String>? onText,
   }) {
     final turn = _writer.turn;
@@ -89,6 +90,7 @@ class OnDeviceModelHost extends ChangeNotifier {
           user: user,
           maxTokens: maxTokens,
           temperature: temperature,
+          grammar: grammar,
           onText: onText,
         ),
       );

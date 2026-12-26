@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../l10n/l10n.dart';
+import '../prompt/large_model_prompt.dart';
 import '../summarization_provider.dart';
 import 'groq_reply.dart';
 
@@ -19,12 +20,15 @@ class GroqApiService {
 
   GroqApiService({this._client, this.timeout = const Duration(seconds: 60)});
 
-  Future<String> summarizeContent(String content, String userQuery) => chat(
-    system: SummarizationPrompt.system,
-    user: SummarizationPrompt.user(query: userQuery, content: content),
-    maxTokens: 1000,
-    temperature: 0.2,
-  );
+  Future<String> summarizeContent(String content, String userQuery) {
+    final prompt = largeModelPrompt(question: userQuery, content: content);
+    return chat(
+      system: prompt.system,
+      user: prompt.user,
+      maxTokens: 1500,
+      temperature: 0.2,
+    );
+  }
 
   Future<String> chat({
     required String system,

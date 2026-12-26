@@ -11,7 +11,7 @@ import '../../../helpers/l10n/l10n.dart';
 import '../../../helpers/search/json_replies.dart';
 
 void main() {
-  test('asks for the summary in the app language', () async {
+  test('answers in the app language when the question has none', () async {
     useLocale('fr');
     SharedPreferences.setMockInitialValues({'groqApiKey': 'test-key'});
     late http.Request sent;
@@ -22,13 +22,13 @@ void main() {
       }),
     );
 
-    await service.summarizeContent('Scraped page text', 'what is dart');
+    await service.summarizeContent('Scraped page text', 'dart');
 
     final body = sentJson(sent);
-    final system =
-        ((body['messages'] as List<dynamic>).first
+    final user =
+        ((body['messages'] as List<dynamic>).last
             as Map<String, dynamic>)['content'];
-    expect(system, endsWith('Write your answer in French.'));
+    expect(user, endsWith('Write in French.'));
   });
 
   test('explains a rejected key in Spanish', () async {

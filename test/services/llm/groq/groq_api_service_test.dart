@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/groq/groq_api_service.dart';
-import 'package:freelexity/services/llm/summarization_provider.dart';
+import 'package:freelexity/services/llm/prompt/large_model_prompt.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -50,15 +50,16 @@ void main() {
     expect(sent.headers['Authorization'], 'Bearer test-key');
     final body = sentJson(sent);
     expect(body['model'], GroqApiService.model);
-    expect(body['max_tokens'], 1000);
+    expect(body['max_tokens'], 1500);
     expect(body['temperature'], 0.2);
     final messages = sentMessages(body);
     expect(messages.first['role'], 'system');
-    expect(messages.first['content'], SummarizationPrompt.system);
-    expect(
-      messages.last['content'],
-      'Query: what is dart\nContent: Scraped page text',
+    final prompt = largeModelPrompt(
+      question: 'what is dart',
+      content: 'Scraped page text',
     );
+    expect(messages.first['content'], prompt.system);
+    expect(messages.last['content'], prompt.user);
   });
 
   test('chat sends any prompt with its own limits', () async {

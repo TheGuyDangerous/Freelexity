@@ -8,6 +8,7 @@ abstract interface class LocalLlmRuntime {
     required String user,
     required int maxTokens,
     required double temperature,
+    String? grammar,
     ValueChanged<String>? onText,
   });
 
@@ -17,11 +18,18 @@ abstract interface class LocalLlmRuntime {
 }
 
 class LocalLlmReply {
-  const LocalLlmReply(this.text, {this.completionTokens, this.generationTime});
+  const LocalLlmReply(
+    this.text, {
+    this.completionTokens,
+    this.generationTime,
+    this.isCutOff = false,
+  });
 
   final String text;
 
   final int? completionTokens;
 
   final Duration? generationTime;
+
+  final bool isCutOff;
 }

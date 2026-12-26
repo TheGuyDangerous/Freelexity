@@ -45,6 +45,6 @@ void main() {
     final summary = await provider.summarize(content: 'page', query: 'q');
 
     expect(summary, 'Groq summary');
-    expect(userMessage, 'Query: q\nContent: page');
+    expect(userMessage, contains('Question: q'));
   });
 }

@@ -18,6 +18,8 @@ class GroqProvider implements SummarizationProvider {
   Future<String> summarize({
     required String content,
     required String query,
+    String written = '',
+    bool isShort = false,
     ValueChanged<String>? onText,
   }) => _api.summarizeContent(content, query);
 

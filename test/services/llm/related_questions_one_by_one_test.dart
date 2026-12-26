@@ -23,8 +23,8 @@ void main() {
       onFound: found.add,
     );
 
-    expect(found.map((questions) => questions.length).toSet(), {0, 1, 2});
-    expect(found.last, ['How fast?', 'How heavy?']);
+    expect(found.map((questions) => questions.length).toSet(), {0, 1, 2, 3});
+    expect(found[1], isEmpty, reason: 'half a question is not shown');
     expect(questions, hasLength(3));
   });
 }

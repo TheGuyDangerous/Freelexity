@@ -12,6 +12,7 @@ class SlowRelatedQuestions extends Fake implements RelatedQuestionsService {
   Future<List<String>> generate({
     required String query,
     required String summary,
+    List<String> found = const [],
     ValueChanged<List<String>>? onFound,
   }) {
     this.onFound = onFound;

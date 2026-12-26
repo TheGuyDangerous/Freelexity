@@ -48,6 +48,16 @@ void main() {
     expect(drafts, isEmpty);
   });
 
+  test('an answer that got too long ends with a whole sentence', () async {
+    final reply = stream([
+      piece('It is a cat. It ru'),
+      '{"choices":[{"delta":{},"finish_reason":"length"}]}',
+      '[DONE]',
+    ]);
+
+    expect(await ask(reply, []), 'It is a cat. …');
+  });
+
   test('an error in the middle is told', () async {
     final reply = stream([
       piece('Half'),
