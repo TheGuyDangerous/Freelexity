@@ -35,7 +35,9 @@ void main() {
   ModelManagerViewModel build({int totalRam = 8 * _gb, int freeRam = 4 * _gb}) {
     return ModelManagerViewModel(
       store: store,
-      downloader: ModelDownloader(store: store, client: server.client),
+      downloads: ModelDownloads(
+        downloader: ModelDownloader(store: store, client: server.client),
+      ),
       host: host,
       memory: fakeMemory(total: totalRam, available: freeRam),
       picker: picker,

@@ -9,6 +9,7 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/on_device/gguf_file_picker.dart';
 import 'package:freelexity/services/llm/on_device/model_catalog.dart';
 import 'package:freelexity/services/llm/on_device/model_downloader.dart';
+import 'package:freelexity/services/llm/on_device/model_downloads.dart';
 import 'package:freelexity/services/llm/on_device/model_speed_store.dart';
 import 'package:freelexity/services/llm/on_device/model_store.dart';
 import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
@@ -40,7 +41,9 @@ void main() {
     picker = FakeGgufFilePicker();
     vm = ModelManagerViewModel(
       store: store,
-      downloader: ModelDownloader(store: store, client: server.client),
+      downloads: ModelDownloads(
+        downloader: ModelDownloader(store: store, client: server.client),
+      ),
       host: host,
       memory: fakeMemory(total: 4000000000, available: 1500000000),
       picker: picker,
