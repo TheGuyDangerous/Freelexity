@@ -55,7 +55,9 @@ class ThreadSectionWidget extends StatelessWidget {
         RelatedPart(
           section: section,
           onRetry: () => controller.extras.loadRelated(section),
-          onQuestionSelected: (question) => controller.ask(context, question),
+          onQuestionSelected: controller.isLoading
+              ? null
+              : (question) => controller.ask(context, question),
         ),
       ],
     );
