@@ -36,7 +36,7 @@ void main() {
     expect(find.text('The images could not be loaded.'), findsOneWidget);
 
     provider.failure = null;
-    await tester.tap(find.text('Try again'));
+    await tester.tap(find.text('Try again').first);
     await settleThread(tester);
     expect(shownImages(tester), hasLength(1));
   });
