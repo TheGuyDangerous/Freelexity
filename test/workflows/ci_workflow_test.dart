@@ -29,4 +29,22 @@ void main() {
     expect(format, greaterThan(pubGet));
     expect(analyze, greaterThan(format));
   });
+
+  test(
+      'the iOS build is only skipped where the release workflow builds the IPA',
+      () {
+    final release = loadYaml(
+            File('.github/workflows/build_and_release.yml').readAsStringSync())
+        as YamlMap;
+    final ciJob = (ci['jobs'] as YamlMap)['build-ios'] as YamlMap;
+    final releaseJob = (release['jobs'] as YamlMap)['build-ios'] as YamlMap;
+    List<Object?> pushed(YamlMap workflow) => [
+          ...((workflow['on'] as YamlMap)['push'] as YamlMap)['branches']
+              as YamlList
+        ];
+
+    expect(ciJob['if'], "github.event_name != 'push'");
+    expect(pushed(release), containsAll(pushed(ci)));
+    expect(releaseJob['if'], isNull);
+  });
 }

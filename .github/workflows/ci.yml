@@ -1,7 +1,8 @@
 name: CI
 
-# Every pull request (and every push to main/dev) must analyze, pass the tests and
-# still build for Android and iOS before it can be merged.
+# Every pull request must analyze, pass the tests and still build for Android and iOS before
+# it can be merged. Pushes to main/dev run the same, without the iOS build: the release
+# workflow builds the IPA there, and GitHub often has no second macOS machine free.
 on:
   pull_request:
     branches: [main, dev]
@@ -32,7 +33,13 @@ jobs:
       # A broken workflow file fails silently on push ("workflow file issue"), so check them here.
       - name: actionlint
         run: |
-          bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
+          for attempt in 1 2 3; do
+            bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12 || true
+            # A failed curl gives bash an empty script, which "succeeds", so look for the file.
+            if [ -x ./actionlint ]; then break; fi
+            echo "Download failed (attempt $attempt)"
+            sleep 15
+          done
           ./actionlint -color
 
   test:
@@ -98,6 +105,7 @@ jobs:
     name: Build iOS (unsigned IPA)
     runs-on: macos-26
     needs: test
+    if: github.event_name != 'push'
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
