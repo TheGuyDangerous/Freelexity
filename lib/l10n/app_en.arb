@@ -158,10 +158,6 @@
   "@suggestionOpenSource": {
     "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
   },
-  "threadClarifyTitle": "Clarify Your Search",
-  "@threadClarifyTitle": {
-    "description": "Title while the user picks what an ambiguous search meant."
-  },
   "threadLoadingSaved": "Loading Saved Thread",
   "@threadLoadingSaved": {
     "description": "Title while a saved thread opens."
@@ -221,56 +217,6 @@
   "imageSourceUnknown": "Unknown",
   "@imageSourceUnknown": {
     "description": "Shown instead of the website name of an image whose site is not known."
-  },
-  "ambiguityQuestion": "Your query could have multiple meanings",
-  "@ambiguityQuestion": {
-    "description": "Heading when a search could mean several things."
-  },
-  "ambiguityDidYouMean": "Did you mean:",
-  "@ambiguityDidYouMean": {
-    "description": "Above the list of possible meanings of an ambiguous search."
-  },
-  "ambiguityContinueOriginal": "Continue with original search",
-  "@ambiguityContinueOriginal": {
-    "description": "Option to search for the query as typed instead of a suggested meaning."
-  },
-  "ambiguityUnknownOption": "Unknown option",
-  "@ambiguityUnknownOption": {
-    "description": "A suggested meaning of an ambiguous search that came without a name."
-  },
-  "ambiguityTypeNamedEntity": "Name Ambiguity",
-  "@ambiguityTypeNamedEntity": {
-    "description": "Label above an answer for a search that named several things (people, places) and was clarified."
-  },
-  "ambiguityTypeTerminology": "Vague Terminology",
-  "@ambiguityTypeTerminology": {
-    "description": "Label above an answer for a search with vague terms that was clarified."
-  },
-  "ambiguityTypeAcronym": "Ambiguous Acronym",
-  "@ambiguityTypeAcronym": {
-    "description": "Label above an answer for a search with an acronym of several meanings that was clarified."
-  },
-  "ambiguityTypeHomonym": "Multiple Meanings",
-  "@ambiguityTypeHomonym": {
-    "description": "Label above an answer for a search with a word of several meanings that was clarified."
-  },
-  "ambiguityTypeMissingContext": "Missing Context",
-  "@ambiguityTypeMissingContext": {
-    "description": "Label above an answer for a search that lacked context and was clarified."
-  },
-  "ambiguityTypeOther": "Query Clarified",
-  "@ambiguityTypeOther": {
-    "description": "Label above an answer for a search that was clarified for another reason."
-  },
-  "ambiguityOriginalQuery": "Original query: \"{query}\"",
-  "@ambiguityOriginalQuery": {
-    "description": "Under the clarification label: what the user searched for before clarifying; query is that search.",
-    "placeholders": {
-      "query": {
-        "type": "String",
-        "example": "jaguar"
-      }
-    }
   },
   "searchMissingApiKey": "Add your {provider} API key in Settings, or choose Google as the search provider.",
   "@searchMissingApiKey": {
@@ -593,48 +539,6 @@
   "settingsAccentColorDialogTitle": "Choose Accent Color",
   "@settingsAccentColorDialogTitle": {
     "description": "Title of the accent color picker."
-  },
-  "settingsDisambiguationSection": "Query Disambiguation",
-  "@settingsDisambiguationSection": {
-    "description": "Settings section about clarifying searches that could mean several things."
-  },
-  "settingsAmbiguityDetection": "Enable ambiguity detection",
-  "@settingsAmbiguityDetection": {
-    "description": "Switch: detect searches that could mean several things."
-  },
-  "settingsAmbiguityDetectionDescription": "Detect and clarify ambiguous search queries",
-  "@settingsAmbiguityDetectionDescription": {
-    "description": "Under the ambiguity detection switch."
-  },
-  "settingsAmbiguityThreshold": "Ambiguity threshold",
-  "@settingsAmbiguityThreshold": {
-    "description": "Label of the slider that sets how sensitive ambiguity detection is."
-  },
-  "settingsThresholdLow": "Low",
-  "@settingsThresholdLow": {
-    "description": "Left end of the ambiguity threshold slider."
-  },
-  "settingsThresholdHigh": "High",
-  "@settingsThresholdHigh": {
-    "description": "Right end of the ambiguity threshold slider."
-  },
-  "settingsAmbiguityDialogTitle": "Query Ambiguity Detection",
-  "@settingsAmbiguityDialogTitle": {
-    "description": "Title of the dialog about ambiguity detection."
-  },
-  "settingsAmbiguityDialogBody": "This feature detects when your search query might have multiple meanings and helps you clarify what you're looking for.\n\nThe ambiguity threshold controls how sensitive the detection is. A higher value means more queries will be considered ambiguous.\n\nSetting the threshold to {max} will detect most ambiguities but may prompt for clarification more often. Setting it to {min} will effectively disable the feature.",
-  "@settingsAmbiguityDialogBody": {
-    "description": "Dialog text about ambiguity detection; max and min are threshold values, already formatted (1.0 and 0.0).",
-    "placeholders": {
-      "max": {
-        "type": "String",
-        "example": "1.0"
-      },
-      "min": {
-        "type": "String",
-        "example": "0.0"
-      }
-    }
   },
   "settingsAboutSection": "About",
   "@settingsAboutSection": {

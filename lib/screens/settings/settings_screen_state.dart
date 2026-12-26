@@ -21,7 +21,6 @@ import 'package:provider/provider.dart';
 import '../../theme/theme_provider.dart';
 import '../../services/search_service.dart';
 import '../../services/groq_api_service.dart';
-import '../../utils/number_formatter.dart';
 import '../../utils/constants.dart';
 import 'settings_screen.dart';
 
@@ -32,9 +31,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   bool _useWhisperModel = false;
   SearchProviderType _searchProvider = SearchProviderType.brave;
   bool get _useGoogleSearch => _searchProvider == SearchProviderType.google;
-  bool _enableAmbiguityDetection = true;
   bool _enableImageSearch = true;
-  double _ambiguityThreshold = 0.6;
   bool _isBraveApiKeyValid = false;
   bool _isGroqApiKeyValid = false;
   bool _isValidating = false;
@@ -60,10 +57,7 @@ class SettingsScreenState extends State<SettingsScreen> {
       _isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
       _useWhisperModel = prefs.getBool('useWhisperModel') ?? false;
       _searchProvider = SearchProviderPreference.read(prefs);
-      _enableAmbiguityDetection =
-          prefs.getBool('enableAmbiguityDetection') ?? true;
       _enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
-      _ambiguityThreshold = prefs.getDouble('ambiguityThreshold') ?? 0.6;
     });
   }
 
@@ -74,9 +68,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     await prefs.setBool('incognitoMode', _isIncognitoMode);
     await prefs.setBool('useWhisperModel', _useWhisperModel);
     await SearchProviderPreference.write(prefs, _searchProvider);
-    await prefs.setBool('enableAmbiguityDetection', _enableAmbiguityDetection);
     await prefs.setBool('enableImageSearch', _enableImageSearch);
-    await prefs.setDouble('ambiguityThreshold', _ambiguityThreshold);
   }
 
   void _showWhisperInfoDialog() {
@@ -214,50 +206,11 @@ class SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  void _toggleAmbiguityDetection(bool value) {
-    setState(() {
-      _enableAmbiguityDetection = value;
-      _hasUnsavedChanges = true;
-    });
-  }
-
   void _toggleImageSearch(bool value) {
     setState(() {
       _enableImageSearch = value;
       _hasUnsavedChanges = true;
     });
-  }
-
-  void _updateAmbiguityThreshold(double value) {
-    setState(() {
-      _ambiguityThreshold = value;
-      _hasUnsavedChanges = true;
-    });
-  }
-
-  void _showAmbiguityInfoDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(context.l10n.settingsAmbiguityDialogTitle),
-          content: Text(
-            context.l10n.settingsAmbiguityDialogBody(
-              formatNumber(1.0, context.l10n, decimalDigits: 1),
-              formatNumber(0.0, context.l10n, decimalDigits: 1),
-            ),
-          ),
-          actions: <Widget>[
-            TextButton(
-              child: Text(context.l10n.dialogClose),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
-    );
   }
 
   @override
@@ -421,26 +374,6 @@ class SettingsScreenState extends State<SettingsScreen> {
                 l10n.settingsLanguageSection,
                 const Icon(Iconsax.language_square, size: 20),
                 [const LanguageSettingsTile()],
-              ),
-              const SizedBox(height: 32),
-              _buildSection(
-                context,
-                l10n.settingsDisambiguationSection,
-                const Icon(Iconsax.message_question, size: 20),
-                [
-                  _buildSettingItem(
-                    context,
-                    l10n.settingsAmbiguityDetection,
-                    l10n.settingsAmbiguityDetectionDescription,
-                    Iconsax.information,
-                    _enableAmbiguityDetection,
-                    _toggleAmbiguityDetection,
-                  ),
-                  if (_enableAmbiguityDetection) ...[
-                    const SizedBox(height: 16),
-                    _buildThresholdSlider(context),
-                  ],
-                ],
               ),
               const SizedBox(height: 32),
               _buildSection(
@@ -677,97 +610,6 @@ class SettingsScreenState extends State<SettingsScreen> {
           color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
         ),
         onTap: onPressed,
-      ),
-    );
-  }
-
-  Widget _buildThresholdSlider(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
-        ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Icon(
-                        Iconsax.slider,
-                        color: theme.colorScheme.primary,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Text(
-                        context.l10n.settingsAmbiguityThreshold,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          color: theme.colorScheme.onSurface,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              GestureDetector(
-                onTap: _showAmbiguityInfoDialog,
-                child: Icon(
-                  Iconsax.info_circle,
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
-                  size: 20,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(
-                context.l10n.settingsThresholdLow,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-              Expanded(
-                child: Slider(
-                  value: _ambiguityThreshold,
-                  onChanged: _updateAmbiguityThreshold,
-                  min: 0.1,
-                  max: 0.9,
-                  divisions: 8,
-                  label: formatNumber(
-                    _ambiguityThreshold,
-                    context.l10n,
-                    decimalDigits: 1,
-                  ),
-                  activeColor: theme.colorScheme.primary,
-                ),
-              ),
-              Text(
-                context.l10n.settingsThresholdHigh,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                ),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }

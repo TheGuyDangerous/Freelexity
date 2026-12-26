@@ -117,21 +117,6 @@ class SearchService {
     }
   }
 
-  // New method to get basic search results without full processing
-  // Used for disambiguation purposes
-  Future<List<Map<String, dynamic>>> getBasicSearchResults(String query) async {
-    if (query.trim().isEmpty) {
-      return [];
-    }
-
-    try {
-      return await search(query);
-    } catch (e) {
-      debugPrint('Error getting basic search results: $e');
-      return [];
-    }
-  }
-
   /// Searches, reads the top results and summarizes them.
   ///
   /// On failure the error is shown and null is returned. This method does not

@@ -14,7 +14,6 @@ import '../../widgets/thread/sources_section.dart';
 import '../../widgets/thread/image_section.dart';
 import '../../widgets/thread/related_questions.dart';
 import '../../widgets/thread/follow_up_input.dart';
-import '../../widgets/thread/disambiguation_info_widget.dart';
 import '../../services/audio_session.dart';
 import '../../services/saved_threads.dart';
 import '../../services/search_history.dart';
@@ -369,13 +368,6 @@ class ThreadScreenState extends State<ThreadScreen>
                         ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.only(top: 8),
                     children: [
-                      // Display disambiguation info if available
-                      if (widget.disambiguationInfo != null)
-                        DisambiguationInfoWidget(
-                          disambiguationInfo: widget.disambiguationInfo!,
-                        ),
-
-                      // Rest of the content
                       for (int i = 0; i < _threadSections.length; i++) ...[
                         _buildSectionContent(i, theme),
                       ],

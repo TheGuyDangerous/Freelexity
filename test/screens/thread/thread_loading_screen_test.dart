@@ -119,7 +119,6 @@ void main() {
           ),
         ),
       );
-      // The ambiguity check runs first; it needs no network without a key.
       await pumpUntil(tester, () => service.queries.isNotEmpty);
       await tester.pump();
     }
