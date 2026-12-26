@@ -8,6 +8,10 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
   FakeLocalLlmRuntime({this.reply = 'On-device summary.'});
 
   String reply;
+
+  /// What the engine reports about the reply's speed.
+  int? replyTokens;
+  Duration? replyTime;
   Object? loadError;
   Object? generateError;
 
@@ -32,7 +36,7 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
   }
 
   @override
-  Future<String> generate({
+  Future<LocalLlmReply> generate({
     required String system,
     required String user,
     required int maxTokens,
@@ -44,7 +48,8 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
     lastMaxTokens = maxTokens;
     lastTemperature = temperature;
     if (generateError != null) throw generateError!;
-    return reply;
+    return LocalLlmReply(reply,
+        completionTokens: replyTokens, generationTime: replyTime);
   }
 
   @override

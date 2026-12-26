@@ -33,7 +33,8 @@ class _InstantSearch extends Fake implements SearchService {
 
   @override
   Future<Map<String, dynamic>?> performSearch(
-          BuildContext context, String query) async =>
+          BuildContext context, String query,
+          {ValueChanged<SearchStage>? onStage}) async =>
       {
         'query': query,
         'summary': 'The jaguar is a large cat. ' * 20,

@@ -16,6 +16,15 @@ void main() {
     );
   });
 
+  test('the writing time leaves out reading the prompt', () {
+    const second = Duration(seconds: 1);
+    expect(
+        LlamadartRuntime.generationTime(second * 10, second * 2), second * 8);
+    expect(LlamadartRuntime.generationTime(second * 10, null), second * 10);
+    expect(LlamadartRuntime.generationTime(second, second * 2), second);
+    expect(LlamadartRuntime.generationTime(null, second), isNull);
+  });
+
   test('unloading with nothing loaded is safe', () async {
     await LlamadartRuntime().unload();
   });

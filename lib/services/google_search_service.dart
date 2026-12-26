@@ -6,6 +6,8 @@ import 'package:http/http.dart' as http;
 
 import '../utils/rate_limiter.dart';
 import '../utils/timeouts.dart';
+import '../utils/search_language.dart';
+import 'google_browser.dart';
 import 'google_search_parser.dart';
 import 'search_provider.dart';
 
@@ -63,6 +65,10 @@ class GoogleSearchService implements SearchProvider {
     Sleep? sleep,
     RateLimiter? rateLimiter,
     UserAgentRotator? userAgents,
+    String Function()? language,
+    String Function()? acceptLanguage,
+    GoogleBrowser? browser,
+    this.browserTimeout = const Duration(seconds: 10),
     this.maxRetries = 3,
     this.maxPages = 2,
     this.blockCooldown = const Duration(minutes: 5),
@@ -78,7 +84,10 @@ class GoogleSearchService implements SearchProvider {
               random: random,
               sleep: sleep,
             ),
-        _userAgents = userAgents ?? UserAgentRotator(random: random);
+        _userAgents = userAgents ?? UserAgentRotator(random: random),
+        _language = language ?? SearchLanguage.code,
+        _acceptLanguage = acceptLanguage ?? SearchLanguage.acceptLanguage,
+        _browser = browser ?? const WebViewGoogleBrowser();
 
   static const _host = 'www.google.com';
 
@@ -87,6 +96,23 @@ class GoogleSearchService implements SearchProvider {
   final Sleep _sleep;
   final RateLimiter _rateLimiter;
   final UserAgentRotator _userAgents;
+
+  /// Google's `hl` and the `Accept-Language` header: the app's language, so
+  /// results lean towards it. Interstitial pages are recognised by their
+  /// forms and help links too, which do not depend on the language.
+  final String Function() _language;
+  final String Function() _acceptLanguage;
+
+  /// Loads the pages Google keeps from plain HTTP clients ("turn on
+  /// JavaScript", "browser not supported") in a browser engine instead.
+  final GoogleBrowser _browser;
+
+  /// How long one page may take in the browser.
+  final Duration browserTimeout;
+
+  /// Set once Google wanted a browser: later pages go to the browser first
+  /// instead of being refused over HTTP again.
+  bool _needsBrowser = false;
 
   /// Attempts per page before giving up on 429, 5xx or network errors.
   final int maxRetries;
@@ -130,7 +156,7 @@ class GoogleSearchService implements SearchProvider {
         webPage = await _load(
           Uri.https(_host, '/search', {
             'q': query,
-            'hl': 'en',
+            'hl': _language(),
             if (page > 0) 'start': '${page * 10}',
           }),
           (html) => compute(_parseWebPage, html),
@@ -160,7 +186,8 @@ class GoogleSearchService implements SearchProvider {
       final imagePage = await withTimeLimit(
         searchTimeout,
         (isOver) => _load(
-          Uri.https(_host, '/search', {'q': query, 'hl': 'en', 'udm': '2'}),
+          Uri.https(
+              _host, '/search', {'q': query, 'hl': _language(), 'udm': '2'}),
           (html) => compute(_parseImagePage, html),
           (parsed) => parsed.blockReason,
           isOver,
@@ -183,6 +210,13 @@ class GoogleSearchService implements SearchProvider {
   ) async {
     _throwIfCoolingDown();
 
+    if (_needsBrowser) {
+      await _rateLimiter.acquire();
+      if (isOver()) throw SearchNetworkException(type);
+      final page = await _loadInBrowser(url, parse, blockReasonOf);
+      if (page != null) return page;
+    }
+
     for (var attempt = 1;; attempt++) {
       await _rateLimiter.acquire();
       if (isOver()) throw SearchNetworkException(type);
@@ -200,6 +234,14 @@ class GoogleSearchService implements SearchProvider {
       // deciding whether a retry makes sense.
       final page = await parse(response.body);
       final blockReason = blockReasonOf(page);
+      if (blockReason == SearchBlockReason.unsupportedClient && !isOver()) {
+        debugPrint('Google wants a browser; loading the page in a WebView');
+        final browserPage = await _loadInBrowser(url, parse, blockReasonOf);
+        if (browserPage != null) {
+          _needsBrowser = true;
+          return browserPage;
+        }
+      }
       if (blockReason != null) {
         debugPrint('Google served a ${blockReason.name} page');
         _startCooldown(blockReason);
@@ -220,11 +262,31 @@ class GoogleSearchService implements SearchProvider {
     }
   }
 
+  /// [url] from the browser, or null when it cannot load it. A CAPTCHA or
+  /// consent page in the browser is thrown like one over HTTP.
+  Future<P?> _loadInBrowser<P>(
+    Uri url,
+    Future<P> Function(String html) parse,
+    SearchBlockReason? Function(P page) blockReasonOf,
+  ) async {
+    final html = await _browser.load(url,
+        acceptLanguage: _acceptLanguage(), timeout: browserTimeout);
+    if (html == null) return null;
+    final page = await parse(html);
+    final blockReason = blockReasonOf(page);
+    if (blockReason == null) return page;
+    // The browser got no further than plain HTTP.
+    if (blockReason == SearchBlockReason.unsupportedClient) return null;
+    debugPrint('Google served the browser a ${blockReason.name} page');
+    _startCooldown(blockReason);
+    throw SearchBlockedException(type, blockReason);
+  }
+
   Map<String, String> _headers() => {
         'User-Agent': _userAgents.next(),
         'Accept':
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Language': _acceptLanguage(),
         'DNT': '1',
         'Upgrade-Insecure-Requests': '1',
         'Sec-Fetch-Dest': 'document',

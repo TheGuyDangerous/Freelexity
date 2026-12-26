@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
+import '../../services/voice_assistant/assistant_settings.dart';
 import '../../utils/constants.dart';
 import '../../widgets/assistant/assistant_answer_card.dart';
 import '../../widgets/assistant/voice_circle.dart';
@@ -18,16 +22,22 @@ class AssistantScreen extends StatefulWidget {
     required this.controller,
     required this.onDismiss,
     this.autoListen = true,
+    this.settings = const AssistantSettings(),
     this.onOpenAnswer,
     this.onOpenSource,
     this.onOpenPermissionSettings,
     this.onOpenApp,
+    this.onPositionChanged,
   });
 
   final VoiceAssistantController controller;
 
   /// Start listening as soon as the overlay is shown.
   final bool autoListen;
+
+  /// Circle size, animation and haptic feedback from the assistant page in
+  /// Settings.
+  final AssistantSettings settings;
 
   final VoidCallback onDismiss;
 
@@ -42,6 +52,10 @@ class AssistantScreen extends StatefulWidget {
 
   /// "Open Freelexity" when API keys still have to be set up.
   final VoidCallback? onOpenApp;
+
+  /// The user dragged the voice circle to a new place (an [Alignment.y]),
+  /// for the next time the overlay opens.
+  final ValueChanged<double>? onPositionChanged;
 
   static VoiceCircleMode circleModeFor(VoiceAssistantStatus status) {
     switch (status) {
@@ -63,12 +77,29 @@ class AssistantScreen extends StatefulWidget {
 
 class _AssistantScreenState extends State<AssistantScreen> {
   late final AppLifecycleListener _lifecycle;
+  late VoiceAssistantStatus _status = _controller.status;
+
+  /// Where the panel sits, as an [Alignment.y]: dragging the circle moves it.
+  late double _position = widget.settings.position;
+  final _panelKey = GlobalKey();
+  double _areaHeight = 0;
+
+  /// Moves the panel with the finger: an [Alignment.y] step of 2 is the
+  /// room the panel has to move in.
+  void _drag(DragUpdateDetails details) {
+    final panel = _panelKey.currentContext?.size?.height ?? 0;
+    final room = _areaHeight - panel;
+    if (room <= 0) return;
+    setState(() => _position = (_position + 2 * details.delta.dy / room)
+        .clamp(AssistantSettings.top, AssistantSettings.bottom));
+  }
 
   VoiceAssistantController get _controller => widget.controller;
 
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_onStatusChanged);
     // Leaving the overlay (home button, another app) ends the session so
     // the mic and the voice do not keep running in the background.
     _lifecycle = AppLifecycleListener(onHide: _controller.cancel);
@@ -81,8 +112,29 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   @override
   void dispose() {
+    _controller.removeListener(_onStatusChanged);
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// A short vibration when the microphone opens, the answer arrives or
+  /// something fails, unless it is turned off in Settings.
+  void _onStatusChanged() {
+    final status = _controller.status;
+    if (status == _status) return;
+    _status = status;
+    if (!widget.settings.hapticFeedback) return;
+    switch (status) {
+      case VoiceAssistantStatus.listening:
+        unawaited(HapticFeedback.lightImpact());
+      case VoiceAssistantStatus.responding:
+        unawaited(HapticFeedback.mediumImpact());
+      case VoiceAssistantStatus.error:
+        unawaited(HapticFeedback.heavyImpact());
+      case VoiceAssistantStatus.idle:
+      case VoiceAssistantStatus.processing:
+        break;
+    }
   }
 
   Future<void> _dismiss() async {
@@ -110,13 +162,18 @@ class _AssistantScreenState extends State<AssistantScreen> {
             ),
           ),
           SafeArea(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: ListenableBuilder(
-                listenable: _controller,
-                builder: (context, _) => _buildPanel(context),
-              ),
-            ),
+            child: LayoutBuilder(builder: (context, constraints) {
+              _areaHeight = constraints.maxHeight;
+              return Align(
+                key: const ValueKey('assistant-panel'),
+                alignment: Alignment(0, _position),
+                child: ListenableBuilder(
+                  key: _panelKey,
+                  listenable: _controller,
+                  builder: (context, _) => _buildPanel(context),
+                ),
+              );
+            }),
           ),
         ],
       ),
@@ -129,7 +186,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final error = _controller.error;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -149,10 +206,18 @@ class _AssistantScreenState extends State<AssistantScreen> {
           const SizedBox(height: 20),
           _StatusText(controller: _controller),
           const SizedBox(height: 16),
-          VoiceCircle(
-            mode: AssistantScreen.circleModeFor(status),
-            level: _controller.level,
-            onTap: _controller.toggle,
+          // Dragging the circle up or down moves the whole panel there.
+          GestureDetector(
+            key: const ValueKey('assistant-drag'),
+            onVerticalDragUpdate: _drag,
+            onVerticalDragEnd: (_) => widget.onPositionChanged?.call(_position),
+            child: VoiceCircle(
+              mode: AssistantScreen.circleModeFor(status),
+              level: _controller.level,
+              size: widget.settings.circleSize.diameter,
+              intensity: widget.settings.animation.intensity,
+              onTap: _controller.toggle,
+            ),
           ),
           const SizedBox(height: 8),
           IconButton(
@@ -268,7 +333,7 @@ class _ErrorCard extends StatelessWidget {
       elevation: 6,
       borderRadius: BorderRadius.circular(20),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 12, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 12, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -284,7 +349,7 @@ class _ErrorCard extends StatelessWidget {
             ),
             if (action != null)
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   key: const ValueKey('assistant-error-action'),
                   onPressed: action,

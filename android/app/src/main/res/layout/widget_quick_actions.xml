@@ -3,6 +3,7 @@
      QuickActionsWidgetProvider switches to widget_quick_actions_grid when the widget is
      narrow and tall. Both layouts use the same view ids. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_quick_actions"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"

@@ -9,26 +9,13 @@ import '../../services/llm/on_device/device_memory.dart';
 import '../../services/llm/on_device/gguf_file_picker.dart';
 import '../../services/llm/on_device/model_catalog.dart';
 import '../../services/llm/on_device/model_downloader.dart';
+import '../../services/llm/on_device/model_downloads.dart';
+import '../../services/llm/on_device/model_speed_store.dart';
 import '../../services/llm/on_device/model_store.dart';
 import '../../services/llm/on_device/on_device_model_host.dart';
 import '../../services/llm/summarization_provider.dart';
 
-/// Progress of one running download.
-class DownloadState {
-  const DownloadState({
-    required this.receivedBytes,
-    required this.totalBytes,
-    this.verifying = false,
-  });
-
-  final int receivedBytes;
-  final int totalBytes;
-
-  /// True once all bytes are in and the checksum is being computed.
-  final bool verifying;
-
-  double get fraction => totalBytes == 0 ? 0 : receivedBytes / totalBytes;
-}
+export '../../services/llm/on_device/model_downloads.dart' show DownloadState;
 
 /// Whether a model's RAM need fits this device.
 enum RamFit { unknown, fits, tight, tooLarge }
@@ -38,16 +25,23 @@ class ModelManagerViewModel extends ChangeNotifier {
   ModelManagerViewModel({
     ModelStore? store,
     ModelDownloader? downloader,
+    ModelDownloads? downloads,
     OnDeviceModelHost? host,
     DeviceMemory? memory,
     LlmSettingsStore? settings,
     GgufFilePicker? picker,
-  })  : _store = store ?? ModelStore(),
+    ModelSpeedStore speeds = const ModelSpeedStore(),
+  })  : _speedStore = speeds,
+        _store = store ?? ModelStore(),
         _host = host ?? OnDeviceModelHost.instance,
         _memory = memory ?? DeviceMemory(),
         _settings = settings ?? LlmSettingsStore(),
         _picker = picker ?? const PlatformGgufFilePicker() {
-    _downloader = downloader ?? ModelDownloader(store: _store);
+    _downloads = downloads ??
+        (downloader == null
+            ? ModelDownloads.instance
+            : ModelDownloads(downloader: downloader, settings: _settings));
+    _downloads.addListener(_notify);
     _host.addListener(_onHostChanged);
   }
 
@@ -56,10 +50,13 @@ class ModelManagerViewModel extends ChangeNotifier {
   final DeviceMemory _memory;
   final LlmSettingsStore _settings;
   final GgufFilePicker _picker;
-  late final ModelDownloader _downloader;
+  final ModelSpeedStore _speedStore;
 
-  final Map<String, DownloadState> _downloads = {};
-  final Map<String, DownloadCancelToken> _tokens = {};
+  /// The app's downloads: they go on when this screen is closed.
+  late final ModelDownloads _downloads;
+  Map<String, double> _speeds = const {};
+  bool _wasGenerating = false;
+
   final Map<String, int> _partial = {};
   List<StoredModel> _stored = const [];
   int _usedBytes = 0;
@@ -104,12 +101,16 @@ class ModelManagerViewModel extends ChangeNotifier {
     return null;
   }
 
-  DownloadState? downloadOf(CuratedModel model) => _downloads[model.id];
+  DownloadState? downloadOf(CuratedModel model) => _downloads.stateOf(model);
 
   /// Bytes kept from an interrupted download of [model].
   int partialBytesOf(CuratedModel model) => _partial[model.fileName] ?? 0;
 
   bool isSelected(StoredModel model) => model.fileName == _selectedFile;
+
+  /// How fast [model] last wrote a reply on this phone, in tokens per
+  /// second, or null before its first one.
+  double? speedOf(StoredModel model) => _speeds[model.fileName];
 
   bool isInMemory(StoredModel model) =>
       hostModelFile == model.fileName && _host.state == ModelLoadState.loaded;
@@ -127,6 +128,7 @@ class ModelManagerViewModel extends ChangeNotifier {
     final used = await _store.usedBytes();
     final memory = await _memory.read();
     final settings = await _settings.load();
+    final speeds = await _speedStore.all();
     final partial = <String, int>{};
     for (final model in curatedModels) {
       final bytes = await _store.partialBytes(model.fileName);
@@ -137,6 +139,7 @@ class ModelManagerViewModel extends ChangeNotifier {
     _usedBytes = used;
     _memoryInfo = memory;
     _selectedFile = settings.onDeviceModelFile;
+    _speeds = speeds;
     _partial
       ..clear()
       ..addAll(partial);
@@ -144,45 +147,16 @@ class ModelManagerViewModel extends ChangeNotifier {
     _notify();
   }
 
+  /// Downloads [model] (resuming a stopped download) and selects it when
+  /// no model is selected yet. The download goes on when the screen closes.
   Future<void> download(CuratedModel model) async {
-    if (_downloads.containsKey(model.id)) return;
-    final token = DownloadCancelToken();
-    _tokens[model.id] = token;
-    _downloads[model.id] = DownloadState(
-        receivedBytes: partialBytesOf(model), totalBytes: model.sizeBytes);
-    _notify();
-
-    var lastShown = 0;
-    try {
-      final stored = await _downloader.download(
-        model,
-        cancelToken: token,
-        onProgress: (received, total) {
-          final done = received >= total;
-          // Redraw about every half percent, not for every 64 KB chunk.
-          if (!done && received - lastShown < total ~/ 200) return;
-          lastShown = received;
-          _downloads[model.id] = DownloadState(
-              receivedBytes: received, totalBytes: total, verifying: done);
-          _notify();
-        },
-      );
-      if (_selectedFile == null) await _select(stored.fileName);
-      _message = L10n.current.modelsReady(model.name);
-    } on DownloadCancelledException {
-      _message = L10n.current.modelsDownloadPaused;
-    } on ModelDownloadException catch (e) {
-      _message = e.message;
-    } catch (e) {
-      _message = L10n.current.modelsDownloadFailed('$e');
-    } finally {
-      _downloads.remove(model.id);
-      _tokens.remove(model.id);
-    }
+    final outcome =
+        await _downloads.start(model, resumeFrom: partialBytesOf(model));
+    _message = outcome.message;
     if (!_disposed) await refresh();
   }
 
-  void cancelDownload(CuratedModel model) => _tokens[model.id]?.cancel();
+  void cancelDownload(CuratedModel model) => _downloads.pause(model);
 
   Future<void> select(StoredModel model) async {
     await _select(model.fileName);
@@ -199,6 +173,7 @@ class ModelManagerViewModel extends ChangeNotifier {
   Future<void> delete(StoredModel model) async {
     if (hostModelFile == model.fileName) await _host.unload();
     await _store.delete(model.fileName);
+    await _speedStore.remove(model.fileName);
     if (_selectedFile == model.fileName) {
       final settings = await _settings.load();
       await _settings.save(settings.copyWith(clearOnDeviceModel: true));
@@ -245,20 +220,28 @@ class ModelManagerViewModel extends ChangeNotifier {
     _notify();
   }
 
-  void _onHostChanged() => _notify();
+  void _onHostChanged() {
+    final finished = _wasGenerating && !_host.isGenerating;
+    _wasGenerating = _host.isGenerating;
+    final file = hostModelFile;
+    final speed = _host.lastTokensPerSecond;
+    // A reply was just written: show its speed (the host saves it too).
+    if (finished && file != null && speed != null) {
+      _speeds = {..._speeds, file: speed};
+    }
+    _notify();
+  }
 
   void _notify() {
     if (!_disposed) notifyListeners();
   }
 
-  /// Stops running downloads (they resume next time) and detaches from the
-  /// shared model host.
+  /// Detaches from the app's downloads, which go on, and from the shared
+  /// model host.
   @override
   void dispose() {
     _disposed = true;
-    for (final token in _tokens.values) {
-      token.cancel();
-    }
+    _downloads.removeListener(_notify);
     _host.removeListener(_onHostChanged);
     super.dispose();
   }

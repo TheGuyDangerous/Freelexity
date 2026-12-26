@@ -304,6 +304,30 @@ void main() {
       expect(controller.answer, isNull);
     });
 
+    test('shows why the search failed', () async {
+      engine.searchError = const AnswerEngineException(
+          'Google wants a full browser. Try again later or use Brave.');
+
+      await askAndWaitForAnswer('news today');
+
+      expect(controller.status, VoiceAssistantStatus.error);
+      expect(controller.error!.kind, VoiceAssistantErrorKind.searchFailed);
+      expect(controller.error!.message,
+          'Google wants a full browser. Try again later or use Brave.');
+      expect(engine.summarized, isEmpty);
+    });
+
+    test('shows why the summary failed', () async {
+      engine.summarizeError =
+          const AnswerEngineException('Groq is rate limiting requests.');
+
+      await askAndWaitForAnswer('news today');
+
+      expect(controller.error!.kind, VoiceAssistantErrorKind.searchFailed);
+      expect(controller.error!.message, 'Groq is rate limiting requests.');
+      expect(output.spoken, isEmpty);
+    });
+
     test('reports a failed summary', () async {
       engine.summarizeError = Exception('429');
 
@@ -328,6 +352,53 @@ void main() {
       await askAndWaitForAnswer('news today');
 
       expect(controller.error!.kind, VoiceAssistantErrorKind.searchFailed);
+    });
+
+    group('history', () {
+      late List<VoiceAnswer> saved;
+
+      setUp(() {
+        saved = [];
+        controller.dispose();
+        controller = VoiceAssistantController(
+          speechInput: input,
+          answerEngine: engine,
+          speechOutput: output,
+          saveAnswer: (answer) async => saved.add(answer),
+        );
+      });
+
+      test('saves every answer before it is read out', () async {
+        await askAndWaitForAnswer('capital of France');
+
+        expect(controller.status, VoiceAssistantStatus.responding);
+        expect(saved.single.query, 'capital of France');
+        expect(saved.single.summary, '**Paris** is the capital of France.');
+        expect(saved.single.sources, hasLength(1));
+      });
+
+      test('saves nothing when the search fails', () async {
+        engine.searchError = const AnswerEngineException('offline');
+
+        await askAndWaitForAnswer('news today');
+
+        expect(saved, isEmpty);
+      });
+
+      test('still answers when the answer cannot be saved', () async {
+        controller.dispose();
+        controller = VoiceAssistantController(
+          speechInput: input,
+          answerEngine: engine,
+          speechOutput: output,
+          saveAnswer: (_) async => throw Exception('disk full'),
+        );
+
+        await askAndWaitForAnswer('capital of France');
+
+        expect(controller.status, VoiceAssistantStatus.responding);
+        expect(output.spoken, hasLength(1));
+      });
     });
 
     test('still shows the answer when it cannot be spoken', () async {

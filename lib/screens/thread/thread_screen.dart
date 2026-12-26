@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../services/related_questions_service.dart';
 import '../../services/search_service.dart';
 import 'thread_screen_state.dart';
 
@@ -12,6 +13,9 @@ class ThreadScreen extends StatefulWidget {
   /// Only tests pass one.
   final SearchService? searchService;
 
+  /// Only tests pass one.
+  final RelatedQuestionsService? relatedQuestionsService;
+
   const ThreadScreen({
     super.key,
     required this.query,
@@ -20,6 +24,7 @@ class ThreadScreen extends StatefulWidget {
     this.savedSections,
     this.disambiguationInfo,
     this.searchService,
+    this.relatedQuestionsService,
   });
 
   @override

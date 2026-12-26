@@ -160,7 +160,8 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
   }
 
   Widget _heading(ThemeData theme, String text) => Padding(
-        padding: const EdgeInsets.only(top: 24, bottom: 12, left: 4),
+        padding:
+            const EdgeInsetsDirectional.only(top: 24, bottom: 12, start: 4),
         child: Text(text,
             style: theme.textTheme.titleMedium
                 ?.copyWith(fontWeight: FontWeight.w600)),
@@ -171,7 +172,10 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
 extension on CuratedModel {
   String localizedDescription(AppLocalizations l10n) => switch (id) {
         'qwen2.5-0.5b-instruct-q4_k_m' => l10n.modelDescriptionQwenSmall,
+        'qwen2.5-0.5b-instruct-q8_0' => l10n.modelDescriptionQwenSmallQ8,
+        'llama-3.2-1b-instruct-q4_0' => l10n.modelDescriptionLlamaSmallQ4,
         'llama-3.2-1b-instruct-q4_k_m' => l10n.modelDescriptionLlamaSmall,
+        'llama-3.2-1b-instruct-q8_0' => l10n.modelDescriptionLlamaSmallQ8,
         'qwen2.5-1.5b-instruct-q4_k_m' => l10n.modelDescriptionQwenMedium,
         'llama-3.2-3b-instruct-q4_k_m' => l10n.modelDescriptionLlamaMedium,
         'phi-3.5-mini-instruct-q4_k_m' => l10n.modelDescriptionPhi,
@@ -241,7 +245,7 @@ class _StatusCard extends StatelessWidget {
           ),
         if (viewModel.loadState == ModelLoadState.loaded)
           Align(
-            alignment: Alignment.centerRight,
+            alignment: AlignmentDirectional.centerEnd,
             child: TextButton.icon(
               key: const Key('unload'),
               onPressed: viewModel.isGenerating ? null : viewModel.unload,
@@ -354,7 +358,7 @@ class _CuratedModelCard extends StatelessWidget {
           ? l10n.modelsResume(formatPercent(partial / model.sizeBytes, l10n))
           : l10n.modelsDownload(formatBytes(model.sizeBytes, l10n));
       actions = Align(
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerStart,
         child: FilledButton.icon(
           key: Key('download-${model.id}'),
           onPressed: () => viewModel.download(model),
@@ -427,7 +431,8 @@ class _StoredActions extends StatelessWidget {
     final inMemory = viewModel.isInMemory(model);
     final busy =
         viewModel.loadState == ModelLoadState.loading || viewModel.isGenerating;
-    return Wrap(
+    final speed = viewModel.speedOf(model);
+    final buttons = Wrap(
       spacing: 8,
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -469,6 +474,28 @@ class _StoredActions extends StatelessWidget {
           style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
           child: Text(l10n.dialogDelete),
         ),
+      ],
+    );
+    if (speed == null) return buttons;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          key: Key('speed-${model.fileName}'),
+          children: [
+            Icon(Iconsax.flash_1,
+                size: 16, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l10n.modelsSpeed(formatNumber(speed, l10n, decimalDigits: 1)),
+                style: _muted(theme, theme.textTheme.bodySmall),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        buttons,
       ],
     );
   }

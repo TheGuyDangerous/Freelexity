@@ -9,6 +9,7 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/on_device/gguf_file_picker.dart';
 import 'package:freelexity/services/llm/on_device/model_catalog.dart';
 import 'package:freelexity/services/llm/on_device/model_downloader.dart';
+import 'package:freelexity/services/llm/on_device/model_speed_store.dart';
 import 'package:freelexity/services/llm/on_device/model_store.dart';
 import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
 import 'package:path/path.dart' as p;
@@ -164,6 +165,30 @@ void main() {
     await pumpUntil(tester,
         () => find.byKey(const Key('imported-custom.gguf')).evaluate().isEmpty);
     expect(File(p.join(modelsDir.path, 'custom.gguf')).existsSync(), isFalse);
+  });
+
+  testWidgets('shows how fast a model wrote on this phone', (tester) async {
+    await tester.runAsync(() async {
+      await modelsDir.create(recursive: true);
+      await writeTempGguf(modelsDir, 'mine.gguf');
+      await const ModelSpeedStore().record('mine.gguf', 6.34);
+    });
+    await pumpScreen(tester, locale: const Locale('fr'));
+
+    expect(find.text(stringsFor('fr').modelsSpeed('6,3')), findsOneWidget);
+
+    // A new reply on this phone replaces it as soon as it is written.
+    runtime
+      ..replyTokens = 90
+      ..replyTime = const Duration(seconds: 10);
+    await tester.runAsync(() => host.generate(
+        modelPath: p.join(modelsDir.path, 'mine.gguf'),
+        system: 's',
+        user: 'u',
+        maxTokens: 64));
+    await tester.pump();
+
+    expect(find.text(stringsFor('fr').modelsSpeed('9,0')), findsOneWidget);
   });
 
   testWidgets('a curated model on disk can be put to use', (tester) async {

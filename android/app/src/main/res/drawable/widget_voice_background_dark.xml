@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget_voice_background with the dark colors, for the theme picked in the app. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="@color/widget_button_pressed_dark">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/widget_voice_button_dark" />
+        </shape>
+    </item>
+</ripple>

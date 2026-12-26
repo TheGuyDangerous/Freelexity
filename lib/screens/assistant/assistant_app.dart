@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -5,10 +7,15 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/locale_provider.dart';
 import '../../models/voice_assistant_models.dart';
+import '../../services/search_history.dart';
+import '../../services/voice_assistant/assistant_handoff.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
+import '../../services/voice_assistant/assistant_settings.dart';
 import '../../services/voice_assistant/device_speech_input.dart';
+import '../../services/voice_assistant/elevenlabs_speech_output.dart';
 import '../../services/voice_assistant/preferred_speech_input.dart';
 import '../../services/voice_assistant/search_answer_engine.dart';
+import '../../services/voice_assistant/speech_output.dart';
 import '../../services/voice_assistant/tts_speech_output.dart';
 import '../../services/voice_assistant/whisper_speech_input.dart';
 import '../../theme/theme_provider.dart';
@@ -28,6 +35,8 @@ Future<void> runAssistant() async {
       AssistantLaunch.fromRoute(binding.platformDispatcher.defaultRouteName);
   // The language picked in the app's settings, read before the first frame.
   final localeProvider = await LocaleProvider.load();
+  // The assistant page in Settings: activation, circle, haptics and voice.
+  final settings = await const AssistantSettingsStore().load();
   runApp(
     MultiProvider(
       providers: [
@@ -36,18 +45,48 @@ Future<void> runAssistant() async {
       ],
       child: AssistantApp(
         launch: launch,
+        settings: settings,
         bridge: AssistantPlatformBridge(),
         controller: VoiceAssistantController(
           speechInput: PreferredSpeechInput(
-            device: DeviceSpeechInput(),
+            // The language picked in the app's settings, if any.
+            device: DeviceSpeechInput(
+              appLanguage: () => localeProvider.locale?.languageCode,
+            ),
             whisper: WhisperSpeechInput(),
           ),
           answerEngine: SearchAnswerEngine(),
-          speechOutput: TtsSpeechOutput(),
+          speechOutput: speechOutputFor(settings),
+          // The Library lists the assistant's answers with the app's searches
+          // (unless incognito mode is on).
+          saveAnswer: _saveToHistory,
         ),
       ),
     ),
   );
+}
+
+/// How the overlay reads answers out loud: with the ElevenLabs voice picked
+/// on the assistant page (and the phone's voice when ElevenLabs fails), or
+/// with the phone's voice.
+SpeechOutput speechOutputFor(AssistantSettings settings) {
+  final system = TtsSpeechOutput(
+    voiceName: settings.voiceName,
+    voiceLocale: settings.voiceLocale,
+    speechRate: settings.speechRate,
+  );
+  if (!settings.usesElevenLabs) return system;
+  return FallbackSpeechOutput(
+    primary: ElevenLabsSpeechOutput(
+      api: ElevenLabsApi(apiKey: settings.elevenLabsApiKey),
+      voiceId: settings.elevenLabsVoiceId!,
+    ),
+    fallback: system,
+  );
+}
+
+Future<void> _saveToHistory(VoiceAnswer answer) async {
+  await const SearchHistory().add(query: answer.query, summary: answer.summary);
 }
 
 Future<void> _openExternally(String url) async {
@@ -72,6 +111,9 @@ class AssistantApp extends StatefulWidget {
     required this.launch,
     required this.controller,
     required this.bridge,
+    this.settings = const AssistantSettings(),
+    this.handoff = const AssistantHandoff(),
+    this.settingsStore = const AssistantSettingsStore(),
     this.openUrl = _openExternally,
     this.threadBuilder = _threadFor,
   });
@@ -80,10 +122,20 @@ class AssistantApp extends StatefulWidget {
   final VoiceAssistantController controller;
   final AssistantPlatformBridge bridge;
 
+  /// The assistant page in Settings.
+  final AssistantSettings settings;
+
+  /// Hands "Open in app" answers to the app.
+  final AssistantHandoff handoff;
+
+  /// Where the circle's position is remembered.
+  final AssistantSettingsStore settingsStore;
+
   /// Opens a source link (in the browser by default).
   final Future<void> Function(String url) openUrl;
 
-  /// The full answer page "Open in app" shows (the thread screen by default).
+  /// The full answer page "Open in app" shows inside the overlay when the
+  /// app itself cannot be opened (the thread screen by default).
   final Widget Function(VoiceAnswer answer) threadBuilder;
 
   @override
@@ -113,23 +165,38 @@ class _AssistantAppState extends State<AssistantApp> {
   Future<void> _relaunch(AssistantLaunch launch) async {
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);
     await _controller.cancel();
-    if (launch.autoListen) await _controller.startListening();
+    if (_listensOnOpen(launch)) await _controller.startListening();
   }
 
-  void _openAnswer(VoiceAnswer answer) {
-    _navigatorKey.currentState?.push(MaterialPageRoute<void>(
+  /// Shows the full thread in the app itself, with its tabs and history,
+  /// rather than in the overlay's window; the overlay closes.
+  Future<void> _openAnswer(VoiceAnswer answer) async {
+    await widget.handoff.save(answer);
+    if (await widget.bridge.tryOpenApp()) return;
+    // No app to hand over to (not started by AssistantActivity).
+    await widget.handoff.clear();
+    await _navigatorKey.currentState?.push(MaterialPageRoute<void>(
       builder: (context) => widget.threadBuilder(answer),
     ));
   }
 
+  /// The microphone opens straight away unless the system says the user
+  /// prefers typing or the user chose to start with a tap in Settings.
+  bool _listensOnOpen(AssistantLaunch launch) =>
+      launch.autoListen && widget.settings.listenOnOpen;
+
   Widget _buildOverlay(BuildContext context) => AssistantScreen(
         controller: _controller,
-        autoListen: widget.launch.autoListen,
+        autoListen: _listensOnOpen(widget.launch),
+        settings: widget.settings,
         onDismiss: widget.bridge.finish,
-        onOpenAnswer: _openAnswer,
+        onOpenAnswer: (answer) => unawaited(_openAnswer(answer)),
         onOpenSource: (source) => widget.openUrl(source.url),
         onOpenPermissionSettings: widget.bridge.openAppSettings,
         onOpenApp: widget.bridge.openApp,
+        // Position memory: the circle opens where it was left.
+        onPositionChanged: (position) =>
+            unawaited(widget.settingsStore.savePosition(position)),
       );
 
   @override

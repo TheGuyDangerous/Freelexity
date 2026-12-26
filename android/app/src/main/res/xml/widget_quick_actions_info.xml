@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A static widget: no periodic updates, so it costs no battery once placed.
+<!-- No periodic updates, so it costs no battery once placed: the app redraws it
+     when its theme or language changes.
      It is a row of four buttons at one cell high and a 2 x 2 grid when taller.
      previewLayout is used on Android 12+, previewImage before that. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"

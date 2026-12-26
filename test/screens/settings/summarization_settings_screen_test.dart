@@ -158,6 +158,22 @@ void main() {
     expect(find.text('No model selected'), findsOneWidget);
   });
 
+  testWidgets('a 32-bit phone is told it cannot run on-device models',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(
+        {LlmSettingsStore.providerKey: 'onDevice'});
+    vm.dispose();
+    vm = SummarizationSettingsViewModel(
+      modelStore: ModelStore(directory: () async => dir),
+      onDeviceSupported: false,
+    );
+    await pumpScreen(tester, locale: const Locale('es'));
+
+    expect(find.byKey(const Key('on-device-unsupported')), findsOneWidget);
+    expect(find.text(stringsFor('es').onDeviceUnsupportedCpu), findsOneWidget);
+    expect(find.byKey(const Key('manage-models')), findsNothing);
+  });
+
   testWidgets('closing the screen before the settings load is safe',
       (tester) async {
     SharedPreferences.setMockInitialValues(

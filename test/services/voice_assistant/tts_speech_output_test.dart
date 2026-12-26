@@ -29,6 +29,14 @@ class FakeFlutterTts extends Fake implements FlutterTts {
     calls.add('rate $rate');
   }
 
+  Object? voiceError;
+
+  @override
+  Future<dynamic> setVoice(Map<String, String> voice) async {
+    calls.add('voice ${voice['name']} ${voice['locale']}');
+    if (voiceError case final error?) throw error;
+  }
+
   @override
   Future<dynamic> awaitSpeakCompletion(bool awaitCompletion) async {
     calls.add('await $awaitCompletion');
@@ -78,6 +86,41 @@ void main() {
         tts.calls.where((c) => c.startsWith('language')), ['language en-US']);
     expect(tts.calls, containsAll(['pitch 1.0', 'rate 0.5', 'await false']));
     expect(tts.spoken, ['One.', 'Two.']);
+  });
+
+  test('uses the voice and speed picked in Settings', () async {
+    output = TtsSpeechOutput(
+      tts: tts,
+      voiceName: 'fr-fr-x-frd-local',
+      voiceLocale: 'fr-FR',
+      speechRate: 0.7,
+    );
+
+    unawaited(output.speak('Bonjour.'));
+    await pumpEventQueue();
+
+    expect(tts.calls, contains('voice fr-fr-x-frd-local fr-FR'));
+    // The picked speed comes after the app's usual one.
+    expect(tts.calls.lastWhere((c) => c.startsWith('rate')), 'rate 0.7');
+    expect(tts.spoken, ['Bonjour.']);
+  });
+
+  test('keeps the default voice when the picked one is gone', () async {
+    tts.voiceError = Exception('voice not installed');
+    output =
+        TtsSpeechOutput(tts: tts, voiceName: 'removed', voiceLocale: 'en-GB');
+
+    unawaited(output.speak('Hello.'));
+    await pumpEventQueue();
+
+    expect(tts.spoken, ['Hello.']);
+  });
+
+  test('keeps the default voice when none is picked', () async {
+    unawaited(output.speak('Hello.'));
+    await pumpEventQueue();
+
+    expect(tts.calls.where((c) => c.startsWith('voice')), isEmpty);
   });
 
   test('speak completes only when the engine says it is done', () async {

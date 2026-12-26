@@ -3,8 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:freelexity/models/search_result.dart';
+import 'package:freelexity/screens/settings/assistant_settings_screen.dart';
 import 'package:freelexity/screens/settings/settings_screen.dart';
+import 'package:freelexity/services/groq_api_service.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
+import 'package:freelexity/services/search_service.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/widgets/settings/language_settings_tile.dart';
 import 'package:freelexity/widgets/settings/summarization_settings_tile.dart';
@@ -20,7 +23,8 @@ import '../../helpers/pump.dart';
 void main() {
   /// The settings screen in an app wired like the real one, in [locale]
   /// (the test device's language when null).
-  Future<void> pumpSettings(WidgetTester tester, {Locale? locale}) async {
+  Future<void> pumpSettings(WidgetTester tester,
+      {Locale? locale, Widget screen = const SettingsScreen()}) async {
     tester.view.physicalSize = const Size(1000, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -35,7 +39,7 @@ void main() {
           localizationsDelegates: L10n.delegates,
           supportedLocales: L10n.supportedLocales,
           builder: L10n.sync,
-          home: const SettingsScreen(),
+          home: screen,
         ),
       ),
     ));
@@ -92,6 +96,27 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(LocaleProvider.prefsKey), 'fr');
   });
+
+  testWidgets('leads to the voice assistant page on Android', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await ignoringListTileInk(() async {
+      await pumpSettings(tester);
+
+      expect(find.text('Voice assistant'), findsOneWidget);
+      await tester.tap(find.text('Freelexity as your assistant'));
+      await tester.pumpAndSettle();
+    });
+
+    expect(find.byType(AssistantSettingsScreen), findsOneWidget);
+    expect(find.text('Set as digital assistant'), findsOneWidget);
+  });
+
+  testWidgets('has no voice assistant section on iOS', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await ignoringListTileInk(() => pumpSettings(tester));
+
+    expect(find.text('Freelexity as your assistant'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('saves without a Groq key when a local provider is chosen',
       (tester) async {
@@ -175,6 +200,86 @@ void main() {
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('groqApiKey'), 'gsk_copied');
+  });
+
+  group('Save & Validate with Brave', () {
+    late _KeyChecker keys;
+
+    setUp(() => keys = _KeyChecker());
+
+    Widget screen() =>
+        SettingsScreen(searchService: keys.search, groqApiService: keys.groq);
+
+    Future<void> enterKeysAndSave(
+        WidgetTester tester, String brave, String groq) async {
+      await tester.enterText(braveKeyField, brave);
+      await tester.enterText(
+          find.widgetWithText(TextField, 'Groq API Key'), groq);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Save & Validate'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('checks both keys and saves them when they work',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      await ignoringListTileInk(() async {
+        await pumpSettings(tester, screen: screen());
+        await enterKeysAndSave(tester, ' BSA-good ', 'gsk_good');
+      });
+
+      expect(keys.braveChecked, ['BSA-good'], reason: 'without the spaces');
+      expect(keys.groqChecked, ['gsk_good']);
+      expect(messages(tester), ['Settings validated and saved successfully']);
+      expect(find.text('You have unsaved changes'), findsNothing);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('braveApiKey'), 'BSA-good');
+      expect(prefs.getString('groqApiKey'), 'gsk_good');
+      expect(prefs.getString('searchProvider'), 'brave');
+    });
+
+    testWidgets('keeps a rejected Brave key unsaved and says so',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      keys.goodBraveKey = 'something else';
+      await ignoringListTileInk(() async {
+        await pumpSettings(tester, screen: screen());
+        await enterKeysAndSave(tester, 'BSA-expired', 'gsk_good');
+      });
+
+      expect(keys.braveChecked, ['BSA-expired']);
+      expect(messages(tester), ['One or more API keys are invalid']);
+      expect(find.text('You have unsaved changes'), findsOneWidget);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('braveApiKey'), isNull);
+    });
+
+    testWidgets('needs the Brave key even with a local summarizer',
+        (tester) async {
+      SharedPreferences.setMockInitialValues(
+          {LlmSettingsStore.providerKey: 'localServer'});
+      keys.goodBraveKey = 'something else';
+      await ignoringListTileInk(() async {
+        await pumpSettings(tester, screen: screen());
+        await enterKeysAndSave(tester, 'BSA-expired', '');
+      });
+
+      expect(keys.groqChecked, isEmpty, reason: 'no Groq key to check');
+      expect(messages(tester), ['One or more API keys are invalid']);
+    });
+
+    testWidgets('reports a key check that fails to run', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      keys.braveError = Exception('offline');
+      await ignoringListTileInk(() async {
+        await pumpSettings(tester, screen: screen());
+        await enterKeysAndSave(tester, 'BSA-good', 'gsk_good');
+      });
+
+      expect(messages(tester).single, contains('offline'));
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('braveApiKey'), isNull);
+    });
   });
 
   group('in other languages', () {
@@ -275,4 +380,41 @@ void main() {
       expect(find.textContaining('Un seuil de 0,0 revient'), findsOneWidget);
     });
   });
+}
+
+/// Answers the Brave and Groq key checks of "Save & Validate".
+class _KeyChecker {
+  String goodBraveKey = 'BSA-good';
+  String goodGroqKey = 'gsk_good';
+  Object? braveError;
+  final List<String> braveChecked = [];
+  final List<String> groqChecked = [];
+
+  late final SearchService search = _FakeSearch(this);
+  late final GroqApiService groq = _FakeGroq(this);
+}
+
+class _FakeSearch extends Fake implements SearchService {
+  _FakeSearch(this.keys);
+
+  final _KeyChecker keys;
+
+  @override
+  Future<bool> validateBraveApiKey(String apiKey) async {
+    keys.braveChecked.add(apiKey);
+    if (keys.braveError case final error?) throw error;
+    return apiKey == keys.goodBraveKey;
+  }
+}
+
+class _FakeGroq extends Fake implements GroqApiService {
+  _FakeGroq(this.keys);
+
+  final _KeyChecker keys;
+
+  @override
+  Future<bool> validateApiKey(String apiKey) async {
+    keys.groqChecked.add(apiKey);
+    return apiKey == keys.goodGroqKey;
+  }
 }

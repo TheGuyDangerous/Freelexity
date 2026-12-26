@@ -31,7 +31,7 @@ class AssistantAnswerCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 18, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -77,7 +77,7 @@ class AssistantAnswerCard extends StatelessWidget {
               ),
             ],
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: TextButton.icon(
                 key: const ValueKey('assistant-open-in-app'),
                 onPressed: onOpenInApp,

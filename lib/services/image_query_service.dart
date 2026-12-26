@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
 import 'llm/chat_completion.dart';
+import 'llm/llm_settings.dart';
+import 'llm/local_server_provider.dart';
 
 /// Thrown when a photo search needs Groq but no Groq API key is saved.
 class MissingGroqApiKeyException implements Exception {
@@ -27,17 +29,20 @@ class ImageQueryException implements Exception {
   String toString() => 'ImageQueryException: $message';
 }
 
-/// Turns a photo into a web search query with a Groq vision model.
+/// Turns a photo into a web search query with a Groq vision model, or,
+/// without a Groq key, with the local server picked for summaries.
 ///
 /// Uses the same `groqApiKey` preference as the rest of the app.
 class ImageQueryService {
   ImageQueryService({
     http.Client? client,
     Future<String?> Function()? readApiKey,
+    Future<LlmSettings> Function()? readLlmSettings,
     this.model = defaultModel,
     this.timeout = defaultTimeout,
   })  : _client = client,
-        _readApiKey = readApiKey ?? _apiKeyFromPreferences;
+        _readApiKey = readApiKey ?? _apiKeyFromPreferences,
+        _readLlmSettings = readLlmSettings ?? LlmSettingsStore().load;
 
   static const String defaultModel = 'qwen/qwen3.8-27b';
   static final Uri endpoint =
@@ -58,6 +63,9 @@ class ImageQueryService {
 
   final http.Client? _client;
   final Future<String?> Function() _readApiKey;
+
+  /// The summarization settings, for a local server to send photos to.
+  final Future<LlmSettings> Function() _readLlmSettings;
   final String model;
   final Duration timeout;
 
@@ -74,17 +82,51 @@ class ImageQueryService {
   /// Whether a Groq API key is saved, so [describe] can run.
   Future<bool> hasApiKey() async => await _apiKey() != null;
 
+  /// Whether [describe] has a model to send the photo to: Groq with a saved
+  /// key, or the local server picked for summaries.
+  Future<bool> canDescribe() async => await _target() != null;
+
+  /// Groq when a key is saved, else the local OpenAI-compatible server
+  /// picked for summaries (Ollama, LM Studio and llama.cpp take images in
+  /// the same request when the model understands them), else null.
+  Future<_VisionTarget?> _target() async {
+    final apiKey = await _apiKey();
+    if (apiKey != null) {
+      return _VisionTarget(
+        url: endpoint,
+        model: model,
+        apiKey: apiKey,
+        isLocal: false,
+      );
+    }
+    final settings = await _readLlmSettings();
+    if (settings.provider != SummarizationProviderType.localServer) {
+      return null;
+    }
+    final base =
+        LocalServerProvider.tryNormalizeEndpoint(settings.serverEndpoint);
+    final serverModel = settings.serverModel.trim();
+    if (base == null || serverModel.isEmpty) return null;
+    return _VisionTarget(
+      url: base.replace(path: '${base.path}/v1/chat/completions'),
+      model: serverModel,
+      apiKey: settings.serverApiKey.trim(),
+      isLocal: true,
+    );
+  }
+
   /// A search query for the image in [bytes].
   ///
-  /// Throws [MissingGroqApiKeyException] without a Groq key and
-  /// [ImageQueryException] when Groq fails or returns nothing usable.
+  /// Throws [MissingGroqApiKeyException] without a Groq key or a local
+  /// server, and [ImageQueryException] when the model fails or returns
+  /// nothing usable.
   Future<String> describe(Uint8List bytes,
       {String mimeType = 'image/jpeg'}) async {
-    final apiKey = await _apiKey();
-    if (apiKey == null) throw const MissingGroqApiKeyException();
+    final target = await _target();
+    if (target == null) throw const MissingGroqApiKeyException();
 
     final body = jsonEncode({
-      'model': model,
+      'model': target.model,
       'messages': [
         {
           'role': 'user',
@@ -100,40 +142,62 @@ class ImageQueryService {
         },
       ],
       'temperature': 0.2,
-      'max_completion_tokens': 60,
-      'reasoning_effort': 'none',
+      if (target.isLocal) ...{
+        'max_tokens': 60,
+        'stream': false,
+      } else ...{
+        'max_completion_tokens': 60,
+        'reasoning_effort': 'none',
+      },
     });
     final headers = {
       'Content-Type': 'application/json',
-      'Authorization': 'Bearer $apiKey',
+      if (target.apiKey.isNotEmpty) 'Authorization': 'Bearer ${target.apiKey}',
     };
 
     final client = _client ?? http.Client();
     final http.Response response;
     try {
       response = await client
-          .post(endpoint, headers: headers, body: body)
-          .timeout(timeout);
+          .post(target.url, headers: headers, body: body)
+          // A vision model on a home computer reads a photo more slowly.
+          .timeout(target.isLocal ? timeout * 3 : timeout);
     } on TimeoutException {
       throw ImageQueryException(L10n.current.photoSearchTimeout);
     } on Exception {
-      throw ImageQueryException(L10n.current.photoSearchUnreachable);
+      throw ImageQueryException(target.isLocal
+          ? L10n.current.localServerUnreachable(target.url.origin)
+          : L10n.current.photoSearchUnreachable);
     } finally {
       if (_client == null) client.close();
     }
 
-    switch (response.statusCode) {
-      case 200:
-        break;
-      case 401:
-        throw ImageQueryException(L10n.current.photoSearchKeyRejected);
-      case 413:
-        throw ImageQueryException(L10n.current.photoSearchTooLarge);
-      case 429:
-        throw ImageQueryException(L10n.current.photoSearchRateLimited);
-      default:
-        throw ImageQueryException(
-            L10n.current.photoSearchUnreadable('${response.statusCode}'));
+    if (target.isLocal) {
+      switch (response.statusCode) {
+        case 200:
+          break;
+        case 401 || 403:
+          throw ImageQueryException(L10n.current
+              .localServerRefused(target.url.origin, '${response.statusCode}'));
+        default:
+          // Most often a model that does not take images.
+          throw ImageQueryException(
+              L10n.current.photoSearchLocalFailed(target.model));
+      }
+    } else {
+      switch (response.statusCode) {
+        case 200:
+          break;
+        case 401:
+          throw ImageQueryException(L10n.current.photoSearchKeyRejected);
+        case 413:
+          throw ImageQueryException(L10n.current.photoSearchTooLarge);
+        case 429:
+          throw ImageQueryException(L10n.current.photoSearchRateLimited);
+        default:
+          throw ImageQueryException(
+              L10n.current.photoSearchUnreadable('${response.statusCode}'));
+      }
     }
 
     final query = cleanQuery(_content(response.body));
@@ -171,4 +235,21 @@ class ImageQueryService {
     final lastSpace = cut.lastIndexOf(' ');
     return (lastSpace > 0 ? cut.substring(0, lastSpace) : cut).trim();
   }
+}
+
+/// Where [ImageQueryService.describe] sends a photo.
+class _VisionTarget {
+  const _VisionTarget({
+    required this.url,
+    required this.model,
+    required this.apiKey,
+    required this.isLocal,
+  });
+
+  final Uri url;
+  final String model;
+
+  /// Empty for a local server without a key.
+  final String apiKey;
+  final bool isLocal;
 }

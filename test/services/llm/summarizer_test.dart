@@ -11,6 +11,8 @@ import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
+
 class _CountingProvider implements SummarizationProvider {
   _CountingProvider(this.id, {this.fail = false});
 
@@ -29,6 +31,15 @@ class _CountingProvider implements SummarizationProvider {
     if (fail) throw const SummarizationException('model offline');
     return '$id summary #$calls of "$query"';
   }
+
+  @override
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 350,
+    double temperature = 0.7,
+  }) =>
+      throw UnimplementedError();
 }
 
 void main() {
@@ -94,6 +105,19 @@ void main() {
       final summary = await summarizer().summarize(content: 'page', query: 'q');
 
       expect(summary, startsWith('device:test'));
+    });
+
+    test('a summary in another language is written again', () async {
+      SharedPreferences.setMockInitialValues(
+          {LlmSettingsStore.providerKey: 'localServer'});
+      await summarizer().summarize(content: 'page', query: 'q');
+
+      useLocale('es');
+      await summarizer().summarize(content: 'page', query: 'q');
+      await summarizer().summarize(content: 'page', query: 'q');
+
+      expect(providers[SummarizationProviderType.localServer]!.calls, 2,
+          reason: 'one in English, one in Spanish, then from the cache');
     });
 
     test('incognito mode neither reads nor writes the cache', () async {
@@ -168,6 +192,29 @@ void main() {
       expect((selected as OnDeviceProvider).modelPath,
           p.join(dir.path, 'Llama.gguf'));
       expect((none as OnDeviceProvider).modelPath, isNull);
+    });
+
+    test('replacing the model file under its name changes the cache key',
+        () async {
+      final dir = await Directory.systemTemp.createTemp('summarizer_test');
+      addTearDown(() => dir.delete(recursive: true));
+      final store = ModelStore(directory: () async => dir);
+      const settings = LlmSettings(
+        provider: SummarizationProviderType.onDevice,
+        onDeviceModelFile: 'Model.gguf',
+      );
+      final file = File(p.join(dir.path, 'Model.gguf'));
+      await file.writeAsBytes([0x47, 0x47, 0x55, 0x46]);
+      final before = (await Summarizer.providerFor(settings, store: store)).id;
+
+      // The user imports another GGUF that has the same file name.
+      await file.writeAsBytes(List.filled(2048, 0x47));
+      await file
+          .setLastModified(DateTime.now().add(const Duration(minutes: 1)));
+      final after = (await Summarizer.providerFor(settings, store: store)).id;
+
+      expect(before, startsWith('device:Model.gguf@'));
+      expect(after, isNot(before));
     });
   });
 }

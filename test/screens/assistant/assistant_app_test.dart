@@ -11,9 +11,14 @@ import 'package:freelexity/screens/assistant/assistant_app.dart';
 import 'package:freelexity/screens/assistant/assistant_screen.dart';
 import 'package:freelexity/screens/assistant/voice_assistant_controller.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
+import 'package:freelexity/services/voice_assistant/assistant_handoff.dart';
 import 'package:freelexity/services/voice_assistant/assistant_platform_bridge.dart';
+import 'package:freelexity/services/voice_assistant/assistant_settings.dart';
+import 'package:freelexity/services/voice_assistant/elevenlabs_speech_output.dart';
+import 'package:freelexity/services/voice_assistant/tts_speech_output.dart';
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
 import 'package:freelexity/theme/theme_provider.dart';
+import 'package:freelexity/widgets/assistant/voice_circle.dart';
 import 'package:freelexity/utils/assistant_launch.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,10 +51,16 @@ void main() {
   tearDown(() => output.finish());
 
   Future<void> showApp(WidgetTester tester, AssistantLaunch launch,
-      {Locale? locale}) async {
+      {Locale? locale,
+      AssistantSettings settings = const AssistantSettings(),
+      bool appOpens = true}) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       platformCalls.add(call.method);
+      // Like a harness without AssistantActivity behind the overlay.
+      if (!appOpens && call.method == 'openApp') {
+        throw MissingPluginException();
+      }
       return null;
     });
     addTearDown(() => TestDefaultBinaryMessengerBinding
@@ -63,6 +74,7 @@ void main() {
       ],
       child: AssistantApp(
         launch: launch,
+        settings: settings,
         controller: controller,
         bridge: AssistantPlatformBridge(),
         openUrl: (url) async => openedUrls.add(url),
@@ -112,6 +124,50 @@ void main() {
     expect(input.startCalls, 0);
   });
 
+  testWidgets('waits for a tap when Settings say so', (tester) async {
+    await showApp(tester, assist,
+        settings: const AssistantSettings(listenOnOpen: false));
+
+    expect(controller.status, VoiceAssistantStatus.idle);
+    expect(input.startCalls, 0);
+
+    await tester.tap(find.byType(VoiceCircle));
+    await tester.pump();
+    expect(controller.status, VoiceAssistantStatus.listening);
+  });
+
+  test('reads with ElevenLabs only when it is fully set up', () {
+    expect(speechOutputFor(const AssistantSettings()), isA<TtsSpeechOutput>());
+    expect(
+        speechOutputFor(const AssistantSettings(
+          voiceEngine: AssistantVoiceEngine.elevenLabs,
+          elevenLabsApiKey: 'sk_test',
+        )),
+        isA<TtsSpeechOutput>(),
+        reason: 'no voice picked yet');
+
+    final eleven = speechOutputFor(const AssistantSettings(
+      voiceEngine: AssistantVoiceEngine.elevenLabs,
+      elevenLabsApiKey: 'sk_test',
+      elevenLabsVoiceId: 'voice-1',
+    ));
+    expect(eleven, isA<FallbackSpeechOutput>());
+    eleven as FallbackSpeechOutput;
+    expect(eleven.primary, isA<ElevenLabsSpeechOutput>());
+    expect(eleven.fallback, isA<TtsSpeechOutput>());
+  });
+
+  testWidgets('remembers where the circle was dragged', (tester) async {
+    await showApp(tester, assist);
+
+    await tester.drag(
+        find.byKey(const ValueKey('assistant-drag')), const Offset(0, -150));
+    await tester.pump();
+
+    final position = await const AssistantSettingsStore().load();
+    expect(position.position, lessThan(AssistantSettings.bottom));
+  });
+
   testWidgets('closing the overlay finishes the activity', (tester) async {
     await showApp(tester, assist);
 
@@ -122,8 +178,7 @@ void main() {
     expect(input.cancelCalls, 1);
   });
 
-  testWidgets('"Open in app" shows the full thread for the answer',
-      (tester) async {
+  testWidgets('"Open in app" hands the answer to the app', (tester) async {
     await showApp(tester, assist);
     await getAnswer(tester);
 
@@ -131,13 +186,33 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
 
-    expect(find.text('Thread: capital of France'), findsOneWidget);
+    expect(platformCalls, contains('openApp'));
     expect(output.stopCalls, 1, reason: 'the voice stops');
+    expect(find.text('Thread: capital of France'), findsNothing,
+        reason: 'the thread opens in the app, not in the overlay');
+    final handed = await const AssistantHandoff().take();
+    expect(handed!.query, 'capital of France');
+    expect(handed.summary, '**Paris** is the capital of France.');
+    expect(handed.sources.single.url, 'https://en.wikipedia.org/wiki/Paris');
+  });
+
+  testWidgets('"Open in app" shows the thread in the overlay without an app',
+      (tester) async {
+    await showApp(tester, assist, appOpens: false);
+    await getAnswer(tester);
+
+    await tester.tap(find.text('Open in app'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Thread: capital of France'), findsOneWidget);
+    expect(await const AssistantHandoff().take(), isNull,
+        reason: 'nothing is left waiting for the app');
   });
 
   testWidgets('another assist gesture goes back to the circle and listens',
       (tester) async {
-    await showApp(tester, assist);
+    await showApp(tester, assist, appOpens: false);
     await getAnswer(tester);
     await tester.tap(find.text('Open in app'));
     await tester.pump();

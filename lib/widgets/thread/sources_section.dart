@@ -89,9 +89,9 @@ class SourcesSectionState extends State<SourcesSection> {
                         onTap: () => _showSourceDetails(context, result),
                         child: Container(
                           width: 200,
-                          margin: EdgeInsets.only(
-                            left: index == 0 ? 16 : 8,
-                            right: isLastItem ? 10 : 2,
+                          margin: EdgeInsetsDirectional.only(
+                            start: index == 0 ? 16 : 8,
+                            end: isLastItem ? 10 : 2,
                             bottom: 16,
                           ),
                           padding: const EdgeInsets.all(8),
@@ -177,8 +177,8 @@ class SourcesSectionState extends State<SourcesSection> {
     final List<Widget> favicons = [];
     for (int i = 0; i < widget.searchResults.length && i < 2; i++) {
       favicons.add(
-        Positioned(
-          left: i * 15.0,
+        PositionedDirectional(
+          start: i * 15.0,
           child: Container(
             width: 24,
             height: 24,

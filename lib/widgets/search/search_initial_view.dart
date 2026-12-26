@@ -99,9 +99,9 @@ class _InfiniteScrollRowState extends State<_InfiniteScrollRow>
         final suggestion =
             widget.suggestions[index % widget.suggestions.length];
         return Padding(
-          padding: EdgeInsets.only(
-            left: index == 0 ? 16 : 8,
-            right: 8,
+          padding: EdgeInsetsDirectional.only(
+            start: index == 0 ? 16 : 8,
+            end: 8,
           ),
           child: _SuggestionChip(
             suggestion: suggestion,

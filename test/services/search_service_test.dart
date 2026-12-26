@@ -522,6 +522,21 @@ void main() {
       expect(errors, isEmpty);
     });
 
+    testWidgets('reports each step as it starts', (tester) async {
+      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+      final context = await openLoadingScreen(tester);
+      final stages = <SearchStage>[];
+
+      await tester.runAsync(() => buildService()
+          .performSearch(context, 'flutter framework', onStage: stages.add));
+
+      expect(stages, [
+        SearchStage.searching,
+        SearchStage.reading,
+        SearchStage.summarizing,
+      ]);
+    });
+
     testWidgets(
         'a Google CAPTCHA closes only the loading screen, with a '
         'clear message', (tester) async {

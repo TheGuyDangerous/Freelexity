@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/image_picker_service.dart';
 import 'package:freelexity/widgets/search/search_bar.dart';
 import 'package:iconsax/iconsax.dart';
 
@@ -27,6 +28,7 @@ void main() {
     bool useWhisperModel = false,
     double width = 400,
     Locale locale = const Locale('en'),
+    ValueChanged<ImagePickSource>? onPhotoSearch,
   }) =>
       tester.pumpWidget(localizedApp(
         locale: locale,
@@ -42,6 +44,7 @@ void main() {
                 onSubmitted: submitted.add,
                 onListenPressed: () => micPresses++,
                 onChanged: typed.add,
+                onPhotoSearch: onPhotoSearch,
               ),
             ),
           ),
@@ -51,6 +54,52 @@ void main() {
   final stop = find.byIcon(Iconsax.stop_circle);
   final send = find.byIcon(Iconsax.send_1);
   final microphone = find.byIcon(Iconsax.microphone);
+
+  group('photo search', () {
+    final photo = find.byKey(const Key('photo-search'));
+
+    testWidgets('offers the camera and the gallery', (tester) async {
+      final picked = <ImagePickSource>[];
+      await pumpBar(tester, onPhotoSearch: picked.add);
+
+      await tester.tap(photo);
+      await tester.pumpAndSettle();
+      expect(find.text('Search with the camera'), findsOneWidget);
+      expect(find.text('Search with a photo'), findsWidgets);
+      await tester.tap(find.byKey(const Key('photo-search-camera')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(photo);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('photo-search-gallery')));
+      await tester.pumpAndSettle();
+
+      expect(picked, [ImagePickSource.camera, ImagePickSource.gallery]);
+    });
+
+    testWidgets('is there only for an empty, quiet search bar', (tester) async {
+      await pumpBar(tester);
+      expect(photo, findsNothing, reason: 'nobody turns photos into queries');
+
+      await pumpBar(tester, onPhotoSearch: (_) {});
+      expect(photo, findsOneWidget);
+
+      await pumpBar(tester, onPhotoSearch: (_) {}, isListening: true);
+      expect(photo, findsNothing);
+
+      controller.text = 'typed question';
+      await pumpBar(tester, onPhotoSearch: (_) {});
+      expect(photo, findsNothing);
+    });
+
+    testWidgets('fits the narrowest phone next to the microphone',
+        (tester) async {
+      await pumpBar(tester, onPhotoSearch: (_) {}, width: 320);
+
+      expect(tester.takeException(), isNull);
+      expect(microphone, findsOneWidget);
+    });
+  });
 
   testWidgets('shows the microphone when there is nothing to send',
       (tester) async {

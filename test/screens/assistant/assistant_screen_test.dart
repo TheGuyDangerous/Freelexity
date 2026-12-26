@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/screens/assistant/assistant_screen.dart';
 import 'package:freelexity/screens/assistant/voice_assistant_controller.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
+import 'package:freelexity/services/voice_assistant/assistant_settings.dart';
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
 import 'package:freelexity/widgets/assistant/voice_circle.dart';
 
@@ -41,11 +43,14 @@ void main() {
 
   tearDown(() => output.finish());
 
-  Future<void> showScreen(WidgetTester tester, {bool autoListen = true}) async {
+  Future<void> showScreen(WidgetTester tester,
+      {bool autoListen = true,
+      AssistantSettings settings = const AssistantSettings()}) async {
     await tester.pumpWidget(MaterialApp(
       home: AssistantScreen(
         controller: controller,
         autoListen: autoListen,
+        settings: settings,
         onDismiss: () => dismissed++,
         onOpenAnswer: opened.add,
         onOpenSource: openedSources.add,
@@ -68,6 +73,102 @@ void main() {
     await tester.pump();
     await tester.pump();
   }
+
+  group('settings', () {
+    late List<String> haptics;
+
+    setUp(() => haptics = []);
+
+    void recordHaptics(WidgetTester tester) {
+      tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'HapticFeedback.vibrate') {
+          haptics.add(call.arguments as String);
+        }
+        return null;
+      });
+      addTearDown(() => tester.binding.defaultBinaryMessenger
+          .setMockMethodCallHandler(SystemChannels.platform, null));
+    }
+
+    testWidgets('vibrates when it listens, answers and fails', (tester) async {
+      recordHaptics(tester);
+      await showScreen(tester);
+      expect(haptics, ['HapticFeedbackType.lightImpact']);
+
+      await answer(tester, 'capital of France');
+      expect(haptics.last, 'HapticFeedbackType.mediumImpact');
+
+      output.finish();
+      await tester.pump();
+      engine.searchError = const AnswerEngineException('offline');
+      await tester.tap(find.byType(VoiceCircle));
+      await tester.pump();
+      await answer(tester, 'news');
+      expect(haptics.last, 'HapticFeedbackType.heavyImpact');
+    });
+
+    testWidgets('does not vibrate with haptic feedback turned off',
+        (tester) async {
+      recordHaptics(tester);
+      await showScreen(tester,
+          settings: const AssistantSettings(hapticFeedback: false));
+
+      await answer(tester, 'capital of France');
+
+      expect(controller.status, VoiceAssistantStatus.responding);
+      expect(haptics, isEmpty);
+    });
+
+    testWidgets('moves where the circle is dragged and reports it',
+        (tester) async {
+      final positions = <double>[];
+      await tester.pumpWidget(MaterialApp(
+        home: AssistantScreen(
+          controller: controller,
+          autoListen: false,
+          onDismiss: () => dismissed++,
+          onPositionChanged: positions.add,
+        ),
+      ));
+      await tester.pump();
+      final before = tester.getCenter(find.byType(VoiceCircle));
+
+      await tester.drag(
+          find.byKey(const ValueKey('assistant-drag')), const Offset(0, -200));
+      await tester.pump();
+
+      final after = tester.getCenter(find.byType(VoiceCircle));
+      // The circle follows the finger (less the drag's start slop).
+      expect(after.dy, closeTo(before.dy - 200, 25));
+      expect(positions.single, lessThan(AssistantSettings.bottom));
+      expect(controller.status, VoiceAssistantStatus.idle,
+          reason: 'a drag is no tap');
+    });
+
+    testWidgets('opens where the circle was left', (tester) async {
+      await showScreen(tester,
+          autoListen: false,
+          settings: const AssistantSettings(position: AssistantSettings.top));
+
+      final panel =
+          tester.widget<Align>(find.byKey(const ValueKey('assistant-panel')));
+      expect(panel.alignment, Alignment.topCenter);
+    });
+
+    testWidgets('draws the circle in the size and motion picked',
+        (tester) async {
+      await showScreen(tester,
+          settings: const AssistantSettings(
+            circleSize: AssistantCircleSize.small,
+            animation: AssistantAnimation.calm,
+          ));
+
+      final circle = tester.widget<VoiceCircle>(find.byType(VoiceCircle));
+      expect(circle.size, 96);
+      expect(circle.intensity, 0.5);
+    });
+  });
 
   testWidgets('maps every controller status to a circle mode', (tester) async {
     expect(AssistantScreen.circleModeFor(VoiceAssistantStatus.idle),

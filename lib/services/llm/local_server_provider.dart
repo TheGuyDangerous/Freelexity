@@ -248,6 +248,33 @@ class LocalServerProvider implements SummarizationProvider {
   Future<String> summarize({
     required String content,
     required String query,
+  }) =>
+      _chat(
+        system: SummarizationPrompt.system,
+        user: SummarizationPrompt.user(query: query, content: content),
+        maxTokens: maxTokens,
+        temperature: 0.2,
+      );
+
+  @override
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 350,
+    double temperature = 0.7,
+  }) =>
+      _chat(
+        system: system,
+        user: user,
+        maxTokens: maxTokens,
+        temperature: temperature,
+      );
+
+  Future<String> _chat({
+    required String system,
+    required String user,
+    required int maxTokens,
+    required double temperature,
   }) async {
     final base = _base;
     if (model.trim().isEmpty) {
@@ -257,14 +284,11 @@ class LocalServerProvider implements SummarizationProvider {
     final body = jsonEncode({
       'model': model,
       'messages': [
-        {'role': 'system', 'content': SummarizationPrompt.system},
-        {
-          'role': 'user',
-          'content': SummarizationPrompt.user(query: query, content: content),
-        },
+        {'role': 'system', 'content': system},
+        {'role': 'user', 'content': user},
       ],
       'max_tokens': maxTokens,
-      'temperature': 0.2,
+      'temperature': temperature,
       'stream': false,
     });
 

@@ -6,11 +6,15 @@ import '../services/web_scraper_service.dart';
 import '../services/llm/summarization_provider.dart';
 import '../services/llm/summarizer.dart';
 import '../services/google_search_service.dart';
+import '../utils/search_language.dart';
 import '../utils/ttl_cache.dart';
 import 'brave_search_provider.dart';
 import 'search_provider.dart';
 import 'search_provider_preference.dart';
 import 'package:fluttertoast/fluttertoast.dart';
+
+/// The steps of [SearchService.performSearch], for a loading screen.
+enum SearchStage { searching, reading, summarizing }
 
 class SearchService {
   SearchService({
@@ -127,14 +131,19 @@ class SearchService {
   ///
   /// On failure the error is shown and null is returned. This method does not
   /// navigate: the caller decides what happens to its own screen. [context]
-  /// only tells whether the error is still worth showing.
+  /// only tells whether the error is still worth showing. [onStage] hears
+  /// when each step starts.
   Future<Map<String, dynamic>?> performSearch(
-      BuildContext context, String query) async {
+    BuildContext context,
+    String query, {
+    ValueChanged<SearchStage>? onStage,
+  }) async {
     if (query.trim().isEmpty) {
       return null;
     }
 
     try {
+      onStage?.call(SearchStage.searching);
       final List<Map<String, dynamic>> searchResults;
       try {
         searchResults = await search(query);
@@ -149,6 +158,7 @@ class SearchService {
       // do not load the pages and pay for a summary that nobody will see.
       if (!context.mounted) return null;
 
+      onStage?.call(SearchStage.reading);
       final processedResults = await Future.wait(
         searchResults.take(5).map((result) async {
           try {
@@ -174,6 +184,7 @@ class SearchService {
 
       // The provider picked in settings: Groq, a local server or an
       // on-device model. Only Groq needs a Groq key.
+      onStage?.call(SearchStage.summarizing);
       final summary =
           await _summarizer.summarize(content: combinedContent, query: query);
 
@@ -224,6 +235,7 @@ class SearchService {
   static String _cacheKey(SearchProvider provider, String query, int count) {
     final normalized =
         query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-    return '${provider.type.name}|$count|$normalized';
+    // Results lean towards the app's language, so they are kept per language.
+    return '${provider.type.name}|${SearchLanguage.code()}|$count|$normalized';
   }
 }

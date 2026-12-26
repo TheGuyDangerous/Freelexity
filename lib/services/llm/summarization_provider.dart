@@ -1,3 +1,5 @@
+import '../../utils/search_language.dart';
+
 /// Turns the scraped text of the top search results into a short answer.
 ///
 /// Implementations: `GroqProvider` (cloud, needs a Groq key),
@@ -18,6 +20,17 @@ abstract interface class SummarizationProvider {
   /// Throws a [SummarizationException] with a message that can be shown to
   /// the user when the summary cannot be produced.
   Future<String> summarize({required String content, required String query});
+
+  /// The model's reply to [user] under the instructions in [system], for
+  /// the app's other uses of the model, such as the follow-up questions.
+  ///
+  /// Throws a [SummarizationException] like [summarize].
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 350,
+    double temperature = 0.7,
+  });
 }
 
 /// A summarization failure whose [message] is written for the user.
@@ -35,8 +48,30 @@ class SummarizationException implements Exception {
 class SummarizationPrompt {
   const SummarizationPrompt._();
 
-  static const String system =
+  static const String _instructions =
       'You are a helpful Search Summarizer Assistant. Summarize the following content concisely, focusing on the user query. Don\'t include the user query in the summary, or act like you are an AI.';
+
+  /// The system prompt, asking for the summary in the language the app is
+  /// shown in: pages are often in English while the user reads the app in
+  /// Spanish, French or Hindi.
+  static String get system => systemFor(SearchLanguage.code());
+
+  /// The system prompt asking for an answer in [languageCode].
+  static String systemFor(String languageCode) =>
+      '$_instructions ${languageInstruction(languageCode)}';
+
+  /// "Write your answer in Spanish.", for prompts of other features too.
+  static String languageInstruction(String languageCode) =>
+      'Write your answer in ${languageName(languageCode)}.';
+
+  /// The English name of [languageCode], as models understand it best.
+  static String languageName(String languageCode) =>
+      switch (languageCode.toLowerCase()) {
+        'es' => 'Spanish',
+        'fr' => 'French',
+        'hi' => 'Hindi',
+        _ => 'English',
+      };
 
   /// Builds the user message. Content longer than [maxContentChars] is cut,
   /// which keeps small local models inside their context window.

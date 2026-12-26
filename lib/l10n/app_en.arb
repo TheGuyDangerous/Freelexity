@@ -909,9 +909,9 @@
   "@modelsTitle": {
     "description": "Title of the on-device model manager."
   },
-  "modelsKeepOpen": "Keep this screen open while a model downloads. An interrupted download resumes where it stopped.",
+  "modelsKeepOpen": "Downloads go on while Freelexity is open, also after you leave this screen. An interrupted download resumes where it stopped.",
   "@modelsKeepOpen": {
-    "description": "Note in the model manager about downloads."
+    "description": "Note in the model manager about downloads: they go on in the app after the screen is closed."
   },
   "modelsDownloadHeading": "Download a model",
   "@modelsDownloadHeading": {
@@ -1521,10 +1521,6 @@
   "@photoSearchReading": {
     "description": "Snack bar while a photo taken from the home screen widget is turned into a search."
   },
-  "photoSearchNeedsKey": "Add your Groq API key in Settings to search with a photo.",
-  "@photoSearchNeedsKey": {
-    "description": "Snack bar: searching with a photo needs a Groq API key."
-  },
   "photoSearchFailed": "Could not search with that photo. Please try again.",
   "@photoSearchFailed": {
     "description": "Snack bar: searching with a photo failed for an unexpected reason."
@@ -1778,5 +1774,299 @@
   "messageDismiss": "Dismiss",
   "@messageDismiss": {
     "description": "Tooltip of the button that hides a voice search message."
+  },
+  "settingsAssistantSection": "Voice assistant",
+  "@settingsAssistantSection": {
+    "description": "Settings: title of the section about the system voice assistant."
+  },
+  "settingsAssistantTile": "{appName} as your assistant",
+  "@settingsAssistantTile": {
+    "description": "Settings: row that opens the voice assistant page; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "settingsAssistantTileDescription": "Ask by voice over any app, and choose how the assistant looks and sounds",
+  "@settingsAssistantTileDescription": {
+    "description": "Settings: subtitle of the row that opens the voice assistant page."
+  },
+  "assistantSettingsTitle": "Voice assistant",
+  "@assistantSettingsTitle": {
+    "description": "Title of the voice assistant settings page."
+  },
+  "assistantSettingsIntro": "{appName} can be your phone's digital assistant. Then holding the home button, swiping up from a bottom corner or holding the power button opens a voice circle over any app: ask a question and hear the answer.",
+  "@assistantSettingsIntro": {
+    "description": "Voice assistant settings: explains what the assistant does and how it is opened; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantSettingsIsDefault": "{appName} is your digital assistant.",
+  "@assistantSettingsIsDefault": {
+    "description": "Voice assistant settings: shown when the app is the phone's default assistant; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantSettingsNotDefault": "{appName} is not your digital assistant yet.",
+  "@assistantSettingsNotDefault": {
+    "description": "Voice assistant settings: shown when another app (or none) is the phone's default assistant; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantSettingsSetDefault": "Set as digital assistant",
+  "@assistantSettingsSetDefault": {
+    "description": "Voice assistant settings: button that opens Android's settings to pick the default digital assistant app."
+  },
+  "assistantSettingsChangeDefault": "Open Android settings",
+  "@assistantSettingsChangeDefault": {
+    "description": "Voice assistant settings: button that opens Android's digital assistant settings when the app already is the assistant."
+  },
+  "assistantSettingsSetDefaultHint": "In the screen that opens, choose {appName} as the Digital assistant app.",
+  "@assistantSettingsSetDefaultHint": {
+    "description": "Voice assistant settings: hint under the button that opens Android's assistant settings; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantSettingsOpenFailed": "Android's assistant settings could not be opened. Look for Default apps > Digital assistant app in the Settings app.",
+  "@assistantSettingsOpenFailed": {
+    "description": "Voice assistant settings: message when Android's assistant settings screen cannot be opened."
+  },
+  "assistantSettingsLanguageNote": "The assistant listens and answers in the language chosen under Language in Settings.",
+  "@assistantSettingsLanguageNote": {
+    "description": "Voice assistant settings: note that the assistant uses the app's language."
+  },
+  "assistantSettingsListenOnOpen": "Listen right away",
+  "@assistantSettingsListenOnOpen": {
+    "description": "Voice assistant settings: switch title; on, the microphone opens as soon as the assistant appears."
+  },
+  "assistantSettingsListenOnOpenDescription": "Open the microphone as soon as the assistant appears. Off, it waits for a tap on the circle",
+  "@assistantSettingsListenOnOpenDescription": {
+    "description": "Voice assistant settings: subtitle of the listen right away switch."
+  },
+  "assistantSettingsHaptics": "Haptic feedback",
+  "@assistantSettingsHaptics": {
+    "description": "Voice assistant settings: switch title for vibrations."
+  },
+  "assistantSettingsHapticsDescription": "Vibrate briefly when the assistant listens, answers or runs into a problem",
+  "@assistantSettingsHapticsDescription": {
+    "description": "Voice assistant settings: subtitle of the haptic feedback switch."
+  },
+  "assistantSettingsCircleSize": "Circle size",
+  "@assistantSettingsCircleSize": {
+    "description": "Voice assistant settings: title of the voice circle size picker."
+  },
+  "assistantSettingsCircleSmall": "Small",
+  "@assistantSettingsCircleSmall": {
+    "description": "Voice assistant settings: small voice circle."
+  },
+  "assistantSettingsCircleMedium": "Medium",
+  "@assistantSettingsCircleMedium": {
+    "description": "Voice assistant settings: medium voice circle."
+  },
+  "assistantSettingsCircleLarge": "Large",
+  "@assistantSettingsCircleLarge": {
+    "description": "Voice assistant settings: large voice circle."
+  },
+  "assistantSettingsAnimation": "Animation",
+  "@assistantSettingsAnimation": {
+    "description": "Voice assistant settings: title of the picker for how much the voice circle moves."
+  },
+  "assistantSettingsAnimationOff": "Off",
+  "@assistantSettingsAnimationOff": {
+    "description": "Voice assistant settings: the voice circle does not move."
+  },
+  "assistantSettingsAnimationCalm": "Calm",
+  "@assistantSettingsAnimationCalm": {
+    "description": "Voice assistant settings: the voice circle moves a little."
+  },
+  "assistantSettingsAnimationNormal": "Normal",
+  "@assistantSettingsAnimationNormal": {
+    "description": "Voice assistant settings: the voice circle moves as designed."
+  },
+  "assistantSettingsAnimationLively": "Lively",
+  "@assistantSettingsAnimationLively": {
+    "description": "Voice assistant settings: the voice circle moves more."
+  },
+  "assistantSettingsVoice": "Voice",
+  "@assistantSettingsVoice": {
+    "description": "Voice assistant settings: title of the text-to-speech voice picker."
+  },
+  "assistantSettingsVoiceDescription": "The system voice that reads answers out loud",
+  "@assistantSettingsVoiceDescription": {
+    "description": "Voice assistant settings: subtitle of the text-to-speech voice picker."
+  },
+  "assistantSettingsVoiceDefault": "Default voice",
+  "@assistantSettingsVoiceDefault": {
+    "description": "Voice assistant settings: choice that keeps the phone's default voice for the app's language."
+  },
+  "assistantSettingsSpeechRate": "Speaking speed",
+  "@assistantSettingsSpeechRate": {
+    "description": "Voice assistant settings: title of the text-to-speech speed slider."
+  },
+  "assistantSettingsSpeechRateSlower": "Slower",
+  "@assistantSettingsSpeechRateSlower": {
+    "description": "Voice assistant settings: label at the slow end of the speed slider."
+  },
+  "assistantSettingsSpeechRateFaster": "Faster",
+  "@assistantSettingsSpeechRateFaster": {
+    "description": "Voice assistant settings: label at the fast end of the speed slider."
+  },
+  "threadStageSearching": "Searching {provider}...",
+  "@threadStageSearching": {
+    "description": "Loading screen: the web search is running; provider is Brave or Google.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google"
+      }
+    }
+  },
+  "threadStageReading": "Reading the top pages...",
+  "@threadStageReading": {
+    "description": "Loading screen: the pages of the top results are being downloaded."
+  },
+  "threadStageSummarizing": "Writing the answer...",
+  "@threadStageSummarizing": {
+    "description": "Loading screen: the summary is being written by the language model."
+  },
+  "threadGoogleSlowHint": "Google results are read from its web page, which takes a little longer than Brave.",
+  "@threadGoogleSlowHint": {
+    "description": "Loading screen: note shown while Google is the search provider."
+  },
+  "threadTakingLong": "This is taking longer than usual. Slow pages, Google and on-device models can take a while.",
+  "@threadTakingLong": {
+    "description": "Loading screen: note shown when a search has been running for a while."
+  },
+  "onDeviceUnsupportedCpu": "This phone runs 32-bit apps, which cannot run on-device models. Use Groq or a local server for summaries.",
+  "@onDeviceUnsupportedCpu": {
+    "description": "Message when on-device models are chosen on a phone whose CPU (32-bit ARM or x86) has no llama.cpp build."
+  },
+  "modelsSpeed": "Last reply on this phone: {speed} tokens per second",
+  "@modelsSpeed": {
+    "description": "Model manager: how fast the model wrote its last reply on this phone; speed is a number like 8.4.",
+    "placeholders": {
+      "speed": {
+        "type": "String",
+        "example": "8.4"
+      }
+    }
+  },
+  "modelDescriptionQwenSmallQ8": "The smallest model at 8-bit quantization: closer to its full quality, a little bigger and slower than Q4_K_M.",
+  "@modelDescriptionQwenSmallQ8": {
+    "description": "Model manager: description of Qwen2.5 0.5B Instruct in Q8_0 quantization."
+  },
+  "modelDescriptionLlamaSmallQ4": "Llama 3.2 1B at Q4_0, which llama.cpp speeds up on most recent ARM phones. Slightly rougher than Q4_K_M.",
+  "@modelDescriptionLlamaSmallQ4": {
+    "description": "Model manager: description of Llama 3.2 1B Instruct in Q4_0 quantization."
+  },
+  "modelDescriptionLlamaSmallQ8": "Llama 3.2 1B at 8-bit quantization: better summaries than Q4_K_M, at about one and a half times the size and memory.",
+  "@modelDescriptionLlamaSmallQ8": {
+    "description": "Model manager: description of Llama 3.2 1B Instruct in Q8_0 quantization."
+  },
+  "photoSearchCamera": "Search with the camera",
+  "@photoSearchCamera": {
+    "description": "Button and home screen widget action that takes a photo and searches for what it shows."
+  },
+  "photoSearchGallery": "Search with a photo",
+  "@photoSearchGallery": {
+    "description": "Button and home screen widget action that picks a photo from the gallery and searches for what it shows."
+  },
+  "searchTypeQuestion": "Type a question",
+  "@searchTypeQuestion": {
+    "description": "Home screen widget action that opens search with the keyboard."
+  },
+  "photoSearchNeedsKeyOrServer": "To search with a photo, add your Groq API key in Settings, or choose a local server with a model that understands images for summaries.",
+  "@photoSearchNeedsKeyOrServer": {
+    "description": "Snack bar when a photo search has no Groq key and no local server to read the photo."
+  },
+  "photoSearchLocalFailed": "Your local server could not read the photo with {model}. Pick a model that understands images, such as llava or qwen2.5vl, or add a Groq API key.",
+  "@photoSearchLocalFailed": {
+    "description": "Snack bar when the local server fails to describe a photo; model is the server model name.",
+    "placeholders": {
+      "model": {
+        "type": "String",
+        "example": "llama3.2:1b"
+      }
+    }
+  },
+  "elevenLabsUnreachable": "Could not reach ElevenLabs. Check your internet connection.",
+  "@elevenLabsUnreachable": {
+    "description": "Voice assistant settings and voice: ElevenLabs could not be reached."
+  },
+  "elevenLabsKeyRejected": "ElevenLabs did not accept the API key.",
+  "@elevenLabsKeyRejected": {
+    "description": "Voice assistant settings and voice: the ElevenLabs API key was rejected."
+  },
+  "elevenLabsRateLimited": "ElevenLabs is limiting requests right now. Try again in a moment.",
+  "@elevenLabsRateLimited": {
+    "description": "Voice assistant settings and voice: ElevenLabs rate limit or quota."
+  },
+  "elevenLabsFailed": "ElevenLabs could not read the answer (error {status}).",
+  "@elevenLabsFailed": {
+    "description": "Voice assistant settings and voice: another ElevenLabs error; status is the HTTP status code.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "500"
+      }
+    }
+  },
+  "assistantSettingsVoiceEngine": "Who reads the answers",
+  "@assistantSettingsVoiceEngine": {
+    "description": "Voice assistant settings: title of the choice between the phone's voice and ElevenLabs."
+  },
+  "assistantSettingsVoiceSystem": "Phone",
+  "@assistantSettingsVoiceSystem": {
+    "description": "Voice assistant settings: the phone's own text-to-speech voices."
+  },
+  "assistantSettingsElevenLabsKey": "ElevenLabs API key",
+  "@assistantSettingsElevenLabsKey": {
+    "description": "Voice assistant settings: label of the ElevenLabs API key field."
+  },
+  "assistantSettingsElevenLabsVoice": "ElevenLabs voice",
+  "@assistantSettingsElevenLabsVoice": {
+    "description": "Voice assistant settings: title of the ElevenLabs voice picker."
+  },
+  "assistantSettingsElevenLabsLoad": "Load my voices",
+  "@assistantSettingsElevenLabsLoad": {
+    "description": "Voice assistant settings: button that lists the voices of the user's ElevenLabs account."
+  },
+  "assistantSettingsElevenLabsPick": "Load your voices, then pick one",
+  "@assistantSettingsElevenLabsPick": {
+    "description": "Voice assistant settings: shown in the ElevenLabs voice picker before a voice is chosen."
+  },
+  "assistantSettingsElevenLabsHint": "Answers are read by your ElevenLabs voice, and by the phone's voice when ElevenLabs cannot be reached.",
+  "@assistantSettingsElevenLabsHint": {
+    "description": "Voice assistant settings: explains the ElevenLabs voice and its fallback."
+  },
+  "onDeviceTooHot": "Your phone is too warm to run the on-device model now. Let it cool down, or use Groq or a local server for summaries.",
+  "@onDeviceTooHot": {
+    "description": "Message when Android reports severe thermal throttling and the on-device model is not run."
+  },
+  "assistantSettingsPositionHint": "Drag the circle up or down to move the assistant. It opens where you left it.",
+  "@assistantSettingsPositionHint": {
+    "description": "Voice assistant settings: explains that the voice circle can be moved and remembers its place."
+  },
+  "assistantSettingsPositionReset": "Back to the bottom",
+  "@assistantSettingsPositionReset": {
+    "description": "Voice assistant settings: button that puts the voice circle back at the bottom of the screen."
   }
 }

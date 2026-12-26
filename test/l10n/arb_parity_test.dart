@@ -13,10 +13,10 @@ const _template = 'en';
 /// words the language borrows as they are.
 const _sameAsEnglish = <String, Set<String>>{
   // Spanish and Hindi use the international unit symbols (KB, MB, GB);
-  // copyright notices keep "Copyright".
-  'es': {'byteSize', 'licenseCopyright'},
-  // "Sources" is the French word too.
-  'fr': {'threadSources', 'licenseCopyright'},
+  // copyright notices keep "Copyright". "Normal" is Spanish too.
+  'es': {'byteSize', 'licenseCopyright', 'assistantSettingsAnimationNormal'},
+  // "Sources" and "Animation" are French words too.
+  'fr': {'threadSources', 'licenseCopyright', 'assistantSettingsAnimation'},
   'hi': {'byteSize'},
 };
 

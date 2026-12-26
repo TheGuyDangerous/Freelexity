@@ -42,7 +42,7 @@ class LoadingShimmer extends StatelessWidget {
           (index) => Container(
             width: 100,
             height: 30,
-            margin: const EdgeInsets.only(right: 8),
+            margin: const EdgeInsetsDirectional.only(end: 8),
             decoration: BoxDecoration(
               color: theme.colorScheme.surface,
               borderRadius: BorderRadius.circular(15),

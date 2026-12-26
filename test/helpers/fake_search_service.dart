@@ -35,10 +35,17 @@ class FakeSearchService extends Fake implements SearchService {
     return imageSearches.last.future;
   }
 
+  /// The latest stage listener, for the test to report steps.
+  ValueChanged<SearchStage>? onStage;
+
   @override
   Future<Map<String, dynamic>?> performSearch(
-      BuildContext context, String query) {
+    BuildContext context,
+    String query, {
+    ValueChanged<SearchStage>? onStage,
+  }) {
     queries.add(query);
+    this.onStage = onStage;
     return (_searches[query] = Completer()).future;
   }
 }

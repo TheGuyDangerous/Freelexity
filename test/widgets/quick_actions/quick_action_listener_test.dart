@@ -64,6 +64,31 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
+  testWidgets('searches for a photo Android kept while the app was stopped',
+      (tester) async {
+    final picker = FakeImagePicker()..lost = testPhoto;
+    await pumpSearch(tester,
+        imageSearch: fakeImageSearch(
+            picker: picker, groq: fakeGroq(query: 'Golden Gate Bridge')));
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(queries, ['Golden Gate Bridge']);
+    expect(picker.sources, isEmpty, reason: 'no camera is opened again');
+    await dismissSnackBars(tester);
+  });
+
+  testWidgets('looks for a kept photo once', (tester) async {
+    final picker = FakeImagePicker();
+    await pumpSearch(tester, imageSearch: fakeImageSearch(picker: picker));
+    await tester.pump();
+    await send(tester, QuickAction.voice);
+
+    expect(picker.lostReads, 1);
+    expect(queries, isEmpty);
+  });
+
   testWidgets('focuses the search field for the search action', (tester) async {
     await pumpSearch(tester, imageSearch: fakeImageSearch());
     expect(focusNode.hasFocus, isFalse);
@@ -142,7 +167,7 @@ void main() {
 
     await send(tester, QuickAction.camera);
 
-    expect(find.text(_en.photoSearchNeedsKey), findsOneWidget);
+    expect(find.text(_en.photoSearchNeedsKeyOrServer), findsOneWidget);
     expect(picker.sources, isEmpty);
     expect(queries, isEmpty);
     await dismissSnackBars(tester);
@@ -249,8 +274,9 @@ void main() {
       await send(tester, QuickAction.camera);
 
       expect(
-          find.text(
-              'Añade tu clave de API de Groq en Ajustes para buscar con una foto.'),
+          find.text('Para buscar con una foto, añade tu clave de API de Groq '
+              'en Ajustes o elige para los resúmenes un servidor local con un '
+              'modelo que entienda imágenes.'),
           findsOneWidget);
       await dismissSnackBars(tester);
     });

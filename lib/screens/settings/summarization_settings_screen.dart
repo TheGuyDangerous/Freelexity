@@ -231,6 +231,25 @@ class _SummarizationSettingsScreenState
   }
 
   Widget _buildOnDeviceSection(ThemeData theme) {
+    if (!_viewModel.onDeviceSupported) {
+      return _Panel(
+        title: context.l10n.summarizationOnDeviceTitle,
+        children: [
+          Row(
+            key: const Key('on-device-unsupported'),
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(Iconsax.warning_2, color: theme.colorScheme.error),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(context.l10n.onDeviceUnsupportedCpu,
+                    style: theme.textTheme.bodyMedium),
+              ),
+            ],
+          ),
+        ],
+      );
+    }
     final model = _viewModel.onDeviceModel;
     final missing =
         model == null && _viewModel.settings.onDeviceModelFile != null;

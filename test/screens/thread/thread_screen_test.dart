@@ -6,6 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/screens/thread/thread_screen_state.dart';
+import 'package:freelexity/services/llm/llm_settings.dart';
+import 'package:freelexity/services/llm/summarization_provider.dart';
+import 'package:freelexity/services/related_questions_service.dart';
 import 'package:freelexity/services/search_service.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/utils/ttl_cache.dart';
@@ -16,6 +19,7 @@ import 'package:http/testing.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
@@ -58,7 +62,9 @@ void main() {
   });
 
   Future<void> pumpThread(WidgetTester tester, Locale locale,
-      {List<dynamic>? savedSections, SearchService? searchService}) async {
+      {List<dynamic>? savedSections,
+      SearchService? searchService,
+      RelatedQuestionsService? relatedQuestions}) async {
     usePhoneSize(tester);
     await tester.pumpWidget(ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
@@ -72,6 +78,7 @@ void main() {
           summary: 'Jaguars are big cats.',
           savedSections: savedSections,
           searchService: searchService,
+          relatedQuestionsService: relatedQuestions,
         ),
       ),
     ));
@@ -147,6 +154,22 @@ void main() {
             .where((call) => call.method == 'setLanguage')
             .map((c) => c.arguments),
         ['es-ES']);
+  });
+
+  testWidgets('lists follow-up questions from a local model without Groq',
+      (tester) async {
+    SharedPreferences.setMockInitialValues(
+        {LlmSettingsStore.providerKey: 'localServer'});
+    final local = _LocalModel('1. How fast can a jaguar run?\n'
+        '2. Where do jaguars live?');
+
+    await pumpThread(tester, const Locale('en'),
+        relatedQuestions:
+            RelatedQuestionsService(createProvider: (_) async => local));
+
+    expect(relatedQuestions(tester),
+        ['How fast can a jaguar run?', 'Where do jaguars live?']);
+    expect(local.users.single, contains('Summary: Jaguars are big cats.'));
   });
 
   group('with API keys', () {
@@ -326,4 +349,68 @@ void main() {
         containsPair('query', 'jaguar'));
     await tester.pump(const Duration(seconds: 5));
   });
+
+  testWidgets('saving the thread keeps what the assistant saved meanwhile',
+      (tester) async {
+    final dir = (await tester
+        .runAsync(() => Directory.systemTemp.createTemp('thread_test')))!;
+    addTearDown(() => dir.deleteSync(recursive: true));
+    mockDocumentsFolder(dir.path);
+    SharedPreferences.setMockInitialValues({
+      'search_history': [
+        jsonEncode({'query': 'puma', 'timestamp': '2024-12-02T08:00:00.000'}),
+      ],
+    });
+    await pumpThread(tester, const Locale('en'));
+    final history = (await SharedPreferences.getInstance())
+        .getStringList('search_history')!;
+    await tester.runAsync(() => SharedPreferencesStorePlatform.instance
+            .setValue('StringList', 'flutter.search_history', [
+          jsonEncode({
+            'query': 'asked the assistant',
+            'timestamp': '2024-12-03T08:00:00.000',
+          }),
+          ...history,
+        ]));
+
+    await tester.tap(find.byIcon(Iconsax.document_download));
+    await pumpUntil(tester,
+        () => find.text('Thread saved successfully').evaluate().isNotEmpty);
+
+    final queries = (await SharedPreferences.getInstance())
+        .getStringList('search_history')!
+        .map((item) => (jsonDecode(item) as Map<String, dynamic>)['query'])
+        .toList();
+    expect(queries, ['asked the assistant', 'puma']);
+    await tester.pump(const Duration(seconds: 5));
+  });
+}
+
+/// A local server or on-device model that answers every prompt the same.
+class _LocalModel implements SummarizationProvider {
+  _LocalModel(this.reply);
+
+  final String reply;
+  final List<String> users = [];
+
+  @override
+  String get id => 'server:test';
+
+  @override
+  String get displayName => 'Local server';
+
+  @override
+  Future<String> summarize({required String content, required String query}) =>
+      throw UnimplementedError();
+
+  @override
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 350,
+    double temperature = 0.7,
+  }) async {
+    users.add(user);
+    return reply;
+  }
 }
