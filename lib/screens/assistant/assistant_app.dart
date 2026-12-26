@@ -40,7 +40,10 @@ Future<void> runAssistant() async {
         bridge: AssistantPlatformBridge(),
         controller: VoiceAssistantController(
           speechInput: PreferredSpeechInput(
-            device: DeviceSpeechInput(),
+            // The language picked in the app's settings, if any.
+            device: DeviceSpeechInput(
+              appLanguage: () => localeProvider.locale?.languageCode,
+            ),
             whisper: WhisperSpeechInput(),
           ),
           answerEngine: SearchAnswerEngine(),
