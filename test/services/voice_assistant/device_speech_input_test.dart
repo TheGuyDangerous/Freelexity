@@ -8,7 +8,6 @@ import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 
-/// Stands in for the speech_to_text plugin; the test fires its callbacks.
 class FakeSpeechToText extends Fake implements stt.SpeechToText {
   bool initializeResult = true;
   bool permission = true;
@@ -24,14 +23,11 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
   Duration? usedPauseFor;
   Duration? usedListenFor;
 
-  /// Delivered right after stop(), like the recogniser's last result.
   String? finalAfterStop;
 
-  /// The recogniser's languages, and the ones listen() was called with.
   List<String> languages = ['en-US'];
   final List<String?> listenedIn = [];
 
-  /// A listed language listen() refuses.
   String? broken;
 
   @override
@@ -194,7 +190,6 @@ void main() {
     test('takes any region of the app language the recogniser has', () async {
       speech.languages = ['en-US', 'fr_CA', 'fr_FR'];
 
-      // The app is in French on a phone set to English.
       await listenWith(inputIn('fr', const [Locale('en', 'US')]));
 
       expect(speech.listenedIn, ['fr_CA']);
@@ -212,7 +207,6 @@ void main() {
     );
 
     test('follows the recogniser when the app follows the phone', () async {
-      // A German phone: the app falls back to English, the user speaks German.
       speech.languages = ['de-DE', 'en-US'];
 
       await listenWith(inputIn(null, const [Locale('de', 'DE')]));

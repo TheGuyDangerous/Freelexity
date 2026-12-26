@@ -12,11 +12,6 @@ Widget _threadFor(VoiceAnswer answer) => ThreadScreen(
   summary: answer.summary,
 );
 
-/// Shows the answer the assistant overlay handed over with "Open in app".
-///
-/// Sits on the home screen. When the app starts or comes back to the
-/// foreground with an answer waiting, it closes the screens on top of the
-/// home screen and opens the answer's thread.
 class AssistantAnswerReceiver extends StatefulWidget {
   const AssistantAnswerReceiver({
     super.key,

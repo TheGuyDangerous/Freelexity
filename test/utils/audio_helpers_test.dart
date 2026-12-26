@@ -5,8 +5,6 @@ import 'package:freelexity/utils/audio_helpers.dart';
 
 import '../helpers/l10n.dart';
 
-/// A text-to-speech engine that records the settings it is given and has
-/// a voice for every language but those in [missing].
 class FakeFlutterTts extends Fake implements FlutterTts {
   FakeFlutterTts({this.missing = const {}});
 

@@ -8,14 +8,6 @@ import '../whisper_service.dart';
 import 'silence_detector.dart';
 import 'speech_input.dart';
 
-/// [SpeechInput] that records the question and sends it to Whisper (Groq)
-/// for transcription, for users who turned on "Use Whisper" in settings.
-///
-/// Whisper has no live results, so the words only appear once [stop] has
-/// transcribed the recording. The end of the question is found from the
-/// input level with a [SilenceDetector]. When it only ever hears quiet, the
-/// recording is reported as "no speech" and never sent: Whisper tends to
-/// invent words (such as "Thank you.") for silent audio.
 class WhisperSpeechInput implements SpeechInput {
   WhisperSpeechInput({
     AudioRecorder? recorder,
@@ -37,12 +29,10 @@ class WhisperSpeechInput implements SpeechInput {
   StreamSubscription<Amplitude>? _levels;
   bool _recording = false;
 
-  /// A [start] that is still opening the recorder.
   Future<void>? _pendingStart;
 
   @override
   Future<SpeechReadiness> prepare() async {
-    // hasPermission() asks for the permission when it has not been granted.
     return await _recorder.hasPermission()
         ? SpeechReadiness.ready
         : SpeechReadiness.permissionDenied;
@@ -91,7 +81,6 @@ class WhisperSpeechInput implements SpeechInput {
   @override
   Future<String> stop() async {
     if (_pendingStart != null) {
-      // Stopped before the recorder was even running: nothing said yet.
       await cancel();
       return '';
     }
@@ -118,19 +107,14 @@ class WhisperSpeechInput implements SpeechInput {
   Future<void> cancel() async {
     final pendingStart = _pendingStart;
     if (pendingStart != null) {
-      // Let the recorder finish starting, otherwise it would keep recording
-      // after this cancel with nothing left to stop it.
       try {
         await pendingStart;
-      } catch (_) {
-        // start() reports its own failure.
-      }
+      } catch (_) {}
     }
     final wasRecording = _recording;
     _recording = false;
     await _levels?.cancel();
     _levels = null;
-    // cancel() also deletes the partial recording.
     if (wasRecording) await _recorder.cancel();
   }
 }

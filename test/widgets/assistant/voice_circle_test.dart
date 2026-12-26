@@ -47,7 +47,6 @@ void main() {
   VoiceRipplePainter rippleOf(WidgetTester tester) =>
       tester.widget<CustomPaint>(ripple).painter! as VoiceRipplePainter;
 
-  /// Samples the pulse scale over one and a half idle cycles.
   Future<List<double>> sampleScale(WidgetTester tester) async {
     final scales = <double>[];
     for (var i = 0; i < 14; i++) {

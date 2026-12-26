@@ -11,11 +11,6 @@ import '../../widgets/assistant/assistant_answer_card.dart';
 import '../../widgets/assistant/voice_circle.dart';
 import 'voice_assistant_controller.dart';
 
-/// The translucent overlay the system assistant gesture opens: a dimmed
-/// backdrop, the answer or error card, what was heard, and the voice circle.
-///
-/// Tapping the backdrop or the close button dismisses it; the screen itself
-/// only reports that through [onDismiss] (the app closes the activity).
 class AssistantScreen extends StatefulWidget {
   const AssistantScreen({
     super.key,
@@ -32,29 +27,20 @@ class AssistantScreen extends StatefulWidget {
 
   final VoiceAssistantController controller;
 
-  /// Start listening as soon as the overlay is shown.
   final bool autoListen;
 
-  /// Circle size, animation and haptic feedback from the assistant page in
-  /// Settings.
   final AssistantSettings settings;
 
   final VoidCallback onDismiss;
 
-  /// "Open in app" on the answer card.
   final ValueChanged<VoiceAnswer>? onOpenAnswer;
 
-  /// A source chip on the answer card.
   final ValueChanged<AnswerSource>? onOpenSource;
 
-  /// "Open settings" after the microphone permission was denied.
   final VoidCallback? onOpenPermissionSettings;
 
-  /// "Open Freelexity" when API keys still have to be set up.
   final VoidCallback? onOpenApp;
 
-  /// The user dragged the voice circle to a new place (an [Alignment.y]),
-  /// for the next time the overlay opens.
   final ValueChanged<double>? onPositionChanged;
 
   static VoiceCircleMode circleModeFor(VoiceAssistantStatus status) {
@@ -79,13 +65,10 @@ class _AssistantScreenState extends State<AssistantScreen> {
   late final AppLifecycleListener _lifecycle;
   late VoiceAssistantStatus _status = _controller.status;
 
-  /// Where the panel sits, as an [Alignment.y]: dragging the circle moves it.
   late double _position = widget.settings.position;
   final _panelKey = GlobalKey();
   double _areaHeight = 0;
 
-  /// Moves the panel with the finger: an [Alignment.y] step of 2 is the
-  /// room the panel has to move in.
   void _drag(DragUpdateDetails details) {
     final panel = _panelKey.currentContext?.size?.height ?? 0;
     final room = _areaHeight - panel;
@@ -104,8 +87,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
   void initState() {
     super.initState();
     _controller.addListener(_onStatusChanged);
-    // Leaving the overlay (home button, another app) ends the session so
-    // the mic and the voice do not keep running in the background.
     _lifecycle = AppLifecycleListener(onHide: _controller.cancel);
     if (widget.autoListen) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -121,8 +102,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
     super.dispose();
   }
 
-  /// A short vibration when the microphone opens, the answer arrives or
-  /// something fails, unless it is turned off in Settings.
   void _onStatusChanged() {
     final status = _controller.status;
     if (status == _status) return;
@@ -212,7 +191,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
           const SizedBox(height: 20),
           _StatusText(controller: _controller),
           const SizedBox(height: 16),
-          // Dragging the circle up or down moves the whole panel there.
           GestureDetector(
             key: const ValueKey('assistant-drag'),
             onVerticalDragUpdate: _drag,
@@ -239,7 +217,6 @@ class _AssistantScreenState extends State<AssistantScreen> {
   }
 }
 
-/// What was heard, or what the assistant is doing, above the circle.
 class _StatusText extends StatelessWidget {
   const _StatusText({required this.controller});
 

@@ -7,11 +7,6 @@ import '../../services/image_query_service.dart';
 import '../../services/quick_actions/quick_action_router.dart';
 import 'quick_action_host.dart';
 
-/// Runs the quick actions a [QuickActionHost] above it receives.
-///
-/// Search and voice are handed to [onFocusSearch] and [onStartVoice]. Camera
-/// and gallery let the user take or pick a photo, turn it into a query and
-/// hand that to [onQuery]; when that fails, a snack bar says why.
 class QuickActionListener extends StatefulWidget {
   const QuickActionListener({
     super.key,
@@ -47,8 +42,6 @@ class _QuickActionListenerState extends State<QuickActionListener> {
     _takePending();
     if (scope != null && !_checkedLostPhoto) {
       _checkedLostPhoto = true;
-      // Android may have stopped the app while the camera was open; the
-      // photo then arrives with the next start.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _searchWithLostPhoto();
       });
@@ -66,8 +59,6 @@ class _QuickActionListenerState extends State<QuickActionListener> {
   void _takePending() {
     final action = _scope?.dispatcher.takePending();
     if (action == null) return;
-    // After the frame, so a search screen that was just built has its field
-    // and the app is in the foreground again.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _run(action);
     });
@@ -95,8 +86,6 @@ class _QuickActionListenerState extends State<QuickActionListener> {
     );
   }
 
-  /// Runs one photo search at a time and turns its outcome into a query or
-  /// a snack bar.
   Future<void> _runPhotoSearch(
     Future<String?> Function(void Function() onPicked) search,
   ) async {

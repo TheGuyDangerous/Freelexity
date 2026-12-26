@@ -1,26 +1,8 @@
 import '../l10n/l10n.dart';
 import '../utils/constants.dart';
 
-/// What the voice assistant is doing right now. The voice circle has one look
-/// per status (see `VoiceCircle`).
-enum VoiceAssistantStatus {
-  /// Waiting for the user. Also the state after an answer has been spoken.
-  idle,
+enum VoiceAssistantStatus { idle, listening, processing, responding, error }
 
-  /// The microphone is open and speech is being recognised.
-  listening,
-
-  /// Turning the request into an answer (see [ProcessingStep]).
-  processing,
-
-  /// The answer is being read out loud.
-  responding,
-
-  /// Something went wrong; see `VoiceAssistantController.error`.
-  error,
-}
-
-/// The part of [VoiceAssistantStatus.processing] that is running.
 enum ProcessingStep { transcribing, searching, summarizing }
 
 enum VoiceAssistantErrorKind {
@@ -39,7 +21,6 @@ class VoiceAssistantError {
   final VoiceAssistantErrorKind kind;
   final String message;
 
-  /// The message for [kind] in the app's language.
   static String defaultMessage(VoiceAssistantErrorKind kind) {
     final l10n = L10n.current;
     switch (kind) {
@@ -61,7 +42,6 @@ class VoiceAssistantError {
   }
 }
 
-/// One web page an answer was built from.
 class AnswerSource {
   const AnswerSource({
     required this.title,
@@ -70,7 +50,6 @@ class AnswerSource {
     this.content = '',
   });
 
-  /// Reads a Brave or Google result map as returned by `SearchService`.
   factory AnswerSource.fromSearchResult(Map<String, dynamic> result) {
     return AnswerSource(
       title: (result['title'] ?? '').toString(),
@@ -85,13 +64,11 @@ class AnswerSource {
   final String snippet;
   final String content;
 
-  /// The site name to show on a source chip, without a leading `www.`.
   String get host {
     final host = Uri.tryParse(url)?.host ?? '';
     return host.startsWith('www.') ? host.substring(4) : host;
   }
 
-  /// The map shape `ThreadScreen` and `SourcesSection` expect.
   Map<String, dynamic> toSearchResult() => {
     'title': title,
     'url': url,
@@ -110,10 +87,8 @@ class VoiceAnswer {
 
   final String query;
 
-  /// The full (markdown) summary, as shown in the app.
   final String summary;
 
-  /// The short plain-text version that is read out loud.
   final String spokenText;
   final List<AnswerSource> sources;
 }

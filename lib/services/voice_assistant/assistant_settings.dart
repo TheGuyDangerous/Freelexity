@@ -1,6 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// How big the voice circle is drawn.
 enum AssistantCircleSize {
   small('small', 96),
   medium('medium', 120),
@@ -8,10 +7,8 @@ enum AssistantCircleSize {
 
   const AssistantCircleSize(this.storageValue, this.diameter);
 
-  /// The value kept in SharedPreferences.
   final String storageValue;
 
-  /// Diameter in logical pixels.
   final double diameter;
 
   static AssistantCircleSize fromStorage(String? value) => values.firstWhere(
@@ -20,9 +17,7 @@ enum AssistantCircleSize {
   );
 }
 
-/// How much the voice circle moves.
 enum AssistantAnimation {
-  /// No pulse or wave; the circle only changes colour with the state.
   off('off', 0),
   calm('calm', 0.5),
   normal('normal', 1),
@@ -30,10 +25,8 @@ enum AssistantAnimation {
 
   const AssistantAnimation(this.storageValue, this.intensity);
 
-  /// The value kept in SharedPreferences.
   final String storageValue;
 
-  /// Multiplies the pulse, wave and ripple sizes.
   final double intensity;
 
   static AssistantAnimation fromStorage(String? value) => values.firstWhere(
@@ -42,17 +35,13 @@ enum AssistantAnimation {
   );
 }
 
-/// Who reads the assistant's answers out loud.
 enum AssistantVoiceEngine {
-  /// The phone's text-to-speech engine.
   system('system'),
 
-  /// An ElevenLabs voice, with the phone's voice as the fallback.
   elevenLabs('elevenLabs');
 
   const AssistantVoiceEngine(this.storageValue);
 
-  /// The value kept in SharedPreferences.
   final String storageValue;
 
   static AssistantVoiceEngine fromStorage(String? value) => values.firstWhere(
@@ -61,8 +50,6 @@ enum AssistantVoiceEngine {
   );
 }
 
-/// The user's voice assistant choices, set on the assistant page in
-/// Settings and read by the overlay each time it opens.
 class AssistantSettings {
   const AssistantSettings({
     this.listenOnOpen = true,
@@ -79,51 +66,35 @@ class AssistantSettings {
     this.position = bottom,
   });
 
-  /// [position] at the bottom of the screen, where the overlay starts.
   static const double bottom = 1;
 
-  /// [position] at the top of the screen.
   static const double top = -1;
 
-  /// The rate the app's text-to-speech uses everywhere else.
   static const double defaultSpeechRate = 0.5;
   static const double minSpeechRate = 0.25;
   static const double maxSpeechRate = 1.0;
 
-  /// Open the microphone as soon as the assistant appears. Off, the overlay
-  /// waits for a tap on the circle.
   final bool listenOnOpen;
 
-  /// A short vibration when the microphone opens, an answer arrives or
-  /// something fails.
   final bool hapticFeedback;
 
   final AssistantCircleSize circleSize;
   final AssistantAnimation animation;
 
-  /// The system text-to-speech voice to read answers with, or null for the
-  /// default voice of the app's language.
   final String? voiceName;
 
-  /// The locale of [voiceName], which the engine needs to select it.
   final String? voiceLocale;
 
-  /// Text-to-speech speed, from [minSpeechRate] to [maxSpeechRate].
   final double speechRate;
 
   final AssistantVoiceEngine voiceEngine;
   final String elevenLabsApiKey;
 
-  /// The ElevenLabs voice picked, with its name for the settings page.
   final String? elevenLabsVoiceId;
   final String? elevenLabsVoiceName;
 
-  /// Where the user last dragged the voice circle: from [top] (-1) to
-  /// [bottom] (1), as an [Alignment.y].
   final double position;
 
-  /// Whether answers are read by ElevenLabs: it is picked, with a key and a
-  /// voice.
   bool get usesElevenLabs =>
       voiceEngine == AssistantVoiceEngine.elevenLabs &&
       elevenLabsApiKey.trim().isNotEmpty &&
@@ -161,7 +132,6 @@ class AssistantSettings {
   }
 }
 
-/// Reads and writes [AssistantSettings] in SharedPreferences.
 class AssistantSettingsStore {
   const AssistantSettingsStore();
 
@@ -180,8 +150,6 @@ class AssistantSettingsStore {
 
   Future<AssistantSettings> load() async {
     final prefs = await SharedPreferences.getInstance();
-    // The settings page runs in the app's Flutter engine, the overlay in its
-    // own, so read what is stored rather than this engine's cached copy.
     await prefs.reload();
     final rate = prefs.getDouble(speechRateKey);
     return AssistantSettings(
@@ -210,7 +178,6 @@ class AssistantSettingsStore {
     );
   }
 
-  /// Remembers where the voice circle was dragged, keeping the rest.
   Future<void> savePosition(double position) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(

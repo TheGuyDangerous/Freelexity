@@ -42,9 +42,6 @@ void main() {
     expect(controller.status, VoiceAssistantStatus.listening);
   }
 
-  /// Listens, hears [words] and lets the pipeline run up to the point where
-  /// the answer is being spoken (or the run failed). The fake voice keeps
-  /// talking until the test calls `output.finish()`.
   Future<void> askAndWaitForAnswer(String words) async {
     await listen();
     input.say(words);
@@ -179,7 +176,6 @@ void main() {
       expect(controller.answer!.query, 'capital of France');
       expect(controller.answer!.summary, '**Paris** is the capital of France.');
       expect(controller.answer!.sources.single.host, 'en.wikipedia.org');
-      // The markdown is not read out loud.
       expect(output.spoken, ['Paris is the capital of France.']);
       expect(controller.level, 0);
 
@@ -474,7 +470,6 @@ void main() {
       expect(controller.transcript, isEmpty);
       expect(input.cancelCalls, 1);
 
-      // Late events from the recogniser are ignored.
       input.say('ghost words');
       input.level(0.9);
       input.end();
@@ -618,8 +613,6 @@ void main() {
   });
 
   group('a plugin that fails to stop', () {
-    // The overlay awaits these clean-ups before it closes, so they must not
-    // throw or leave the controller half-way.
     test('cancel while listening still goes idle', () async {
       await listen();
       input.say('never mind');
@@ -668,7 +661,6 @@ void main() {
       expect(controller.status, VoiceAssistantStatus.listening);
       expect(input.startCalls, 2);
 
-      // Not stuck "starting": a later run can begin again.
       await controller.cancel();
       await controller.startListening();
       expect(controller.status, VoiceAssistantStatus.listening);
@@ -718,7 +710,6 @@ void main() {
       await pumpEventQueue();
 
       expect(input.cancelCalls, 1);
-      // Would throw "used after being disposed" if it still notified.
       input.say('late');
       input.level(0.5);
       input.end();

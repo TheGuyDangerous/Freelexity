@@ -4,8 +4,6 @@ import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
 import '../../utils/spoken_text.dart';
 
-/// The compact answer shown above the voice circle: the question, a few
-/// lines of the summary, up to three source chips and "Open in app".
 class AssistantAnswerCard extends StatelessWidget {
   const AssistantAnswerCard({
     super.key,

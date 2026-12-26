@@ -11,8 +11,6 @@ import 'package:record/record.dart';
 
 import '../../helpers/voice_assistant_fakes.dart';
 
-/// Stands in for the `record` plugin. On stop() it writes [audio] to the
-/// requested path, like the real recorder leaves an .m4a file behind.
 class FakeRecorder extends Fake implements AudioRecorder {
   bool permission = true;
   List<int> audio = [1, 2, 3, 4];
@@ -22,7 +20,6 @@ class FakeRecorder extends Fake implements AudioRecorder {
   int cancelCalls = 0;
   final amplitudes = StreamController<Amplitude>.broadcast();
 
-  /// When set, start() waits for it, like the plugin opening the mic.
   Completer<void>? startGate;
 
   @override
@@ -122,10 +119,10 @@ void main() {
     await start();
 
     for (var i = 0; i < 3; i++) {
-      recorder.level(-10); // talking
+      recorder.level(-10);
     }
     for (var i = 0; i < 5; i++) {
-      recorder.level(-70); // quiet
+      recorder.level(-70);
     }
     await pumpEventQueue();
 
@@ -138,7 +135,7 @@ void main() {
     await start();
 
     for (var i = 0; i < 12; i++) {
-      recorder.level(-70); // 1.2 s of quiet, past the 1 s no-speech timeout
+      recorder.level(-70);
     }
     await pumpEventQueue();
 

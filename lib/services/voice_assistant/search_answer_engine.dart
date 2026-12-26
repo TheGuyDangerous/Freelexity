@@ -12,13 +12,6 @@ import '../search_service.dart';
 import '../web_scraper_service.dart';
 import 'answer_engine.dart';
 
-/// [AnswerEngine] built on the app's own search pipeline: Brave or Google
-/// results from [SearchService], page text from [WebScraperService] and the
-/// summary from the [Summarizer], so the overlay uses the summarization
-/// provider picked in Settings (Groq, a local server or an on-device model)
-/// and its cache, like a search in the app. Unlike
-/// `SearchService.performSearch` it needs no `BuildContext` and shows no
-/// toasts, so it works in the overlay.
 class SearchAnswerEngine implements AnswerEngine {
   SearchAnswerEngine({
     SearchService? searchService,
@@ -38,24 +31,15 @@ class SearchAnswerEngine implements AnswerEngine {
   final Summarizer _summarizer;
   final LlmSettingsStore _llmSettings;
 
-  /// How many results are read and summarised (same as the app).
   final int maxSources;
 
-  /// How much text of each page goes into the summary (same as the app).
   final int maxContentLength;
 
-  /// How long one page may take to load. The answer waits for every page, so
-  /// one stalled site would otherwise hold up the spoken answer; a page that
-  /// is too slow is summarised from its search snippet instead.
   final Duration pageTimeout;
 
-  /// What the assistant says when Brave is chosen without a key, in the
-  /// app's language.
   static String get missingSearchKeyMessage =>
       L10n.current.assistantNeedsSearchKey(AppConstants.appName);
 
-  /// What the assistant says when Groq writes the summary and there is no
-  /// Groq key.
   static String get missingGroqKeyMessage =>
       L10n.current.assistantNeedsGroqKey(AppConstants.appName);
 
@@ -68,7 +52,6 @@ class SearchAnswerEngine implements AnswerEngine {
     if (provider.requiresApiKey && braveApiKey.isEmpty) {
       throw AnswerEngineNotConfiguredException(missingSearchKeyMessage);
     }
-    // A local server or on-device model summarizes without a Groq key.
     if (groqApiKey.isEmpty && (await _llmSettings.load()).requiresGroqKey) {
       throw AnswerEngineNotConfiguredException(missingGroqKeyMessage);
     }
@@ -77,8 +60,6 @@ class SearchAnswerEngine implements AnswerEngine {
     try {
       results = await _searchService.search(query);
     } on SearchException catch (e) {
-      // Say what went wrong (a CAPTCHA, a rejected key, a rate limit, no
-      // connection) instead of "nothing found".
       throw AnswerEngineException(e.userMessage);
     }
     final top = results

@@ -8,13 +8,6 @@ import 'package:speech_to_text/speech_to_text.dart' as stt;
 
 import 'speech_input.dart';
 
-/// [SpeechInput] backed by the phone's own recogniser (`speech_to_text`).
-///
-/// When a language is picked in the app's settings it listens in that
-/// language, not in the recogniser's default (the phone's language), so a
-/// question asked in Spanish to an app set to Spanish is understood. When
-/// the app follows the phone, so does the recogniser, also for a phone
-/// language the app is not translated to.
 class DeviceSpeechInput implements SpeechInput {
   DeviceSpeechInput({
     stt.SpeechToText? speech,
@@ -30,27 +23,18 @@ class DeviceSpeechInput implements SpeechInput {
 
   final stt.SpeechToText _speech;
 
-  /// The language code picked in the app's settings, such as `es`, or null
-  /// when the app follows the phone.
   final String? Function() _appLanguage;
 
-  /// The phone's languages, to pick the region (es-MX rather than es-ES).
   final List<Locale> Function() _phoneLocales;
 
-  /// The recogniser language to listen in, or null for its default.
   String? _localeId;
 
-  /// Languages the recogniser listed but could not listen in.
   final Set<String> _unusable = {};
 
-  /// Longest single question.
   final Duration listenFor;
 
-  /// How long a pause ends the question.
   final Duration pauseFor;
 
-  /// How long [stop] waits for the recogniser's final result before it
-  /// settles for the last partial words.
   final Duration finalResultTimeout;
 
   SpeechInputCallbacks? _callbacks;
@@ -58,7 +42,6 @@ class DeviceSpeechInput implements SpeechInput {
   String _words = '';
   bool _active = false;
 
-  /// Errors the Android recogniser reports when it heard nothing usable.
   static const _noSpeechErrors = {'error_no_match', 'error_speech_timeout'};
 
   @override
@@ -71,8 +54,6 @@ class DeviceSpeechInput implements SpeechInput {
       _localeId = await _recognizerLanguage();
       return SpeechReadiness.ready;
     }
-    // initialize() asks for the mic permission itself; it also fails when the
-    // device has no recogniser, which is a different message for the user.
     return await _speech.hasPermission
         ? SpeechReadiness.unavailable
         : SpeechReadiness.permissionDenied;
@@ -91,7 +72,6 @@ class DeviceSpeechInput implements SpeechInput {
           await _listen(localeId);
           return;
         } on stt.ListenFailedException catch (error) {
-          // The recogniser listed a language it then cannot listen in.
           debugPrint('Cannot listen in $localeId: $error');
           _unusable.add(localeId);
           _localeId = null;
@@ -117,9 +97,6 @@ class DeviceSpeechInput implements SpeechInput {
     ),
   );
 
-  /// The recogniser's id for the language picked in the app, in the phone's
-  /// region for it when the recogniser has that, or null to listen in the
-  /// recogniser's default language.
   Future<String?> _recognizerLanguage() async {
     final picked = _appLanguage();
     if (picked == null) return null;
@@ -147,7 +124,6 @@ class DeviceSpeechInput implements SpeechInput {
     }
   }
 
-  /// Android writes "es-ES" or "es_ES".
   static final _separator = RegExp('[-_]');
 
   static String _languageOf(String id) =>
@@ -211,8 +187,6 @@ class DeviceSpeechInput implements SpeechInput {
     if (pending != null && !pending.isCompleted) pending.complete(words);
   }
 
-  /// Android reports the input level as RMS dB, roughly -2 (quiet) to 10
-  /// (loud). Maps that to 0..1.
   static double normalizeRmsDb(double rmsDb) =>
       ((rmsDb + 2) / 12).clamp(0.0, 1.0);
 }

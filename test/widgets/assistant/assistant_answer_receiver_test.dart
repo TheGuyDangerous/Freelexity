@@ -72,7 +72,6 @@ void main() {
       reason: 'screens above the home screen are closed first',
     );
 
-    // Once shown, coming back again does not open it twice.
     Navigator.of(tester.element(find.text('Thread: capital of France'))).pop();
     await tester.pumpAndSettle();
     await comeBack(tester);

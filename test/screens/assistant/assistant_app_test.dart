@@ -60,7 +60,6 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
           platformCalls.add(call.method);
-          // Like a harness without AssistantActivity behind the overlay.
           if (!appOpens && call.method == 'openApp') {
             throw MissingPluginException();
           }

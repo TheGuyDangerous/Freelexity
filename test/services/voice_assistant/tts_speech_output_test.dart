@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:freelexity/services/voice_assistant/tts_speech_output.dart';
 
-/// Stands in for the flutter_tts plugin; the test fires its handlers.
 class FakeFlutterTts extends Fake implements FlutterTts {
   final List<String> calls = [];
   final List<String> spoken = [];
@@ -101,7 +100,6 @@ void main() {
     await pumpEventQueue();
 
     expect(tts.calls, contains('voice fr-fr-x-frd-local fr-FR'));
-    // The picked speed comes after the app's usual one.
     expect(tts.calls.lastWhere((c) => c.startsWith('rate')), 'rate 0.7');
     expect(tts.spoken, ['Bonjour.']);
   });

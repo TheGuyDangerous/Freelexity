@@ -36,7 +36,6 @@ void main() {
       ),
     );
 
-    // A new store, as after a restart of the app or the overlay.
     final settings = await const AssistantSettingsStore().load();
 
     expect(settings.listenOnOpen, isFalse);

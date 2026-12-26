@@ -9,22 +9,18 @@ import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
-/// The plugin, with the microphone and the phone's answers played by the test.
 class FakeSpeechToText extends Fake implements SpeechToText {
   bool available = true;
   bool allowed = true;
 
-  /// Whether listen() reports that the microphone is on, as phones do.
   bool opens = true;
   bool micOn = false;
   bool initialized = false;
   SpeechResultListener? onResult;
 
-  /// What locales() lists, and the languages listen() was called with.
   List<String> languages = [];
   final List<String?> listenedIn = [];
 
-  /// A language that is listed but has no recogniser.
   String? missing;
 
   @override
@@ -41,7 +37,6 @@ class FakeSpeechToText extends Fake implements SpeechToText {
   @override
   Future<bool> get hasPermission async => allowed;
 
-  /// Like the plugin, keeps the listeners of the first successful call.
   @override
   Future<bool> initialize({
     SpeechErrorListener? onError,
@@ -125,7 +120,6 @@ void main() {
     expect(speech.micOn, isTrue);
   }
 
-  /// What [DeviceVoiceEngine.result] gives, or null while it still waits.
   String? Function() result() {
     String? words;
     engine.result().then((value) => words = value);
@@ -302,7 +296,6 @@ void main() {
       speech.allowed = false;
       expect(await engine.prepare(), SpeechReadiness.permissionDenied);
 
-      // Asked for just now, and allowed.
       microphone = true;
       expect(await engine.prepare(), SpeechReadiness.ready);
     });
@@ -339,7 +332,6 @@ void main() {
       phoneLanguages = const [Locale('tlh')];
       expect(await listenedIn(), [null]);
 
-      // iOS lists the phone's own language also when it cannot recognise it.
       speech
         ..languages = ['pa-IN']
         ..missing = 'pa-IN';

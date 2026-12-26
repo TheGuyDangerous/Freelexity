@@ -10,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   late List<http.Request> requests;
 
-  /// A service whose client records each request and answers with [reply].
   WhisperService serviceReplying(http.Response reply) {
     return WhisperService(
       client: MockClient((request) async {
@@ -146,8 +145,6 @@ void main() {
     test(
       'sends the upload through the default client when none is injected',
       () async {
-        // request.send() asks http for a default client, and runWithClient
-        // supplies this one; the app never passes a client.
         final text = await http.runWithClient(
           () => WhisperService().transcribeAudio(audio),
           () => MockClient((request) async {

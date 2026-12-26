@@ -6,7 +6,6 @@ import 'package:freelexity/utils/assistant_launch.dart';
 
 void main() {
   group('AssistantLaunch.fromRoute', () {
-    // These are the routes AssistantActivity.routeFor builds.
     test('reads the assist gesture', () {
       expect(
         AssistantLaunch.fromRoute('/assistant?source=assist'),
@@ -74,8 +73,6 @@ void main() {
     expect(AssistantLaunch.isAssistantRoute(null), isFalse);
   });
 
-  // The Android half of the launch cannot run in a Dart test, so check that
-  // it still says what the Dart half expects.
   group('Android side', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();

@@ -8,18 +8,6 @@ import '../../services/voice_assistant/speech_input.dart';
 import '../../services/voice_assistant/speech_output.dart';
 import '../../utils/spoken_text.dart';
 
-/// Drives the assistant overlay: listen -> search -> summarise -> speak.
-///
-/// ```text
-///  idle/error --startListening--> listening --finishListening--> processing
-///  processing (transcribing -> searching -> summarizing) --> responding
-///  responding --spoken or stopSpeaking--> idle (answer kept)
-///  any state --cancel--> idle;  failures --> error
-/// ```
-///
-/// Every run gets a session number. [cancel], [stopSpeaking] and a new
-/// [startListening] bump it, so results that arrive late from an abandoned
-/// run are dropped instead of changing the state.
 class VoiceAssistantController extends ChangeNotifier {
   VoiceAssistantController({
     required this._speechInput,
@@ -32,7 +20,6 @@ class VoiceAssistantController extends ChangeNotifier {
   final AnswerEngine _answerEngine;
   final SpeechOutput _speechOutput;
 
-  /// Keeps every answer, for the Library's history.
   final Future<void> Function(VoiceAnswer answer)? _saveAnswer;
 
   VoiceAssistantStatus _status = VoiceAssistantStatus.idle;
@@ -48,23 +35,16 @@ class VoiceAssistantController extends ChangeNotifier {
 
   VoiceAssistantStatus get status => _status;
 
-  /// Set while [status] is [VoiceAssistantStatus.processing].
   ProcessingStep? get processingStep => _processingStep;
 
-  /// What the user said (partial while listening, final afterwards).
   String get transcript => _transcript;
 
-  /// Input loudness from 0 to 1 while listening, 0 otherwise.
   double get level => _level;
 
-  /// The latest answer. It stays after it has been spoken so the answer card
-  /// can keep showing it.
   VoiceAnswer? get answer => _answer;
 
-  /// Set while [status] is [VoiceAssistantStatus.error].
   VoiceAssistantError? get error => _error;
 
-  /// Opens the microphone. Does nothing while a run is already going.
   Future<void> startListening() async {
     if (_disposed || _starting) return;
     if (_status == VoiceAssistantStatus.listening ||
@@ -125,7 +105,6 @@ class VoiceAssistantController extends ChangeNotifier {
     }
   }
 
-  /// The user is done talking: get the final words and answer them.
   Future<void> finishListening() async {
     if (_status != VoiceAssistantStatus.listening) return;
     final session = _session;
@@ -157,7 +136,6 @@ class VoiceAssistantController extends ChangeNotifier {
     await _answerQuery(session, query);
   }
 
-  /// Stops reading the answer out loud; the answer stays on screen.
   Future<void> stopSpeaking() async {
     if (_status != VoiceAssistantStatus.responding) return;
     _session++;
@@ -166,8 +144,6 @@ class VoiceAssistantController extends ChangeNotifier {
     await _quietly(_speechOutput.stop, 'stop speaking');
   }
 
-  /// Abandons whatever is running and goes back to idle. An answer that was
-  /// already complete stays; a half-heard question is dropped.
   Future<void> cancel() async {
     final previous = _status;
     final wasStarting = _starting;
@@ -189,7 +165,6 @@ class VoiceAssistantController extends ChangeNotifier {
     }
   }
 
-  /// What a tap on the voice circle does in each state.
   Future<void> toggle() {
     switch (_status) {
       case VoiceAssistantStatus.idle:
@@ -268,13 +243,11 @@ class VoiceAssistantController extends ChangeNotifier {
     _status = VoiceAssistantStatus.responding;
     _processingStep = null;
     _notify();
-    // Saved before it is read out, so closing the overlay does not lose it.
     unawaited(_save(answer));
 
     try {
       await _speechOutput.speak(answer.spokenText);
     } catch (e) {
-      // The answer is on screen even if it cannot be spoken.
       debugPrint('Voice assistant could not speak the answer: $e');
     }
     if (!_isCurrent(session)) return;
@@ -310,7 +283,6 @@ class VoiceAssistantController extends ChangeNotifier {
     if (!_isListening(session)) return;
     if (error.kind == SpeechInputErrorKind.noSpeech &&
         _transcript.trim().isNotEmpty) {
-      // The recogniser timed out after hearing something: answer that.
       finishListening();
       return;
     }
@@ -334,9 +306,6 @@ class VoiceAssistantController extends ChangeNotifier {
     _notify();
   }
 
-  /// Runs a mic or voice clean-up step. A plugin that fails to stop must not
-  /// leave the assistant stuck (or the overlay unable to close), so its error
-  /// is only logged.
   Future<void> _quietly(Future<void> Function() step, String what) async {
     try {
       await step();

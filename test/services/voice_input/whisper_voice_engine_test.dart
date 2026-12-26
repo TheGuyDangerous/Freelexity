@@ -9,7 +9,6 @@ import 'package:record/record.dart';
 
 import '../../helpers/plugin_mocks.dart';
 
-/// A recorder that writes a small file instead of using the microphone.
 class FakeRecorder extends Fake implements AudioRecorder {
   bool allowed = true;
   bool recording = false;

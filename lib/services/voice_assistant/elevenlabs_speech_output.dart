@@ -11,18 +11,12 @@ import 'package:path_provider/path_provider.dart';
 import '../../l10n/l10n.dart';
 import 'speech_output.dart';
 
-/// Plays one recorded answer. The app uses [AudioplayersClipPlayer]; tests
-/// hand in a fake.
 abstract interface class AudioClipPlayer {
-  /// Plays the MP3 in [bytes] and completes when it has been played or
-  /// [stop] was called.
   Future<void> play(Uint8List bytes);
 
   Future<void> stop();
 }
 
-/// An [AudioClipPlayer] on `audioplayers`, through a temporary file, which
-/// every platform plays.
 class AudioplayersClipPlayer implements AudioClipPlayer {
   AudioplayersClipPlayer({this._player});
 
@@ -66,8 +60,6 @@ class AudioplayersClipPlayer implements AudioClipPlayer {
   }
 }
 
-/// ElevenLabs could not read the answer. [message] is for the user, in the
-/// app's language.
 class ElevenLabsException implements Exception {
   const ElevenLabsException(this.message);
 
@@ -77,7 +69,6 @@ class ElevenLabsException implements Exception {
   String toString() => 'ElevenLabsException: $message';
 }
 
-/// A voice of the user's ElevenLabs account.
 @immutable
 class ElevenLabsVoice {
   const ElevenLabsVoice({required this.id, required this.name});
@@ -93,14 +84,11 @@ class ElevenLabsVoice {
   int get hashCode => Object.hash(id, name);
 }
 
-/// The ElevenLabs text-to-speech API: the voices of an account and the
-/// spoken answer.
 class ElevenLabsApi {
   ElevenLabsApi({required this.apiKey, this._client});
 
   static const String _host = 'api.elevenlabs.io';
 
-  /// Reads all four of the app's languages.
   static const String model = 'eleven_multilingual_v2';
 
   final String apiKey;
@@ -142,7 +130,6 @@ class ElevenLabsApi {
     }
   }
 
-  /// The voices the account can use, by name.
   Future<List<ElevenLabsVoice>> voices() async {
     final response = await _send(
       (client) => client.get(Uri.https(_host, '/v1/voices'), headers: _headers),
@@ -167,7 +154,6 @@ class ElevenLabsApi {
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
-  /// [text] read by [voiceId], as MP3.
   Future<Uint8List> speech(String text, {required String voiceId}) async {
     final response = await _send(
       (client) => client.post(
@@ -187,7 +173,6 @@ class ElevenLabsApi {
   }
 }
 
-/// [SpeechOutput] that reads answers with an ElevenLabs voice.
 class ElevenLabsSpeechOutput implements SpeechOutput {
   ElevenLabsSpeechOutput({
     required this._api,
@@ -205,7 +190,6 @@ class ElevenLabsSpeechOutput implements SpeechOutput {
     if (text.trim().isEmpty) return;
     final speech = ++_speech;
     final audio = await _api.speech(text, voiceId: voiceId);
-    // Stopped while ElevenLabs was still reading.
     if (speech != _speech) return;
     await _player.play(audio);
   }
@@ -217,8 +201,6 @@ class ElevenLabsSpeechOutput implements SpeechOutput {
   }
 }
 
-/// Speaks with [primary] and, when it fails (no connection, a rejected
-/// key), with [fallback], so the answer is always heard.
 class FallbackSpeechOutput implements SpeechOutput {
   FallbackSpeechOutput({required this.primary, required this.fallback});
 

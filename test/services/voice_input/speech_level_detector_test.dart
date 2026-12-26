@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_input/speech_level_detector.dart';
 
 void main() {
-  /// How many of [levels] count as speech, after the ones in [before].
   int speech(List<double> levels, {List<double> before = const []}) {
     final detector = SpeechLevelDetector();
     before.forEach(detector.isSpeech);
@@ -27,7 +26,6 @@ void main() {
 
   test('ignores readings the recorder makes up before it has audio', () {
     expect(speech([-160, -120, double.negativeInfinity, double.nan]), 0);
-    // They must not count as a silent room either.
     expect(speech(List.filled(20, -25.0), before: [-160, -120]), 0);
   });
 

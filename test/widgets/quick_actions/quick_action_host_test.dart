@@ -6,8 +6,6 @@ import 'package:freelexity/widgets/quick_actions/quick_action_listener.dart';
 
 import 'fakes.dart';
 
-/// A stand-in for HomeScreen: a library tab and a search tab, and the host
-/// switching to the search tab on every action, as HomeScreen does.
 class _FakeHome extends StatefulWidget {
   const _FakeHome({required this.source, required this.log});
 

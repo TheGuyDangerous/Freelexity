@@ -5,20 +5,15 @@ import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
 import 'package:freelexity/services/voice_assistant/speech_output.dart';
 
-/// A [SpeechInput] the test drives by hand: it records calls and exposes the
-/// callbacks so a test can "say" words, change the level or end the input.
 class FakeSpeechInput implements SpeechInput {
   SpeechReadiness readiness = SpeechReadiness.ready;
   Completer<SpeechReadiness>? prepareGate;
   Object? startError;
 
-  /// What [stop] returns unless [stopGate] or [stopError] is set.
   String finalWords = '';
   Completer<String>? stopGate;
   Object? stopError;
 
-  /// Thrown by [cancel] after it was counted, like a plugin that fails to
-  /// release the microphone.
   Object? cancelError;
 
   SpeechInputCallbacks? callbacks;
@@ -60,8 +55,6 @@ class FakeSpeechInput implements SpeechInput {
   void fail(SpeechInputException error) => callbacks!.onError(error);
 }
 
-/// An [AnswerEngine] that answers from canned data, or waits on a gate so a
-/// test can look at the in-between state.
 class FakeAnswerEngine implements AnswerEngine {
   List<AnswerSource> sources = const [
     AnswerSource(
@@ -96,14 +89,10 @@ class FakeAnswerEngine implements AnswerEngine {
   }
 }
 
-/// A [SpeechOutput] whose speech only ends when the test calls [finish] (or
-/// straight away when [autoFinish] is true).
 class FakeSpeechOutput implements SpeechOutput {
   bool autoFinish = false;
   Object? speakError;
 
-  /// Thrown by [stop] (after the speech ended), like an engine that fails to
-  /// report the stop.
   Object? stopError;
   final List<String> spoken = [];
   int stopCalls = 0;

@@ -5,17 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import '../../utils/constants.dart';
 
-/// The four looks of the [VoiceCircle].
 enum VoiceCircleMode { idle, listening, processing, responding }
 
-/// The assistant's floating voice circle: a translucent black ring around a
-/// blue-white orb.
-///
-/// * idle: the orb breathes with a subtle pulse.
-/// * listening: a wave rises from the bottom, deep blue (#0066FF) fading to
-///   white, and a ripple around the ring grows with the input [level].
-/// * processing: a circular loader runs around the orb.
-/// * responding: a gentle, livelier pulse while the answer is spoken.
 class VoiceCircle extends StatefulWidget {
   const VoiceCircle({
     super.key,
@@ -28,21 +19,16 @@ class VoiceCircle extends StatefulWidget {
 
   static const double defaultSize = 120;
 
-  /// The deep blue of the issue's design.
   static const Color deepBlue = Color(0xFF0066FF);
 
-  /// The outer ring: black at 80 % opacity.
   static const Color ringColor = Color(0xCC000000);
 
   final VoiceCircleMode mode;
 
-  /// Input loudness from 0 to 1; only used while listening.
   final double level;
 
   final double size;
 
-  /// How much the circle moves: 1 is the design, 0 keeps it still (only the
-  /// colours show the state), 1.5 pulses and ripples more.
   final double intensity;
   final VoidCallback? onTap;
 
@@ -59,8 +45,6 @@ class VoiceCircle extends StatefulWidget {
     }
   }
 
-  /// How much the circle is scaled at pulse progress [t] (0..1), with the
-  /// pulse [intensity] (see [VoiceCircle.intensity]).
   static double pulseScale(
     VoiceCircleMode mode,
     double t, {
@@ -114,7 +98,6 @@ class _VoiceCircleState extends State<VoiceCircle>
 
   void _applyMode(VoiceCircleMode? previous) {
     if (widget.intensity <= 0) {
-      // Still: no pulse and no wave, the water stands at its level.
       _pulse
         ..stop()
         ..value = 0;
@@ -170,7 +153,6 @@ class _VoiceCircleState extends State<VoiceCircle>
         behavior: HitTestBehavior.opaque,
         child: SizedBox.square(
           dimension: size,
-          // Smooths the raw level a little so the ripple does not jitter.
           child: TweenAnimationBuilder<double>(
             tween: Tween(
               end: mode == VoiceCircleMode.listening
@@ -247,8 +229,6 @@ class _VoiceCircleState extends State<VoiceCircle>
   }
 }
 
-/// Paints the inner orb: a blue-white gradient, or the rising wave while
-/// listening.
 class VoiceOrbPainter extends CustomPainter {
   VoiceOrbPainter({
     required this.mode,
@@ -259,25 +239,18 @@ class VoiceOrbPainter extends CustomPainter {
 
   final VoiceCircleMode mode;
 
-  /// Wave / gradient animation progress, 0..1 (repeats).
   final double phase;
 
-  /// How far the wave has risen from the bottom since listening began, 0..1.
   final double rise;
 
-  /// Smoothed input level, 0..1.
   final double level;
 
-  /// Darker blue behind the wave so the rising water stays visible.
   static const Color waveBackground = Color(0xFF00296B);
 
-  /// Wave colours from the bottom of the orb to the crest.
   static const List<Color> waveColors = [VoiceCircle.deepBlue, Colors.white];
 
-  /// Height of the water as a share of the orb (0 empty, 1 full).
   double get waterLevel => rise * (0.35 + 0.45 * level);
 
-  /// Wave height as a share of the orb radius.
   double get waveAmplitude => 0.04 + 0.12 * level;
 
   @override
@@ -362,18 +335,13 @@ class VoiceOrbPainter extends CustomPainter {
       oldDelegate.level != level;
 }
 
-/// Paints the listening ripple around the ring; it grows and brightens with
-/// the input level.
 class VoiceRipplePainter extends CustomPainter {
   VoiceRipplePainter({required this.level, required this.progress});
 
-  /// Smoothed input level, 0..1.
   final double level;
 
-  /// Ripple animation progress, 0..1 (repeats).
   final double progress;
 
-  /// Radius of the steady halo as a share of the ring radius.
   double get haloScale => 1.04 + 0.26 * level;
 
   @override
@@ -387,7 +355,6 @@ class VoiceRipplePainter extends CustomPainter {
       Paint()
         ..color = VoiceCircle.deepBlue.withValues(alpha: 0.18 + 0.32 * level),
     );
-    // Two rings travel outwards, half a cycle apart.
     for (var i = 0; i < 2; i++) {
       final t = (progress + i / 2) % 1;
       canvas.drawCircle(

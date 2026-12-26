@@ -5,17 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/search/voice_input_controller.dart';
 import 'package:freelexity/services/voice_input/voice_engine.dart';
 
-/// An engine whose microphone the test controls.
 class FakeVoiceEngine implements VoiceEngine {
   SpeechReadiness availability = SpeechReadiness.ready;
 
-  /// What [result] returns after a [stop], or throws.
   String words = '';
   Object? resultError;
   Object? startError;
   Object? stopError;
 
-  /// Keep [prepare], [start], [stop] or [result] busy until completed.
   Completer<void>? prepareGate;
   Completer<void>? startGate;
   Completer<void>? stopGate;
@@ -89,13 +86,11 @@ void main() {
       onWords: words.add,
       onFinished: finished.add,
     );
-    // The stop button must never be missing while the microphone is on.
     voice.addListener(() {
       if (device.micOn || whisper.micOn) expect(voice.isListening, isTrue);
     });
   });
 
-  /// Runs [body] on a clock that only moves with [FakeAsync.elapse].
   void timed(void Function(FakeAsync time) body) => fakeAsync((time) {
     body(time);
     time.flushMicrotasks();
@@ -189,7 +184,6 @@ void main() {
 
         expect(voice.status, VoiceInputStatus.idle);
         expect(finished, ['tallest building']);
-        // Whatever the engine said, it is told to close the microphone.
         expect(device.calls, ['prepare', 'start', 'stop', 'result']);
       });
     });

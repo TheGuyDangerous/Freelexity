@@ -30,8 +30,6 @@ void main() {
 
   tearDown(() => focusNode.dispose());
 
-  /// A search screen in miniature: a search field and a listener wired the
-  /// way SearchScreen wires it.
   Future<void> pumpSearch(
     WidgetTester tester, {
     required ImageSearchService imageSearch,
@@ -63,7 +61,6 @@ void main() {
     await tester.pump();
   }
 
-  /// Lets the snack bar run out so no timer is left behind.
   Future<void> dismissSnackBars(WidgetTester tester) async {
     await tester.pump(const Duration(seconds: 5));
     await tester.pump(const Duration(seconds: 1));

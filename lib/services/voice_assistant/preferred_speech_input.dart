@@ -2,9 +2,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'speech_input.dart';
 
-/// Uses Whisper when the user turned it on in settings (`useWhisperModel`),
-/// otherwise the device recogniser. The choice is made again on every
-/// [prepare] so a settings change applies to the next question.
 class PreferredSpeechInput implements SpeechInput {
   PreferredSpeechInput({
     required this._device,
@@ -19,7 +16,6 @@ class PreferredSpeechInput implements SpeechInput {
   final Future<bool> Function() _useWhisper;
   SpeechInput? _current;
 
-  /// The input picked by the last [prepare] (the device one before that).
   SpeechInput get current => _current ?? _device;
 
   static Future<bool> _readUseWhisper() async {

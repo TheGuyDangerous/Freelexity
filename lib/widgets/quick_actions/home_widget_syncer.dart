@@ -6,12 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import '../../services/quick_actions/home_widget_sync.dart';
 
-/// Keeps the Android home screen widgets in the app's theme and language.
-///
-/// Sits in `MaterialApp.builder`, below the app's theme and localizations,
-/// and hands every change of either to [HomeWidgetSync], which redraws the
-/// widgets. That is also what keeps the widgets up to date: they have no
-/// update period of their own.
 class HomeWidgetSyncer extends StatefulWidget {
   const HomeWidgetSyncer({
     super.key,
@@ -22,10 +16,8 @@ class HomeWidgetSyncer extends StatefulWidget {
 
   final Widget child;
 
-  /// Only tests pass one.
   final HomeWidgetSync? sync;
 
-  /// Whether there are widgets to keep in step: on Android by default.
   final bool? enabled;
 
   @override

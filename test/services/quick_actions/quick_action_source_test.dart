@@ -6,8 +6,6 @@ import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:freelexity/services/quick_actions/quick_action_source.dart';
 import 'package:home_widget/home_widget.dart';
 
-/// Stands in for the Android side of `home_widget`: the URI the app was
-/// launched with and a sink for taps while it runs.
 class FakeHomeWidgetPlatform {
   FakeHomeWidgetPlatform({this.initialUri});
 

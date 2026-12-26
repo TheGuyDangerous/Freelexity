@@ -34,7 +34,6 @@ class FakeScraper extends Fake implements WebScraperService {
   final Map<String, String> pages = {};
   final List<String> scraped = [];
 
-  /// Pages that never finish loading.
   final Set<String> stalled = {};
 
   @override
@@ -60,7 +59,6 @@ class FakeSummarizer extends Fake implements Summarizer {
   }
 }
 
-/// Stands in for a local server or on-device model.
 class CountingProvider implements SummarizationProvider {
   int calls = 0;
 

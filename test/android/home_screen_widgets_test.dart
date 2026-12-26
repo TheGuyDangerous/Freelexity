@@ -1,9 +1,3 @@
-// Checks that the Android home screen widgets and the Dart side agree.
-//
-// The widgets are native code that the Dart tests cannot run, so this reads
-// the Kotlin, the manifest and the resources as text and catches the drift
-// that would break a widget silently: a URI the app does not understand, a
-// receiver that is not declared, a button id missing from a layout.
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +11,6 @@ const _widgets = '$_main/kotlin/com/sannidhya/freelexity/widgets';
 
 String _read(String path) => File(path).readAsStringSync();
 
-/// `const val NAME = "value"` pairs of a Kotlin file.
 Map<String, String> _kotlinConstants(String path) => {
   for (final match in RegExp(
     r'const val (\w+) = "([^"]*)"',
@@ -25,7 +18,6 @@ Map<String, String> _kotlinConstants(String path) => {
     match.group(1)!: match.group(2)!,
 };
 
-/// The `@+id/...` ids a layout declares.
 Set<String> _layoutIds(String name) =>
     RegExp(r'android:id="@\+id/(\w+)"')
         .allMatches(_read('$_main/res/layout/$name.xml'))
@@ -61,14 +53,11 @@ void main() {
           ?.group(0);
 
       expect(launch, isNotNull);
-      // home_widget only hands URIs of its own launch action to Dart.
       expect(
         launch,
         contains('action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION'),
       );
       expect(launch, contains('Intent(context, MainActivity::class.java)'));
-      // Without these a tap while a Custom Tab or the camera is on top of the
-      // app starts a second app on top of it.
       expect(
         launch,
         contains(
@@ -154,8 +143,6 @@ void main() {
     }
 
     test('keeps Flutter from pushing widget URIs as routes', () {
-      // With Flutter's deep linking on, a tap while the app runs would push
-      // "/" (a second splash and home screen) or an unknown "/?focus=1".
       final activity = RegExp(
         r'<activity[\s\S]*?android:name="\.MainActivity"'
         r'[\s\S]*?</activity>',
@@ -173,8 +160,6 @@ void main() {
     });
 
     test('keeps MainActivity singleTop so a widget tap reuses it', () {
-      // The widgets launch with FLAG_ACTIVITY_CLEAR_TOP. Without singleTop
-      // that would destroy the running app and start it again.
       final activity = RegExp(
         r'<activity\s[^>]*android:name="\.MainActivity"'
         r'[^>]*>',

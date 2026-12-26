@@ -9,7 +9,6 @@ import 'package:speech_to_text/speech_to_text.dart';
 
 import 'voice_engine.dart';
 
-/// [VoiceEngine] on the phone's own recogniser.
 class DeviceVoiceEngine implements VoiceEngine {
   DeviceVoiceEngine({
     SpeechToText? speech,
@@ -21,42 +20,29 @@ class DeviceVoiceEngine implements VoiceEngine {
 
   final SpeechToText _speech;
 
-  /// Whether the microphone is allowed. Asks when that is not decided yet.
   final Future<bool> Function() _askForMicrophone;
 
-  /// The phone's languages, the most wanted first.
   final List<Locale> Function() _languages;
 
-  /// The language to listen for. Null leaves it to the recogniser.
   String? _localeId;
 
-  /// How long to wait for the microphone to report that it is on.
   static const Duration _openTimeout = Duration(seconds: 1);
 
-  /// How long to wait for the final words after the microphone closed.
   static const Duration _resultTimeout = Duration(milliseconds: 1500);
 
-  /// iOS reports an error just after "done". This waits for it, so a failure is
-  /// not mistaken for a normal end.
   static const Duration _errorDelay = Duration(milliseconds: 100);
 
-  /// What the recogniser reports when it heard nothing it could understand.
   static const _nothingHeard = {'error_no_match', 'error_speech_timeout'};
 
   VoiceEngineEvents? _events;
   String _words = '';
 
-  /// Whether the recogniser said that this session's microphone is on, and it
-  /// was not told to stop. Otherwise its reports are about an older session or
-  /// no surprise.
   bool _open = false;
   bool _final = false;
 
-  /// Ends the wait in [start] or [result].
   _Wait? _opening;
   _Wait? _finishing;
 
-  /// Reports the end once [_errorDelay] has passed.
   Timer? _ending;
 
   @override
@@ -65,8 +51,6 @@ class DeviceVoiceEngine implements VoiceEngine {
       onError: _onError,
       onStatus: _onStatus,
     );
-    // The plugin is one shared object that keeps the listeners of its first
-    // initialize() call, which may belong to a screen that is gone.
     _speech
       ..errorListener = _onError
       ..statusListener = _onStatus;
@@ -74,8 +58,6 @@ class DeviceVoiceEngine implements VoiceEngine {
       if (defaultTargetPlatform != TargetPlatform.iOS) {
         return SpeechReadiness.ready;
       }
-      // Once speech recognition is allowed, iOS calls the recogniser ready
-      // also when the microphone is not allowed.
       if (!await _speech.hasPermission && !await _askForMicrophone()) {
         return SpeechReadiness.permissionDenied;
       }
@@ -114,7 +96,6 @@ class DeviceVoiceEngine implements VoiceEngine {
         );
         return;
       } on ListenFailedException catch (error) {
-        // The list of languages can name one that has no recogniser.
         debugPrint('Cannot listen in $localeId: $error');
         _localeId = null;
       }
@@ -122,8 +103,6 @@ class DeviceVoiceEngine implements VoiceEngine {
     await _speech.listen(onResult: _onResult);
   }
 
-  /// The first of the phone's languages that can be recognised. iOS would
-  /// otherwise only consider the languages the app itself is translated to.
   Future<String?> _phoneLanguage() async {
     try {
       final available = [
@@ -145,7 +124,6 @@ class DeviceVoiceEngine implements VoiceEngine {
     return null;
   }
 
-  /// iOS writes "hi-IN" and "hi_IN".
   static final _separator = RegExp('[-_]');
 
   static Future<bool> _askWithRecorder() async {
@@ -166,7 +144,6 @@ class DeviceVoiceEngine implements VoiceEngine {
 
   @override
   Future<String> result({bool silent = false}) async {
-    // The final words can come after the "done" status, so only they count.
     if (!_final) await (_finishing = _Wait(_resultTimeout)).done;
     _events = null;
     return _words;
@@ -188,7 +165,6 @@ class DeviceVoiceEngine implements VoiceEngine {
   void _onResult(SpeechRecognitionResult result) {
     final events = _events;
     if (events == null) return;
-    // An empty final result does not take back the words before it.
     if (result.recognizedWords.isNotEmpty) _words = result.recognizedWords;
     events.onWords(_words);
     if (result.finalResult) {
@@ -222,7 +198,6 @@ class DeviceVoiceEngine implements VoiceEngine {
   }
 }
 
-/// A wait that ends on [end] or after a timeout, and leaves no timer behind.
 class _Wait {
   _Wait(Duration timeout) {
     _timer = Timer(timeout, end);

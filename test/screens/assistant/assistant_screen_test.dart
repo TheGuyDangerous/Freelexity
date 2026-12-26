@@ -62,7 +62,6 @@ void main() {
         ),
       ),
     );
-    // Let the post-frame auto start and the fake futures run.
     await tester.pump();
     await tester.pump();
   }
@@ -157,7 +156,6 @@ void main() {
       await tester.pump();
 
       final after = tester.getCenter(find.byType(VoiceCircle));
-      // The circle follows the finger (less the drag's start slop).
       expect(after.dy, closeTo(before.dy - 200, 25));
       expect(positions.single, lessThan(AssistantSettings.bottom));
       expect(
