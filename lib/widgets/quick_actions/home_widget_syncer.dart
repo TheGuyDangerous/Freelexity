@@ -4,21 +4,20 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../services/quick_actions/home_widget_look.dart';
 import '../../services/quick_actions/home_widget_sync.dart';
 
 class HomeWidgetSyncer extends StatefulWidget {
+  final Widget child;
+  final HomeWidgetSync? sync;
+  final bool? enabled;
+
   const HomeWidgetSyncer({
     super.key,
     required this.child,
     this.sync,
     this.enabled,
   });
-
-  final Widget child;
-
-  final HomeWidgetSync? sync;
-
-  final bool? enabled;
 
   @override
   State<HomeWidgetSyncer> createState() => _HomeWidgetSyncerState();

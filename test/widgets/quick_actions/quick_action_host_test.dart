@@ -1,3 +1,4 @@
+import 'package:freelexity/widgets/quick_actions/quick_action_dispatcher.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';

@@ -5,42 +5,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../services/image_search_service.dart';
 import '../../services/quick_actions/quick_action_router.dart';
 import '../../services/quick_actions/quick_action_source.dart';
-
-class QuickActionDispatcher extends ChangeNotifier {
-  QuickAction? _pending;
-
-  QuickAction? get pending => _pending;
-
-  void dispatch(QuickAction action) {
-    _pending = action;
-    notifyListeners();
-  }
-
-  QuickAction? takePending() {
-    final action = _pending;
-    _pending = null;
-    return action;
-  }
-}
-
-class QuickActionScope extends InheritedWidget {
-  const QuickActionScope({
-    super.key,
-    required this.dispatcher,
-    required this.imageSearch,
-    required super.child,
-  });
-
-  final QuickActionDispatcher dispatcher;
-  final ImageSearchService imageSearch;
-
-  @override
-  bool updateShouldNotify(QuickActionScope oldWidget) =>
-      dispatcher != oldWidget.dispatcher ||
-      imageSearch != oldWidget.imageSearch;
-}
+import 'quick_action_dispatcher.dart';
+import 'quick_action_scope.dart';
 
 class QuickActionHost extends StatefulWidget {
+  final Widget child;
+  final QuickActionSource source;
+  final ImageSearchService? imageSearch;
+  final ValueChanged<QuickAction>? onAction;
+
   const QuickActionHost({
     super.key,
     required this.child,
@@ -48,13 +21,6 @@ class QuickActionHost extends StatefulWidget {
     this.imageSearch,
     this.onAction,
   });
-
-  final Widget child;
-  final QuickActionSource source;
-
-  final ImageSearchService? imageSearch;
-
-  final ValueChanged<QuickAction>? onAction;
 
   static QuickActionScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<QuickActionScope>();
