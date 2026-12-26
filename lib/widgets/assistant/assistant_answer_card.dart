@@ -1,12 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
-import '../../models/voice_assistant_models.dart';
+import '../../models/answer_source.dart';
+import '../../models/voice_answer.dart';
 import '../../utils/spoken_text.dart';
+import 'assistant_source_chips.dart';
 
-/// The compact answer shown above the voice circle: the question, a few
-/// lines of the summary, up to three source chips and "Open in app".
 class AssistantAnswerCard extends StatelessWidget {
+  final VoiceAnswer answer;
+  final VoidCallback onOpenInApp;
+  final ValueChanged<AnswerSource>? onOpenSource;
+  final int maxSources;
+
   const AssistantAnswerCard({
     super.key,
     required this.answer,
@@ -15,15 +20,9 @@ class AssistantAnswerCard extends StatelessWidget {
     this.maxSources = 3,
   });
 
-  final VoiceAnswer answer;
-  final VoidCallback onOpenInApp;
-  final ValueChanged<AnswerSource>? onOpenSource;
-  final int maxSources;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final sources = answer.sources.take(maxSources).toList();
 
     return Material(
       color: theme.colorScheme.surface,
@@ -52,31 +51,10 @@ class AssistantAnswerCard extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodyMedium?.copyWith(height: 1.4),
             ),
-            if (sources.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 4,
-                children: [
-                  for (var i = 0; i < sources.length; i++)
-                    ActionChip(
-                      key: ValueKey('assistant-source-$i'),
-                      avatar: const Icon(Icons.public, size: 16),
-                      label: Text(
-                        sources[i].host.isNotEmpty
-                            ? sources[i].host
-                            : sources[i].title,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      tooltip: sources[i].title,
-                      visualDensity: VisualDensity.compact,
-                      onPressed: onOpenSource == null
-                          ? null
-                          : () => onOpenSource!(sources[i]),
-                    ),
-                ],
-              ),
-            ],
+            AssistantSourceChips(
+              sources: answer.sources.take(maxSources).toList(),
+              onOpenSource: onOpenSource,
+            ),
             Align(
               alignment: AlignmentDirectional.centerEnd,
               child: TextButton.icon(

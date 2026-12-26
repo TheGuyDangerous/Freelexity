@@ -40,7 +40,7 @@ void main() {
     final c = cache(maxEntries: 2)
       ..set('a', 1)
       ..set('b', 2);
-    c.get('a'); // a is now more recent than b
+    c.get('a');
     c.set('c', 3);
 
     expect(c.get('b'), isNull);

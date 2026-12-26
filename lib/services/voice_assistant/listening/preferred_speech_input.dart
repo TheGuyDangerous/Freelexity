@@ -1,0 +1,41 @@
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'speech_input.dart';
+
+class PreferredSpeechInput implements SpeechInput {
+  PreferredSpeechInput({
+    required this._device,
+    required this._whisper,
+    Future<bool> Function()? useWhisper,
+  }) : _useWhisper = useWhisper ?? _readUseWhisper;
+
+  static const useWhisperKey = 'useWhisperModel';
+
+  final SpeechInput _device;
+  final SpeechInput _whisper;
+  final Future<bool> Function() _useWhisper;
+  SpeechInput? _current;
+
+  SpeechInput get current => _current ?? _device;
+
+  static Future<bool> _readUseWhisper() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(useWhisperKey) ?? false;
+  }
+
+  @override
+  Future<SpeechReadiness> prepare() async {
+    _current = await _useWhisper() ? _whisper : _device;
+    return _current!.prepare();
+  }
+
+  @override
+  Future<void> start(SpeechInputCallbacks callbacks) =>
+      current.start(callbacks);
+
+  @override
+  Future<String> stop() => current.stop();
+
+  @override
+  Future<void> cancel() => current.cancel();
+}

@@ -1,14 +1,10 @@
 name: Flutter CI/CD
 
-# Pushes to main build a release: work out the next patch version, test, build split APKs
-# and an IPA with that version, then push the version bump and publish one GitHub release.
-# Pushes to dev build the same files and keep them as workflow artifacts.
 on:
   push:
     branches: [main, dev]
   workflow_dispatch:
 
-# One release at a time, so two quick merges never race on the version bump.
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
@@ -18,7 +14,6 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.50.4'
-  # Keep in step with ci.yml.
   XCODE_VERSION: '26.6'
 
 jobs:
@@ -34,13 +29,10 @@ jobs:
         with:
           fetch-depth: 0
 
-      # name and number go into the apps, label into the file names.
       - name: Next version on main, the one in pubspec.yaml elsewhere
         id: version
         run: |
           if [ "$GITHUB_REF" = refs/heads/main ]; then
-            # Not git describe: when this push came during another release, the tag of that
-            # release is on a later commit than this one.
             latest_tag=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-version:refname | head -n 1)
             latest_tag=${latest_tag:-v0.0.0}
             major=$(echo "$latest_tag" | cut -d. -f1 | tr -d v)
@@ -157,7 +149,6 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      # Signing needs a paid Apple certificate, which this repository does not have.
       - name: Build without code signing
         run: flutter build ios --release --no-codesign --build-name "$VERSION_NAME" --build-number "$VERSION_NUMBER"
 
@@ -172,7 +163,6 @@ jobs:
           if-no-files-found: error
           retention-days: 5
 
-  # Only after both builds: a failed build must not leave a bumped version or half a release behind.
   publish:
     name: Publish the release
     if: github.ref == 'refs/heads/main'
@@ -184,13 +174,11 @@ jobs:
       VERSION_NAME: ${{ needs.version.outputs.name }}
       VERSION_NUMBER: ${{ needs.version.outputs.number }}
     steps:
-      # main as it is now, not the pushed commit: another release may have changed the version since.
       - uses: actions/checkout@v7
         with:
           ref: main
           fetch-depth: 0
 
-      # Re-running an old failed release would replace the files of a newer one.
       - name: Check that no other run released this version
         run: |
           if released=$(git show "v$VERSION_NAME:pubspec.yaml" 2>/dev/null) &&
@@ -217,7 +205,6 @@ jobs:
         run: |
           sed "s/^version: .*/version: $VERSION_NAME+$VERSION_NUMBER/" pubspec.yaml > bumped.yaml
           mv bumped.yaml pubspec.yaml
-          # Already pushed when an earlier attempt failed after this step.
           if ! git diff --quiet; then
             git config user.name "TheGuyDangerous"
             git config user.email "sannidhyadubey@gmail.com"
@@ -239,7 +226,6 @@ jobs:
           files: |
             dist/*.apk
             dist/*.ipa
-          # Shown above the generated notes.
           body: |
             ## Install
 

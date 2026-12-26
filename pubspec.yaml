@@ -12,10 +12,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
-  
-  cupertino_icons: ^2.0.0
-  flutter_slidable: ^5.3.0
   http: ^1.2.2
   shared_preferences: ^2.3.4
   provider: ^6.0.3
@@ -32,9 +28,6 @@ dependencies:
   path_provider: ^2.0.14
   pull_to_refresh: ^2.0.0
   cached_network_image: ^4.1.2
-  sliding_up_panel: ^2.0.0+1
-  flutter_launcher_icons: ^0.14.1
-  yaml: ^3.1.0
   package_info_plus: ^10.2.2
   liquid_swipe: ^3.1.0
   home_widget: ^0.11.0
@@ -49,22 +42,21 @@ dependencies:
   webview_flutter: ^4.14.1
   audioplayers: ^6.8.1
   material_ui: ^1.14.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   integration_test:
     sdk: flutter
-
   fake_async: ^1.3.1
+  flutter_launcher_icons: ^0.14.1
   flutter_lints: ^6.0.0
   url_launcher_platform_interface: ^2.3.2
   plugin_platform_interface: ^2.1.8
   xml: ^7.0.1
   shared_preferences_platform_interface: ^2.4.2
+  yaml: ^3.1.0
 
-# llamadart's build hook downloads prebuilt llama.cpp libraries. Ship only the
-# GGUF runtime (no LiteRT-LM) and only the CPU backend on Android to keep the
-# APK small; run `flutter clean` after changing these.
 hooks:
   user_defines:
     llamadart:
@@ -80,20 +72,16 @@ flutter_icons:
        android: true
        ios: true
        image_path: "assets/icon/icon.png"
-       # iOS icons are opaque and icon.png is black on transparent, so iOS gets the white
-       # logo already drawn on the background of the Android adaptive icon.
        image_path_ios: "assets/icon/icon_ios.png"
        remove_alpha_ios: true
        background_color_ios: "#121212"
-       adaptive_icon_background: "#121212" # or any color
+       adaptive_icon_background: "#121212"
        adaptive_icon_foreground: "assets/icon/icon_foreground.png"
-       adaptive_icon_foreground_inset: 0 # the default would shrink the Android logo by 16%
+       adaptive_icon_foreground_inset: 0
 
 flutter:
   uses-material-design: true
-  # Generates lib/l10n/app_localizations*.dart from the ARB files (see l10n.yaml).
   generate: true
-  
 
   fonts:
     - family: Raleway

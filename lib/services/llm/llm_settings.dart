@@ -1,6 +1,5 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Where search summaries come from.
 enum SummarizationProviderType {
   groq('groq'),
   localServer('localServer'),
@@ -8,7 +7,6 @@ enum SummarizationProviderType {
 
   const SummarizationProviderType(this.storageValue);
 
-  /// The value kept in SharedPreferences.
   final String storageValue;
 
   static SummarizationProviderType fromStorage(String? value) =>
@@ -18,7 +16,6 @@ enum SummarizationProviderType {
       );
 }
 
-/// The user's summarization choices.
 class LlmSettings {
   const LlmSettings({
     this.provider = SummarizationProviderType.groq,
@@ -30,17 +27,13 @@ class LlmSettings {
 
   final SummarizationProviderType provider;
 
-  /// Address of an OpenAI-compatible server, as typed.
   final String serverEndpoint;
   final String serverModel;
 
-  /// Optional bearer token for servers that ask for one.
   final String serverApiKey;
 
-  /// File name of the selected model in the model library, or null.
   final String? onDeviceModelFile;
 
-  /// Only the Groq provider needs a Groq key to summarize.
   bool get requiresGroqKey => provider == SummarizationProviderType.groq;
 
   LlmSettings copyWith({
@@ -63,8 +56,6 @@ class LlmSettings {
   }
 }
 
-/// Reads and writes [LlmSettings] in SharedPreferences, next to the app's
-/// other settings.
 class LlmSettingsStore {
   static const String providerKey = 'summarizationProvider';
   static const String serverEndpointKey = 'localServerEndpoint';

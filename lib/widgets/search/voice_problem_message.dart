@@ -2,19 +2,20 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/l10n.dart';
-import '../../screens/search/voice_input_controller.dart';
+import '../../screens/search/voice/voice_input_status.dart';
 import '../../utils/constants.dart';
 
-/// Says above the search bar why voice input ended without words.
 class VoiceProblemMessage extends StatelessWidget {
+  static final _appSettings = Uri.parse('app-settings:');
+
+  final VoiceInputProblem problem;
+  final VoidCallback onDismissed;
+
   const VoiceProblemMessage({
     super.key,
     required this.problem,
     required this.onDismissed,
   });
-
-  final VoiceInputProblem problem;
-  final VoidCallback onDismissed;
 
   static String textFor(VoiceInputProblem problem, AppLocalizations l10n) =>
       switch (problem) {
@@ -27,13 +28,9 @@ class VoiceProblemMessage extends StatelessWidget {
         VoiceInputProblem.transcriptionFailed => l10n.voiceProblemTranscription,
       };
 
-  /// The page of this app in the iOS Settings app. Android has no such link.
-  static final _appSettings = Uri.parse('app-settings:');
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // iOS asks for a permission only once. After that it takes the Settings.
     final canOpenSettings =
         problem == VoiceInputProblem.permissionDenied &&
         theme.platform == TargetPlatform.iOS;

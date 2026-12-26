@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../helpers/l10n.dart';
+import '../helpers/l10n/l10n.dart';
 
 void main() {
   tearDown(() => L10n.current = L10n.fallback);
@@ -57,7 +57,6 @@ void main() {
 
       expect(context.l10n.localeName, locale.languageCode);
       expect(L10n.current.localeName, locale.languageCode);
-      // Material's own strings follow too.
       expect(
         MaterialLocalizations.of(context).cancelButtonLabel,
         isNot(const DefaultMaterialLocalizations().cancelButtonLabel),

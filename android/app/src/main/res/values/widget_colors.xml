@@ -1,14 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home screen widget colors: the app's Material 3 scheme with its default
-     blue accent (surfaceContainer, surfaceContainerHighest, secondaryContainer,
-     onSurface and onSurfaceVariant), dark and light.
-
-     The widget_* colors are the light set here and the dark set in
-     values-night, so until the app has run once the widgets follow the
-     phone's dark mode. From then on WidgetLook.kt picks the _dark or _light
-     drawables for the theme chosen in the app and colors icons and text with
-     the app's own scheme. lib/services/quick_actions/home_widget_sync.dart
-     names the same roles; a test keeps both in step. -->
 <resources>
     <color name="widget_surface_dark">#1D2024</color>
     <color name="widget_button_dark">#32353A</color>

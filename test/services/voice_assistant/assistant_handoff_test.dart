@@ -1,7 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/models/voice_assistant_models.dart';
+import 'package:freelexity/models/answer_source.dart';
+import 'package:freelexity/models/voice_answer.dart';
 import 'package:freelexity/services/voice_assistant/assistant_handoff.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
@@ -39,10 +40,8 @@ void main() {
   });
 
   test('reads an answer the overlay engine wrote meanwhile', () async {
-    // The app's engine has its preferences loaded already...
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(AssistantHandoff.prefsKey), isNull);
-    // ...when the overlay's engine writes the answer to the store.
     await SharedPreferencesStorePlatform.instance.setValue(
       'String',
       'flutter.${AssistantHandoff.prefsKey}',

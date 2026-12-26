@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Packs the app from "flutter build ios --release --no-codesign" into an unsigned IPA.
-#
-#   tool/package_ipa.sh <version> <output.ipa>
-#
-# Stops when the app is not the one to release: wrong id or version, or no icon.
 set -euo pipefail
 
 if [ $# -ne 2 ]; then
@@ -42,7 +37,6 @@ trap 'rm -rf "$work"' EXIT
 mkdir "$work/Payload"
 cp -R "$app" "$work/Payload/"
 rm -f "$output"
-# -y keeps symlinks inside frameworks as symlinks.
 (cd "$work" && zip -qry "$output" Payload)
 
 echo "$output: $(plist CFBundleIdentifier) $(plist CFBundleShortVersionString)+$(plist CFBundleVersion), iOS $(plist MinimumOSVersion) and later"

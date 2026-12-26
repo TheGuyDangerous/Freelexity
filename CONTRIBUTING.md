@@ -53,6 +53,8 @@ Freelexity is available in English, Spanish, French and Hindi. Its text lives in
 
 All Dart code must adhere to the official [Dart Style Guide](https://dart.dev/guides/language/effective-dart/style).
 
+Files have at most 100 lines (50 to 60 is better), `build` methods at most 50, one widget per file and no comments. `dart tool/check_structure.dart` checks this, also on every pull request.
+
 ### Documentation Styleguide
 
 - Use [Markdown](https://daringfireball.net/projects/markdown).

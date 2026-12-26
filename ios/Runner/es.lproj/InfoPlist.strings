@@ -1,4 +1,3 @@
-/* Permission prompts of Info.plist, translated. */
 "NSCameraUsageDescription" = "Freelexity usa la cámara para que puedas hacer una foto y preguntar sobre ella.";
 "NSLocalNetworkUsageDescription" = "Freelexity se conecta al servidor de IA de tu red cuya dirección introduces en Ajustes.";
 "NSMicrophoneUsageDescription" = "Freelexity usa el micrófono para la búsqueda por voz.";

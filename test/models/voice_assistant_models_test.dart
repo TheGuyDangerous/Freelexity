@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/models/voice_assistant_models.dart';
+import 'package:freelexity/models/answer_source.dart';
+import 'package:freelexity/models/voice_assistant_error.dart';
 
-import '../helpers/l10n.dart';
+import '../helpers/l10n/l10n.dart';
 
 void main() {
   group('AnswerSource', () {

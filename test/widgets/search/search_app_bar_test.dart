@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/search/search_app_bar.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('shows the app name in Raleway', (tester) async {
@@ -26,7 +26,6 @@ void main() {
 
     await tester.tap(find.byIcon(Iconsax.export));
 
-    // The iPad points its share sheet at the button.
     expect(shares, [tester.getRect(find.byType(IconButton))]);
   });
 

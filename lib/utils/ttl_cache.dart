@@ -1,7 +1,3 @@
-/// A small in-memory cache whose entries expire after [ttl].
-///
-/// Holds at most [maxEntries]; when full, the least recently used entry is
-/// dropped.
 class TtlCache<K, V> {
   TtlCache({
     required this.ttl,
@@ -14,12 +10,10 @@ class TtlCache<K, V> {
   final int maxEntries;
   final DateTime Function() _clock;
 
-  // Insertion ordered, so the first key is the least recently used one.
   final Map<K, _Entry<V>> _entries = {};
 
   int get length => _entries.length;
 
-  /// The cached value for [key], or null when missing or expired.
   V? get(K key) {
     final entry = _entries.remove(key);
     if (entry == null) return null;

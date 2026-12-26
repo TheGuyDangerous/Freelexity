@@ -1,6 +1,3 @@
-/// Turns a markdown summary into a few plain sentences that sound natural
-/// when read aloud: no `**`, `#`, list bullets, links or `[1]` citations, and
-/// no longer than about [maxChars] (cut at a sentence end where possible).
 String toSpokenText(String markdown, {int maxChars = 450}) {
   var text = markdown.replaceAll(RegExp(r'```[\s\S]*?```'), ' ');
   text = text.replaceAllMapped(
@@ -27,7 +24,6 @@ String toSpokenText(String markdown, {int maxChars = 450}) {
         .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
     if (line.isEmpty) continue;
-    // A heading or bullet has no full stop; add one so the voice pauses.
     if (!RegExp(r'[.!?:;,]$').hasMatch(line)) line = '$line.';
     lines.add(line);
   }
@@ -45,7 +41,6 @@ String toSpokenText(String markdown, {int maxChars = 450}) {
   }
   if (buffer.isNotEmpty) return buffer.toString();
 
-  // The first sentence alone is too long: cut it at a word boundary.
   final cut = plain.substring(0, maxChars);
   final lastSpace = cut.lastIndexOf(' ');
   return '${(lastSpace > 0 ? cut.substring(0, lastSpace) : cut).trim()}…';

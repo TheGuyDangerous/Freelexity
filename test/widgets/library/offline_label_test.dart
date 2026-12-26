@@ -1,11 +1,11 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/widgets/library/offline_label.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/l10n.dart';
+import '../../helpers/l10n/l10n.dart';
 
 Future<void> pumpLabel(WidgetTester tester, {required bool isDarkMode}) async {
   SharedPreferences.setMockInitialValues({'isDarkMode': isDarkMode});
@@ -17,7 +17,6 @@ Future<void> pumpLabel(WidgetTester tester, {required bool isDarkMode}) async {
       ),
     ),
   );
-  // Let ThemeProvider finish reading its saved settings.
   await tester.pump();
 }
 

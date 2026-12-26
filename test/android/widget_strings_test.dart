@@ -1,18 +1,12 @@
-// Checks the translations of the Android home screen widgets' strings.
-//
-// The widgets are drawn by the launcher from Android resources, not by
-// Flutter, so their labels live in res/values*/widget_strings.xml instead
-// of the ARB files. This keeps them in step with the app's languages.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 
-import '../helpers/l10n.dart';
+import '../helpers/l10n/l10n.dart';
 
 const _res = 'android/app/src/main/res';
 
-/// The `<string>` resources of a widget_strings.xml, by name.
 Map<String, String> _strings(String folder) => {
   for (final match in RegExp(
     r'<string name="(\w+)">([^<]*)</string>',

@@ -7,7 +7,6 @@ import android.widget.RemoteViews
 import com.sannidhya.freelexity.R
 import es.antonborri.home_widget.HomeWidgetProvider
 
-/** The search bar widget: tapping it opens search with the field focused, the mic starts voice. */
 class SearchBarWidgetProvider : HomeWidgetProvider() {
     override fun onUpdate(
         context: Context,
@@ -26,7 +25,6 @@ class SearchBarWidgetProvider : HomeWidgetProvider() {
                 R.id.widget_search_voice,
                 QuickActionUris.launch(context, QuickActionUris.VOICE),
             )
-            // The app's language and theme (see WidgetLook).
             setTextViewText(R.id.widget_search_hint, hint)
             setContentDescription(R.id.widget_search_bar, hint)
             setContentDescription(

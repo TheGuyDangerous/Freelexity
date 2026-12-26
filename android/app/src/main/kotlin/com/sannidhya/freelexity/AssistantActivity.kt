@@ -11,19 +11,9 @@ import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-/**
- * The voice assistant overlay.
- *
- * The system starts it with ACTION_ASSIST when Freelexity is the default
- * digital assistant app (long-press home, corner swipe or power button) and
- * with ACTION_VOICE_COMMAND from a headset button. It runs the Dart
- * `assistantMain` entry point (lib/main.dart) in a transparent window, so the
- * voice circle floats over whatever app was open.
- */
 class AssistantActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
 
-    /** When the system started the overlay, to measure how fast it appears. */
     private var startedAt = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -31,11 +21,6 @@ class AssistantActivity : FlutterActivity() {
         super.onCreate(savedInstanceState)
     }
 
-    /**
-     * The first frame of the overlay is on screen. The issue asks for the voice UI within
-     * 100 ms of the gesture: `adb logcat -s FreelexityAssistant` shows the time on a phone, and
-     * reportFullyDrawn gives it to `adb shell am start -W` and Perfetto as well.
-     */
     override fun onFlutterUiDisplayed() {
         super.onFlutterUiDisplayed()
         val shownAfter = SystemClock.elapsedRealtime() - startedAt
@@ -49,7 +34,6 @@ class AssistantActivity : FlutterActivity() {
 
     override fun getBackgroundMode(): BackgroundMode = BackgroundMode.transparent
 
-    // The route comes from the intent action, never from intent data.
     override fun shouldHandleDeeplinking(): Boolean = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -82,7 +66,6 @@ class AssistantActivity : FlutterActivity() {
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
-    // The assist gesture fired again while the overlay is open (singleTask).
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -108,10 +91,8 @@ class AssistantActivity : FlutterActivity() {
     companion object {
         private const val TAG = "FreelexityAssistant"
 
-        /** Must match AssistantPlatformBridge.channelName in Dart. */
         const val CHANNEL = "com.sannidhya.freelexity/assistant"
 
-        /** Builds the route lib/utils/assistant_launch.dart parses. */
         fun routeFor(intent: Intent?): String {
             val source = when (intent?.action) {
                 Intent.ACTION_ASSIST -> "assist"

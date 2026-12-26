@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Search bar widget: logo, "Ask anything..." and a voice button on a pill.
-     Tapping the bar opens search with the field focused, the mic starts voice input. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -17,7 +15,6 @@
         android:paddingStart="14dp"
         android:paddingEnd="8dp">
 
-        <!-- The logo is white; the tint keeps it visible on the light pill. -->
         <ImageView
             android:id="@+id/widget_search_logo"
             android:layout_width="28dp"

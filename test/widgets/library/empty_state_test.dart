@@ -1,9 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/library/empty_state.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/fake_home_screen.dart';
-import '../../helpers/l10n.dart';
+import '../../helpers/home/fake_home_screen.dart';
+import '../../helpers/l10n/l10n.dart';
 
 void main() {
   testWidgets('explains that the library is empty', (tester) async {

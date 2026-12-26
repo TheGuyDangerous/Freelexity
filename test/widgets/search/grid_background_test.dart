@@ -1,8 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/search/grid_background.dart';
+import 'package:material_ui/material_ui.dart';
 
-/// A canvas that only records the lines drawn on it.
 class LineRecordingCanvas extends Fake implements Canvas {
   final lines = <(Offset, Offset, Paint)>[];
 
@@ -20,15 +19,12 @@ void main() {
           .paint(canvas, const Size(100, 60));
 
       final ends = canvas.lines.map((line) => (line.$1, line.$2)).toList();
-      // Vertical lines at x = 0, 30, 60, 90.
       expect(ends.sublist(0, 4), [
         for (final x in [0.0, 30.0, 60.0, 90.0]) (Offset(x, 0), Offset(x, 60)),
       ]);
-      // Horizontal lines at y = 0, 30, 60.
       expect(ends.sublist(4, 7), [
         for (final y in [0.0, 30.0, 60.0]) (Offset(0, y), Offset(100, y)),
       ]);
-      // Two diagonals for each offset from 0 to 150 (up to width + height).
       expect(ends.sublist(7), hasLength(12));
       expect(ends[7], (Offset.zero, Offset.zero));
       expect(ends[8], (const Offset(0, 60), const Offset(100, 0)));
@@ -45,7 +41,6 @@ void main() {
         strokeWidth: 2,
       ).paint(canvas, const Size(100, 100));
 
-      // 3 vertical + 3 horizontal + 2 x 5 diagonals.
       expect(canvas.lines, hasLength(16));
       final paint = canvas.lines.first.$3;
       expect(paint.strokeWidth, 2);

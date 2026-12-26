@@ -16,7 +16,6 @@ import UIKit
     registerAudioSessionChannel(with: engineBridge.applicationRegistrar.messenger())
   }
 
-  /// See lib/services/audio_session.dart.
   private func registerAudioSessionChannel(with messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
       name: "freelexity/audio_session", binaryMessenger: messenger)
@@ -25,7 +24,6 @@ import UIKit
         result(FlutterMethodNotImplemented)
         return
       }
-      // It can take a moment, which must not block the screen.
       DispatchQueue.global(qos: .userInitiated).async {
         var failure: FlutterError?
         do {

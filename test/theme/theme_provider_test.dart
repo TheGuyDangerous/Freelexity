@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/theme/theme_provider.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
@@ -58,7 +58,6 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       final prefs = await SharedPreferences.getInstance();
-      // The format saved by earlier versions, so their choice still loads.
       expect(prefs.getInt('seedColor'), 0xFF9C27B0);
       final reloaded = ThemeProvider();
       await Future<void>.delayed(Duration.zero);

@@ -5,11 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'android_app_locale.dart';
 import 'l10n.dart';
 
-/// The language the user picked in settings, or none to follow the phone.
-///
-/// On Android 13 and later the same choice is the app's language in
-/// Android's settings: picking one here sets it there, and a language
-/// picked there is taken over the next time the app starts.
 class LocaleProvider extends ChangeNotifier {
   LocaleProvider([Locale? locale, AndroidAppLocale? android])
     : _locale = _supported(locale?.languageCode),
@@ -17,23 +12,14 @@ class LocaleProvider extends ChangeNotifier {
 
   final AndroidAppLocale _android;
 
-  /// The SharedPreferences key; it holds a language code such as `es`.
   static const String prefsKey = 'appLocale';
 
   static const String androidPrefsKey = 'appLocaleInAndroid';
 
   Locale? _locale;
 
-  /// The chosen language, or null to show the app in the phone's language.
   Locale? get locale => _locale;
 
-  /// Reads the saved choice. A saved language the app does not have (any
-  /// more) counts as no choice.
-  ///
-  /// When [syncWithAndroid] is set, a choice made for the app in Android's
-  /// settings since then wins over the saved one: a language, or the
-  /// phone's language. A saved one Android does not know yet is handed to
-  /// it.
   static Future<LocaleProvider> load({
     bool syncWithAndroid = false,
     AndroidAppLocale? android,
@@ -47,7 +33,6 @@ class LocaleProvider extends ChangeNotifier {
       final handed = prefs.getString(androidPrefsKey);
       if (picked != null) {
         if (picked != saved) {
-          // Changed in Android's settings while the app was closed.
           saved = picked;
           await prefs.setString(prefsKey, picked.languageCode);
         }
@@ -67,8 +52,6 @@ class LocaleProvider extends ChangeNotifier {
     return LocaleProvider(saved, system);
   }
 
-  /// Shows the app in [locale] from now on, or in the phone's language when
-  /// it is null, and remembers the choice.
   Future<void> setLocale(Locale? locale) async {
     final supported = _supported(locale?.languageCode);
     if (locale != null && supported == null) {

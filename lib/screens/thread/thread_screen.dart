@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../services/related_questions_service.dart';
-import '../../services/search_service.dart';
+import '../../services/llm/related_questions_service.dart';
+import '../../services/search/search_service.dart';
 import 'thread_screen_state.dart';
 
 class ThreadScreen extends StatefulWidget {
@@ -9,11 +9,7 @@ class ThreadScreen extends StatefulWidget {
   final List<Map<String, dynamic>> searchResults;
   final String summary;
   final List<dynamic>? savedSections;
-
-  /// Only tests pass one.
   final SearchService? searchService;
-
-  /// Only tests pass one.
   final RelatedQuestionsService? relatedQuestionsService;
 
   const ThreadScreen({
