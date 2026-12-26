@@ -25,6 +25,13 @@ void main() {
     );
   });
 
+  test('a title is not the end of a sentence', () {
+    expect(
+      withSourceNumbers('The repo rate of Dr. Das is stable.', results),
+      isNot(contains('Dr [')),
+    );
+  });
+
   test('headings, tables and code stay as they are', () {
     const answer =
         '## Repo rate raised to 6.00%.\n'

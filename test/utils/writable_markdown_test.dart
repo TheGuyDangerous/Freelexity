@@ -20,6 +20,7 @@ void main() {
     ('Text\n\n| A | B |\n| --', 'Text\n'),
     ('| A | B |\n| --- | --- |', '| A | B |\n| --- | --- |'),
     ('| A | B |\n| --- | --- |\n| 1 | 2', '| A | B |\n| --- | --- |'),
+    ('| A | B |\n| --- | --- |\n| 1 |', '| A | B |\n| --- | --- |'),
   ]) {
     test('shows "${written.replaceAll('\n', '/')}" as valid Markdown', () {
       expect(writableMarkdown(written), shown);

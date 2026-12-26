@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../utils/whole_words.dart';
+
 class AnswerPace {
   static const Duration pause = Duration(milliseconds: 120);
 
@@ -19,13 +21,8 @@ class AnswerPace {
     _waiting = null;
     _timer = null;
     if (text == null) return;
-    onText(_wholeWords(text));
+    onText(wholeWords(text));
     _timer = Timer(pause, _showWaiting);
-  }
-
-  String _wholeWords(String text) {
-    final end = text.lastIndexOf(RegExp(r'\s'));
-    return end > 0 ? text.substring(0, end) : text;
   }
 
   void stop() {

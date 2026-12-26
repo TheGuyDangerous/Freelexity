@@ -25,10 +25,12 @@ void _dropOpenTable(List<String> lines) {
       lines.length > start + 1 && _tableRuler.hasMatch(lines[start + 1]);
   if (!hasRuler) {
     lines.removeRange(start, lines.length);
-  } else if (!lines.last.trimRight().endsWith('|')) {
+  } else if (_borders(lines.last) < _borders(lines[start + 1])) {
     lines.removeLast();
   }
 }
+
+int _borders(String row) => '|'.allMatches(row).length;
 
 String _closeMarks(String line) {
   final open = <String>[];

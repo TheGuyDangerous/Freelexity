@@ -1,9 +1,10 @@
 import '../../../utils/words.dart';
+import 'sentence_end.dart';
 
 const int _fewestSharedWords = 2;
 
 final RegExp _source = RegExp(r'^\[(\d+)\] (.*)$', multiLine: true);
-final RegExp _sentence = RegExp(r'\S.*?[.!?।]+(?=\s|$)');
+final RegExp _sentence = RegExp('\\S.*?$sentenceEnd');
 final RegExp _headingOrTable = RegExp(r'^\s*[#|]');
 final RegExp _end = RegExp(r'[.!?।]*$');
 

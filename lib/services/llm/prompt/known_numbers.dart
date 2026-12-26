@@ -1,11 +1,12 @@
+import 'sentence_end.dart';
+
 const int _everydayNumber = 12;
 const Set<String> _alwaysKnown = {'24', '100'};
 
 final RegExp _number = RegExp(r'\d+(?:[.,:/]\d+)*');
-final RegExp _sentence = RegExp(
-  r'.*?(?:(?<!\b(?:Dr|Mr|Mrs|St|Rs|vs|e\.g|i\.e))[.!?।]+(?=\s|$)|$)',
-);
+final RegExp _sentence = RegExp('.*?(?:$sentenceEnd|\$)');
 final RegExp _pointMark = RegExp(r'^\s*(?:[-*]|\d+\.)\s');
+final RegExp _stepNumber = RegExp(r'^\d+(?=\.\s)');
 final RegExp _heading = RegExp(r'^#{1,6}\s');
 final RegExp _emptyHeadings = RegExp(r'(^|\n)## [^\n]*\n*(?=\n## |$)');
 
@@ -20,6 +21,7 @@ String withKnownNumbers(String answer, String known) {
 
   final kept = <String>[];
   var isCode = false;
+  var step = 0;
   for (final line in answer.split('\n')) {
     if (line.startsWith('```')) isCode = !isCode;
     if (isCode || _heading.hasMatch(line) || isKnown(line)) {
@@ -36,8 +38,12 @@ String withKnownNumbers(String answer, String known) {
           .where(isKnown)
           .join()
           .trim();
-      if (text.isNotEmpty) kept.add('$mark$text');
+      if (text.isEmpty) continue;
+      kept.add('$mark$text');
     }
+    final isStep = !isCode && _stepNumber.hasMatch(line);
+    step = isStep ? step + 1 : 0;
+    if (isStep) kept.last = kept.last.replaceFirst(_stepNumber, '$step');
   }
   return kept.join('\n').replaceAll(_emptyHeadings, r'').trim();
 }

@@ -55,7 +55,7 @@ void main() {
   });
 
   test('shows the words as they come and names the sources', () async {
-    phone.runtime.reply = 'Jaguars live in America.';
+    phone.runtime.reply = 'Jaguars live in America. Dogs';
     final drafts = <String>[];
 
     final summary = await phone.provider.summarize(
@@ -65,8 +65,8 @@ void main() {
       onText: drafts.add,
     );
 
-    expect(drafts, ['Jaguars live in America [3].']);
-    expect(summary, 'Jaguars live in America [3].');
+    expect(drafts, ['Jaguars live in America [3]. Dogs']);
+    expect(summary, 'Jaguars live in America [3]. Dogs');
   });
 
   test('strips reasoning from the reply', () async {

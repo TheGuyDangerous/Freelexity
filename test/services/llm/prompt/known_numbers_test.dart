@@ -36,6 +36,13 @@ void main() {
     expect(withKnownNumbers(code, known), code);
   });
 
+  test('the points that stay are counted from one', () {
+    expect(
+      withKnownNumbers('1. It is 87.\n2. Heat it.\n3. Eat it.', known),
+      '1. Heat it.\n2. Eat it.',
+    );
+  });
+
   test('a heading does not stay without its text', () {
     expect(
       withKnownNumbers(

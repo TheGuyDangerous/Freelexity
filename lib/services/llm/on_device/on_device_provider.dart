@@ -77,20 +77,22 @@ class OnDeviceProvider implements SummarizationProvider {
       written: written,
       isShort: isShort || (await _conditions.read()).shouldSave,
     );
-    String checked(String text) =>
-        checkedAnswer(text, question: query, content: content);
     final summary = await complete(
       system: prompt.system,
       user: prompt.user,
       grammar: prompt.grammar,
       maxTokens: 1100,
       temperature: 0.2,
-      onText: onText == null ? null : (text) => onText(checked(text)),
+      onText: onText == null
+          ? null
+          : (text) =>
+                onText(checkedDraft(text, question: query, content: content)),
     );
     if (summary.isEmpty) {
       throw SummarizationException(L10n.current.onDeviceEmptySummary);
     }
-    final answer = checked(summary);
-    return answer.isEmpty ? L10n.current.answerNotFound : answer;
+    final answer = checkedAnswer(summary, question: query, content: content);
+    final isNothing = answer.isEmpty && written.isEmpty;
+    return isNothing ? L10n.current.answerNotFound : answer;
   }
 }
