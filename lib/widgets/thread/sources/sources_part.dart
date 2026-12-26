@@ -12,7 +12,7 @@ import 'sources_section.dart';
 
 class SourcesPart extends StatelessWidget {
   final ThreadSection section;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   const SourcesPart({super.key, required this.section, required this.onRetry});
 

@@ -37,7 +37,9 @@ void main() {
 
   testWidgets('a failed answer keeps its sources', (tester) async {
     await openLiveThread(tester, service);
-    service.onDraft!(draft(sources: 5, summary: 'Jaguars are'));
+    service.onDraft!(
+      draft(sources: 5, summary: 'Jaguars are', model: 'Claude'),
+    );
     await tester.pump();
     service.failWith('jaguar', const SummarizationException('No memory left.'));
     service.imageSearches.single.complete([]);
@@ -46,6 +48,7 @@ void main() {
     expect(find.text('Sources'), findsOneWidget);
     expect(find.text('No memory left.'), findsOneWidget);
     expect(find.text('Jaguars'), findsNothing);
+    expect(find.byKey(const Key('answer-model')), findsNothing);
 
     await tester.tap(find.text('Try again'));
     await tester.pump();

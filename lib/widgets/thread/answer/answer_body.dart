@@ -11,7 +11,7 @@ import 'slow_answer_hint.dart';
 
 class AnswerBody extends StatelessWidget {
   final ThreadSection section;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   const AnswerBody({super.key, required this.section, required this.onRetry});
 
@@ -39,7 +39,8 @@ class AnswerBody extends StatelessWidget {
                 : AnswerText(text: summary, isBeingWritten: isLoading),
           ),
         ),
-        if (isLoading && section.isSlow) const SlowAnswerHint(),
+        if (isLoading && summary == null && section.isSlow)
+          const SlowAnswerHint(),
       ],
     );
   }
