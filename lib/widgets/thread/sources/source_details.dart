@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/search_result.dart';
 import '../../../services/search/web_scraper_service.dart';
+import 'source_picture.dart';
 import 'source_title.dart';
 
 class SourceDetails extends StatelessWidget {
@@ -28,6 +29,7 @@ class SourceDetails extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final title = _text('title');
+    final picture = source['picture'] as String?;
     final page = _text('scrapedContent');
     final content = page.isEmpty || WebScraperService.isFailure(page)
         ? _text('description')
@@ -39,7 +41,7 @@ class SourceDetails extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SourceTitle(
-            site: siteOf(source),
+            source: source,
             title: title.isEmpty ? l10n.sourceNoTitle : title,
           ),
           const SizedBox(height: 8),
@@ -50,6 +52,15 @@ class SourceDetails extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          if (picture != null) ...[
+            SourcePicture(
+              address: picture,
+              isVideo: source['isVideo'] == true,
+              width: 192,
+              height: 108,
+            ),
+            const SizedBox(height: 16),
+          ],
           Text(
             content.isEmpty ? l10n.sourceContentUnavailable : content,
             style: theme.textTheme.bodyMedium,

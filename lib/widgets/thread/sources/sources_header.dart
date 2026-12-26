@@ -6,11 +6,13 @@ import 'favicon_stack.dart';
 
 class SourcesHeader extends StatelessWidget {
   final List<Map<String, dynamic>> searchResults;
+  final int missing;
   final bool isExpanded;
 
   const SourcesHeader({
     super.key,
     required this.searchResults,
+    this.missing = 0,
     required this.isExpanded,
   });
 
@@ -32,7 +34,7 @@ class SourcesHeader extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          FaviconStack(searchResults: searchResults),
+          FaviconStack(searchResults: searchResults, missing: missing),
           const SizedBox(width: 8),
           Icon(
             isExpanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,

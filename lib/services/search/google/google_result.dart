@@ -11,6 +11,9 @@ SearchResult googleSearchResult(Map<String, dynamic> row) {
         ? _shownSite((row['site'] as List).cast<String>())
         : hostWithoutWww(url),
     isLinkHidden: isLinkHidden,
+    icon: row['icon'] as String?,
+    picture: row['picture'] as String?,
+    isVideo: row['isVideo'] == true,
     provider: SearchProviderType.google,
   );
 }
@@ -27,6 +30,7 @@ ImageResult googleImageResult(Map<String, dynamic> row) {
   final site = hostWithoutWww(row['page'] as String);
   return ImageResult(
     url: row['url'] as String,
+    thumbnail: row['thumbnail'] as String?,
     websiteName: site,
     favicon: faviconFor(site),
   );

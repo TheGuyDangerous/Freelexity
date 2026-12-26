@@ -7,6 +7,9 @@ class AnswerSource {
   final String snippet;
   final String content;
   final bool isLinkHidden;
+  final String? icon;
+  final String? picture;
+  final bool isVideo;
 
   const AnswerSource({
     required this.title,
@@ -15,6 +18,9 @@ class AnswerSource {
     this.snippet = '',
     this.content = '',
     this.isLinkHidden = false,
+    this.icon,
+    this.picture,
+    this.isVideo = false,
   });
 
   factory AnswerSource.fromSearchResult(Map<String, dynamic> result) {
@@ -25,6 +31,9 @@ class AnswerSource {
       snippet: (result['description'] ?? '').toString(),
       content: (result['scrapedContent'] ?? '').toString(),
       isLinkHidden: result['isLinkHidden'] == true,
+      icon: result['icon'] as String?,
+      picture: result['picture'] as String?,
+      isVideo: result['isVideo'] == true,
     );
   }
 
@@ -37,6 +46,9 @@ class AnswerSource {
     snippet: snippet,
     content: content,
     isLinkHidden: isLinkHidden,
+    icon: icon,
+    picture: picture,
+    isVideo: isVideo,
   );
 
   Map<String, dynamic> toSearchResult() => {
@@ -46,5 +58,8 @@ class AnswerSource {
     'description': snippet,
     'scrapedContent': content,
     'isLinkHidden': isLinkHidden,
+    'icon': icon,
+    'picture': picture,
+    'isVideo': isVideo,
   };
 }

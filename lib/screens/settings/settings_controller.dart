@@ -7,6 +7,7 @@ import '../../utils/safe_change_notifier.dart';
 class SettingsController extends SafeChangeNotifier {
   final TextEditingController groqApiKey = TextEditingController();
   bool enableImageSearch = true;
+  bool writeAnswerLive = true;
   bool isIncognitoMode = false;
   bool useWhisperModel = false;
   bool _hasUnsavedChanges = false;
@@ -28,6 +29,7 @@ class SettingsController extends SafeChangeNotifier {
     isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
     useWhisperModel = prefs.getBool('useWhisperModel') ?? false;
     enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
+    writeAnswerLive = prefs.getBool('writeAnswerLive') ?? true;
     notifyListeners();
   }
 
@@ -37,6 +39,7 @@ class SettingsController extends SafeChangeNotifier {
     await prefs.setBool('incognitoMode', isIncognitoMode);
     await prefs.setBool('useWhisperModel', useWhisperModel);
     await prefs.setBool('enableImageSearch', enableImageSearch);
+    await prefs.setBool('writeAnswerLive', writeAnswerLive);
     _hasUnsavedChanges = false;
     llmChanges.value++;
     notifyListeners();

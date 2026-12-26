@@ -2,7 +2,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/custom_page_route.dart';
-import '../../../screens/thread/thread_loading_screen.dart';
+import '../../../screens/thread/thread_screen.dart';
+import '../../../utils/reduced_motion.dart';
 import 'suggestion_chip.dart';
 import 'suggestion_row.dart';
 
@@ -19,9 +20,7 @@ class SuggestionRowState extends State<SuggestionRow>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion =
-        MediaQuery.disableAnimationsOf(context) ||
-        View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
+    _reduceMotion = isMotionReduced(context);
     if (_reduceMotion) {
       _ticker.stop();
     } else if (!_ticker.isActive) {
@@ -53,7 +52,7 @@ class SuggestionRowState extends State<SuggestionRow>
 
   void _search(String query) {
     Navigator.of(context)
-        .push(fadePageRoute(context, ThreadLoadingScreen(query: query)));
+        .push(fadePageRoute(context, ThreadScreen(query: query)));
   }
 
   @override

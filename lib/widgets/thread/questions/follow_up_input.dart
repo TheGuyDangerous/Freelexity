@@ -7,14 +7,14 @@ class FollowUpInput extends StatelessWidget {
   final Widget? modelButton;
   final TextEditingController controller;
   final ValueChanged<String> onSubmitted;
-  final bool? isDarkMode;
+  final bool isAnswering;
 
   const FollowUpInput({
     super.key,
     this.modelButton,
     required this.controller,
     required this.onSubmitted,
-    this.isDarkMode,
+    this.isAnswering = false,
   });
 
   @override
@@ -50,10 +50,19 @@ class FollowUpInput extends StatelessWidget {
                   child: modelButton,
                 ),
               ),
-              IconButton(
-                icon: Icon(Iconsax.send_1, color: theme.colorScheme.primary),
-                onPressed: () => onSubmitted(controller.text),
-              ),
+              if (isAnswering)
+                const SizedBox.square(
+                  dimension: 48,
+                  child: Padding(
+                    padding: EdgeInsets.all(14),
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                )
+              else
+                IconButton(
+                  icon: Icon(Iconsax.send_1, color: theme.colorScheme.primary),
+                  onPressed: () => onSubmitted(controller.text),
+                ),
             ],
           ),
         ],

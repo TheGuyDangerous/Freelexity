@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'site_favicon.dart';
 
 class SourceTitle extends StatelessWidget {
-  final String site;
+  final Map<String, dynamic> source;
   final String title;
 
-  const SourceTitle({super.key, required this.site, required this.title});
+  const SourceTitle({super.key, required this.source, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +14,7 @@ class SourceTitle extends StatelessWidget {
 
     return Row(
       children: [
-        SiteFavicon(site: site),
+        SiteFavicon.ofSource(source),
         const SizedBox(width: 8),
         Expanded(
           child: Text(

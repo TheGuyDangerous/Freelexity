@@ -1,17 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../models/thread_section.dart';
+import 'answer_body.dart';
 import 'answer_header.dart';
 
 class SummaryCard extends StatelessWidget {
-  final String summary;
-  final String? model;
-  final ValueChanged<String>? onSpeakPressed;
+  final ThreadSection section;
+  final VoidCallback onRetry;
+  final ValueChanged<String> onSpeakPressed;
   final bool isSpeaking;
 
   const SummaryCard({
     super.key,
-    required this.summary,
-    this.model,
+    required this.section,
+    required this.onRetry,
     required this.onSpeakPressed,
     required this.isSpeaking,
   });
@@ -19,7 +21,6 @@ class SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final onSpeakPressed = this.onSpeakPressed;
 
     return Card(
       color: theme.colorScheme.surfaceContainerHighest,
@@ -28,17 +29,15 @@ class SummaryCard extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             AnswerHeader(
-              model: model,
+              section: section,
               isSpeaking: isSpeaking,
-              onSpeakPressed: onSpeakPressed == null
-                  ? null
-                  : () => onSpeakPressed(summary),
+              onSpeakPressed: onSpeakPressed,
             ),
             const SizedBox(height: 8),
-            Text(summary, style: theme.textTheme.bodyLarge),
+            AnswerBody(section: section, onRetry: onRetry),
           ],
         ),
       ),

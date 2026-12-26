@@ -1,52 +1,57 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/thread_part.dart';
 import '../../models/thread_section.dart';
-import 'images/image_section.dart';
-import 'questions/question_failed.dart';
+import '../../screens/thread/thread_controller.dart';
+import 'answer/summary_card.dart';
+import 'images/images_part.dart';
 import 'questions/question_title.dart';
-import 'questions/related_questions.dart';
-import 'sources/sources_section.dart';
-import 'summary_card.dart';
+import 'questions/related_part.dart';
+import 'sources/sources_part.dart';
 
 class ThreadSectionWidget extends StatelessWidget {
   final ThreadSection section;
-  final ValueChanged<String> onFollowUpSelected;
-  final VoidCallback onRetry;
+  final ThreadController controller;
   final ValueChanged<String> onSpeakPressed;
   final bool isSpeaking;
 
   const ThreadSectionWidget({
     super.key,
     required this.section,
-    required this.onFollowUpSelected,
-    required this.onRetry,
+    required this.controller,
     required this.onSpeakPressed,
     required this.isSpeaking,
   });
 
   @override
   Widget build(BuildContext context) {
+    void retry() => controller.search(context, section);
+    final hasAnswer =
+        section.summary != null ||
+        section.loading.contains(ThreadPart.answer) ||
+        section.failed.contains(ThreadPart.answer);
+
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         QuestionTitle(section.query),
-        if (section.failed)
-          QuestionFailed(problem: section.problem, onRetry: onRetry),
-        if (section.searchResults != null)
-          SourcesSection(searchResults: section.searchResults!),
-        if (section.images != null) ImageSection(images: section.images!),
-        if (section.summary != null)
+        SourcesPart(section: section, onRetry: retry),
+        ImagesPart(
+          section: section,
+          onRetry: () => controller.extras.loadImages(section),
+        ),
+        if (hasAnswer)
           SummaryCard(
-            summary: section.summary!,
-            model: section.model,
+            section: section,
+            onRetry: retry,
             onSpeakPressed: onSpeakPressed,
             isSpeaking: isSpeaking,
           ),
-        if (section.relatedQuestions != null)
-          RelatedQuestions(
-            questions: section.relatedQuestions!,
-            onQuestionSelected: onFollowUpSelected,
-          ),
+        RelatedPart(
+          section: section,
+          onRetry: () => controller.extras.loadRelated(section),
+          onQuestionSelected: (question) => controller.ask(context, question),
+        ),
       ],
     );
   }

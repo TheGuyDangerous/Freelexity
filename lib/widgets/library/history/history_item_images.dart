@@ -13,7 +13,7 @@ class HistoryItemImages extends StatelessWidget {
     return images
         .whereType<Map<String, dynamic>>()
         .where((image) => image['url'] != null)
-        .map((image) => image['url'] as String)
+        .map((image) => (image['thumbnail'] ?? image['url']) as String)
         .take(3)
         .toList();
   }

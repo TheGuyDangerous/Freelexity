@@ -6,22 +6,22 @@ import 'thread_screen_state.dart';
 
 class ThreadScreen extends StatefulWidget {
   final String query;
-  final List<Map<String, dynamic>> searchResults;
-  final String summary;
-  final String? model;
+  final List<Map<String, dynamic>>? searchResults;
+  final String? summary;
   final List<dynamic>? savedSections;
   final SearchService? searchService;
   final RelatedQuestionsService? relatedQuestionsService;
+  final Duration slowAfter;
 
   const ThreadScreen({
     super.key,
     required this.query,
-    required this.searchResults,
-    required this.summary,
-    this.model,
+    this.searchResults,
+    this.summary,
     this.savedSections,
     this.searchService,
     this.relatedQuestionsService,
+    this.slowAfter = const Duration(seconds: 12),
   });
 
   @override

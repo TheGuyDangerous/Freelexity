@@ -12,6 +12,7 @@ import 'google_links.dart';
 import 'google_page.dart';
 import 'google_page_reader.dart';
 import 'google_result.dart';
+import 'spread_sites.dart';
 import 'web_view_google_browser.dart';
 
 class GoogleSearchService implements SearchProvider {
@@ -48,7 +49,8 @@ class GoogleSearchService implements SearchProvider {
   }) async {
     final address = googleSearchUrl(query);
     final page = await _read(address, 'results', maxResults, isCancelled);
-    return page.results.take(maxResults).map(googleSearchResult).toList();
+    final found = page.results.map(googleSearchResult).toList();
+    return spreadSites(found).take(maxResults).toList();
   }
 
   @override

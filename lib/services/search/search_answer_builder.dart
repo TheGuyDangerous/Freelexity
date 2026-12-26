@@ -1,11 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../../models/answer_source.dart';
+import '../../models/search_stage.dart';
 import '../llm/summarizer.dart';
 import 'answer_content.dart';
 import 'web_scraper_service.dart';
-
-enum SearchStage { searching, reading, summarizing }
 
 class SearchAnswerBuilder {
   final WebScraperService scraper;

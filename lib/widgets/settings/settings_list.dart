@@ -30,7 +30,7 @@ class SettingsList extends StatelessWidget {
           ApiKeysSection(controller: controller),
           SearchSection(controller: controller),
           PrivacySection(controller: controller),
-          const SummarizationSection(),
+          SummarizationSection(controller: controller),
           if (controller.groqApiKey.text.trim().isNotEmpty)
             SpeechSection(controller: controller),
           if (defaultTargetPlatform == TargetPlatform.android)

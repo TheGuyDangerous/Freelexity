@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../screens/thread/answer_reader.dart';
 import '../../screens/thread/thread_controller.dart';
+import '../common/skeleton/shimmer.dart';
+import 'scroll_to_new_question.dart';
 import 'thread_section_widget.dart';
 
 class ThreadSectionList extends StatelessWidget {
@@ -20,29 +22,33 @@ class ThreadSectionList extends StatelessWidget {
 
     return ListenableBuilder(
       listenable: Listenable.merge([controller, reader]),
-      builder: (context, child) => ListView(
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: const EdgeInsets.only(top: 8),
-        children: [
-          for (final section in controller.sections)
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ThreadSectionWidget(
-                  section: section,
-                  onFollowUpSelected: (question) =>
-                      controller.ask(context, question),
-                  onRetry: () => controller.search(context, section),
-                  onSpeakPressed: reader.toggle,
-                  isSpeaking: reader.isSpeaking,
-                ),
-                if (section == controller.sections.last)
-                  const SizedBox(height: 80)
-                else
+      builder: (context, child) => Shimmer(
+        isActive: controller.hasSkeletons,
+        child: SingleChildScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.only(top: 8, bottom: 80),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final section in controller.sections) ...[
+                if (section != controller.sections.first)
                   Divider(color: theme.dividerColor, thickness: 1, height: 32),
+                ScrollToNewQuestion(
+                  key: ObjectKey(section),
+                  isNew:
+                      section.isSearching &&
+                      section != controller.sections.first,
+                  child: ThreadSectionWidget(
+                    section: section,
+                    controller: controller,
+                    onSpeakPressed: reader.toggle,
+                    isSpeaking: reader.isSpeaking,
+                  ),
+                ),
               ],
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -1,15 +1,19 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../common/skeleton/soft_swap.dart';
+import 'related_question_skeleton.dart';
 import 'related_question_tile.dart';
 
 class RelatedQuestions extends StatelessWidget {
   final List<String> questions;
+  final int missing;
   final ValueChanged<String> onQuestionSelected;
 
   const RelatedQuestions({
     super.key,
     required this.questions,
+    this.missing = 0,
     required this.onQuestionSelected,
   });
 
@@ -17,9 +21,8 @@ class RelatedQuestions extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    if (questions.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    final count = questions.length;
+    if (count + missing == 0) return const SizedBox.shrink();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,15 +41,15 @@ class RelatedQuestions extends StatelessWidget {
             ),
           ),
         ),
-        ListView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: questions.length,
-          itemBuilder: (context, index) => RelatedQuestionTile(
-            question: questions[index],
-            onTap: () => onQuestionSelected(questions[index]),
+        for (var i = 0; i < count + missing; i++)
+          SoftSwap(
+            child: i < count
+                ? RelatedQuestionTile(
+                    question: questions[i],
+                    onTap: () => onQuestionSelected(questions[i]),
+                  )
+                : const RelatedQuestionSkeleton(),
           ),
-        ),
       ],
     );
   }

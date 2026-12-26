@@ -1,12 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-import '../../l10n/l10n.dart';
 import '../../models/search_result.dart';
+import '../../models/search_stage.dart';
 import '../../utils/ttl_cache.dart';
 import '../llm/summarizer.dart';
 import 'cached_search.dart';
 import 'search_answer_builder.dart';
-import 'search_error.dart';
 import 'search_exceptions.dart';
 import 'search_provider.dart';
 import 'shared_search_state.dart';
@@ -17,7 +16,6 @@ class SearchService {
 
   final CachedSearch _search;
   final SearchAnswerBuilder _answerBuilder;
-  final void Function(String message) _showError;
 
   SearchService({
     SearchProvider? provider,
@@ -25,7 +23,6 @@ class SearchService {
     Summarizer? summarizer,
     TtlCache<String, List<SearchResult>>? resultCache,
     TtlCache<String, List<ImageResult>>? imageCache,
-    this._showError = showSearchErrorToast,
   }) : _search = CachedSearch(
          provider: provider ?? sharedGoogleSearch,
          resultCache: resultCache ?? sharedResultCache,
@@ -51,13 +48,8 @@ class SearchService {
     IsCancelled isCancelled = neverCancelled,
   }) async {
     if (query.trim().isEmpty) return [];
-    try {
-      final images = await _search.images(query, maxResults, isCancelled);
-      return images.map((image) => image.toMap()).toList();
-    } catch (e) {
-      debugPrint('Image search failed: $e');
-      return [];
-    }
+    final images = await _search.images(query, maxResults, isCancelled);
+    return images.map((image) => image.toMap()).toList();
   }
 
   Future<Map<String, dynamic>?> performSearch(
@@ -68,26 +60,18 @@ class SearchService {
   }) async {
     if (query.trim().isEmpty) return null;
 
-    try {
-      onStage?.call(SearchStage.searching);
-      final results = await search(query, isCancelled: () => !context.mounted);
-      if (!context.mounted) return null;
-      if (results.isEmpty) {
-        _showError(L10n.current.searchNoResults);
-        return null;
-      }
-      return await _answerBuilder.build(
-        query,
-        results,
-        onStage: onStage,
-        onDraft: onDraft,
-      );
-    } on SearchCheckLeftException {
-      rethrow;
-    } catch (e) {
-      debugPrint('Search failed: $e');
-      if (context.mounted) _showError(searchErrorMessage(e));
-      return null;
+    onStage?.call(SearchStage.searching);
+    final results = await search(query, isCancelled: () => !context.mounted);
+    if (!context.mounted) return null;
+    if (results.isEmpty) {
+      throw const SearchNothingFoundException(SearchProviderType.google);
     }
+    onDraft?.call({'query': query, 'searchResults': results});
+    return _answerBuilder.build(
+      query,
+      results,
+      onStage: onStage,
+      onDraft: onDraft,
+    );
   }
 }

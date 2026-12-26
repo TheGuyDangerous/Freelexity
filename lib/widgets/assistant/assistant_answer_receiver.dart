@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/voice_answer.dart';
 import '../../screens/assistant/answer_thread.dart';
-import '../../screens/thread/thread_loading_screen.dart';
+import '../../screens/thread/thread_screen.dart';
 import '../../services/voice_assistant/assistant_handoff.dart';
 import '../../services/voice_assistant/question_handoff.dart';
 
@@ -46,7 +46,7 @@ class _AssistantAnswerReceiverState extends State<AssistantAnswerReceiver> {
 
   Future<Widget?> _handedOverScreen() async {
     final question = await widget.questionHandoff.take();
-    if (question != null) return ThreadLoadingScreen(query: question);
+    if (question != null) return ThreadScreen(query: question);
     final answer = await widget.handoff.take();
     return answer == null ? null : widget.threadBuilder(answer);
   }

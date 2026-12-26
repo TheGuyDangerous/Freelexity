@@ -2,12 +2,19 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../screens/thread/thread_controller.dart';
 
 class ThreadAppBar extends StatelessWidget {
+  final ThreadController controller;
   final VoidCallback onClose;
   final VoidCallback onSave;
 
-  const ThreadAppBar({super.key, required this.onClose, required this.onSave});
+  const ThreadAppBar({
+    super.key,
+    required this.controller,
+    required this.onClose,
+    required this.onSave,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -29,9 +36,12 @@ class ThreadAppBar extends StatelessWidget {
       foregroundColor: theme.textTheme.bodyLarge?.color,
       elevation: 0,
       actions: [
-        IconButton(
-          icon: const Icon(Iconsax.document_download),
-          onPressed: onSave,
+        ListenableBuilder(
+          listenable: controller,
+          builder: (context, child) => IconButton(
+            icon: const Icon(Iconsax.document_download),
+            onPressed: controller.canSave ? onSave : null,
+          ),
         ),
       ],
     );

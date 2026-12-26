@@ -16,38 +16,41 @@ class ThreadScreenState extends State<ThreadScreen>
   late final ThreadController _controller = ThreadController(
     searchService: widget.searchService,
     relatedQuestions: widget.relatedQuestionsService,
+    slowAfter: widget.slowAfter,
+    onFirstAnswer: () => _saver.addToHistory(),
   );
-  late final ThreadSaver _saver = ThreadSaver(
-    query: widget.query,
-    summary: widget.summary,
-    searchResults: widget.searchResults,
-  );
+  late final ThreadSaver _saver = ThreadSaver(_controller.sections);
   late final AnimationController _fade = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 300),
+    value: 1,
   );
 
   @override
   void initState() {
     super.initState();
-    _fade.forward();
-    _saver.addToHistory();
     if (widget.savedSections != null) {
       _controller.showSaved(widget.savedSections!);
-    } else {
+    } else if (widget.summary != null) {
       _controller.showAnswer(
         ThreadSection(
           query: widget.query,
           summary: widget.summary,
-          model: widget.model,
           searchResults: widget.searchResults,
         ),
       );
+    } else {
+      _controller.sections.add(ThreadSection(query: widget.query)..start());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _search());
+      return;
     }
+    _saver.addToHistory();
   }
 
+  void _search() => _controller.search(context, _controller.sections.first);
+
   Future<void> _saveThread() async {
-    final isSaved = await _saver.save(_controller.sections);
+    final isSaved = await _saver.save();
     if (!mounted) return;
     final l10n = context.l10n;
     final message = Text(isSaved ? l10n.threadSaved : l10n.threadSaveFailed);
@@ -79,7 +82,11 @@ class ThreadScreenState extends State<ThreadScreen>
         body: SafeArea(
           child: Column(
             children: [
-              ThreadAppBar(onClose: _close, onSave: _saveThread),
+              ThreadAppBar(
+                controller: _controller,
+                onClose: _close,
+                onSave: _saveThread,
+              ),
               Expanded(
                 child: FadeTransition(
                   opacity: _fade,

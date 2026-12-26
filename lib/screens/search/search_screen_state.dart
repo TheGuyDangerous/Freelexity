@@ -14,7 +14,7 @@ import '../../widgets/quick_actions/quick_action_listener.dart';
 import '../../widgets/search/search_app_bar.dart';
 import '../../widgets/search/search_input.dart';
 import '../../widgets/search/search_layout.dart';
-import '../thread/thread_loading_screen.dart';
+import '../thread/thread_screen.dart';
 import 'search_screen.dart';
 import 'voice/voice_search.dart';
 
@@ -43,7 +43,7 @@ class SearchScreenState extends State<SearchScreen> with VoiceSearch {
     voice.cancel();
     dismissKeyboard();
     Navigator.of(context)
-        .push(fadePageRoute(context, ThreadLoadingScreen(query: query)));
+        .push(fadePageRoute(context, ThreadScreen(query: query)));
   }
 
   void _searchFor(String query) {

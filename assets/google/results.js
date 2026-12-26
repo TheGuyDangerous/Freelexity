@@ -60,6 +60,22 @@
     return texts;
   };
 
+  const addressOf = (image) => {
+    const source = image.getAttribute('src') || '';
+    if (/^(https:|data:image\/(png|jpeg|webp))/.test(source)) return source;
+    return ((window.google && window.google.ldi) || {})[image.id] || null;
+  };
+
+  const pictureIn = (images, isRight) => {
+    const right = images.filter((image) => isRight(image.clientWidth));
+    return right.map(addressOf).find((address) => address && !/\.svg$/.test(address)) || null;
+  };
+
+  const isVideo = (box) =>
+    [...box.querySelectorAll('[aria-label]')].some((element) =>
+      /\d:\d\d\s*$/.test(element.getAttribute('aria-label')),
+    );
+
   const seen = new Set();
   const results = [];
   for (const { link, heading, target } of rows) {
@@ -74,6 +90,9 @@
       hidden: target.hidden,
       site: siteTexts(link, heading).slice(0, 4),
       snippet: snippet.slice(0, 400),
+      icon: pictureIn([...link.querySelectorAll('img')], (width) => width < 48),
+      picture: pictureIn([...box.querySelectorAll('img')], (width) => width > 60),
+      isVideo: isVideo(box),
     });
   }
 
