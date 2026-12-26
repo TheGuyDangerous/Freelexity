@@ -21,7 +21,7 @@ void main() {
     service = ImageQueryService(client: claude.client);
   });
 
-  test('Claude reads the photo without a Groq key', () async {
+  test('Claude reads the photo', () async {
     expect(await service.canDescribe(), isTrue);
     expect(await service.describe(photoBytes), 'Eiffel Tower');
 
@@ -38,12 +38,13 @@ void main() {
     expect(message.last['type'], 'text');
   });
 
-  test('Claude reads it too when the chosen provider cannot', () async {
+  test('stays unused while a model on this phone is chosen', () async {
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.providerKey: 'onDevice',
     });
 
-    expect(await service.describe(photoBytes), 'Eiffel Tower');
+    expect(await service.canDescribe(), isFalse);
+    expect(claude.requests, isEmpty);
   });
 
   test('Claude problems are told in plain words', () async {

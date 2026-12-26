@@ -16,13 +16,15 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows Groq until another provider is chosen', (tester) async {
+  testWidgets('shows the phone until another provider is chosen', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
 
     await pumpTile(tester);
 
     expect(find.text('Summarization provider'), findsOneWidget);
-    expect(find.text('Using Groq (cloud)'), findsOneWidget);
+    expect(find.text('Using On this device'), findsOneWidget);
   });
 
   testWidgets('shows the saved provider', (tester) async {
@@ -38,7 +40,9 @@ void main() {
   testWidgets('opens the summarization screen and reflects the change', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'localServer',
+    });
     var changed = 0;
     await pumpTile(tester, onChanged: () => changed++);
 

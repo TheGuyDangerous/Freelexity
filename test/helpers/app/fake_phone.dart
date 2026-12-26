@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../home_widget/home_widget_taps.dart';
+import '../llm/chosen_model.dart';
 import '../voice_input/fake_speech_channel.dart';
 import 'plugin_mocks.dart';
 import 'silent_network.dart';
@@ -21,6 +22,7 @@ class FakePhone {
     SharedPreferences.setMockInitialValues({
       'first_launch': false,
       'braveApiKey': 'test-key',
+      ...chosenModel,
       ...settings,
     });
     useSilentNetwork();
@@ -89,6 +91,6 @@ class FakePhone {
 
   Future<void> closeApp() async {
     await tester.pumpWidget(const SizedBox());
-    await tester.pump(const Duration(minutes: 2));
+    await tester.pump(const Duration(minutes: 4));
   }
 }

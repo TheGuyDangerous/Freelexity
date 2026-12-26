@@ -5,6 +5,7 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/llm/fake_claude.dart';
 import '../../../helpers/settings/claude_key_page.dart';
 
@@ -41,11 +42,11 @@ void main() {
   });
 
   testWidgets('a working model stays chosen', (tester) async {
-    SharedPreferences.setMockInitialValues({'groqApiKey': 'gsk'});
+    SharedPreferences.setMockInitialValues(chosenModel);
     await pumpClaudeKeyCard(tester, claude);
     await checkClaudeKey(tester, testClaudeKey);
 
-    expect(await provider(), SummarizationProviderType.groq);
+    expect(await provider(), SummarizationProviderType.localServer);
   });
 
   for (final token in ['sk-ant-oat01-abc', 'sk-ant-ort01-abc']) {

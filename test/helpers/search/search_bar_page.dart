@@ -24,7 +24,6 @@ class SearchBarPage {
   Future<void> show({
     bool isListening = false,
     bool isProcessingVoice = false,
-    bool useWhisperModel = false,
     double width = 400,
     Locale locale = const Locale('en'),
     ValueChanged<ImagePickSource>? onPhotoSearch,
@@ -39,7 +38,6 @@ class SearchBarPage {
               controller: controller,
               isListening: isListening,
               isProcessingVoice: isProcessingVoice,
-              useWhisperModel: useWhisperModel,
               onSubmitted: submitted.add,
               onListenPressed: () => micPresses++,
               onChanged: typed.add,

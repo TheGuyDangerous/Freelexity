@@ -21,7 +21,6 @@ void main() {
         CustomSearchBar(
           controller: controller,
           isListening: false,
-          useWhisperModel: false,
           onSubmitted: (_) {},
           onListenPressed: () {},
         ),
