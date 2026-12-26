@@ -167,7 +167,7 @@ void main() {
 
     await send(tester, QuickAction.camera);
 
-    expect(find.text(_en.photoSearchNeedsKey), findsOneWidget);
+    expect(find.text(_en.photoSearchNeedsKeyOrServer), findsOneWidget);
     expect(picker.sources, isEmpty);
     expect(queries, isEmpty);
     await dismissSnackBars(tester);
@@ -274,8 +274,9 @@ void main() {
       await send(tester, QuickAction.camera);
 
       expect(
-          find.text(
-              'Añade tu clave de API de Groq en Ajustes para buscar con una foto.'),
+          find.text('Para buscar con una foto, añade tu clave de API de Groq '
+              'en Ajustes o elige para los resúmenes un servidor local con un '
+              'modelo que entienda imágenes.'),
           findsOneWidget);
       await dismissSnackBars(tester);
     });

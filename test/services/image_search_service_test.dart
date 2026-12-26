@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/image_picker_service.dart';
 import 'package:freelexity/services/image_query_service.dart';
 import 'package:freelexity/services/image_search_service.dart';
+import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -31,6 +32,7 @@ ImageQueryService _describer({
 }) =>
     ImageQueryService(
       readApiKey: () async => apiKey,
+      readLlmSettings: () async => const LlmSettings(),
       client: MockClient((request) async {
         onRequest?.call(request);
         return http.Response(
@@ -92,6 +94,33 @@ void main() {
       expect(query, isNull);
       expect(requests, 0);
       expect(picked, 0);
+    });
+
+    test('opens the camera for a local server without a Groq key', () async {
+      final picker = FakePicker(photo);
+      final service = ImageSearchService(
+        picker: picker,
+        describer: ImageQueryService(
+          readApiKey: () async => null,
+          readLlmSettings: () async => const LlmSettings(
+            provider: SummarizationProviderType.localServer,
+            serverEndpoint: 'http://192.168.1.10:11434',
+            serverModel: 'llava:7b',
+          ),
+          client: MockClient((_) async => http.Response(
+              jsonEncode({
+                'choices': [
+                  {
+                    'message': {'content': 'Big Ben'},
+                  },
+                ],
+              }),
+              200)),
+        ),
+      );
+
+      expect(await service.queryFromImage(ImagePickSource.camera), 'Big Ben');
+      expect(picker.sources, [ImagePickSource.camera]);
     });
 
     test('does not open the camera without a Groq key', () async {

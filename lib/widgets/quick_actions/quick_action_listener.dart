@@ -111,7 +111,7 @@ class _QuickActionListenerState extends State<QuickActionListener> {
       messenger?.hideCurrentSnackBar();
       if (query != null && mounted) widget.onQuery(query);
     } on MissingGroqApiKeyException {
-      _showMessage(messenger, l10n.photoSearchNeedsKey);
+      _showMessage(messenger, l10n.photoSearchNeedsKeyOrServer);
     } on ImagePickException catch (error) {
       _showMessage(messenger, error.message);
     } on ImageQueryException catch (error) {

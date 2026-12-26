@@ -17,7 +17,8 @@ class ImageSearchService {
   /// query for it, or `null` when they cancel.
   ///
   /// Throws [MissingGroqApiKeyException] before opening the camera or the
-  /// gallery when no Groq key is saved, so nobody takes a photo for nothing,
+  /// gallery when there is no Groq key and no local server to read the
+  /// photo, so nobody takes a photo for nothing,
   /// [ImagePickException] when the camera or gallery cannot be opened and
   /// [ImageQueryException] when the photo cannot be described.
   /// [onPicked] runs once there is a photo, while Groq is looking at it.
@@ -25,7 +26,7 @@ class ImageSearchService {
     ImagePickSource source, {
     void Function()? onPicked,
   }) async {
-    if (!await _describer.hasApiKey()) {
+    if (!await _describer.canDescribe()) {
       throw const MissingGroqApiKeyException();
     }
     final image = await _picker.pick(source);
@@ -41,7 +42,7 @@ class ImageSearchService {
   Future<String?> queryFromLostImage({void Function()? onPicked}) async {
     final image = await _picker.retrieveLost();
     if (image == null) return null;
-    if (!await _describer.hasApiKey()) {
+    if (!await _describer.canDescribe()) {
       throw const MissingGroqApiKeyException();
     }
     onPicked?.call();

@@ -1521,10 +1521,6 @@
   "@photoSearchReading": {
     "description": "Snack bar while a photo taken from the home screen widget is turned into a search."
   },
-  "photoSearchNeedsKey": "Add your Groq API key in Settings to search with a photo.",
-  "@photoSearchNeedsKey": {
-    "description": "Snack bar: searching with a photo needs a Groq API key."
-  },
   "photoSearchFailed": "Could not search with that photo. Please try again.",
   "@photoSearchFailed": {
     "description": "Snack bar: searching with a photo failed for an unexpected reason."
@@ -1996,5 +1992,19 @@
   "searchTypeQuestion": "Type a question",
   "@searchTypeQuestion": {
     "description": "Home screen widget action that opens search with the keyboard."
+  },
+  "photoSearchNeedsKeyOrServer": "To search with a photo, add your Groq API key in Settings, or choose a local server with a model that understands images for summaries.",
+  "@photoSearchNeedsKeyOrServer": {
+    "description": "Snack bar when a photo search has no Groq key and no local server to read the photo."
+  },
+  "photoSearchLocalFailed": "Your local server could not read the photo with {model}. Pick a model that understands images, such as llava or qwen2.5vl, or add a Groq API key.",
+  "@photoSearchLocalFailed": {
+    "description": "Snack bar when the local server fails to describe a photo; model is the server model name.",
+    "placeholders": {
+      "model": {
+        "type": "String",
+        "example": "llama3.2:1b"
+      }
+    }
   }
 }

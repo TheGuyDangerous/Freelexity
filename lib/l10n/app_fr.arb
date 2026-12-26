@@ -277,7 +277,6 @@
   "downloadIncomplete": "Le téléchargement s'est arrêté trop tôt ({received} octets sur {total}). Touchez Télécharger pour reprendre.",
   "downloadCorrupt": "Le fichier téléchargé était corrompu et a été supprimé. Téléchargez-le à nouveau.",
   "photoSearchReading": "Analyse de votre photo...",
-  "photoSearchNeedsKey": "Ajoutez votre clé d'API Groq dans les paramètres pour rechercher avec une photo.",
   "photoSearchFailed": "Impossible de rechercher avec cette photo. Réessayez.",
   "photoSearchTimeout": "Groq a mis trop de temps à répondre. Réessayez dans un instant.",
   "photoSearchUnreachable": "Impossible de joindre Groq. Vérifiez votre connexion et réessayez.",
@@ -368,5 +367,7 @@
   "modelDescriptionLlamaSmallQ8": "Llama 3.2 1B en quantification 8 bits : de meilleurs résumés que Q4_K_M, pour environ une fois et demie sa taille et sa mémoire.",
   "photoSearchCamera": "Rechercher avec l'appareil photo",
   "photoSearchGallery": "Rechercher avec une photo",
-  "searchTypeQuestion": "Saisir une question"
+  "searchTypeQuestion": "Saisir une question",
+  "photoSearchNeedsKeyOrServer": "Pour rechercher avec une photo, ajoutez votre clé d'API Groq dans les Paramètres, ou choisissez pour les résumés un serveur local avec un modèle qui comprend les images.",
+  "photoSearchLocalFailed": "Votre serveur local n'a pas pu lire la photo avec {model}. Choisissez un modèle qui comprend les images, comme llava ou qwen2.5vl, ou ajoutez une clé d'API Groq."
 }

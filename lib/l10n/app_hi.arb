@@ -277,7 +277,6 @@
   "downloadIncomplete": "डाउनलोड पूरा होने से पहले रुक गया ({total} में से {received} बाइट)। जारी रखने के लिए डाउनलोड करें दबाएँ।",
   "downloadCorrupt": "डाउनलोड की गई फ़ाइल ख़राब थी, इसलिए हटा दी गई। कृपया इसे फिर से डाउनलोड करें।",
   "photoSearchReading": "आपकी फ़ोटो देखी जा रही है...",
-  "photoSearchNeedsKey": "फ़ोटो से खोजने के लिए सेटिंग्स में अपनी Groq API कुंजी डालें।",
   "photoSearchFailed": "इस फ़ोटो से खोज नहीं हो सकी। कृपया फिर से कोशिश करें।",
   "photoSearchTimeout": "Groq ने जवाब देने में बहुत देर लगाई। थोड़ी देर बाद फिर से कोशिश करें।",
   "photoSearchUnreachable": "Groq तक नहीं पहुँच सके। अपना कनेक्शन जाँचें और फिर से कोशिश करें।",
@@ -368,5 +367,7 @@
   "modelDescriptionLlamaSmallQ8": "8-बिट क्वांटाइज़ेशन वाला Llama 3.2 1B: Q4_K_M से बेहतर सारांश, लगभग डेढ़ गुना आकार और मेमोरी के साथ।",
   "photoSearchCamera": "कैमरे से खोजें",
   "photoSearchGallery": "फ़ोटो से खोजें",
-  "searchTypeQuestion": "सवाल टाइप करें"
+  "searchTypeQuestion": "सवाल टाइप करें",
+  "photoSearchNeedsKeyOrServer": "फ़ोटो से खोजने के लिए, सेटिंग में अपनी Groq API कुंजी जोड़ें, या सारांश के लिए ऐसा लोकल सर्वर चुनें जिसका मॉडल तस्वीरें समझता हो।",
+  "photoSearchLocalFailed": "आपका लोकल सर्वर {model} से फ़ोटो नहीं पढ़ सका। तस्वीरें समझने वाला मॉडल चुनें, जैसे llava या qwen2.5vl, या Groq API कुंजी जोड़ें।"
 }

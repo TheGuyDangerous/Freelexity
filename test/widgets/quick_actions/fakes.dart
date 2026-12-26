@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:freelexity/services/image_picker_service.dart';
 import 'package:freelexity/services/image_query_service.dart';
 import 'package:freelexity/services/image_search_service.dart';
+import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:freelexity/services/quick_actions/quick_action_source.dart';
 import 'package:http/http.dart' as http;
@@ -64,6 +65,7 @@ ImageQueryService fakeGroq({
 }) =>
     ImageQueryService(
       readApiKey: () async => apiKey,
+      readLlmSettings: () async => const LlmSettings(),
       client: MockClient((request) async {
         requests?.add(request);
         if (hold != null) await hold;
