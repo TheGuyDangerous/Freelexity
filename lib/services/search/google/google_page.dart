@@ -1,0 +1,54 @@
+import 'dart:convert';
+
+import 'google_links.dart';
+
+class GooglePage {
+  static const int linksOfARealPage = 3;
+
+  final Uri address;
+  final String state;
+  final bool isNew;
+  final int links;
+  final bool hasSearchPage;
+  final List<Map<String, dynamic>> results;
+
+  const GooglePage({
+    required this.address,
+    required this.state,
+    required this.isNew,
+    required this.links,
+    required this.hasSearchPage,
+    required this.results,
+  });
+
+  static GooglePage? tryParse(String? reply) {
+    if (reply == null) return null;
+    try {
+      final page = jsonDecode(reply) as Map<String, dynamic>;
+      return GooglePage(
+        address: Uri.parse(page['address'] as String),
+        state: page['state'] as String,
+        isNew: page['isNew'] as bool,
+        links: page['links'] as int,
+        hasSearchPage: page['hasSearchPage'] as bool,
+        results: (page['results'] as List).cast<Map<String, dynamic>>(),
+      );
+    } on Object {
+      return null;
+    }
+  }
+
+  bool get isCheck => isGoogleCheck(address);
+
+  bool get isLeft => address.scheme == 'about';
+
+  bool get isOutsideSearch =>
+      !isCheck && !isLeft && !address.path.startsWith('/search');
+
+  bool get isFinished => state == 'complete' && hasSearchPage;
+
+  bool get hasUnknownLayout => results.isEmpty && links >= linksOfARealPage;
+
+  bool hasEnough(int wanted) =>
+      results.length >= wanted || (results.isNotEmpty && state != 'loading');
+}
