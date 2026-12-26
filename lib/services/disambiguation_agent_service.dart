@@ -1,319 +1,65 @@
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
-
-import 'dart:convert';
-
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:uuid/uuid.dart';
 
-import '../models/disambiguation_option_model.dart';
 import '../models/ambiguity_detection_model.dart';
-import '../l10n/l10n.dart';
-import 'llm/chat_completion.dart';
-import '../utils/timeouts.dart';
+import '../models/disambiguation_option_model.dart';
+import 'disambiguation_options.dart';
+import 'disambiguation_prompt.dart';
+import 'named_person_options.dart';
 
 class DisambiguationAgentService {
-  static const String _baseUrl =
-      'https://api.groq.com/openai/v1/chat/completions';
-  final _uuid = const Uuid();
+  final http.Client? _client;
 
   DisambiguationAgentService({this._client});
-
-  final http.Client? _client;
 
   Future<List<DisambiguationOption>> generateOptions(
     AmbiguityDetectionResult ambiguityResult,
     List<Map<String, dynamic>> searchResults,
   ) async {
-    if (!ambiguityResult.isAmbiguous) {
-      return [];
+    if (!ambiguityResult.isAmbiguous) return [];
+
+    final query = ambiguityResult.originalQuery;
+    if (isNamedPersonQuery(query)) {
+      return _namedPersonOptions(query, searchResults);
     }
 
-    final String query = ambiguityResult.originalQuery;
-
-    if (query.toLowerCase().contains('trapti sharma')) {
-      final List<DisambiguationOption> options = [];
-
-      options.add(
-        DisambiguationOption(
-          id: _uuid.v4(),
-          displayText: 'Dr. Trapti Sharma - VIT Bhopal (PHD)',
-          description: 'Information about Dr. Trapti Sharma who has a PhD and is affiliated with VIT Bhopal',
-          context: 'Academic context, VIT Bhopal University',
-          enhancedQuery: 'Dr. Trapti Sharma VIT Bhopal professor PhD',
-        ),
-      );
-
-      options.add(
-        DisambiguationOption(
-          id: _uuid.v4(),
-          displayText: 'Trapti Sharma - Senior System Engineer',
-          description: 'Information about Trapti Sharma who is a Senior System Engineer at Infosys',
-          context: 'Professional context, work history and education',
-          enhancedQuery: 'Trapti Sharma Infosys Senior System Engineer',
-        ),
-      );
-
-      try {
-        final prefs = await SharedPreferences.getInstance();
-        final groqApiKey = prefs.getString('groqApiKey') ?? '';
-
-        if (groqApiKey.isNotEmpty) {
-          final searchContext = searchResults
-              .take(3)
-              .map((result) {
-                return '''
-            Title: ${result['title'] ?? ''}
-            Description: ${result['description'] ?? ''}
-            URL: ${result['url'] ?? ''}
-            ''';
-              })
-              .join('\n');
-
-          final dynamicOptions = await _generateDynamicOptions(
-            query,
-            ambiguityResult.ambiguityType,
-            searchContext,
-            groqApiKey,
-          );
-
-          for (final option in dynamicOptions) {
-            if (!option.displayText.toLowerCase().contains('vit') &&
-                !option.displayText.toLowerCase().contains('linkedin') &&
-                options.length < 5) {
-              options.add(option);
-            }
-          }
-        }
-      } catch (e) {
-        debugPrint('Error generating additional options for Trapti Sharma: $e');
-      }
-
-      return options;
-    }
-
-    final prefs = await SharedPreferences.getInstance();
-    final groqApiKey = prefs.getString('groqApiKey') ?? '';
-
-    if (groqApiKey.isEmpty) {
-      return [];
-    }
-
-    final String ambiguityType = ambiguityResult.ambiguityType;
-
-    final searchContext = searchResults
-        .take(3)
-        .map((result) {
-          return '''
-      Title: ${result['title'] ?? ''}
-      Description: ${result['description'] ?? ''}
-      URL: ${result['url'] ?? ''}
-      ''';
-        })
-        .join('\n');
-
-    try {
-      final post = _client?.post ?? http.post;
-      final response = await post(
-        Uri.parse(_baseUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $groqApiKey',
-        },
-        body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
-          'messages': [
-            {
-              'role': 'system',
-              'content':
-                  '''You are a Disambiguation Agent. Your task is to generate options to disambiguate an ambiguous query.
-              
-The user has entered an ambiguous query of type: "$ambiguityType"
-
-Your goal is to generate distinct, meaningful options that cover the MOST LIKELY different interpretations of the query. Focus on creating options that represent SUBSTANTIALLY DIFFERENT meanings or contexts - not just minor variations.
-
-For example, for "Weather in UK":
-- Option 1 should be about United Kingdom weather
-- Option 2 should be about Uttarakhand (India) weather
-
-For "iPhone review":
-- Options should distinguish between different iPhone models (13/14/15/16)
-- And different variants (Regular/Plus/Pro/Pro Max)
-
-For acronyms like "MIT", create options for completely different entities (Massachusetts Institute of Technology vs Manipal Institute of Technology).
-
-For product queries, focus on different versions, models, and contexts.
-
-For time-based queries without specificity, offer options for different time periods.
-
-Respond with JSON in the format:
-[
-  {
-    "displayText": "Short, clear option title (e.g., 'United Kingdom Weather')",
-    "description": "Helpful explanation of this interpretation",
-    "context": "Additional context about this option",
-    "enhancedQuery": "The original query with clarifications added (e.g., 'Weather in United Kingdom')"
-  }
-]
-
-Keep options distinct and mutually exclusive whenever possible. Avoid creating options that are too similar to each other. Make sure the enhancedQuery is specific enough that it resolves the ambiguity completely.''',
-            },
-            {
-              'role': 'user',
-              'content': '''Query: $query
-              
-              Search Context:
-              $searchContext''',
-            },
-          ],
-          'max_tokens': 1000,
-          'temperature': 0.7,
-        }),
-      ).timeout(groqTimeout);
-
-      if (response.statusCode == 200) {
-        final aiResponse = chatCompletionContent(
-          jsonDecode(utf8.decode(response.bodyBytes)),
-        );
-
-        try {
-          if (aiResponse is! String) {
-            throw const FormatException('The reply has no text');
-          }
-          final String jsonContent = aiResponse.trim();
-          final jsonResponse = jsonDecode(jsonContent);
-
-          if (jsonResponse is List) {
-            return jsonResponse
-                .map(
-                  (option) =>
-                      _optionFromJson(option as Map<String, dynamic>, query),
-                )
-                .toList();
-          } else {
-            debugPrint('Invalid response format: $jsonResponse');
-            return [];
-          }
-        } catch (e) {
-          debugPrint('Error parsing disambiguation options: $e');
-          debugPrint('Response was: $aiResponse');
-          return [];
-        }
-      } else {
-        debugPrint('API call failed with status code: ${response.statusCode}');
-        return [];
-      }
-    } catch (e) {
-      debugPrint('Error generating disambiguation options: $e');
-      return [];
-    }
-  }
-
-  Future<List<DisambiguationOption>> _generateDynamicOptions(
-    String query,
-    String ambiguityType,
-    String searchContext,
-    String groqApiKey,
-  ) async {
-    try {
-      final post = _client?.post ?? http.post;
-      final response = await post(
-        Uri.parse(_baseUrl),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $groqApiKey',
-        },
-        body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
-          'messages': [
-            {
-              'role': 'system',
-              'content': '''You are a Disambiguation Agent. Your task is to generate options to disambiguate an ambiguous query.
-              
-The user has entered an ambiguous query about a person named "Trapti Sharma". Generate options for different people with this name or different contexts they might be associated with.
-
-Generate options that represent substantially different people, roles, or contexts - not minor variations.
-
-In your response, DO NOT include options about:
-1. "Dr. Trapti Sharma - VIT Bhopal (PHD)" - this is already covered elsewhere
-2. "Trapti Sharma - LinkedIn Profile" - this is already covered elsewhere
-
-Instead, find or create at least 3 other distinct possibilities based on the search context or potential fields/industries where someone named Trapti Sharma might work.
-
-Examples might include (but are not limited to):
-- Trapti Sharma in a specific tech company (e.g., "Trapti Sharma - Software Engineer at Google")
-- Trapti Sharma in academia but at a different institution than VIT Bhopal
-- Trapti Sharma in healthcare (e.g., "Dr. Trapti Sharma - Cardiologist at Apollo Hospital")
-- Trapti Sharma in media/entertainment (e.g., "Trapti Sharma - Journalist at Times of India")
-
-Respond with JSON in the format:
-[
-  {
-    "displayText": "Specific role and context for this Trapti Sharma",
-    "description": "Detailed explanation about this specific person and their work",
-    "context": "Industry or field this person works in",
-    "enhancedQuery": "Specific search query to find more information about this person"
-  }
-]
-
-Create options that are specific, plausible, and distinct from each other.''',
-            },
-            {
-              'role': 'user',
-              'content': '''Query: $query
-              
-              Search Context:
-              $searchContext''',
-            },
-          ],
-          'max_tokens': 1000,
-          'temperature': 0.7,
-        }),
-      ).timeout(groqTimeout);
-
-      if (response.statusCode == 200) {
-        final aiResponse = chatCompletionContent(
-          jsonDecode(utf8.decode(response.bodyBytes)),
-        );
-
-        try {
-          if (aiResponse is! String) {
-            throw const FormatException('The reply has no text');
-          }
-          final String jsonContent = aiResponse.trim();
-          final jsonResponse = jsonDecode(jsonContent);
-
-          if (jsonResponse is List) {
-            return jsonResponse
-                .map(
-                  (option) =>
-                      _optionFromJson(option as Map<String, dynamic>, query),
-                )
-                .toList();
-          }
-        } catch (e) {
-          debugPrint('Error parsing dynamic disambiguation options: $e');
-        }
-      }
-    } catch (e) {
-      debugPrint('Error generating dynamic options: $e');
-    }
-
-    return [];
-  }
-
-  DisambiguationOption _optionFromJson(
-    Map<String, dynamic> option,
-    String query,
-  ) {
-    return DisambiguationOption(
-      id: _uuid.v4(),
-      displayText:
-          option['displayText'] as String? ??
-          L10n.current.ambiguityUnknownOption,
-      description: option['description'] as String? ?? '',
-      context: option['context'] as String? ?? '',
-      enhancedQuery: option['enhancedQuery'] as String? ?? query,
+    final apiKey = await _loadApiKey();
+    if (apiKey.isEmpty) return [];
+    final context = describeSearchResults(searchResults, indent: 6);
+    return askForOptions(
+      client: _client,
+      apiKey: apiKey,
+      prompt: disambiguationPrompt(ambiguityResult.ambiguityType),
+      query: query,
+      searchContext: context,
     );
+  }
+
+  Future<List<DisambiguationOption>> _namedPersonOptions(
+    String query,
+    List<Map<String, dynamic>> searchResults,
+  ) async {
+    final known = knownPersonOptions();
+    try {
+      final apiKey = await _loadApiKey();
+      if (apiKey.isEmpty) return known;
+      final more = await askForOptions(
+        client: _client,
+        apiKey: apiKey,
+        prompt: namedPersonPrompt,
+        query: query,
+        searchContext: describeSearchResults(searchResults, indent: 12),
+      );
+      return [...known, ...more.where(isNewPersonOption).take(3)];
+    } catch (e) {
+      debugPrint('Error generating additional options: $e');
+      return known;
+    }
+  }
+
+  Future<String> _loadApiKey() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('groqApiKey') ?? '';
   }
 }
