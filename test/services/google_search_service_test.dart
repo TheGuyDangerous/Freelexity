@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/google_browser.dart';
 import 'package:freelexity/services/google_search_service.dart';
 import 'package:freelexity/services/search_provider.dart';
 import 'package:freelexity/utils/timeouts.dart';
@@ -62,6 +63,7 @@ void main() {
   GoogleSearchService service(
     Future<http.Response> Function(http.Request request) handler, {
     Random? random,
+    GoogleBrowser? browser,
   }) {
     return GoogleSearchService(
       client: MockClient((request) {
@@ -71,6 +73,7 @@ void main() {
       clock: time.clock,
       sleep: time.sleep,
       random: random ?? SequenceRandom(),
+      browser: browser ?? _NoBrowser(),
     );
   }
 
@@ -263,6 +266,86 @@ void main() {
     });
   });
 
+  group('browser fallback', () {
+    test('loads a page that wants JavaScript in the browser', () async {
+      final browser = _FakeBrowser(fixture('web_results.html'));
+      final google = service(
+          (_) async => html(fixture('enable_javascript.html')),
+          browser: browser);
+
+      final results = await google.search('flutter framework', maxResults: 2);
+
+      expect(results.map((r) => r.title), [
+        'Flutter - Build apps for any screen',
+        'Flutter documentation',
+      ]);
+      expect(requests, hasLength(1));
+      expect(browser.urls.single.queryParameters['q'], 'flutter framework');
+      expect(browser.acceptLanguages.single, 'en-US,en;q=0.9');
+    });
+
+    test('also for "browser not supported" pages and image search', () async {
+      final browser = _FakeBrowser(fixture('image_results.html'));
+      final google = service(
+          (_) async => html(fixture('unsupported_browser.html')),
+          browser: browser);
+
+      final images = await google.searchImages('flutter logo');
+
+      expect(images, isNotEmpty);
+      expect(browser.urls.single.queryParameters['udm'], '2');
+    });
+
+    test('goes to the browser first once Google wanted it', () async {
+      final browser = _FakeBrowser(fixture('web_results.html'));
+      final google = service(
+          (_) async => html(fixture('enable_javascript.html')),
+          browser: browser);
+
+      await google.search('flutter', maxResults: 1);
+      await google.search('dart', maxResults: 1);
+
+      expect(requests, hasLength(1), reason: 'no second refused request');
+      expect(
+          browser.urls.map((u) => u.queryParameters['q']), ['flutter', 'dart']);
+    });
+
+    test('says Google wants a browser when the browser fails', () async {
+      final google = service(
+          (_) async => html(fixture('enable_javascript.html')),
+          browser: _FakeBrowser(null));
+
+      await expectLater(
+        google.search('flutter'),
+        throwsA(isA<SearchBlockedException>().having(
+            (e) => e.reason, 'reason', SearchBlockReason.unsupportedClient)),
+      );
+    });
+
+    test('reports a CAPTCHA the browser gets', () async {
+      final google = service(
+          (_) async => html(fixture('enable_javascript.html')),
+          browser: _FakeBrowser(fixture('captcha.html')));
+
+      await expectLater(
+        google.search('flutter'),
+        throwsA(isA<SearchBlockedException>()
+            .having((e) => e.reason, 'reason', SearchBlockReason.captcha)),
+      );
+    });
+
+    test('is not asked for pages Google answered over HTTP', () async {
+      final browser = _FakeBrowser(fixture('web_results.html'));
+      final google =
+          service((_) async => html(fixture('consent.html')), browser: browser);
+
+      await expectLater(
+          google.search('flutter'), throwsA(isA<SearchBlockedException>()));
+      expect(browser.urls, isEmpty,
+          reason: 'a consent page is no JavaScript problem');
+    });
+  });
+
   group('retries', () {
     test('backs off on 429 and gives up with a rate limit error', () async {
       final google = service((_) async => html('Too Many Requests', 429));
@@ -342,4 +425,29 @@ void main() {
       expect([rotator.next(), rotator.next(), rotator.next()], ['c', 'b', 'c']);
     });
   });
+}
+
+/// A browser that answers every page with [page], or fails with null.
+class _FakeBrowser implements GoogleBrowser {
+  _FakeBrowser(this.page);
+
+  final String? page;
+  final List<Uri> urls = [];
+  final List<String> acceptLanguages = [];
+
+  @override
+  Future<String?> load(Uri url,
+      {required String acceptLanguage, required Duration timeout}) async {
+    urls.add(url);
+    acceptLanguages.add(acceptLanguage);
+    return page;
+  }
+}
+
+/// No browser, as in an app without a WebView.
+class _NoBrowser implements GoogleBrowser {
+  @override
+  Future<String?> load(Uri url,
+          {required String acceptLanguage, required Duration timeout}) async =>
+      null;
 }

@@ -47,7 +47,7 @@ dependencies:
   share_plus: ^11.1.0
   flutter_localizations:
     sdk: flutter
-
+  webview_flutter: ^4.14.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
