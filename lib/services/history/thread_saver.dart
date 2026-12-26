@@ -69,8 +69,6 @@ class ThreadSaver {
 
     await prefs.setStringList('saved_threads', savedThreads);
     await prefs.setStringList('search_history', searchHistory);
-    debugPrint('Updated saved_threads in SharedPreferences: $savedThreads');
-    debugPrint('Updated search_history in SharedPreferences: $searchHistory');
   }
 
   bool _isSaved(List<String> savedThreads) {

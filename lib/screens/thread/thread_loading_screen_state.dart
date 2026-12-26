@@ -17,24 +17,8 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.isSearch) _controller.trackProgress(widget.slowAfter);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
-  }
-
-  Future<void> _open() async {
-    final savedThread = widget.savedThreadData;
-    if (savedThread != null) return _showThread(savedThread);
-    if (widget.savedThreadPath != null) {
-      try {
-        final thread = await _controller.readSavedThread(
-          widget.savedThreadPath!,
-        );
-        if (thread != null) return _showThread(thread);
-      } catch (e) {
-        debugPrint('Error loading saved thread: $e');
-      }
-    }
-    if (mounted) await _search();
+    _controller.trackProgress(widget.slowAfter);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _search());
   }
 
   Future<void> _search() async {
@@ -71,11 +55,8 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
       listenable: _controller,
       builder: (context, child) => Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: ThreadLoadingAppBar(isSearch: widget.isSearch),
-        body: ThreadLoadingBody(
-          controller: _controller,
-          isSearch: widget.isSearch,
-        ),
+        appBar: const ThreadLoadingAppBar(),
+        body: ThreadLoadingBody(controller: _controller),
       ),
     );
   }

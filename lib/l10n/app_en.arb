@@ -158,10 +158,6 @@
   "@suggestionOpenSource": {
     "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
   },
-  "threadLoadingSaved": "Loading Saved Thread",
-  "@threadLoadingSaved": {
-    "description": "Title while a saved thread opens."
-  },
   "threadSearching": "Searching...",
   "@threadSearching": {
     "description": "Title while a search runs."

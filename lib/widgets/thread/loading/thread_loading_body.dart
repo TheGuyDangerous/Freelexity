@@ -6,13 +6,8 @@ import 'search_progress.dart';
 
 class ThreadLoadingBody extends StatelessWidget {
   final ThreadSearchController controller;
-  final bool isSearch;
 
-  const ThreadLoadingBody({
-    super.key,
-    required this.controller,
-    required this.isSearch,
-  });
+  const ThreadLoadingBody({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
@@ -20,12 +15,11 @@ class ThreadLoadingBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (isSearch)
-            SearchProgress(
-              stage: controller.stage,
-              provider: controller.provider,
-              isSlow: controller.isSlow,
-            ),
+          SearchProgress(
+            stage: controller.stage,
+            provider: controller.provider,
+            isSlow: controller.isSlow,
+          ),
           LoadingShimmer(
             isDarkMode: Theme.of(context).brightness == Brightness.dark,
           ),

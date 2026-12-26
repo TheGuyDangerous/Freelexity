@@ -1,11 +1,9 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/search_result.dart';
-import '../../services/history/saved_threads.dart';
 import '../../services/search/search_answer_builder.dart';
 import '../../services/search/search_provider_preference.dart';
 import '../../services/search/search_service.dart';
@@ -26,12 +24,6 @@ class ThreadSearchController with ChangeNotifier {
     _slowTimer = Timer(slowAfter, () => _update(() => isSlow = true));
     final prefs = await SharedPreferences.getInstance();
     _update(() => provider = SearchProviderPreference.read(prefs));
-  }
-
-  Future<Map<String, dynamic>?> readSavedThread(String path) async {
-    final file = await const SavedThreads().find(path);
-    if (file == null) return null;
-    return json.decode(await file.readAsString()) as Map<String, dynamic>;
   }
 
   Future<Map<String, dynamic>?> search(BuildContext context, String query) {

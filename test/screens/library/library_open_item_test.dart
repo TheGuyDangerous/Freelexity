@@ -22,7 +22,6 @@ void main() {
     final pages = routes.pages;
     expect(pages, [isA<ThreadLoadingScreen>()]);
     expect((pages.single as ThreadLoadingScreen).query, 'Newest search');
-    expect((pages.single as ThreadLoadingScreen).savedThreadPath, isNull);
 
     await tester.pump(const Duration(seconds: 5));
   });

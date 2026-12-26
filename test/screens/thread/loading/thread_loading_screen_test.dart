@@ -48,28 +48,4 @@ void main() {
       stringsFor('es').searchMissingApiKey('Brave Search'),
     ]);
   });
-
-  testWidgets('names a saved thread while it opens', (tester) async {
-    await openLoadingScreen(
-      tester,
-      const Locale('fr'),
-      savedThreadPath: '/missing.json',
-    );
-
-    expect(find.text('Ouverture du fil enregistré'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox());
-  });
-
-  testWidgets('shows no search steps while a saved thread opens', (
-    tester,
-  ) async {
-    await openLoadingScreen(
-      tester,
-      const Locale('en'),
-      savedThreadPath: '/missing.json',
-    );
-
-    expect(find.byKey(const Key('searchStage')), findsNothing);
-    await tester.pumpWidget(const SizedBox());
-  });
 }

@@ -6,17 +6,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
 
-Future<void> openLoadingScreen(
-  WidgetTester tester,
-  Locale locale, {
-  String? savedThreadPath,
-}) async {
+Future<void> openLoadingScreen(WidgetTester tester, Locale locale) async {
   await tester.pumpWidget(
     localizedApp(locale: locale, home: const Text('home')),
   );
   final page = MaterialPageRoute<void>(
-    builder: (_) =>
-        ThreadLoadingScreen(query: 'jaguar', savedThreadPath: savedThreadPath),
+    builder: (_) => const ThreadLoadingScreen(query: 'jaguar'),
   );
   unawaited(Navigator.of(tester.element(find.text('home'))).push(page));
   await tester.pump();
