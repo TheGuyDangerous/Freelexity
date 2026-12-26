@@ -8,7 +8,7 @@ import '../../helpers/settings/settings_page.dart';
 void main() {
   for (final locale in translatedLocales) {
     testWidgets('fits a phone in ${locale.languageCode}', (tester) async {
-      SharedPreferences.setMockInitialValues({'groqApiKey': 'gsk'});
+      SharedPreferences.setMockInitialValues({});
       final strings = stringsFor(locale.languageCode);
       await pumpSettings(tester, locale: locale);
       tester.view.physicalSize = const Size(1080, 12000);
@@ -20,7 +20,6 @@ void main() {
       expect(find.text(strings.settingsBraveApiKey), findsOneWidget);
       expect(find.text(strings.settingsSearchProvider), findsOneWidget);
       expect(find.text(strings.settingsIncognito), findsOneWidget);
-      expect(find.text(strings.settingsWhisper), findsOneWidget);
       expect(find.text(strings.settingsDarkMode), findsOneWidget);
       expect(find.text(strings.settingsAboutApp('Freelexity')), findsOneWidget);
       expect(find.text('API Keys'), findsNothing);
@@ -41,6 +40,6 @@ void main() {
     await tester.tap(find.text('Validar y guardar'));
     await tester.pumpAndSettle();
 
-    expect(snackBarTexts(tester), ['La clave de API de Groq no es válida']);
+    expect(snackBarTexts(tester), [stringsFor('es').settingsSaved]);
   });
 }

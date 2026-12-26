@@ -24,11 +24,14 @@ void main() {
 
     expect(phone.keyboardOpen, isTrue);
     expect(
-      phone.isInView(find.text('One or more API keys are invalid')),
+      phone.isInView(find.text('Settings validated and saved successfully')),
       isTrue,
     );
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('One or more API keys are invalid'), findsOneWidget);
+    expect(
+      find.text('Settings validated and saved successfully'),
+      findsOneWidget,
+    );
     await phone.closeApp();
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

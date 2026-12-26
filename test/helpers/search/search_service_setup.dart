@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/llm/groq/groq_provider.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:freelexity/services/search/google/google_search_service.dart';
 import 'package:freelexity/services/search/search_service.dart';
@@ -9,6 +8,7 @@ import 'package:http/testing.dart';
 
 import '../google/fake_google.dart';
 import '../google/google_fixture.dart';
+import '../llm/fake_writer.dart';
 import 'fake_scraper.dart';
 import 'json_replies.dart';
 import 'search_service_fakes.dart';
@@ -17,12 +17,12 @@ class SearchServiceSetup {
   final List<Uri> braveRequests = [];
   final List<Uri> googleRequests = [];
   final List<String> errors = [];
-  final FakeGroq groq = FakeGroq();
+  final FakeWriter writer = FakeWriter();
   String googlePage = fixture('web_results.html');
   int googleStatus = 200;
 
   late final Summarizer summarizer = Summarizer(
-    createProvider: (_) async => GroqProvider(api: groq),
+    createProvider: (_) async => writer,
   );
 
   SearchService build() => SearchService(

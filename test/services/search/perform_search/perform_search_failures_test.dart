@@ -27,7 +27,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
-    setup.groq.failure = Exception('Groq is down');
+    setup.writer.failure = Exception('It is down');
     final context = await openSearchCaller(tester);
 
     final result = await searchFromCaller(tester, setup.build(), context);
@@ -39,13 +39,15 @@ void main() {
 
   testWidgets('a summarizer error is shown in its own words', (tester) async {
     SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
-    setup.groq.failure = const SummarizationException('Groq needs a key.');
+    setup.writer.failure = const SummarizationException(
+      'The model is missing.',
+    );
     final context = await openSearchCaller(tester);
 
     final result = await searchFromCaller(tester, setup.build(), context);
 
     expect(result, isNull);
     expectBackHome();
-    expect(setup.errors, ['Groq needs a key.']);
+    expect(setup.errors, ['The model is missing.']);
   });
 }

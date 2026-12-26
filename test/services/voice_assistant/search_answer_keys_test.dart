@@ -6,13 +6,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/assistant/answer_engine_setup.dart';
 import '../../helpers/l10n/l10n.dart';
+import '../../helpers/llm/chosen_model.dart';
 import '../../helpers/llm/fake_claude.dart';
 
 void main() {
   setUpAnswerEngine();
 
   test('needs a Brave key unless Google search is on', () async {
-    SharedPreferences.setMockInitialValues({'groqApiKey': 'groq'});
+    SharedPreferences.setMockInitialValues(chosenModel);
 
     await expectLater(
       engine.search('q'),
@@ -27,7 +28,7 @@ void main() {
     expect(search.queries, isEmpty);
   });
 
-  test('needs a Groq key when Groq writes the summary', () async {
+  test('needs a chosen model', () async {
     SharedPreferences.setMockInitialValues({'braveApiKey': 'brave'});
 
     await expectLater(
@@ -36,7 +37,7 @@ void main() {
         isA<AnswerEngineNotConfiguredException>().having(
           (e) => e.message,
           'message',
-          stringsFor('en').assistantNeedsGroqKey('Freelexity'),
+          stringsFor('en').assistantNeedsModel('Freelexity'),
         ),
       ),
     );
@@ -57,9 +58,9 @@ void main() {
     expect(await engine.search('q'), isEmpty);
   });
 
-  test('asks for the missing keys in the app language', () async {
+  test('asks for what is missing in the app language', () async {
     useLocale('fr');
-    SharedPreferences.setMockInitialValues({'groqApiKey': 'groq'});
+    SharedPreferences.setMockInitialValues(chosenModel);
 
     await expectLater(
       engine.search('q'),
@@ -80,7 +81,7 @@ void main() {
         isA<AnswerEngineNotConfiguredException>().having(
           (e) => e.message,
           'message',
-          startsWith("Ajoutez une clé d'API Groq"),
+          stringsFor('fr').assistantNeedsModel('Freelexity'),
         ),
       ),
     );

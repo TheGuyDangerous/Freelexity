@@ -30,8 +30,11 @@ void main() {
       searchResults.first['scrapedContent'],
       'Content of https://flutter.dev/',
     );
-    expect(setup.groq.query, 'flutter framework');
-    expect(setup.groq.content, startsWith('Content of https://flutter.dev/ '));
+    expect(setup.writer.query, 'flutter framework');
+    expect(
+      setup.writer.content,
+      startsWith('Content of https://flutter.dev/ '),
+    );
     expect(setup.errors, isEmpty);
   });
 

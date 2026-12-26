@@ -87,7 +87,7 @@ void main() {
         expect(resultCache.length, 1, reason: 'the search itself succeeded');
         expect(result, isNull);
         expect(scraper.scraped, isEmpty);
-        expect(setup.groq.query, isNull);
+        expect(setup.writer.query, isNull);
         expect(setup.errors, isEmpty);
       },
     );

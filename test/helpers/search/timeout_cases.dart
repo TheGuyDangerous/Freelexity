@@ -2,7 +2,6 @@ import 'package:freelexity/services/search/brave/brave_search_provider.dart';
 import 'package:freelexity/services/search/google/google_search_service.dart';
 import 'package:freelexity/services/search/search_service.dart';
 import 'package:freelexity/services/search/web_scraper_service.dart';
-import 'package:freelexity/services/voice_input/whisper_service.dart';
 import 'package:http/http.dart' as http;
 
 SearchService _searchService() => SearchService(httpClient: http.Client());
@@ -28,7 +27,6 @@ final timeoutCases = <(String, int, Future<void> Function())>[
     15,
     () => _searchService().validateBraveApiKey('key'),
   ),
-  ('transcribing a recording', 30, () => WhisperService().transcribeAudio([1])),
 ];
 
 final retryCases = <(String, Future<void> Function(http.Client))>[

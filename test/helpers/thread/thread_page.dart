@@ -39,10 +39,7 @@ Future<void> pumpThread(
 }
 
 Future<void> pumpThreadWithKeys(WidgetTester tester, http.Client client) {
-  SharedPreferences.setMockInitialValues({
-    'groqApiKey': 'groq-key',
-    'braveApiKey': 'brave-key',
-  });
+  SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
   final searchService = SearchService(
     httpClient: client,
     resultCache: TtlCache(ttl: const Duration(minutes: 10)),

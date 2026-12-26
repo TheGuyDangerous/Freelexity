@@ -1,6 +1,6 @@
 # Freelexity
 
-Freelexity is an open-source answer engine built with Flutter. It leverages the power of Brave Search API and Claude or Groq to provide users with comprehensive answers to their queries.
+Freelexity is an open-source answer engine built with Flutter. It searches the web and has a model on your phone, Claude or your own server write the answer.
 
 <div align="center">
 
@@ -30,9 +30,9 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 ## Features
 
 - Dark-themed UI for comfortable viewing
-- Voice search capability
+- Voice search with the phone's own speech recognition
 - Web scraping for comprehensive answers
-- AI-powered summarization of search results with Claude, Groq, a local server or a model on the phone, picked right at the question field
+- AI-powered summarization of search results with a model on the phone, Claude or a local server, picked right at the question field
 - Related questions suggestion
 - Search history with local storage
 - Image search results
@@ -86,7 +86,7 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 ## API Keys
 
-To use Freelexity, you need to obtain API keys for Brave Search and for either Claude or Groq. Here's how:
+Answers need no key: download a model in the app and it writes them on your phone, free and private. Two keys are optional.
 
 ### Brave Search API Key
 
@@ -101,16 +101,7 @@ To use Freelexity, you need to obtain API keys for Brave Search and for either C
 2. Make a key; it starts with `sk-ant-api` (sign-in tokens of claude.ai or Claude Code do not work here)
 3. Paste it in the app's Settings and tap "Check key"
 
-The key stays in the phone's secure storage. With Claude no Groq key is needed.
-
-### Groq API Key
-
-1. Go to [https://console.groq.com/keys](https://console.groq.com/keys)
-2. Sign up or log in to your Groq account
-3. Generate a new API key
-4. Copy the API key
-
-Once you have both API keys, enter them in the app's Settings screen.
+The key stays in the phone's secure storage.
 
 ## How It Works
 
@@ -139,7 +130,7 @@ lib/
 ├── screens/<feature>/    a screen, its state and its controllers
 ├── services/
 │   ├── history/          searches and saved threads
-│   ├── llm/              Claude, Groq, a local server and models on the phone
+│   ├── llm/              models on the phone, Claude and a local server
 │   ├── photo/            photo search
 │   ├── quick_actions/    home screen widgets
 │   ├── search/           Brave, Google and reading web pages
@@ -162,7 +153,7 @@ lib/
 2. **Thread Loading Screen**: Displays a loading animation while processing the search.
 3. **Thread Screen**: Shows the search results, summary, and related questions.
 4. **Library Screen**: Displays the user's search history.
-5. **Settings Screen**: Allows users to input API keys and view app information.
+5. **Settings Screen**: Allows users to choose who writes the answers and view app information.
 
 - The main entry point (`main.dart`)
 - Custom route transition (`app/custom_page_route.dart`)

@@ -642,7 +642,7 @@
   },
   "settingsApiKeysInvalid": "One or more API keys are invalid",
   "@settingsApiKeysInvalid": {
-    "description": "Toast when Brave or Groq refused its API key."
+    "description": "Toast when Brave refused its API key."
   },
   "settingsValidationError": "Error validating API keys: {error}",
   "@settingsValidationError": {

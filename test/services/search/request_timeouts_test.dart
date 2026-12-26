@@ -10,12 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/search/timeout_cases.dart';
 
 void main() {
-  setUp(
-    () => SharedPreferences.setMockInitialValues({
-      'braveApiKey': 'key',
-      'groqApiKey': 'key',
-    }),
-  );
+  setUp(() => SharedPreferences.setMockInitialValues({'braveApiKey': 'key'}));
 
   for (final (name, seconds, request) in timeoutCases) {
     test('$name ends after $seconds seconds without an answer', () {
