@@ -5,14 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/thread_section.dart';
 import '../../services/llm/related_questions_service.dart';
+import '../../services/search/search_exceptions.dart';
 import '../../services/search/search_service.dart';
+import '../../utils/safe_change_notifier.dart';
 
-class ThreadController with ChangeNotifier {
+class ThreadController extends SafeChangeNotifier {
   final SearchService _searchService;
   final RelatedQuestionsService _relatedQuestions;
   final List<ThreadSection> sections = [];
   bool _isLoading = false;
-  bool _isClosed = false;
 
   ThreadController({
     SearchService? searchService,
@@ -23,9 +24,8 @@ class ThreadController with ChangeNotifier {
   bool get isLoading => _isLoading;
 
   void showSaved(List<dynamic> savedSections) {
-    for (final section in savedSections) {
-      sections.add(ThreadSection.fromJson(section as Map<String, dynamic>));
-    }
+    final saved = savedSections.cast<Map<String, dynamic>>();
+    sections.addAll(saved.map(ThreadSection.fromJson));
   }
 
   void showAnswer(ThreadSection section) {
@@ -45,6 +45,7 @@ class ThreadController with ChangeNotifier {
     if (_isLoading) return;
     _update(() {
       section.failed = false;
+      section.problem = null;
       _isLoading = true;
     });
     Map<String, dynamic>? result;
@@ -54,6 +55,8 @@ class ThreadController with ChangeNotifier {
         section.query,
         onDraft: (draft) => _update(() => section.showAnswer(draft)),
       );
+    } on SearchCheckLeftException catch (e) {
+      section.problem = e.userMessage;
     } catch (e) {
       debugPrint('Error performing search: $e');
     }
@@ -62,7 +65,7 @@ class ThreadController with ChangeNotifier {
       section.failed = result == null;
       _isLoading = false;
     });
-    if (result == null || _isClosed) return;
+    if (result == null || isDisposed) return;
 
     await _loadRelatedQuestions(section);
     await _loadImages(section);
@@ -79,22 +82,17 @@ class ThreadController with ChangeNotifier {
 
   Future<void> _loadImages(ThreadSection section) async {
     final prefs = await SharedPreferences.getInstance();
-    final isEnabled = prefs.getBool('enableImageSearch') ?? true;
-    final images = isEnabled
-        ? await _searchService.searchImages(section.query)
-        : <Map<String, String?>>[];
+    if (!(prefs.getBool('enableImageSearch') ?? true)) return;
+    final images = await _searchService.searchImages(
+      section.query,
+      isCancelled: () => isDisposed,
+    );
     _update(() => section.images = images);
   }
 
   void _update(VoidCallback change) {
-    if (_isClosed) return;
+    if (isDisposed) return;
     change();
     notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _isClosed = true;
-    super.dispose();
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:freelexity/models/answer_source.dart';
+import 'package:freelexity/services/search/search_provider.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 
 class FakeAnswerEngine implements AnswerEngine {
@@ -12,6 +13,7 @@ class FakeAnswerEngine implements AnswerEngine {
     ),
   ];
   String summary = '**Paris** is the capital of France.';
+  IsCancelled isCancelled = neverCancelled;
   Object? searchError;
   Object? summarizeError;
   Completer<List<AnswerSource>>? searchGate;
@@ -21,7 +23,11 @@ class FakeAnswerEngine implements AnswerEngine {
   final List<String> summarized = [];
 
   @override
-  Future<List<AnswerSource>> search(String query) async {
+  Future<List<AnswerSource>> search(
+    String query, {
+    IsCancelled isCancelled = neverCancelled,
+  }) async {
+    this.isCancelled = isCancelled;
     searched.add(query);
     if (searchError != null) throw searchError!;
     if (searchGate != null) return searchGate!.future;

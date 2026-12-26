@@ -1,14 +1,8 @@
-import 'package:http/http.dart' as http;
-
 import '../../models/search_result.dart';
 import '../../utils/ttl_cache.dart';
 import 'google/google_search_service.dart';
 
-final http.Client sharedHttpClient = http.Client();
-
-final GoogleSearchService sharedGoogleSearch = GoogleSearchService(
-  client: sharedHttpClient,
-);
+GoogleSearchService sharedGoogleSearch = GoogleSearchService();
 
 final TtlCache<String, List<SearchResult>> sharedResultCache = TtlCache(
   ttl: const Duration(minutes: 10),

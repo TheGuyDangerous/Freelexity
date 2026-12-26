@@ -15,6 +15,7 @@ class AssistantScreen extends StatefulWidget {
   final ValueChanged<AnswerSource>? onOpenSource;
   final VoidCallback? onOpenPermissionSettings;
   final VoidCallback? onOpenApp;
+  final ValueChanged<String>? onAskInApp;
   final ValueChanged<double>? onPositionChanged;
 
   const AssistantScreen({
@@ -27,6 +28,7 @@ class AssistantScreen extends StatefulWidget {
     this.onOpenSource,
     this.onOpenPermissionSettings,
     this.onOpenApp,
+    this.onAskInApp,
     this.onPositionChanged,
   });
 

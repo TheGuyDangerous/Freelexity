@@ -18,11 +18,7 @@ class ThreadLoadingBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SearchProgress(
-            stage: controller.stage,
-            provider: controller.provider,
-            isSlow: controller.isSlow,
-          ),
+          SearchProgress(stage: controller.stage, isSlow: controller.isSlow),
           if (draft == null)
             LoadingShimmer(
               isDarkMode: Theme.of(context).brightness == Brightness.dark,

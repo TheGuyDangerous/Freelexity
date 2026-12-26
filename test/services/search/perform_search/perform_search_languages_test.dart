@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:freelexity/models/search_result.dart';
+import 'package:freelexity/services/search/search_exceptions.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/app/toast_texts.dart';
@@ -34,33 +35,33 @@ void main() {
     expect(find.text('home'), findsOneWidget);
   });
 
-  testWidgets('asks for the missing key in the app language', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    final strings = useLocale('hi');
-    final context = await openSearchCaller(tester);
-
-    final result = await FakeInternet().search(tester, context);
-
-    expect(result, isNull);
-    expect(toastTexts(toasts), [strings.searchMissingApiKey('Brave Search')]);
-    expect(toastTexts(toasts).single, contains('Brave Search API कुंजी'));
-    expectBackHome();
-  });
-
-  testWidgets('reports a failed Brave search in the app language', (
+  testWidgets('says in the app language that nothing was found', (
     tester,
   ) async {
-    final strings = useLocale('fr');
-    final internet = FakeInternet(braveStatus: 404);
+    final strings = useLocale('hi');
+    final internet = FakeInternet()..provider.results = [];
     final context = await openSearchCaller(tester);
 
     final result = await internet.search(tester, context);
 
     expect(result, isNull);
-    expect(toastTexts(toasts), [
-      strings.searchHttpError('Brave Search', '404'),
-    ]);
-    expect(toastTexts(toasts).single, contains('a renvoyé une erreur (404)'));
+    expect(toastTexts(toasts), [strings.searchNoResults]);
+    expect(internet.chatRequests, isEmpty);
+    expectBackHome();
+  });
+
+  testWidgets('reports a failed search in the app language', (tester) async {
+    final strings = useLocale('fr');
+    final internet = FakeInternet()
+      ..provider.failure = const SearchNetworkException(
+        SearchProviderType.google,
+      );
+    final context = await openSearchCaller(tester);
+
+    final result = await internet.search(tester, context);
+
+    expect(result, isNull);
+    expect(toastTexts(toasts), [strings.searchUnreachable('Google')]);
     expectBackHome();
   });
 }

@@ -24,7 +24,7 @@ void main() {
     expect(find.text('Jaguar Cars'), findsNothing);
     expect(networkImageUrls(tester), [
       'https://www.google.com/s2/favicons?domain=en.wikipedia.org&sz=64',
-      'https://www.google.com/s2/favicons?domain=www.jaguar.com&sz=64',
+      'https://www.google.com/s2/favicons?domain=jaguar.com&sz=64',
     ]);
   });
 
@@ -38,7 +38,7 @@ void main() {
 
       expect(find.byIcon(Icons.arrow_drop_up), findsOneWidget);
       expect(find.text('Jaguar Cars'), findsOneWidget);
-      expect(find.text('www.jaguar.com'), findsOneWidget);
+      expect(find.text('jaguar.com'), findsOneWidget);
       expect(find.text('en.wikipedia.org'), findsOneWidget);
       expect(networkImageUrls(tester).length, greaterThanOrEqualTo(4));
 
