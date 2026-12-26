@@ -267,7 +267,7 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
     return _card(
       context,
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

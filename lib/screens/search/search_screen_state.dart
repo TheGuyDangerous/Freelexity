@@ -156,8 +156,8 @@ class SearchScreenState extends State<SearchScreen>
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: constraints.maxHeight),
                 child: Padding(
-                  padding:
-                      const EdgeInsets.only(left: 16, right: 16, bottom: 16),
+                  padding: const EdgeInsetsDirectional.only(
+                      start: 16, end: 16, bottom: 16),
                   // Runs the home screen widget taps: focus, voice or photo search.
                   child: QuickActionListener(
                     onFocusSearch: _searchFocusNode.requestFocus,

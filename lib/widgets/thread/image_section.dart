@@ -28,7 +28,7 @@ class ImageSection extends StatelessWidget {
           Expanded(
             flex: 1,
             child: Container(
-              margin: const EdgeInsets.only(left: 16, right: 8),
+              margin: const EdgeInsetsDirectional.only(start: 16, end: 8),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: images.isNotEmpty
@@ -40,7 +40,7 @@ class ImageSection extends StatelessWidget {
           Expanded(
             flex: 1,
             child: Padding(
-              padding: const EdgeInsets.only(left: 8, right: 16),
+              padding: const EdgeInsetsDirectional.only(start: 8, end: 16),
               child: LayoutBuilder(
                 builder: (context, constraints) =>
                     _buildGrid(context, constraints.maxWidth, themeProvider),

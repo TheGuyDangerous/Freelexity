@@ -78,8 +78,8 @@ class HistoryList extends StatelessWidget {
       key: ValueKey(item['timestamp']),
       background: Container(
         color: theme.colorScheme.errorContainer,
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.only(right: 20.0),
+        alignment: AlignmentDirectional.centerEnd,
+        padding: const EdgeInsetsDirectional.only(end: 20.0),
         child: Icon(Iconsax.trash, color: theme.colorScheme.onErrorContainer),
       ),
       direction: DismissDirection.endToStart,
@@ -102,7 +102,7 @@ class HistoryList extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -237,7 +237,7 @@ class HistoryList extends StatelessWidget {
 
   Widget _buildImageThumbnail(String imageUrl, ThemeData theme) {
     return Padding(
-      padding: const EdgeInsets.only(right: 8.0),
+      padding: const EdgeInsetsDirectional.only(end: 8.0),
       child: CachedNetworkImage(
         imageUrl: imageUrl,
         width: 160,

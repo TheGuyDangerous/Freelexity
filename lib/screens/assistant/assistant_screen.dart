@@ -161,7 +161,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final error = _controller.error;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -302,7 +302,7 @@ class _ErrorCard extends StatelessWidget {
       elevation: 6,
       borderRadius: BorderRadius.circular(20),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(18, 16, 12, 8),
+        padding: const EdgeInsetsDirectional.fromSTEB(18, 16, 12, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -318,7 +318,7 @@ class _ErrorCard extends StatelessWidget {
             ),
             if (action != null)
               Align(
-                alignment: Alignment.centerRight,
+                alignment: AlignmentDirectional.centerEnd,
                 child: TextButton(
                   key: const ValueKey('assistant-error-action'),
                   onPressed: action,

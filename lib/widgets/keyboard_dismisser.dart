@@ -163,7 +163,7 @@ class _HideKeyboardBar extends StatelessWidget {
             top: false,
             bottom: false,
             child: Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 child: Semantics(

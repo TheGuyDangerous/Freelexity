@@ -518,7 +518,7 @@ class SettingsScreenState extends State<SettingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 16),
+          padding: const EdgeInsetsDirectional.only(start: 4, bottom: 16),
           child: Row(
             children: [
               IconTheme(

@@ -106,9 +106,9 @@ class OnboardingScreen extends StatelessWidget {
               ),
             ),
             if (showButton)
-              Positioned(
+              PositionedDirectional(
                 bottom: 30,
-                right: 30,
+                end: 30,
                 child: FilledButton(
                   onPressed: () {
                     Navigator.pushReplacementNamed(context, '/home');
