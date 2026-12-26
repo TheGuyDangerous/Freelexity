@@ -18,6 +18,7 @@ abstract interface class SummarizationProvider {
     required String user,
     int maxTokens = 350,
     double temperature = 0.7,
+    ValueChanged<String>? onText,
   });
 }
 

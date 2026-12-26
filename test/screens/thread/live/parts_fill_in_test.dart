@@ -79,6 +79,10 @@ void main() {
 
     service.answer('jaguar');
     await settleThread(tester);
+    related.onFound!(['How fast is it?', 'What does it eat?']);
+    await settleThread(tester);
+    expect(find.byType(RelatedQuestionSkeleton), findsNWidgets(2));
+
     related.reply.complete(['How fast is it?', 'Where does it live?']);
     await settleThread(tester);
     expect(find.text('Where does it live?'), findsOneWidget);

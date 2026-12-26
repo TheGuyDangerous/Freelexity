@@ -78,10 +78,13 @@ void main() {
     expect(provider.system, endsWith('Write your answer in Spanish.'));
   });
 
-  test('has no questions when the model fails', () async {
+  test('says when the model fails', () async {
     provider = ReplyingProvider(const SummarizationException('server offline'));
 
-    expect(await service().generate(query: 'q', summary: 's'), isEmpty);
+    await expectLater(
+      service().generate(query: 'q', summary: 's'),
+      throwsA(isA<SummarizationException>()),
+    );
   });
 
   test('parseQuestions drops reasoning and empty lines', () {
