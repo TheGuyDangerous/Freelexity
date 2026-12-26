@@ -9,7 +9,6 @@ class AssistantLaunch {
   static const String path = '/assistant';
 
   final AssistantTrigger trigger;
-
   final bool autoListen;
 
   static bool isAssistantRoute(String? route) {
