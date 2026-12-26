@@ -24,8 +24,10 @@ void main() {
         'https://developers.google.com/learn/pathways/intro-to-flutter',
         'https://medium.com/flutter/whats-new-in-flutter-fixture',
       ]);
-      expect(results.every((r) => r.provider == SearchProviderType.google),
-          isTrue);
+      expect(
+        results.every((r) => r.provider == SearchProviderType.google),
+        isTrue,
+      );
     });
 
     test('extracts title, snippet and date without the date prefix', () {
@@ -46,32 +48,40 @@ void main() {
       final github = results[3];
       final medium = results[5];
 
-      expect(github.title,
-          'flutter/flutter: Flutter makes it easy and fast to build & ship apps');
+      expect(
+        github.title,
+        'flutter/flutter: Flutter makes it easy and fast to build & ship apps',
+      );
       expect(github.description, startsWith("Flutter is Google's SDK"));
       expect(github.date, isNull);
-      expect(medium.description,
-          'Performance improvements, new widgets and updated tooling, all in one release.');
+      expect(
+        medium.description,
+        'Performance improvements, new widgets and updated tooling, all in one release.',
+      );
       expect(results[4].date, '3 days ago');
     });
 
-    test('skips ads, People also ask, sitelinks, duplicates and Google links',
-        () {
-      final urls = parseGoogleWebResults(fixture('web_results.html'))
-          .map((r) => r.url)
-          .join(' ');
+    test(
+      'skips ads, People also ask, sitelinks, duplicates and Google links',
+      () {
+        final urls = parseGoogleWebResults(fixture('web_results.html'))
+            .map((r) => r.url)
+            .join(' ');
 
-      expect(urls, isNot(contains('googleadservices')));
-      expect(urls, isNot(contains('example-qa.com')));
-      expect(urls, isNot(contains('/get-started/install')));
-      expect(urls, isNot(contains('/maps/')));
-      expect(urls, isNot(contains('udm=2')));
-      expect('https://flutter.dev/'.allMatches(urls), hasLength(1));
-    });
+        expect(urls, isNot(contains('googleadservices')));
+        expect(urls, isNot(contains('example-qa.com')));
+        expect(urls, isNot(contains('/get-started/install')));
+        expect(urls, isNot(contains('/maps/')));
+        expect(urls, isNot(contains('udm=2')));
+        expect('https://flutter.dev/'.allMatches(urls), hasLength(1));
+      },
+    );
 
     test('honours maxResults', () {
-      final results =
-          parseGoogleWebResults(fixture('web_results.html'), maxResults: 2);
+      final results = parseGoogleWebResults(
+        fixture('web_results.html'),
+        maxResults: 2,
+      );
       expect(results.map((r) => r.title), [
         'Flutter - Build apps for any screen',
         'Flutter documentation',
@@ -87,8 +97,10 @@ void main() {
         'https://medium.com/dartlang/dart-asynchronous-programming-isolates-and-event-loops-bffc3e296a6a?source=fixture',
       ]);
       expect(results.first.title, 'Concurrency in Dart');
-      expect(results.first.description,
-          startsWith('Dart supports concurrent programming'));
+      expect(
+        results.first.description,
+        startsWith('Dart supports concurrent programming'),
+      );
       expect(results[1].date, 'Jan 9, 2026');
       expect(results[1].description, startsWith('An isolated Dart execution'));
     });
@@ -114,22 +126,18 @@ void main() {
 
       expect(images.map((i) => i.toMap()), [
         {
-          'url':
-              'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcFixture1&s',
+          'url': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcFixture1&s',
           'websiteName': 'docs.flutter.dev',
-          'favicon':
-              'https://www.google.com/s2/favicons?domain=docs.flutter.dev&sz=64',
+          'favicon': 'https://www.google.com/s2/favicons?domain=docs.flutter.dev&sz=64',
         },
         {
-          'url':
-              'https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcFixture2&s',
+          'url': 'https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcFixture2&s',
           'websiteName': 'wikipedia.org',
           'favicon':
               'https://www.google.com/s2/favicons?domain=wikipedia.org&sz=64',
         },
         {
-          'url':
-              'https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcFixture5&s',
+          'url': 'https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcFixture5&s',
           'websiteName': 'pub.dev',
           'favicon': 'https://www.google.com/s2/favicons?domain=pub.dev&sz=64',
         },
@@ -137,33 +145,42 @@ void main() {
     });
 
     test('reads basic HTML tiles, /url?q= sources and imgres links', () {
-      final images =
-          parseGoogleImageResults(fixture('image_results_basic.html'));
+      final images = parseGoogleImageResults(
+        fixture('image_results_basic.html'),
+      );
 
       expect(images.map((i) => i.url), [
         'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcBasic1&s',
         'https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcBasic2&s',
         'https://photos.example.org/bridge-fog.jpg',
       ]);
-      expect(images.map((i) => i.websiteName),
-          ['en.wikipedia.org', 'nps.gov', 'photos.example.org']);
+      expect(images.map((i) => i.websiteName), [
+        'en.wikipedia.org',
+        'nps.gov',
+        'photos.example.org',
+      ]);
     });
 
     test('falls back to full-size URLs in script data', () {
-      final images =
-          parseGoogleImageResults(fixture('image_results_script_only.html'));
+      final images = parseGoogleImageResults(
+        fixture('image_results_script_only.html'),
+      );
 
       expect(images.map((i) => i.url), [
         'https://cdn.example.net/photos/aurora-lake.jpg?w=1600',
         'https://images.example.org/green-aurora.webp',
       ]);
-      expect(images.map((i) => i.websiteName),
-          ['cdn.example.net', 'images.example.org']);
+      expect(images.map((i) => i.websiteName), [
+        'cdn.example.net',
+        'images.example.org',
+      ]);
     });
 
     test('honours maxResults and skips Google logos and icons', () {
-      final images =
-          parseGoogleImageResults(fixture('image_results.html'), maxResults: 1);
+      final images = parseGoogleImageResults(
+        fixture('image_results.html'),
+        maxResults: 1,
+      );
       expect(images, hasLength(1));
 
       final all = parseGoogleImageResults(fixture('image_results.html'));
@@ -176,25 +193,39 @@ void main() {
 
     test('returns nothing for interstitial pages', () {
       expect(
-          parseGoogleImageResults(fixture('enable_javascript.html')), isEmpty);
+        parseGoogleImageResults(fixture('enable_javascript.html')),
+        isEmpty,
+      );
       expect(parseGoogleImageResults(fixture('consent.html')), isEmpty);
     });
   });
 
   group('detectGoogleBlockPage', () {
     test('recognises each interstitial', () {
-      expect(detectGoogleBlockPage(fixture('captcha.html')),
-          SearchBlockReason.captcha);
-      expect(detectGoogleBlockPage(fixture('unusual_traffic.html')),
-          SearchBlockReason.unusualTraffic);
-      expect(detectGoogleBlockPage(fixture('consent.html')),
-          SearchBlockReason.consent);
-      expect(detectGoogleBlockPage(fixture('enable_javascript.html')),
-          SearchBlockReason.unsupportedClient);
-      expect(detectGoogleBlockPage(fixture('unsupported_browser.html')),
-          SearchBlockReason.unsupportedClient);
-      expect(detectGoogleBlockPage(fixture('forbidden.html')),
-          SearchBlockReason.unsupportedClient);
+      expect(
+        detectGoogleBlockPage(fixture('captcha.html')),
+        SearchBlockReason.captcha,
+      );
+      expect(
+        detectGoogleBlockPage(fixture('unusual_traffic.html')),
+        SearchBlockReason.unusualTraffic,
+      );
+      expect(
+        detectGoogleBlockPage(fixture('consent.html')),
+        SearchBlockReason.consent,
+      );
+      expect(
+        detectGoogleBlockPage(fixture('enable_javascript.html')),
+        SearchBlockReason.unsupportedClient,
+      );
+      expect(
+        detectGoogleBlockPage(fixture('unsupported_browser.html')),
+        SearchBlockReason.unsupportedClient,
+      );
+      expect(
+        detectGoogleBlockPage(fixture('forbidden.html')),
+        SearchBlockReason.unsupportedClient,
+      );
     });
 
     test('recognises the pages in the app language too', () {
@@ -203,19 +234,24 @@ void main() {
       final unusual = fixture('unusual_traffic.html')
           .replaceAll("We're sorry...", 'Lo sentimos...')
           .replaceAll(
-              'your computer or network may be sending automated queries',
-              'es posible que tu ordenador o tu red estén enviando consultas '
-                  'automatizadas');
+            'your computer or network may be sending automated queries',
+            'es posible que tu ordenador o tu red estén enviando consultas '
+                'automatizadas',
+          );
       final unsupported = fixture('unsupported_browser.html')
-          .replaceAll('Your browser is not supported anymore.',
-              'Tu navegador ya no es compatible.')
+          .replaceAll(
+            'Your browser is not supported anymore.',
+            'Tu navegador ya no es compatible.',
+          )
           .replaceAll('Update your browser', 'Actualiza tu navegador');
 
       expect(unusual, isNot(contains('automated queries')));
       expect(unsupported, isNot(contains('not supported anymore')));
       expect(detectGoogleBlockPage(unusual), SearchBlockReason.unusualTraffic);
-      expect(detectGoogleBlockPage(unsupported),
-          SearchBlockReason.unsupportedClient);
+      expect(
+        detectGoogleBlockPage(unsupported),
+        SearchBlockReason.unsupportedClient,
+      );
     });
 
     test('leaves real result pages alone', () {
@@ -246,8 +282,10 @@ void main() {
 
   group('single-parse page functions', () {
     test('parseGoogleWebPage returns results and the next link together', () {
-      final page =
-          parseGoogleWebPage(fixture('web_results.html'), maxResults: 3);
+      final page = parseGoogleWebPage(
+        fixture('web_results.html'),
+        maxResults: 3,
+      );
       expect(page.blockReason, isNull);
       expect(page.hasNextPage, isTrue);
       expect(page.results.map((r) => r.url), [
@@ -277,21 +315,28 @@ void main() {
 
   group('resolveGoogleLink', () {
     test('unwraps redirects and keeps external links', () {
-      expect(resolveGoogleLink('/url?q=https://dart.dev/&sa=U'),
-          'https://dart.dev/');
+      expect(
+        resolveGoogleLink('/url?q=https://dart.dev/&sa=U'),
+        'https://dart.dev/',
+      );
       expect(
         resolveGoogleLink(
-            'https://www.google.com/url?url=https://pub.dev/packages/http&sa=t'),
+          'https://www.google.com/url?url=https://pub.dev/packages/http&sa=t',
+        ),
         'https://pub.dev/packages/http',
       );
-      expect(resolveGoogleLink('https://support.google.com/websearch'),
-          'https://support.google.com/websearch');
+      expect(
+        resolveGoogleLink('https://support.google.com/websearch'),
+        'https://support.google.com/websearch',
+      );
     });
 
     test('drops Google search pages, anchors and odd schemes', () {
       expect(resolveGoogleLink('/search?q=dart'), isNull);
       expect(
-          resolveGoogleLink('https://www.google.co.uk/search?q=dart'), isNull);
+        resolveGoogleLink('https://www.google.co.uk/search?q=dart'),
+        isNull,
+      );
       expect(resolveGoogleLink('https://maps.google.com/?q=cafe'), isNull);
       expect(resolveGoogleLink('/url?q=/search%3Fq%3Ddart'), isNull);
       expect(resolveGoogleLink('#'), isNull);

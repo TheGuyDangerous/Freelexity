@@ -36,10 +36,13 @@ void main() {
 
   test('lists nothing when the engine fails or answers oddly', () async {
     expect(
-        await SystemVoices(tts: _FakeTts(Exception('no engine')))
-            .forLanguage('en'),
-        isEmpty);
+      await SystemVoices(tts: _FakeTts(Exception('no engine')))
+          .forLanguage('en'),
+      isEmpty,
+    );
     expect(
-        await SystemVoices(tts: _FakeTts('voices')).forLanguage('en'), isEmpty);
+      await SystemVoices(tts: _FakeTts('voices')).forLanguage('en'),
+      isEmpty,
+    );
   });
 }

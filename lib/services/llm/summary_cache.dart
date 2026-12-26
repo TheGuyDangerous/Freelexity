@@ -71,8 +71,10 @@ class SummaryCache {
       final entries = <String, _Entry>{};
       data.forEach((key, value) {
         if (value is Map && value['s'] is String && value['t'] is int) {
-          entries[key] = _Entry(value['s'] as String,
-              DateTime.fromMillisecondsSinceEpoch(value['t'] as int));
+          entries[key] = _Entry(
+            value['s'] as String,
+            DateTime.fromMillisecondsSinceEpoch(value['t'] as int),
+          );
         }
       });
       return entries;
@@ -90,7 +92,7 @@ class SummaryCache {
         for (final e in entries.entries)
           e.key: {
             's': e.value.summary,
-            't': e.value.savedAt.millisecondsSinceEpoch
+            't': e.value.savedAt.millisecondsSinceEpoch,
           },
       }),
     );

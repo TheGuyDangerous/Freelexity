@@ -12,8 +12,9 @@ Future<void> shareText(
   required String copiedMessage,
 }) async {
   try {
-    await SharePlus.instance
-        .share(ShareParams(text: text, sharePositionOrigin: origin));
+    await SharePlus.instance.share(
+      ShareParams(text: text, sharePositionOrigin: origin),
+    );
   } catch (error) {
     debugPrint('Could not open the share sheet: $error');
     await copyToClipboard(text, message: copiedMessage);

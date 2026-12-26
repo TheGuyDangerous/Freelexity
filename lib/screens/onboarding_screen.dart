@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:liquid_swipe/liquid_swipe.dart';
 import 'package:lottie/lottie.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../l10n/l10n.dart';
 import '../utils/constants.dart';
 
@@ -75,10 +76,7 @@ class OnboardingScreen extends StatelessWidget {
                 children: [
                   Expanded(
                     flex: 3,
-                    child: Lottie.asset(
-                      animationPath,
-                      fit: BoxFit.contain,
-                    ),
+                    child: Lottie.asset(animationPath, fit: BoxFit.contain),
                   ),
                   Expanded(
                     flex: 2,
@@ -119,10 +117,7 @@ class OnboardingScreen extends StatelessWidget {
                     shape: const CircleBorder(),
                     padding: const EdgeInsets.all(16),
                   ),
-                  child: Icon(
-                    Iconsax.search_normal,
-                    color: backgroundColor,
-                  ),
+                  child: Icon(Iconsax.search_normal, color: backgroundColor),
                 ),
               ),
           ],

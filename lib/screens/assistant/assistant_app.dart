@@ -31,8 +31,9 @@ import 'voice_assistant_controller.dart';
 Future<void> runAssistant() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();
   // AssistantActivity puts the intent details in the initial route.
-  final launch =
-      AssistantLaunch.fromRoute(binding.platformDispatcher.defaultRouteName);
+  final launch = AssistantLaunch.fromRoute(
+    binding.platformDispatcher.defaultRouteName,
+  );
   // The language picked in the app's settings, read before the first frame.
   final localeProvider = await LocaleProvider.load();
   // The assistant page in Settings: activation, circle, haptics and voice.
@@ -96,12 +97,10 @@ Future<void> _openExternally(String url) async {
 }
 
 Widget _threadFor(VoiceAnswer answer) => ThreadScreen(
-      query: answer.query,
-      searchResults: [
-        for (final source in answer.sources) source.toSearchResult(),
-      ],
-      summary: answer.summary,
-    );
+  query: answer.query,
+  searchResults: [for (final source in answer.sources) source.toSearchResult()],
+  summary: answer.summary,
+);
 
 /// The overlay app: [AssistantScreen] on a transparent window, using the
 /// app's theme. It owns [controller] and disposes it.
@@ -175,9 +174,11 @@ class _AssistantAppState extends State<AssistantApp> {
     if (await widget.bridge.tryOpenApp()) return;
     // No app to hand over to (not started by AssistantActivity).
     await widget.handoff.clear();
-    await _navigatorKey.currentState?.push(MaterialPageRoute<void>(
-      builder: (context) => widget.threadBuilder(answer),
-    ));
+    await _navigatorKey.currentState?.push(
+      MaterialPageRoute<void>(
+        builder: (context) => widget.threadBuilder(answer),
+      ),
+    );
   }
 
   /// The microphone opens straight away unless the system says the user
@@ -186,18 +187,18 @@ class _AssistantAppState extends State<AssistantApp> {
       launch.autoListen && widget.settings.listenOnOpen;
 
   Widget _buildOverlay(BuildContext context) => AssistantScreen(
-        controller: _controller,
-        autoListen: _listensOnOpen(widget.launch),
-        settings: widget.settings,
-        onDismiss: widget.bridge.finish,
-        onOpenAnswer: (answer) => unawaited(_openAnswer(answer)),
-        onOpenSource: (source) => widget.openUrl(source.url),
-        onOpenPermissionSettings: widget.bridge.openAppSettings,
-        onOpenApp: widget.bridge.openApp,
-        // Position memory: the circle opens where it was left.
-        onPositionChanged: (position) =>
-            unawaited(widget.settingsStore.savePosition(position)),
-      );
+    controller: _controller,
+    autoListen: _listensOnOpen(widget.launch),
+    settings: widget.settings,
+    onDismiss: widget.bridge.finish,
+    onOpenAnswer: (answer) => unawaited(_openAnswer(answer)),
+    onOpenSource: (source) => widget.openUrl(source.url),
+    onOpenPermissionSettings: widget.bridge.openAppSettings,
+    onOpenApp: widget.bridge.openApp,
+    // Position memory: the circle opens where it was left.
+    onPositionChanged: (position) =>
+        unawaited(widget.settingsStore.savePosition(position)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -222,9 +223,11 @@ class _AssistantAppState extends State<AssistantApp> {
         ],
         onGenerateRoute: (settings) =>
             settings.name == Navigator.defaultRouteName
-                ? MaterialPageRoute<void>(
-                    settings: settings, builder: _buildOverlay)
-                : null,
+            ? MaterialPageRoute<void>(
+                settings: settings,
+                builder: _buildOverlay,
+              )
+            : null,
       ),
     );
   }

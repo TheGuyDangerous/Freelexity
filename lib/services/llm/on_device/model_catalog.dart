@@ -63,8 +63,7 @@ const List<CuratedModel> curatedModels = [
   CuratedModel(
     id: 'qwen2.5-0.5b-instruct-q4_k_m',
     name: 'Qwen2.5 0.5B Instruct',
-    description:
-        'Smallest and fastest. Shorter, simpler summaries; fine on older phones.',
+    description: 'Smallest and fastest. Shorter, simpler summaries; fine on older phones.',
     repo: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF',
     revision: '9217f5db79a29953eb74d5343926648285ec7e67',
     fileName: 'qwen2.5-0.5b-instruct-q4_k_m.gguf',
@@ -78,8 +77,7 @@ const List<CuratedModel> curatedModels = [
   CuratedModel(
     id: 'qwen2.5-0.5b-instruct-q8_0',
     name: 'Qwen2.5 0.5B Instruct Q8_0',
-    description:
-        'The smallest model at 8-bit quantization: closer to its full quality, a little bigger and slower than Q4_K_M.',
+    description: 'The smallest model at 8-bit quantization: closer to its full quality, a little bigger and slower than Q4_K_M.',
     repo: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF',
     revision: '9217f5db79a29953eb74d5343926648285ec7e67',
     fileName: 'qwen2.5-0.5b-instruct-q8_0.gguf',
@@ -93,8 +91,7 @@ const List<CuratedModel> curatedModels = [
   CuratedModel(
     id: 'llama-3.2-1b-instruct-q4_0',
     name: 'Llama 3.2 1B Instruct Q4_0',
-    description:
-        'Llama 3.2 1B at Q4_0, which llama.cpp speeds up on most recent ARM phones. Slightly rougher than Q4_K_M.',
+    description: 'Llama 3.2 1B at Q4_0, which llama.cpp speeds up on most recent ARM phones. Slightly rougher than Q4_K_M.',
     repo: 'bartowski/Llama-3.2-1B-Instruct-GGUF',
     revision: '067b946cf014b7c697f3654f621d577a3e3afd1c',
     fileName: 'Llama-3.2-1B-Instruct-Q4_0.gguf',
@@ -137,8 +134,7 @@ const List<CuratedModel> curatedModels = [
   CuratedModel(
     id: 'llama-3.2-1b-instruct-q8_0',
     name: 'Llama 3.2 1B Instruct Q8_0',
-    description:
-        'Llama 3.2 1B at 8-bit quantization: better summaries than Q4_K_M, at about one and a half times the size and memory.',
+    description: 'Llama 3.2 1B at 8-bit quantization: better summaries than Q4_K_M, at about one and a half times the size and memory.',
     repo: 'bartowski/Llama-3.2-1B-Instruct-GGUF',
     revision: '067b946cf014b7c697f3654f621d577a3e3afd1c',
     fileName: 'Llama-3.2-1B-Instruct-Q8_0.gguf',

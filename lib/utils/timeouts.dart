@@ -25,8 +25,11 @@ Future<T> withTimeLimit<T>(
   Future<T> Function(bool Function() isOver) work,
 ) {
   var over = false;
-  return work(() => over).timeout(limit, onTimeout: () {
-    over = true;
-    throw TimeoutException('No answer in time', limit);
-  });
+  return work(() => over).timeout(
+    limit,
+    onTimeout: () {
+      over = true;
+      throw TimeoutException('No answer in time', limit);
+    },
+  );
 }

@@ -15,8 +15,8 @@ import 'search_provider.dart';
 /// a row, so requests do not all carry one fingerprint.
 class UserAgentRotator {
   UserAgentRotator({List<String>? userAgents, Random? random})
-      : _userAgents = List.unmodifiable(userAgents ?? defaultUserAgents),
-        _random = random ?? Random() {
+    : _userAgents = List.unmodifiable(userAgents ?? defaultUserAgents),
+      _random = random ?? Random() {
     if (_userAgents.isEmpty) {
       throw ArgumentError.value(userAgents, 'userAgents', 'must not be empty');
     }
@@ -73,21 +73,22 @@ class GoogleSearchService implements SearchProvider {
     this.maxPages = 2,
     this.blockCooldown = const Duration(minutes: 5),
     this.interstitialCooldown = const Duration(minutes: 1),
-  })  : _client = client ?? http.Client(),
-        _clock = clock ?? DateTime.now,
-        _sleep = sleep ?? _realSleep,
-        _rateLimiter = rateLimiter ??
-            RateLimiter(
-              minInterval: const Duration(seconds: 2),
-              maxJitter: const Duration(milliseconds: 1500),
-              clock: clock,
-              random: random,
-              sleep: sleep,
-            ),
-        _userAgents = userAgents ?? UserAgentRotator(random: random),
-        _language = language ?? SearchLanguage.code,
-        _acceptLanguage = acceptLanguage ?? SearchLanguage.acceptLanguage,
-        _browser = browser ?? const WebViewGoogleBrowser();
+  }) : _client = client ?? http.Client(),
+       _clock = clock ?? DateTime.now,
+       _sleep = sleep ?? _realSleep,
+       _rateLimiter =
+           rateLimiter ??
+           RateLimiter(
+             minInterval: const Duration(seconds: 2),
+             maxJitter: const Duration(milliseconds: 1500),
+             clock: clock,
+             random: random,
+             sleep: sleep,
+           ),
+       _userAgents = userAgents ?? UserAgentRotator(random: random),
+       _language = language ?? SearchLanguage.code,
+       _acceptLanguage = acceptLanguage ?? SearchLanguage.acceptLanguage,
+       _browser = browser ?? const WebViewGoogleBrowser();
 
   static const _host = 'www.google.com';
 
@@ -132,8 +133,10 @@ class GoogleSearchService implements SearchProvider {
   Future<List<SearchResult>> search(String query, {int maxResults = 5}) async {
     final results = <SearchResult>[];
     try {
-      await withTimeLimit(searchTimeout,
-          (isOver) => _readPages(query, maxResults, results, isOver));
+      await withTimeLimit(
+        searchTimeout,
+        (isOver) => _readPages(query, maxResults, results, isOver),
+      );
     } on TimeoutException catch (e) {
       if (results.isEmpty) throw SearchNetworkException(type, e);
     }
@@ -186,8 +189,11 @@ class GoogleSearchService implements SearchProvider {
       final imagePage = await withTimeLimit(
         searchTimeout,
         (isOver) => _load(
-          Uri.https(
-              _host, '/search', {'q': query, 'hl': _language(), 'udm': '2'}),
+          Uri.https(_host, '/search', {
+            'q': query,
+            'hl': _language(),
+            'udm': '2',
+          }),
           (html) => compute(_parseImagePage, html),
           (parsed) => parsed.blockReason,
           isOver,
@@ -217,7 +223,7 @@ class GoogleSearchService implements SearchProvider {
       if (page != null) return page;
     }
 
-    for (var attempt = 1;; attempt++) {
+    for (var attempt = 1; ; attempt++) {
       await _rateLimiter.acquire();
       if (isOver()) throw SearchNetworkException(type);
 
@@ -269,8 +275,11 @@ class GoogleSearchService implements SearchProvider {
     Future<P> Function(String html) parse,
     SearchBlockReason? Function(P page) blockReasonOf,
   ) async {
-    final html = await _browser.load(url,
-        acceptLanguage: _acceptLanguage(), timeout: browserTimeout);
+    final html = await _browser.load(
+      url,
+      acceptLanguage: _acceptLanguage(),
+      timeout: browserTimeout,
+    );
     if (html == null) return null;
     final page = await parse(html);
     final blockReason = blockReasonOf(page);
@@ -283,17 +292,16 @@ class GoogleSearchService implements SearchProvider {
   }
 
   Map<String, String> _headers() => {
-        'User-Agent': _userAgents.next(),
-        'Accept':
-            'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Accept-Language': _acceptLanguage(),
-        'DNT': '1',
-        'Upgrade-Insecure-Requests': '1',
-        'Sec-Fetch-Dest': 'document',
-        'Sec-Fetch-Mode': 'navigate',
-        'Sec-Fetch-Site': 'none',
-        'Sec-Fetch-User': '?1',
-      };
+    'User-Agent': _userAgents.next(),
+    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
+    'Accept-Language': _acceptLanguage(),
+    'DNT': '1',
+    'Upgrade-Insecure-Requests': '1',
+    'Sec-Fetch-Dest': 'document',
+    'Sec-Fetch-Mode': 'navigate',
+    'Sec-Fetch-Site': 'none',
+    'Sec-Fetch-User': '?1',
+  };
 
   Future<void> _backoff(int attempt) =>
       _sleep(Duration(seconds: pow(2, attempt).toInt()));
@@ -301,11 +309,9 @@ class GoogleSearchService implements SearchProvider {
   void _startCooldown(SearchBlockReason reason) {
     final cooldown = switch (reason) {
       SearchBlockReason.captcha ||
-      SearchBlockReason.unusualTraffic =>
-        blockCooldown,
+      SearchBlockReason.unusualTraffic => blockCooldown,
       SearchBlockReason.consent ||
-      SearchBlockReason.unsupportedClient =>
-        interstitialCooldown,
+      SearchBlockReason.unsupportedClient => interstitialCooldown,
     };
     _blockReason = reason;
     _blockedUntil = _clock().add(cooldown);

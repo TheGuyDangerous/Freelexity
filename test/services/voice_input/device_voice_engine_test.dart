@@ -28,8 +28,9 @@ class FakeSpeechToText extends Fake implements SpeechToText {
   String? missing;
 
   @override
-  Future<List<LocaleName>> locales() async =>
-      [for (final id in languages) LocaleName(id, id)];
+  Future<List<LocaleName>> locales() async => [
+    for (final id in languages) LocaleName(id, id),
+  ];
 
   @override
   SpeechStatusListener? statusListener;
@@ -89,10 +90,11 @@ class FakeSpeechToText extends Fake implements SpeechToText {
   @override
   Future<void> cancel() async => micOn = false;
 
-  void words(String words, {bool isFinal = false}) =>
-      onResult!(SpeechRecognitionResult.init(
-          [SpeechRecognitionWords(words, null, 1)],
-          isFinal ? ResultType.finalResult : ResultType.partial));
+  void words(String words, {bool isFinal = false}) => onResult!(
+    SpeechRecognitionResult.init([
+      SpeechRecognitionWords(words, null, 1),
+    ], isFinal ? ResultType.finalResult : ResultType.partial),
+  );
 
   void error(String message) =>
       errorListener!(SpeechRecognitionError(message, true));
@@ -104,11 +106,11 @@ void main() {
   late List<String> events;
 
   VoiceEngineEvents record([String session = '']) => VoiceEngineEvents(
-        onWords: (words) => events.add('${session}words $words'),
-        onSpeech: () => events.add('${session}speech'),
-        onStopped: () => events.add('${session}stopped'),
-        onError: (error) => events.add('${session}error $error'),
-      );
+    onWords: (words) => events.add('${session}words $words'),
+    onSpeech: () => events.add('${session}speech'),
+    onStopped: () => events.add('${session}stopped'),
+    onError: (error) => events.add('${session}error $error'),
+  );
 
   setUp(() {
     speech = FakeSpeechToText();
@@ -324,7 +326,10 @@ void main() {
       expect(await listenedIn(), ['en-GB']);
       phoneLanguages = const [
         Locale.fromSubtags(
-            languageCode: 'zh', scriptCode: 'Hans', countryCode: 'CN'),
+          languageCode: 'zh',
+          scriptCode: 'Hans',
+          countryCode: 'CN',
+        ),
       ];
       expect(await listenedIn(), ['zh-CN']);
     });

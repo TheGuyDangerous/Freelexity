@@ -4,23 +4,28 @@ import 'package:freelexity/widgets/thread/loading_shimmer.dart';
 import 'package:shimmer/shimmer.dart';
 
 void main() {
-  Future<ColorScheme> pumpShimmer(WidgetTester tester,
-      {required bool isDarkMode}) async {
+  Future<ColorScheme> pumpShimmer(
+    WidgetTester tester, {
+    required bool isDarkMode,
+  }) async {
     final theme = ThemeData(
       colorScheme: ColorScheme.fromSeed(
         seedColor: Colors.blue,
         brightness: isDarkMode ? Brightness.dark : Brightness.light,
       ),
     );
-    await tester.pumpWidget(MaterialApp(
-      theme: theme,
-      home: Scaffold(body: LoadingShimmer(isDarkMode: isDarkMode)),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: theme,
+        home: Scaffold(body: LoadingShimmer(isDarkMode: isDarkMode)),
+      ),
+    );
     return theme.colorScheme;
   }
 
-  testWidgets('shimmers between the dark surface colors in dark mode',
-      (tester) async {
+  testWidgets('shimmers between the dark surface colors in dark mode', (
+    tester,
+  ) async {
     final colors = await pumpShimmer(tester, isDarkMode: true);
 
     final gradient = tester.widget<Shimmer>(find.byType(Shimmer)).gradient;
@@ -28,8 +33,9 @@ void main() {
     expect(gradient.colors, contains(colors.surfaceContainerHigh));
   });
 
-  testWidgets('shimmers between the light surface colors in light mode',
-      (tester) async {
+  testWidgets('shimmers between the light surface colors in light mode', (
+    tester,
+  ) async {
     final colors = await pumpShimmer(tester, isDarkMode: false);
 
     final gradient = tester.widget<Shimmer>(find.byType(Shimmer)).gradient;
@@ -37,13 +43,16 @@ void main() {
     expect(gradient.colors, contains(colors.surface));
   });
 
-  testWidgets('sketches the sources row, the summary and five results',
-      (tester) async {
+  testWidgets('sketches the sources row, the summary and five results', (
+    tester,
+  ) async {
     await pumpShimmer(tester, isDarkMode: true);
 
-    final column = tester.widget<Column>(find
-        .descendant(of: find.byType(Shimmer), matching: find.byType(Column))
-        .first);
+    final column = tester.widget<Column>(
+      find
+          .descendant(of: find.byType(Shimmer), matching: find.byType(Column))
+          .first,
+    );
     expect(column.children, hasLength(7));
     expect(find.byType(SingleChildScrollView), findsOneWidget);
   });

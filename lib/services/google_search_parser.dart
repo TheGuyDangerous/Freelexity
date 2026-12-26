@@ -13,7 +13,8 @@ import 'package:html/parser.dart' as html_parser;
 import 'search_provider.dart';
 
 /// Blocks inside the results column that are not organic results.
-const _nonOrganicSelector = '#tads, #tadsb, #bottomads, [data-text-ad], '
+const _nonOrganicSelector =
+    '#tads, #tadsb, #bottomads, [data-text-ad], '
     '.related-question-pair, [jsname="yEVEwb"]';
 
 /// Classes of the element that wraps one organic result, newest first.
@@ -141,20 +142,23 @@ List<SearchResult> _webResults(Document document, int maxResults) {
     final title = _cleanText(heading.text);
     if (title.isEmpty) continue;
 
-    final container = _closest(
+    final container =
+        _closest(
           anchor,
           (e) => e.classes.any(_resultContainerClasses.contains),
         ) ??
         anchor.parent ??
         anchor;
     final snippet = _snippetOf(container, anchor);
-    results.add(SearchResult(
-      title: title,
-      url: url,
-      description: snippet.description,
-      date: snippet.date,
-      provider: SearchProviderType.google,
-    ));
+    results.add(
+      SearchResult(
+        title: title,
+        url: url,
+        description: snippet.description,
+        date: snippet.date,
+        provider: SearchProviderType.google,
+      ),
+    );
   }
   return results;
 }
@@ -167,11 +171,13 @@ List<ImageResult> _imageResults(Document document, int maxResults) {
     if (seen.add(imageUrl)) {
       var site = hostWithoutWww(pageUrl ?? '');
       if (site.isEmpty) site = hostWithoutWww(imageUrl);
-      results.add(ImageResult(
-        url: imageUrl,
-        websiteName: site.isEmpty ? null : site,
-        favicon: faviconFor(site),
-      ));
+      results.add(
+        ImageResult(
+          url: imageUrl,
+          websiteName: site.isEmpty ? null : site,
+          favicon: faviconFor(site),
+        ),
+      );
     }
     return results.length < maxResults;
   }
@@ -184,9 +190,12 @@ List<ImageResult> _imageResults(Document document, int maxResults) {
       final imageUrl = imgres?.image ?? _imageSource(image);
       if (imageUrl == null || !_isContentImage(imageUrl, image)) continue;
 
-      final pageUrl = imgres?.page ??
-          _closest(image, (e) => e.attributes.containsKey('data-lpage'))
-              ?.attributes['data-lpage'] ??
+      final pageUrl =
+          imgres?.page ??
+          _closest(
+            image,
+            (e) => e.attributes.containsKey('data-lpage'),
+          )?.attributes['data-lpage'] ??
           resolveGoogleLink(link?.attributes['href']);
       if (!add(imageUrl, pageUrl)) return results;
     }
@@ -208,13 +217,14 @@ bool _hasNextPage(Document document) =>
     document.querySelector('a#pnnext, a[aria-label="Next page"]') != null;
 
 SearchBlockReason? _blockReason(Document document, String html) {
-  final hasResults = document.querySelector('#rso, #islrg') != null ||
+  final hasResults =
+      document.querySelector('#rso, #islrg') != null ||
       document.querySelector('#search a h3, #main a h3') != null;
   if (hasResults) return null;
 
   final text = _cleanText(document.body?.text ?? '').toLowerCase();
-  final title =
-      _cleanText(document.querySelector('title')?.text ?? '').toLowerCase();
+  final title = _cleanText(document.querySelector('title')?.text ?? '')
+      .toLowerCase();
 
   if (document.querySelector(
         'form#captcha-form, .g-recaptcha, #recaptcha, script[src*="recaptcha"]',
@@ -250,8 +260,9 @@ String? resolveGoogleLink(String? href) {
 
   final uri = Uri.tryParse(href);
   if (uri == null) return null;
-  final absolute =
-      uri.hasScheme ? uri : Uri.https('www.google.com', '/').resolveUri(uri);
+  final absolute = uri.hasScheme
+      ? uri
+      : Uri.https('www.google.com', '/').resolveUri(uri);
 
   if (_googleHost.hasMatch(absolute.host) && absolute.path == '/url') {
     final target =
@@ -335,10 +346,9 @@ bool _isInside(Element element, Element ancestor) {
       if (dateElement != null) {
         final rawDate = _cleanText(dateElement.text);
         if (rawDate.isNotEmpty && text.startsWith(rawDate)) {
-          text = text.substring(rawDate.length).replaceFirst(
-                _leadingSeparators,
-                '',
-              );
+          text = text
+              .substring(rawDate.length)
+              .replaceFirst(_leadingSeparators, '');
         }
         final cleanDate = rawDate.replaceFirst(_trailingSeparators, '');
         date = cleanDate.isEmpty ? null : cleanDate;

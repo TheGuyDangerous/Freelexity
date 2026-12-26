@@ -34,15 +34,20 @@ void main() {
     await phone.closeApp();
   }, variant: iOS);
 
-  testWidgets('a swipe from the edge leaves a search for a suggestion',
-      (tester) async {
+  testWidgets('a swipe from the edge leaves a search for a suggestion', (
+    tester,
+  ) async {
     final phone = FakePhone(tester);
     await phone.openApp();
-    await tester.tap(find
-        .descendant(
-            of: find.byType(ListView).first, matching: find.byType(InkWell))
-        .hitTestable()
-        .first);
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(InkWell),
+          )
+          .hitTestable()
+          .first,
+    );
     await phone.settle();
     expect(find.byType(ThreadLoadingScreen), findsOneWidget);
 
@@ -56,12 +61,16 @@ void main() {
     final phone = FakePhone(tester);
     await phone.openApp();
     final service = FakeSearchService();
-    unawaited(tester
-        .state<NavigatorState>(find.byType(Navigator))
-        .push(MaterialPageRoute<void>(
-          builder: (_) =>
-              ThreadLoadingScreen(query: 'jaguar', searchService: service),
-        )));
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  ThreadLoadingScreen(query: 'jaguar', searchService: service),
+            ),
+          ),
+    );
     await phone.settle();
     service.answer('jaguar');
     await phone.settle();
@@ -74,16 +83,24 @@ void main() {
     await phone.closeApp();
   }, variant: iOS);
 
-  testWidgets('a swipe right after the close button only closes the answer',
-      (tester) async {
+  testWidgets('a swipe right after the close button only closes the answer', (
+    tester,
+  ) async {
     final phone = FakePhone(tester);
     await phone.openApp();
-    unawaited(tester
-        .state<NavigatorState>(find.byType(Navigator))
-        .push(MaterialPageRoute<void>(
-          builder: (_) => const ThreadScreen(
-              query: 'jaguar', searchResults: [], summary: 'A big cat.'),
-        )));
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => const ThreadScreen(
+                query: 'jaguar',
+                searchResults: [],
+                summary: 'A big cat.',
+              ),
+            ),
+          ),
+    );
     await phone.settle();
 
     // The button fades the answer out before it closes it.

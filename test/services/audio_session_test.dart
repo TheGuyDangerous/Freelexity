@@ -10,18 +10,20 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   tearDown(() => debugDefaultTargetPlatformOverride = null);
 
-  test('asks iOS to release the audio session, and nothing of Android',
-      () async {
-    final calls = mockAudioSessionChannel();
+  test(
+    'asks iOS to release the audio session, and nothing of Android',
+    () async {
+      final calls = mockAudioSessionChannel();
 
-    debugDefaultTargetPlatformOverride = TargetPlatform.android;
-    await releaseAudioSession();
-    expect(calls, isEmpty);
+      debugDefaultTargetPlatformOverride = TargetPlatform.android;
+      await releaseAudioSession();
+      expect(calls, isEmpty);
 
-    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
-    await releaseAudioSession();
-    expect(calls.single.method, 'release');
-  });
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await releaseAudioSession();
+      expect(calls.single.method, 'release');
+    },
+  );
 
   test('does not fail when iOS cannot do it', () async {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;

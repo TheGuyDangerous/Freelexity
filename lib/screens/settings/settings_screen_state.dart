@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../license/license_screen.dart';
 import 'assistant_settings_screen.dart';
 import '../../l10n/l10n.dart';
@@ -14,7 +15,9 @@ import '../../services/search_provider_preference.dart';
 import '../../widgets/settings/language_settings_tile.dart';
 import '../../widgets/settings/summarization_settings_tile.dart';
 import '../../services/llm/llm_settings.dart';
+
 import 'package:provider/provider.dart';
+
 import '../../theme/theme_provider.dart';
 import '../../services/search_service.dart';
 import '../../services/groq_api_service.dart';
@@ -121,10 +124,12 @@ class SettingsScreenState extends State<SettingsScreen> {
   void _showMessage(String message, Color color) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(message, style: const TextStyle(color: Colors.white)),
-        backgroundColor: color,
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(message, style: const TextStyle(color: Colors.white)),
+          backgroundColor: color,
+        ),
+      );
   }
 
   Future<void> _validateApiKeys() async {
@@ -141,16 +146,18 @@ class SettingsScreenState extends State<SettingsScreen> {
 
     try {
       if (!_useGoogleSearch && _braveApiController.text.isNotEmpty) {
-        final isBraveValid =
-            await _searchService.validateBraveApiKey(_braveApiController.text);
+        final isBraveValid = await _searchService.validateBraveApiKey(
+          _braveApiController.text,
+        );
         setState(() => _isBraveApiKeyValid = isBraveValid);
       } else {
         setState(() => _isBraveApiKeyValid = true);
       }
 
       if (_groqApiController.text.isNotEmpty) {
-        final isGroqValid =
-            await _groqApiService.validateApiKey(_groqApiController.text);
+        final isGroqValid = await _groqApiService.validateApiKey(
+          _groqApiController.text,
+        );
         setState(() => _isGroqApiKeyValid = isGroqValid);
       } else if (!(await LlmSettingsStore().load()).requiresGroqKey) {
         // A local summarization provider works without a Groq key.
@@ -234,10 +241,12 @@ class SettingsScreenState extends State<SettingsScreen> {
       builder: (BuildContext context) {
         return AlertDialog(
           title: Text(context.l10n.settingsAmbiguityDialogTitle),
-          content: Text(context.l10n.settingsAmbiguityDialogBody(
-            formatNumber(1.0, context.l10n, decimalDigits: 1),
-            formatNumber(0.0, context.l10n, decimalDigits: 1),
-          )),
+          content: Text(
+            context.l10n.settingsAmbiguityDialogBody(
+              formatNumber(1.0, context.l10n, decimalDigits: 1),
+              formatNumber(0.0, context.l10n, decimalDigits: 1),
+            ),
+          ),
           actions: <Widget>[
             TextButton(
               child: Text(context.l10n.dialogClose),
@@ -381,8 +390,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                       () => Navigator.push(
                         context,
                         MaterialPageRoute<void>(
-                            builder: (context) =>
-                                const AssistantSettingsScreen()),
+                          builder: (context) => const AssistantSettingsScreen(),
+                        ),
                       ),
                     ),
                   ],
@@ -448,7 +457,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute<void>(
-                            builder: (context) => const LicenseScreen()),
+                          builder: (context) => const LicenseScreen(),
+                        ),
                       );
                     },
                   ),
@@ -490,7 +500,9 @@ class SettingsScreenState extends State<SettingsScreen> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 12),
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
                     ),
                     child: _isValidating
                         ? SizedBox(
@@ -499,7 +511,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                  theme.colorScheme.onPrimary),
+                                theme.colorScheme.onPrimary,
+                              ),
                             ),
                           )
                         : Text(l10n.settingsSaveAndValidate),
@@ -512,7 +525,11 @@ class SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildSection(
-      BuildContext context, String title, Icon icon, List<Widget> children) {
+    BuildContext context,
+    String title,
+    Icon icon,
+    List<Widget> children,
+  ) {
     final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -653,11 +670,7 @@ class SettingsScreenState extends State<SettingsScreen> {
             color: theme.colorScheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(
-            iconData,
-            color: theme.colorScheme.primary,
-            size: 20,
-          ),
+          child: Icon(iconData, color: theme.colorScheme.primary, size: 20),
         ),
         trailing: Icon(
           Iconsax.arrow_right_3,
@@ -738,8 +751,11 @@ class SettingsScreenState extends State<SettingsScreen> {
                   min: 0.1,
                   max: 0.9,
                   divisions: 8,
-                  label: formatNumber(_ambiguityThreshold, context.l10n,
-                      decimalDigits: 1),
+                  label: formatNumber(
+                    _ambiguityThreshold,
+                    context.l10n,
+                    decimalDigits: 1,
+                  ),
                   activeColor: theme.colorScheme.primary,
                 ),
               ),

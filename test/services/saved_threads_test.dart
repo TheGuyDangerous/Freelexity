@@ -28,8 +28,9 @@ void main() {
   test('finds a file whose folder moved', () async {
     File('${documents.path}/thread_1.json').writeAsStringSync('{}');
 
-    final found = await const SavedThreads()
-        .find('/var/mobile/Application/OLD/Documents/thread_1.json');
+    final found = await const SavedThreads().find(
+      '/var/mobile/Application/OLD/Documents/thread_1.json',
+    );
 
     expect(found?.path, '${documents.path}/thread_1.json');
   });

@@ -90,8 +90,11 @@ const _toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
 /// Answers Brave search, the result pages and a local LLM server, and
 /// records every request, so a search runs end to end without a network.
 class _FakeInternet {
-  _FakeInternet(
-      {this.chatStatus = 200, this.braveStatus = 200, this.pageStatus = 200});
+  _FakeInternet({
+    this.chatStatus = 200,
+    this.braveStatus = 200,
+    this.pageStatus = 200,
+  });
 
   final int chatStatus;
   final int braveStatus;
@@ -125,22 +128,25 @@ class _FakeInternet {
     if (url.host == '192.168.1.5') {
       if (chatStatus != 200) {
         return http.Response(
-            jsonEncode({'error': 'model "llama3.2:1b" not found'}), chatStatus);
+          jsonEncode({'error': 'model "llama3.2:1b" not found'}),
+          chatStatus,
+        );
       }
       return http.Response(
         jsonEncode({
           'choices': [
             {
-              'message': {'content': 'Summary from the local model.'}
-            }
+              'message': {'content': 'Summary from the local model.'},
+            },
           ],
         }),
         200,
       );
     }
     return http.Response(
-        '<html><body><main><p>Text of ${url.host}</p></main></body></html>',
-        pageStatus);
+      '<html><body><main><p>Text of ${url.host}</p></main></body></html>',
+      pageStatus,
+    );
   });
 }
 
@@ -168,8 +174,11 @@ void main() {
     final google = GoogleSearchService(
       client: MockClient((request) async {
         googleRequests.add(request.url);
-        return http.Response(googlePage, googleStatus,
-            headers: {'content-type': 'text/html; charset=utf-8'});
+        return http.Response(
+          googlePage,
+          googleStatus,
+          headers: {'content-type': 'text/html; charset=utf-8'},
+        );
       }),
       clock: () => now,
       sleep: (duration) async => now = now.add(duration),
@@ -182,8 +191,11 @@ void main() {
         final body = request.url.path.endsWith('/images/search')
             ? braveImagesBody
             : braveWebBody;
-        return http.Response(jsonEncode(body), 200,
-            headers: {'content-type': 'application/json; charset=utf-8'});
+        return http.Response(
+          jsonEncode(body),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
       }),
       googleSearchService: google,
       webScraperService: FakeScraper(),
@@ -197,16 +209,18 @@ void main() {
   }
 
   Future<BuildContext> openLoadingScreen(WidgetTester tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(
-        builder: (context) => TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const Text('loading')),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const Text('loading')),
+            ),
+            child: const Text('home'),
           ),
-          child: const Text('home'),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('home'));
     await tester.pumpAndSettle();
     return tester.element(find.text('loading'));
@@ -220,25 +234,29 @@ void main() {
 
       expect(braveRequests, hasLength(1));
       expect(googleRequests, isEmpty);
-      expect(results.map((r) => r['url']),
-          ['https://flutter.dev/', 'https://dart.dev/']);
+      expect(results.map((r) => r['url']), [
+        'https://flutter.dev/',
+        'https://dart.dev/',
+      ]);
       expect(results.first['description'], 'Build apps.');
       expect(results.first['provider'], 'brave');
     });
 
-    test('existing useGoogleSearch users get Google and are migrated',
-        () async {
-      SharedPreferences.setMockInitialValues({'useGoogleSearch': true});
+    test(
+      'existing useGoogleSearch users get Google and are migrated',
+      () async {
+        SharedPreferences.setMockInitialValues({'useGoogleSearch': true});
 
-      final results = await buildService().search('flutter framework');
+        final results = await buildService().search('flutter framework');
 
-      expect(googleRequests, hasLength(1));
-      expect(braveRequests, isEmpty);
-      expect(results, hasLength(SearchService.resultCount));
-      expect(results.first['provider'], 'google');
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getString('searchProvider'), 'google');
-    });
+        expect(googleRequests, hasLength(1));
+        expect(braveRequests, isEmpty);
+        expect(results, hasLength(SearchService.resultCount));
+        expect(results.first['provider'], 'google');
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getString('searchProvider'), 'google');
+      },
+    );
 
     test('both providers return the same result shape', () async {
       SharedPreferences.setMockInitialValues({
@@ -253,8 +271,14 @@ void main() {
       final google = await service.search('flutter');
 
       expect(brave.first.keys.toSet(), google.first.keys.toSet());
-      expect(google.first.keys.toSet(),
-          {'title', 'url', 'description', 'date', 'favicon', 'provider'});
+      expect(google.first.keys.toSet(), {
+        'title',
+        'url',
+        'description',
+        'date',
+        'favicon',
+        'provider',
+      });
     });
   });
 
@@ -303,16 +327,23 @@ void main() {
   group('errors', () {
     test('search throws typed errors', () async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'brave'});
-      await expectLater(buildService().search('flutter'),
-          throwsA(isA<SearchMissingApiKeyException>()));
+      await expectLater(
+        buildService().search('flutter'),
+        throwsA(isA<SearchMissingApiKeyException>()),
+      );
 
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
       googlePage = fixture('captcha.html');
       googleStatus = 429;
       await expectLater(
         buildService().search('flutter'),
-        throwsA(isA<SearchBlockedException>()
-            .having((e) => e.reason, 'reason', SearchBlockReason.captcha)),
+        throwsA(
+          isA<SearchBlockedException>().having(
+            (e) => e.reason,
+            'reason',
+            SearchBlockReason.captcha,
+          ),
+        ),
       );
     });
 
@@ -341,8 +372,9 @@ void main() {
       expect(await service.searchImages('flutter'), isEmpty);
     });
 
-    testWidgets('a failure is not reported after the user left',
-        (tester) async {
+    testWidgets('a failure is not reported after the user left', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
       final reply = Completer<http.Response>();
       final service = SearchService(
@@ -362,52 +394,59 @@ void main() {
 
     for (final provider in SearchProviderType.values) {
       testWidgets(
-          'a ${provider.name} search the user left is not read or summarized',
-          (tester) async {
-        SharedPreferences.setMockInitialValues(
-            {'searchProvider': provider.name, 'braveApiKey': 'brave-key'});
-        final context = await openLoadingScreen(tester);
-        final pages = <String>[];
-        final resultCache = TtlCache<String, List<SearchResult>>(
-            ttl: const Duration(minutes: 10));
-
-        // All in real time, as Google pages are parsed in an isolate.
-        final result = await tester.runAsync(() async {
-          final asked = Completer<void>();
-          final reply = Completer<http.Response>();
-          final client = MockClient((_) {
-            asked.complete();
-            return reply.future;
+        'a ${provider.name} search the user left is not read or summarized',
+        (tester) async {
+          SharedPreferences.setMockInitialValues({
+            'searchProvider': provider.name,
+            'braveApiKey': 'brave-key',
           });
-          final search = SearchService(
-            httpClient: client,
-            googleSearchService: GoogleSearchService(client: client),
-            webScraperService: FakeScraper(onScrape: pages.add),
-            summarizer: Summarizer(
-              createProvider: (_) async => GroqProvider(api: groq),
-            ),
-            resultCache: resultCache,
-            showError: errors.add,
-          ).performSearch(context, 'flutter');
+          final context = await openLoadingScreen(tester);
+          final pages = <String>[];
+          final resultCache = TtlCache<String, List<SearchResult>>(
+            ttl: const Duration(minutes: 10),
+          );
 
-          await asked.future;
-          await tester.pumpWidget(const SizedBox());
-          expect(context.mounted, isFalse);
-          reply.complete(http.Response(
-              provider == SearchProviderType.google
-                  ? googlePage
-                  : jsonEncode(braveWebBody),
-              200,
-              headers: {'content-type': 'text/html; charset=utf-8'}));
-          return search;
-        });
+          // All in real time, as Google pages are parsed in an isolate.
+          final result = await tester.runAsync(() async {
+            final asked = Completer<void>();
+            final reply = Completer<http.Response>();
+            final client = MockClient((_) {
+              asked.complete();
+              return reply.future;
+            });
+            final search = SearchService(
+              httpClient: client,
+              googleSearchService: GoogleSearchService(client: client),
+              webScraperService: FakeScraper(onScrape: pages.add),
+              summarizer: Summarizer(
+                createProvider: (_) async => GroqProvider(api: groq),
+              ),
+              resultCache: resultCache,
+              showError: errors.add,
+            ).performSearch(context, 'flutter');
 
-        expect(resultCache.length, 1, reason: 'the search itself succeeded');
-        expect(result, isNull);
-        expect(pages, isEmpty);
-        expect(groq.query, isNull);
-        expect(errors, isEmpty);
-      });
+            await asked.future;
+            await tester.pumpWidget(const SizedBox());
+            expect(context.mounted, isFalse);
+            reply.complete(
+              http.Response(
+                provider == SearchProviderType.google
+                    ? googlePage
+                    : jsonEncode(braveWebBody),
+                200,
+                headers: {'content-type': 'text/html; charset=utf-8'},
+              ),
+            );
+            return search;
+          });
+
+          expect(resultCache.length, 1, reason: 'the search itself succeeded');
+          expect(result, isNull);
+          expect(pages, isEmpty);
+          expect(groq.query, isNull);
+          expect(errors, isEmpty);
+        },
+      );
     }
 
     test('validateBraveApiKey uses the injected client', () async {
@@ -440,8 +479,11 @@ void main() {
 
       expect(googleRequests.single.queryParameters['udm'], '2');
       expect(braveRequests, isEmpty);
-      expect(images.map((i) => i['websiteName']),
-          ['docs.flutter.dev', 'wikipedia.org', 'pub.dev']);
+      expect(images.map((i) => i['websiteName']), [
+        'docs.flutter.dev',
+        'wikipedia.org',
+        'pub.dev',
+      ]);
       expect(images.first.keys.toSet(), {'url', 'websiteName', 'favicon'});
     });
 
@@ -484,8 +526,11 @@ void main() {
           ? perform()
           : http.runWithClient(perform, () => client));
       if (context.mounted && result == null) {
-        expect(ModalRoute.of(context)!.isCurrent, isTrue,
-            reason: 'performSearch leaves the screens to its caller');
+        expect(
+          ModalRoute.of(context)!.isCurrent,
+          isTrue,
+          reason: 'performSearch leaves the screens to its caller',
+        );
         Navigator.of(context).pop();
       }
       return result;
@@ -496,27 +541,34 @@ void main() {
 
   void expectBackHome() {
     expect(find.text('loading'), findsNothing);
-    expect(find.text('home'), findsOneWidget,
-        reason: 'only the loading screen closes, not the screen below it');
+    expect(
+      find.text('home'),
+      findsOneWidget,
+      reason: 'only the loading screen closes, not the screen below it',
+    );
   }
 
   group('performSearch', () {
-    testWidgets('scrapes, summarizes and returns the shared result shape',
-        (tester) async {
+    testWidgets('scrapes, summarizes and returns the shared result shape', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
       final context = await openLoadingScreen(tester);
       final service = buildService();
 
-      final result = await tester
-          .runAsync(() => service.performSearch(context, 'flutter framework'));
+      final result = await tester.runAsync(
+        () => service.performSearch(context, 'flutter framework'),
+      );
 
       expect(result!['query'], 'flutter framework');
       expect(result['summary'], 'A short answer.');
       final searchResults =
           result['searchResults'] as List<Map<String, dynamic>>;
       expect(searchResults, hasLength(5));
-      expect(searchResults.first['scrapedContent'],
-          'Content of https://flutter.dev/');
+      expect(
+        searchResults.first['scrapedContent'],
+        'Content of https://flutter.dev/',
+      );
       expect(groq.query, 'flutter framework');
       expect(groq.content, startsWith('Content of https://flutter.dev/ '));
       expect(errors, isEmpty);
@@ -527,8 +579,13 @@ void main() {
       final context = await openLoadingScreen(tester);
       final stages = <SearchStage>[];
 
-      await tester.runAsync(() => buildService()
-          .performSearch(context, 'flutter framework', onStage: stages.add));
+      await tester.runAsync(
+        () => buildService().performSearch(
+          context,
+          'flutter framework',
+          onStage: stages.add,
+        ),
+      );
 
       expect(stages, [
         SearchStage.searching,
@@ -537,16 +594,18 @@ void main() {
       ]);
     });
 
-    testWidgets(
-        'a Google CAPTCHA closes only the loading screen, with a '
+    testWidgets('a Google CAPTCHA closes only the loading screen, with a '
         'clear message', (tester) async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
       googlePage = fixture('captcha.html');
       googleStatus = 429;
       final context = await openLoadingScreen(tester);
 
-      final result =
-          await searchFromLoadingScreen(tester, buildService(), context);
+      final result = await searchFromLoadingScreen(
+        tester,
+        buildService(),
+        context,
+      );
 
       expect(result, isNull);
       expectBackHome();
@@ -558,41 +617,54 @@ void main() {
       ]);
     });
 
-    testWidgets('the enable-JavaScript page Google serves today does the same',
-        (tester) async {
-      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
-      googlePage = fixture('enable_javascript.html');
-      final context = await openLoadingScreen(tester);
+    testWidgets(
+      'the enable-JavaScript page Google serves today does the same',
+      (tester) async {
+        SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+        googlePage = fixture('enable_javascript.html');
+        final context = await openLoadingScreen(tester);
 
-      final result =
-          await searchFromLoadingScreen(tester, buildService(), context);
+        final result = await searchFromLoadingScreen(
+          tester,
+          buildService(),
+          context,
+        );
 
-      expect(result, isNull);
-      expectBackHome();
-      expect(errors.single, contains('full web browsers'));
-    });
+        expect(result, isNull);
+        expectBackHome();
+        expect(errors.single, contains('full web browsers'));
+      },
+    );
 
-    testWidgets('a missing Brave key closes only the loading screen',
-        (tester) async {
+    testWidgets('a missing Brave key closes only the loading screen', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       final context = await openLoadingScreen(tester);
 
-      final result =
-          await searchFromLoadingScreen(tester, buildService(), context);
+      final result = await searchFromLoadingScreen(
+        tester,
+        buildService(),
+        context,
+      );
 
       expect(result, isNull);
       expectBackHome();
       expect(errors.single, contains('Brave Search API key'));
     });
 
-    testWidgets('a failing summary closes only the loading screen',
-        (tester) async {
+    testWidgets('a failing summary closes only the loading screen', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
       groq.failure = Exception('Groq is down');
       final context = await openLoadingScreen(tester);
 
-      final result =
-          await searchFromLoadingScreen(tester, buildService(), context);
+      final result = await searchFromLoadingScreen(
+        tester,
+        buildService(),
+        context,
+      );
 
       expect(result, isNull);
       expectBackHome();
@@ -604,8 +676,11 @@ void main() {
       groq.failure = const SummarizationException('Groq needs a key.');
       final context = await openLoadingScreen(tester);
 
-      final result =
-          await searchFromLoadingScreen(tester, buildService(), context);
+      final result = await searchFromLoadingScreen(
+        tester,
+        buildService(),
+        context,
+      );
 
       expect(result, isNull);
       expectBackHome();
@@ -621,8 +696,9 @@ void main() {
       final context = await openLoadingScreen(tester);
       final service = buildService();
 
-      final result = await tester
-          .runAsync(() => service.performSearch(context, 'flutter'));
+      final result = await tester.runAsync(
+        () => service.performSearch(context, 'flutter'),
+      );
       await tester.pumpAndSettle();
 
       expect(result, isNull);
@@ -644,11 +720,11 @@ void main() {
       toasts = [];
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(_toastChannel, (call) async {
-        if (call.method == 'showToast') {
-          toasts.add((call.arguments as Map)['msg'] as String);
-        }
-        return true;
-      });
+            if (call.method == 'showToast') {
+              toasts.add((call.arguments as Map)['msg'] as String);
+            }
+            return true;
+          });
     });
 
     tearDown(() {
@@ -667,12 +743,18 @@ void main() {
         httpClient: internet.client,
         resultCache: TtlCache(ttl: const Duration(minutes: 10)),
       );
-      return searchFromLoadingScreen(tester, service, context,
-          query: 'what is dart', client: internet.client);
+      return searchFromLoadingScreen(
+        tester,
+        service,
+        context,
+        query: 'what is dart',
+        client: internet.client,
+      );
     }
 
-    testWidgets('summarizes with the local server and no Groq key',
-        (tester) async {
+    testWidgets('summarizes with the local server and no Groq key', (
+      tester,
+    ) async {
       final internet = _FakeInternet();
       final context = await openLoadingScreen(tester);
 
@@ -681,8 +763,10 @@ void main() {
       expect(result, isNotNull);
       expect(result!['summary'], 'Summary from the local model.');
       expect(result['query'], 'what is dart');
-      expect(internet.requests.where((r) => r.url.host == 'api.groq.com'),
-          isEmpty);
+      expect(
+        internet.requests.where((r) => r.url.host == 'api.groq.com'),
+        isEmpty,
+      );
       final body =
           jsonDecode(internet.chatRequests.single.body) as Map<String, dynamic>;
       final messages = body['messages'] as List<dynamic>;
@@ -694,8 +778,9 @@ void main() {
       expect(toasts, isEmpty);
     });
 
-    testWidgets('a page that does not load is replaced by its description',
-        (tester) async {
+    testWidgets('a page that does not load is replaced by its description', (
+      tester,
+    ) async {
       final internet = _FakeInternet(pageStatus: 503);
       final context = await openLoadingScreen(tester);
 
@@ -718,8 +803,9 @@ void main() {
       expect(internet.chatRequests, hasLength(1));
     });
 
-    testWidgets('shows the summarizer error and leaves the loading page',
-        (tester) async {
+    testWidgets('shows the summarizer error and leaves the loading page', (
+      tester,
+    ) async {
       final internet = _FakeInternet(chatStatus: 404);
       final context = await openLoadingScreen(tester);
 
@@ -745,8 +831,9 @@ void main() {
       expectBackHome();
     });
 
-    testWidgets('reports a failed Brave search in the app language',
-        (tester) async {
+    testWidgets('reports a failed Brave search in the app language', (
+      tester,
+    ) async {
       final strings = useLocale('fr');
       final internet = _FakeInternet(braveStatus: 500);
       final context = await openLoadingScreen(tester);

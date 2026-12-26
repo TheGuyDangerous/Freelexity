@@ -56,10 +56,10 @@ class AssistantLaunch {
       AssistantTrigger.voiceCommand => 'voice_command',
       AssistantTrigger.unknown => 'unknown',
     };
-    return Uri(path: path, queryParameters: {
-      'source': source,
-      if (!autoListen) 'input': 'keyboard',
-    }).toString();
+    return Uri(
+      path: path,
+      queryParameters: {'source': source, if (!autoListen) 'input': 'keyboard'},
+    ).toString();
   }
 
   @override

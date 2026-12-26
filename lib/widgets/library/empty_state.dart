@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../l10n/l10n.dart';
 import '../../screens/home/home_screen.dart';
 
@@ -19,8 +20,9 @@ class EmptyState extends StatelessWidget {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color:
-                    theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
+                color: theme.colorScheme.primaryContainer.withValues(
+                  alpha: 0.5,
+                ),
                 borderRadius: BorderRadius.circular(60),
               ),
               child: Icon(
@@ -49,8 +51,8 @@ class EmptyState extends StatelessWidget {
             FilledButton.tonal(
               onPressed: () {
                 // Navigate to the Search tab (index 0) in the HomeScreen
-                final homeState =
-                    context.findAncestorStateOfType<HomeScreenState>();
+                final homeState = context
+                    .findAncestorStateOfType<HomeScreenState>();
                 if (homeState != null) {
                   homeState.setCurrentIndex(0);
                 }

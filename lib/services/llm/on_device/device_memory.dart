@@ -15,7 +15,7 @@ class MemoryInfo {
 /// no plugin or permission. Other platforms report nothing.
 class DeviceMemory {
   DeviceMemory({Future<String?> Function()? readMeminfo})
-      : _readMeminfo = readMeminfo ?? _readProcMeminfo;
+    : _readMeminfo = readMeminfo ?? _readProcMeminfo;
 
   final Future<String?> Function() _readMeminfo;
 
@@ -28,8 +28,10 @@ class DeviceMemory {
   /// Parses `/proc/meminfo` text; null if a needed line is missing.
   static MemoryInfo? parse(String text) {
     int? field(String name) {
-      final match =
-          RegExp('^$name:\\s+(\\d+)\\s*kB', multiLine: true).firstMatch(text);
+      final match = RegExp(
+        '^$name:\\s+(\\d+)\\s*kB',
+        multiLine: true,
+      ).firstMatch(text);
       return match == null ? null : int.parse(match.group(1)!) * 1024;
     }
 

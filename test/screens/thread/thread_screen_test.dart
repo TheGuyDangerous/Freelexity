@@ -27,18 +27,21 @@ import '../../helpers/pump.dart';
 
 /// A Groq chat completion whose message is [message].
 http.Response _groqReply(Map<String, dynamic> message) => http.Response(
-      jsonEncode({
-        'choices': [
-          {'message': message},
-        ],
-      }),
-      200,
-    );
+  jsonEncode({
+    'choices': [
+      {'message': message},
+    ],
+  }),
+  200,
+);
 
 /// Answers Groq with [groq] and the Brave image search with [braveImages],
 /// as JSON.
-MockClient _fakeApis(
-    {http.Response? groq, Object? braveImages, List<Uri>? requested}) {
+MockClient _fakeApis({
+  http.Response? groq,
+  Object? braveImages,
+  List<Uri>? requested,
+}) {
   return MockClient((request) async {
     requested?.add(request.url);
     if (request.url.host == 'api.groq.com') {
@@ -46,7 +49,9 @@ MockClient _fakeApis(
     }
     if (request.url.path == '/res/v1/images/search') {
       return http.Response(
-          jsonEncode(braveImages ?? {'results': <dynamic>[]}), 200);
+        jsonEncode(braveImages ?? {'results': <dynamic>[]}),
+        200,
+      );
     }
     return http.Response('', 404);
   });
@@ -61,44 +66,55 @@ void main() {
     tts = mockTtsChannel();
   });
 
-  Future<void> pumpThread(WidgetTester tester, Locale locale,
-      {List<dynamic>? savedSections,
-      SearchService? searchService,
-      RelatedQuestionsService? relatedQuestions}) async {
+  Future<void> pumpThread(
+    WidgetTester tester,
+    Locale locale, {
+    List<dynamic>? savedSections,
+    SearchService? searchService,
+    RelatedQuestionsService? relatedQuestions,
+  }) async {
     usePhoneSize(tester);
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
-      child: localizedApp(
-        locale: locale,
-        home: ThreadScreen(
-          query: 'jaguar',
-          searchResults: const [
-            {'title': 'Jaguar', 'url': 'https://en.wikipedia.org/wiki/Jaguar'},
-          ],
-          summary: 'Jaguars are big cats.',
-          savedSections: savedSections,
-          searchService: searchService,
-          relatedQuestionsService: relatedQuestions,
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => ThemeProvider(),
+        child: localizedApp(
+          locale: locale,
+          home: ThreadScreen(
+            query: 'jaguar',
+            searchResults: const [
+              {
+                'title': 'Jaguar',
+                'url': 'https://en.wikipedia.org/wiki/Jaguar',
+              },
+            ],
+            summary: 'Jaguars are big cats.',
+            savedSections: savedSections,
+            searchService: searchService,
+            relatedQuestionsService: relatedQuestions,
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
   /// Shows the thread with both API keys set, answering Groq and Brave
   /// through [client].
   Future<void> pumpThreadWithKeys(WidgetTester tester, http.Client client) {
-    SharedPreferences.setMockInitialValues(
-        {'groqApiKey': 'groq-key', 'braveApiKey': 'brave-key'});
+    SharedPreferences.setMockInitialValues({
+      'groqApiKey': 'groq-key',
+      'braveApiKey': 'brave-key',
+    });
     final searchService = SearchService(
       httpClient: client,
       resultCache: TtlCache(ttl: const Duration(minutes: 10)),
       imageCache: TtlCache(ttl: const Duration(minutes: 10)),
     );
     return http.runWithClient(
-        () => pumpThread(tester, const Locale('en'),
-            searchService: searchService),
-        () => client);
+      () =>
+          pumpThread(tester, const Locale('en'), searchService: searchService),
+      () => client,
+    );
   }
 
   List<String>? relatedQuestions(WidgetTester tester) {
@@ -127,14 +143,17 @@ void main() {
     });
   }
 
-  testWidgets('says in the app language when the thread cannot be saved',
-      (tester) async {
+  testWidgets('says in the app language when the thread cannot be saved', (
+    tester,
+  ) async {
     // The documents folder cannot be found, so saving fails.
     const pathProvider = MethodChannel('plugins.flutter.io/path_provider');
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(pathProvider,
-        (call) async => throw PlatformException(code: 'unavailable'));
+    messenger.setMockMethodCallHandler(
+      pathProvider,
+      (call) async => throw PlatformException(code: 'unavailable'),
+    );
     addTearDown(() => messenger.setMockMethodCallHandler(pathProvider, null));
     await pumpThread(tester, const Locale('hi'));
 
@@ -150,46 +169,59 @@ void main() {
     await pumpThread(tester, const Locale('es'));
 
     expect(
-        tts
-            .where((call) => call.method == 'setLanguage')
-            .map((c) => c.arguments),
-        ['es-ES']);
+      tts.where((call) => call.method == 'setLanguage').map((c) => c.arguments),
+      ['es-ES'],
+    );
   });
 
-  testWidgets('lists follow-up questions from a local model without Groq',
-      (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'localServer'});
-    final local = _LocalModel('1. How fast can a jaguar run?\n'
-        '2. Where do jaguars live?');
+  testWidgets('lists follow-up questions from a local model without Groq', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'localServer',
+    });
+    final local = _LocalModel(
+      '1. How fast can a jaguar run?\n'
+      '2. Where do jaguars live?',
+    );
 
-    await pumpThread(tester, const Locale('en'),
-        relatedQuestions:
-            RelatedQuestionsService(createProvider: (_) async => local));
+    await pumpThread(
+      tester,
+      const Locale('en'),
+      relatedQuestions: RelatedQuestionsService(
+        createProvider: (_) async => local,
+      ),
+    );
 
-    expect(relatedQuestions(tester),
-        ['How fast can a jaguar run?', 'Where do jaguars live?']);
+    expect(relatedQuestions(tester), [
+      'How fast can a jaguar run?',
+      'Where do jaguars live?',
+    ]);
     expect(local.users.single, contains('Summary: Jaguars are big cats.'));
   });
 
   group('with API keys', () {
     testWidgets('lists the follow-up questions Groq suggests', (tester) async {
       await pumpThreadWithKeys(
-          tester,
-          _fakeApis(
-            groq: _groqReply({
-              'role': 'assistant',
-              'content':
-                  '1. How fast can a jaguar run?\n\n2. Where do jaguars live?',
-            }),
-          ));
+        tester,
+        _fakeApis(
+          groq: _groqReply({
+            'role': 'assistant',
+            'content':
+                '1. How fast can a jaguar run?\n\n2. Where do jaguars live?',
+          }),
+        ),
+      );
 
-      expect(relatedQuestions(tester),
-          ['How fast can a jaguar run?', 'Where do jaguars live?']);
+      expect(relatedQuestions(tester), [
+        'How fast can a jaguar run?',
+        'Where do jaguars live?',
+      ]);
     });
 
-    testWidgets('lists no follow-up questions when Groq sends no text',
-        (tester) async {
+    testWidgets('lists no follow-up questions when Groq sends no text', (
+      tester,
+    ) async {
       for (final reply in [
         _groqReply({'role': 'assistant'}),
         http.Response(jsonEncode({'choices': <dynamic>[]}), 200),
@@ -202,11 +234,13 @@ void main() {
       }
     });
 
-    testWidgets('shows the images Brave finds, skipping those without a URL',
-        (tester) async {
+    testWidgets('shows the images Brave finds, skipping those without a URL', (
+      tester,
+    ) async {
       await pumpThreadWithKeys(
-          tester,
-          _fakeApis(braveImages: {
+        tester,
+        _fakeApis(
+          braveImages: {
             'results': [
               {
                 'thumbnail': {'src': 'https://img.example/jaguar.jpg'},
@@ -217,15 +251,14 @@ void main() {
                 'thumbnail': {'src': ''},
                 'source': 'empty.example',
               },
-              {
-                'thumbnail': <String, dynamic>{},
-                'source': 'none.example',
-              },
+              {'thumbnail': <String, dynamic>{}, 'source': 'none.example'},
               {
                 'thumbnail': {'src': 'https://cats.example/jaguar.png'},
               },
             ],
-          }));
+          },
+        ),
+      );
 
       expect(images(tester), [
         {
@@ -241,8 +274,9 @@ void main() {
       ]);
     });
 
-    testWidgets('shows no images when the Brave reply cannot be read',
-        (tester) async {
+    testWidgets('shows no images when the Brave reply cannot be read', (
+      tester,
+    ) async {
       for (final reply in <Object?>[
         {'results': 'none'},
         {
@@ -254,36 +288,45 @@ void main() {
       ]) {
         final requested = <Uri>[];
         await pumpThreadWithKeys(
-            tester, _fakeApis(braveImages: reply, requested: requested));
+          tester,
+          _fakeApis(braveImages: reply, requested: requested),
+        );
 
-        expect(requested.map((url) => url.path),
-            contains('/res/v1/images/search'));
+        expect(
+          requested.map((url) => url.path),
+          contains('/res/v1/images/search'),
+        );
         expect(images(tester), isEmpty, reason: '$reply');
         await tester.pumpWidget(const SizedBox());
       }
     });
   });
 
-  testWidgets('shows every saved section with its questions and images',
-      (tester) async {
-    await pumpThread(tester, const Locale('en'), savedSections: [
-      {
-        'query': 'jaguar',
-        'summary': 'Jaguars are big cats.',
-        'searchResults': [
-          {'title': 'Jaguar', 'url': 'https://en.wikipedia.org/wiki/Jaguar'},
-        ],
-        'relatedQuestions': ['How fast can a jaguar run?'],
-        'images': [
-          {
-            'url': 'https://img.example/jaguar.jpg',
-            'websiteName': 'img.example',
-            'favicon': null,
-          },
-        ],
-      },
-      {'query': 'How fast can a jaguar run?', 'summary': 'About 80 km/h.'},
-    ]);
+  testWidgets('shows every saved section with its questions and images', (
+    tester,
+  ) async {
+    await pumpThread(
+      tester,
+      const Locale('en'),
+      savedSections: [
+        {
+          'query': 'jaguar',
+          'summary': 'Jaguars are big cats.',
+          'searchResults': [
+            {'title': 'Jaguar', 'url': 'https://en.wikipedia.org/wiki/Jaguar'},
+          ],
+          'relatedQuestions': ['How fast can a jaguar run?'],
+          'images': [
+            {
+              'url': 'https://img.example/jaguar.jpg',
+              'websiteName': 'img.example',
+              'favicon': null,
+            },
+          ],
+        },
+        {'query': 'How fast can a jaguar run?', 'summary': 'About 80 km/h.'},
+      ],
+    );
 
     expect(find.text('jaguar'), findsOneWidget);
     expect(relatedQuestions(tester), ['How fast can a jaguar run?']);
@@ -298,7 +341,8 @@ void main() {
     // The second section is below the screen, but already built.
     final sections = tester
         .widgetList<ThreadSectionWidget>(
-            find.byType(ThreadSectionWidget, skipOffstage: false))
+          find.byType(ThreadSectionWidget, skipOffstage: false),
+        )
         .map((widget) => widget.section);
     expect(sections, hasLength(2));
     expect(sections.last.query, 'How fast can a jaguar run?');
@@ -306,10 +350,12 @@ void main() {
     expect(sections.last.searchResults, isNull);
   });
 
-  testWidgets('saves the thread to a file and moves it out of the history',
-      (tester) async {
-    final dir = (await tester
-        .runAsync(() => Directory.systemTemp.createTemp('thread_test')))!;
+  testWidgets('saves the thread to a file and moves it out of the history', (
+    tester,
+  ) async {
+    final dir = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('thread_test'),
+    ))!;
     addTearDown(() => dir.deleteSync(recursive: true));
     mockDocumentsFolder(dir.path);
     SharedPreferences.setMockInitialValues({
@@ -324,8 +370,10 @@ void main() {
     await pumpThread(tester, const Locale('en'));
 
     await tester.tap(find.byIcon(Iconsax.document_download));
-    await pumpUntil(tester,
-        () => find.text('Thread saved successfully').evaluate().isNotEmpty);
+    await pumpUntil(
+      tester,
+      () => find.text('Thread saved successfully').evaluate().isNotEmpty,
+    );
 
     final prefs = await SharedPreferences.getInstance();
     final saved = prefs
@@ -341,19 +389,24 @@ void main() {
         .toList();
     expect(history, ['puma']);
     final file = File('${dir.path}/${saved.single['path']}');
-    final thread = jsonDecode((await tester.runAsync(file.readAsString))!)
-        as Map<String, dynamic>;
+    final thread = jsonDecode(
+      (await tester.runAsync(file.readAsString))!,
+    ) as Map<String, dynamic>;
     expect(thread['query'], 'jaguar');
     expect(thread['summary'], 'Jaguars are big cats.');
-    expect((thread['sections'] as List<dynamic>).single,
-        containsPair('query', 'jaguar'));
+    expect(
+      (thread['sections'] as List<dynamic>).single,
+      containsPair('query', 'jaguar'),
+    );
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('saving the thread keeps what the assistant saved meanwhile',
-      (tester) async {
-    final dir = (await tester
-        .runAsync(() => Directory.systemTemp.createTemp('thread_test')))!;
+  testWidgets('saving the thread keeps what the assistant saved meanwhile', (
+    tester,
+  ) async {
+    final dir = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('thread_test'),
+    ))!;
     addTearDown(() => dir.deleteSync(recursive: true));
     mockDocumentsFolder(dir.path);
     SharedPreferences.setMockInitialValues({
@@ -362,20 +415,28 @@ void main() {
       ],
     });
     await pumpThread(tester, const Locale('en'));
-    final history = (await SharedPreferences.getInstance())
-        .getStringList('search_history')!;
-    await tester.runAsync(() => SharedPreferencesStorePlatform.instance
-            .setValue('StringList', 'flutter.search_history', [
+    final history = (await SharedPreferences.getInstance()).getStringList(
+      'search_history',
+    )!;
+    await tester.runAsync(
+      () => SharedPreferencesStorePlatform.instance.setValue(
+        'StringList',
+        'flutter.search_history',
+        [
           jsonEncode({
             'query': 'asked the assistant',
             'timestamp': '2024-12-03T08:00:00.000',
           }),
           ...history,
-        ]));
+        ],
+      ),
+    );
 
     await tester.tap(find.byIcon(Iconsax.document_download));
-    await pumpUntil(tester,
-        () => find.text('Thread saved successfully').evaluate().isNotEmpty);
+    await pumpUntil(
+      tester,
+      () => find.text('Thread saved successfully').evaluate().isNotEmpty,
+    );
 
     final queries = (await SharedPreferences.getInstance())
         .getStringList('search_history')!

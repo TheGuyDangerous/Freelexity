@@ -7,7 +7,8 @@ import '../../services/llm/on_device/on_device_support.dart';
 
 /// Builds the server provider used for connection tests.
 typedef ServerProviderFactory = LocalServerProvider Function(
-    LlmSettings settings);
+  LlmSettings settings,
+);
 
 /// State and actions for the summarization settings screen. Every change
 /// is saved at once, so there is nothing to lose by leaving the screen.
@@ -17,10 +18,10 @@ class SummarizationSettingsViewModel extends ChangeNotifier {
     ModelStore? modelStore,
     ServerProviderFactory? createServer,
     bool? onDeviceSupported,
-  })  : _store = store ?? LlmSettingsStore(),
-        _modelStore = modelStore ?? ModelStore(),
-        _createServer = createServer ?? _defaultServer,
-        onDeviceSupported = onDeviceSupported ?? onDeviceInferenceSupported();
+  }) : _store = store ?? LlmSettingsStore(),
+       _modelStore = modelStore ?? ModelStore(),
+       _createServer = createServer ?? _defaultServer,
+       onDeviceSupported = onDeviceSupported ?? onDeviceInferenceSupported();
 
   final LlmSettingsStore _store;
   final ModelStore _modelStore;

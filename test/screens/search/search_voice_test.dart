@@ -12,8 +12,10 @@ import 'package:iconsax/iconsax.dart';
 import '../../helpers/fake_phone.dart';
 
 void main() {
-  const platforms =
-      TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.android});
+  const platforms = TargetPlatformVariant({
+    TargetPlatform.iOS,
+    TargetPlatform.android,
+  });
   final field = find.byType(TextField);
   final microphone = find.byIcon(Iconsax.microphone);
   final stop = find.byIcon(Iconsax.stop_circle);
@@ -36,8 +38,9 @@ void main() {
   String fieldText(WidgetTester tester) =>
       tester.widget<TextField>(field).controller!.text;
 
-  testWidgets('the stop button stays when words appear, and stops',
-      (tester) async {
+  testWidgets('the stop button stays when words appear, and stops', (
+    tester,
+  ) async {
     final phone = await startListening(tester);
     await phone.hear('who owns');
     expect(fieldText(tester), 'who owns');
@@ -53,8 +56,10 @@ void main() {
     await phone.hear('who owns Antarctica', isFinal: true);
     await tester.pump();
     expect(searches, findsOneWidget);
-    expect(tester.widget<ThreadLoadingScreen>(searches).query,
-        'who owns Antarctica');
+    expect(
+      tester.widget<ThreadLoadingScreen>(searches).query,
+      'who owns Antarctica',
+    );
     await phone.closeApp();
   }, variant: platforms);
 
@@ -81,16 +86,22 @@ void main() {
 
     await tester.pump(const Duration(seconds: 3));
     expect(phone.micOn, isFalse);
-    await phone.hear('Antarctica',
-        phrases: ['who owns', 'Antarctica'], isFinal: true);
+    await phone.hear(
+      'Antarctica',
+      phrases: ['who owns', 'Antarctica'],
+      isFinal: true,
+    );
     await tester.pump();
-    expect(tester.widget<ThreadLoadingScreen>(searches).query,
-        'who owns Antarctica');
+    expect(
+      tester.widget<ThreadLoadingScreen>(searches).query,
+      'who owns Antarctica',
+    );
     await phone.closeApp();
   }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 
-  testWidgets('saying nothing stops it with a message and no search',
-      (tester) async {
+  testWidgets('saying nothing stops it with a message and no search', (
+    tester,
+  ) async {
     final phone = await startListening(tester);
     await tester.pump(const Duration(seconds: 5));
     expect(phone.micOn, isFalse);
@@ -108,25 +119,28 @@ void main() {
   }, variant: platforms);
 
   testWidgets(
-      'sending the words so far closes the microphone and searches once',
-      (tester) async {
-    final phone = await startListening(tester);
-    await phone.hear('volcano');
-    await tester.tap(send);
-    // At once: words that still come in must not start another search.
-    await tester.idle();
-    expect(phone.micOn, isFalse);
-    await tester.pump();
-    expect(searches, findsOneWidget);
+    'sending the words so far closes the microphone and searches once',
+    (tester) async {
+      final phone = await startListening(tester);
+      await phone.hear('volcano');
+      await tester.tap(send);
+      // At once: words that still come in must not start another search.
+      await tester.idle();
+      expect(phone.micOn, isFalse);
+      await tester.pump();
+      expect(searches, findsOneWidget);
 
-    await phone.hear('volcano eruptions', isFinal: true);
-    await tester.pump();
-    expect(searches, findsOneWidget);
-    await phone.closeApp();
-  }, variant: platforms);
+      await phone.hear('volcano eruptions', isFinal: true);
+      await tester.pump();
+      expect(searches, findsOneWidget);
+      await phone.closeApp();
+    },
+    variant: platforms,
+  );
 
-  testWidgets('typing closes the microphone and keeps what is typed',
-      (tester) async {
+  testWidgets('typing closes the microphone and keeps what is typed', (
+    tester,
+  ) async {
     final phone = await startListening(tester);
     await phone.hear('volcano');
     await tester.enterText(field, 'volcanoes in');
@@ -169,20 +183,26 @@ void main() {
   testWidgets('another screen on top closes the microphone', (tester) async {
     final phone = await startListening(tester);
     await phone.hear('volcano');
-    unawaited(tester
-        .state<NavigatorState>(find.byType(Navigator))
-        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold())));
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(MaterialPageRoute<void>(builder: (_) => const Scaffold())),
+    );
     await phone.settle();
     expect(phone.micOn, isFalse);
     expect(searches, findsNothing);
     await phone.closeApp();
   }, variant: platforms);
 
-  testWidgets('leaving the app closes the microphone, a system question not',
-      (tester) async {
+  testWidgets('leaving the app closes the microphone, a system question not', (
+    tester,
+  ) async {
     final phone = await startListening(tester);
-    addTearDown(() => tester.binding
-        .handleAppLifecycleStateChanged(AppLifecycleState.resumed));
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump();
     expect(phone.micOn, isTrue);

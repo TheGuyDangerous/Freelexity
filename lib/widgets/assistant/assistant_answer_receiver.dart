@@ -7,12 +7,10 @@ import '../../screens/thread/thread_screen.dart';
 import '../../services/voice_assistant/assistant_handoff.dart';
 
 Widget _threadFor(VoiceAnswer answer) => ThreadScreen(
-      query: answer.query,
-      searchResults: [
-        for (final source in answer.sources) source.toSearchResult(),
-      ],
-      summary: answer.summary,
-    );
+  query: answer.query,
+  searchResults: [for (final source in answer.sources) source.toSearchResult()],
+  summary: answer.summary,
+);
 
 /// Shows the answer the assistant overlay handed over with "Open in app".
 ///
@@ -64,9 +62,13 @@ class _AssistantAnswerReceiverState extends State<AssistantAnswerReceiver> {
       if (route != null && !route.isCurrent) {
         navigator.popUntil((other) => other == route);
       }
-      unawaited(navigator.push(MaterialPageRoute<void>(
-        builder: (context) => widget.threadBuilder(answer),
-      )));
+      unawaited(
+        navigator.push(
+          MaterialPageRoute<void>(
+            builder: (context) => widget.threadBuilder(answer),
+          ),
+        ),
+      );
     } catch (e) {
       debugPrint('Could not show the assistant answer: $e');
     } finally {

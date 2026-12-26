@@ -10,8 +10,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/l10n.dart';
 
 void main() {
-  testWidgets('Clear All History also forgets cached summaries',
-      (tester) async {
+  testWidgets('Clear All History also forgets cached summaries', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'search_history': [
         jsonEncode({
@@ -22,13 +23,18 @@ void main() {
       ],
     });
     final key = SummaryCache.keyFor(
-        providerId: 'server:test', query: 'what is dart', content: 'page');
+      providerId: 'server:test',
+      query: 'what is dart',
+      content: 'page',
+    );
     await tester.runAsync(() => SummaryCache().put(key, 'Dart is a language.'));
 
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
-      child: localizedApp(home: const LibraryScreen()),
-    ));
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => ThemeProvider(),
+        child: localizedApp(home: const LibraryScreen()),
+      ),
+    );
     await tester.pump();
 
     await tester.tap(find.text('Clear All History'));

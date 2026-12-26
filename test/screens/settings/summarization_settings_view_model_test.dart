@@ -22,23 +22,25 @@ void main() {
   late List<LlmSettings> tested;
 
   SummarizationSettingsViewModel build() => SummarizationSettingsViewModel(
-        modelStore: modelStore,
-        createServer: (settings) {
-          tested.add(settings);
-          return LocalServerProvider(
-            endpoint: settings.serverEndpoint,
-            model: settings.serverModel,
-            client: MockClient((_) async => http.Response(
-                  jsonEncode({
-                    'data': [
-                      for (final m in serverModels) {'id': m}
-                    ],
-                  }),
-                  200,
-                )),
-          );
-        },
+    modelStore: modelStore,
+    createServer: (settings) {
+      tested.add(settings);
+      return LocalServerProvider(
+        endpoint: settings.serverEndpoint,
+        model: settings.serverModel,
+        client: MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'data': [
+                for (final m in serverModels) {'id': m},
+              ],
+            }),
+            200,
+          ),
+        ),
       );
+    },
+  );
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
@@ -68,8 +70,9 @@ void main() {
   });
 
   test('a selected file that is gone resolves to no model', () async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.onDeviceModelKey: 'deleted.gguf'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.onDeviceModelKey: 'deleted.gguf',
+    });
     final vm = build();
 
     await vm.load();
@@ -94,21 +97,23 @@ void main() {
     expect(saved.serverApiKey, 'token');
   });
 
-  test('testing the connection lists models and picks one when unset',
-      () async {
-    final vm = build();
-    await vm.load();
-    await vm.setServerEndpoint('http://192.168.1.5:11434');
+  test(
+    'testing the connection lists models and picks one when unset',
+    () async {
+      final vm = build();
+      await vm.load();
+      await vm.setServerEndpoint('http://192.168.1.5:11434');
 
-    await vm.testConnection();
+      await vm.testConnection();
 
-    expect(tested.single.serverEndpoint, 'http://192.168.1.5:11434');
-    expect(vm.isTesting, isFalse);
-    expect(vm.testResult!.success, isTrue);
-    expect(vm.serverModels, ['llama3.2:1b', 'phi3:mini']);
-    expect(vm.settings.serverModel, 'llama3.2:1b');
-    expect((await LlmSettingsStore().load()).serverModel, 'llama3.2:1b');
-  });
+      expect(tested.single.serverEndpoint, 'http://192.168.1.5:11434');
+      expect(vm.isTesting, isFalse);
+      expect(vm.testResult!.success, isTrue);
+      expect(vm.serverModels, ['llama3.2:1b', 'phi3:mini']);
+      expect(vm.settings.serverModel, 'llama3.2:1b');
+      expect((await LlmSettingsStore().load()).serverModel, 'llama3.2:1b');
+    },
+  );
 
   test('a failed test keeps the chosen model and explains why', () async {
     final vm = build();
@@ -129,8 +134,9 @@ void main() {
       createServer: (settings) => LocalServerProvider(
         endpoint: settings.serverEndpoint,
         model: settings.serverModel,
-        client: MockClient((_) async =>
-            throw const HandshakeException('WRONG_VERSION_NUMBER')),
+        client: MockClient(
+          (_) async => throw const HandshakeException('WRONG_VERSION_NUMBER'),
+        ),
       ),
     );
     await vm.load();
@@ -162,8 +168,9 @@ void main() {
 
     await writeTempGguf(dir, 'new.gguf');
     final store = LlmSettingsStore();
-    await store
-        .save((await store.load()).copyWith(onDeviceModelFile: 'new.gguf'));
+    await store.save(
+      (await store.load()).copyWith(onDeviceModelFile: 'new.gguf'),
+    );
     await vm.refreshOnDeviceModel();
     expect(vm.onDeviceModel?.fileName, 'new.gguf');
 

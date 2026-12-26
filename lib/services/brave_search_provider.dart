@@ -18,9 +18,9 @@ class BraveSearchProvider implements SearchProvider {
     Sleep? sleep,
     String Function()? language,
     this.maxRetries = 3,
-  })  : _client = client ?? http.Client(),
-        _sleep = sleep ?? _realSleep,
-        _language = language ?? SearchLanguage.code;
+  }) : _client = client ?? http.Client(),
+       _sleep = sleep ?? _realSleep,
+       _language = language ?? SearchLanguage.code;
 
   static const _host = 'api.search.brave.com';
 
@@ -52,13 +52,15 @@ class BraveSearchProvider implements SearchProvider {
         .whereType<Map<dynamic, dynamic>>()
         .where((r) => r['url'] is String && (r['url'] as String).isNotEmpty)
         .take(maxResults)
-        .map((r) => SearchResult(
-              title: _plainText(r['title']),
-              url: r['url'] as String,
-              description: _plainText(r['description']),
-              date: r['age'] is String ? r['age'] as String : null,
-              provider: type,
-            ))
+        .map(
+          (r) => SearchResult(
+            title: _plainText(r['title']),
+            url: r['url'] as String,
+            description: _plainText(r['description']),
+            date: r['age'] is String ? r['age'] as String : null,
+            provider: type,
+          ),
+        )
         .toList();
   }
 
@@ -84,12 +86,15 @@ class BraveSearchProvider implements SearchProvider {
       final metaUrl = result['meta_url'];
       final favicon =
           result['favicon'] ?? (metaUrl is Map ? metaUrl['favicon'] : null);
-      images.add(ImageResult(
-        url: url,
-        websiteName:
-            result['source'] is String ? result['source'] as String : null,
-        favicon: favicon is String ? favicon : null,
-      ));
+      images.add(
+        ImageResult(
+          url: url,
+          websiteName: result['source'] is String
+              ? result['source'] as String
+              : null,
+          favicon: favicon is String ? favicon : null,
+        ),
+      );
       if (images.length >= maxResults) break;
     }
     return images;
@@ -111,26 +116,28 @@ class BraveSearchProvider implements SearchProvider {
   ) async {
     if (apiKey.trim().isEmpty) throw SearchMissingApiKeyException(type);
     try {
-      return await withTimeLimit(searchTimeout,
-          (isOver) => _request(Uri.https(_host, path, query), isOver));
+      return await withTimeLimit(
+        searchTimeout,
+        (isOver) => _request(Uri.https(_host, path, query), isOver),
+      );
     } on TimeoutException catch (e) {
       throw SearchNetworkException(type, e);
     }
   }
 
   /// Retries 429 and network errors, until [isOver].
-  Future<Map<String, dynamic>> _request(
-    Uri url,
-    bool Function() isOver,
-  ) async {
-    for (var attempt = 1;; attempt++) {
+  Future<Map<String, dynamic>> _request(Uri url, bool Function() isOver) async {
+    for (var attempt = 1; ; attempt++) {
       if (isOver()) throw SearchNetworkException(type);
       final http.Response response;
       try {
-        response = await _client.get(url, headers: {
-          'Accept': 'application/json',
-          'X-Subscription-Token': apiKey.trim(),
-        });
+        response = await _client.get(
+          url,
+          headers: {
+            'Accept': 'application/json',
+            'X-Subscription-Token': apiKey.trim(),
+          },
+        );
       } on Exception catch (e) {
         if (attempt >= maxRetries) throw SearchNetworkException(type, e);
         await _backoff(attempt);

@@ -85,15 +85,14 @@ class CountingProvider implements SummarizationProvider {
     required String user,
     int maxTokens = 350,
     double temperature = 0.7,
-  }) =>
-      throw UnimplementedError();
+  }) => throw UnimplementedError();
 }
 
 Map<String, dynamic> result(int i) => {
-      'title': 'Result $i',
-      'url': 'https://site$i.example/page',
-      'description': 'Snippet $i',
-    };
+  'title': 'Result $i',
+  'url': 'https://site$i.example/page',
+  'description': 'Snippet $i',
+};
 
 void main() {
   late FakeSearchService search;
@@ -118,10 +117,13 @@ void main() {
 
       await expectLater(
         engine.search('q'),
-        throwsA(isA<AnswerEngineNotConfiguredException>().having(
+        throwsA(
+          isA<AnswerEngineNotConfiguredException>().having(
             (e) => e.message,
             'message',
-            SearchAnswerEngine.missingSearchKeyMessage)),
+            SearchAnswerEngine.missingSearchKeyMessage,
+          ),
+        ),
       );
       expect(search.queries, isEmpty);
     });
@@ -131,10 +133,13 @@ void main() {
 
       await expectLater(
         engine.search('q'),
-        throwsA(isA<AnswerEngineNotConfiguredException>().having(
+        throwsA(
+          isA<AnswerEngineNotConfiguredException>().having(
             (e) => e.message,
             'message',
-            SearchAnswerEngine.missingGroqKeyMessage)),
+            SearchAnswerEngine.missingGroqKeyMessage,
+          ),
+        ),
       );
     });
 
@@ -151,37 +156,45 @@ void main() {
     }
 
     test('Google search plus a Groq key is enough', () async {
-      SharedPreferences.setMockInitialValues(
-          {'useGoogleSearch': true, 'groqApiKey': 'groq'});
-
-      expect(await engine.search('q'), isEmpty);
-      expect(search.queries, ['q']);
-    });
-
-    test('the provider picked in settings wins over the old Google switch',
-        () async {
       SharedPreferences.setMockInitialValues({
-        'searchProvider': 'google',
-        'useGoogleSearch': false,
-        'groqApiKey': 'groq',
-      });
-      expect(await engine.search('q'), isEmpty);
-      expect(search.queries, ['q']);
-
-      SharedPreferences.setMockInitialValues({
-        'searchProvider': 'brave',
         'useGoogleSearch': true,
         'groqApiKey': 'groq',
       });
-      await expectLater(engine.search('q'),
-          throwsA(isA<AnswerEngineNotConfiguredException>()));
+
+      expect(await engine.search('q'), isEmpty);
+      expect(search.queries, ['q']);
     });
+
+    test(
+      'the provider picked in settings wins over the old Google switch',
+      () async {
+        SharedPreferences.setMockInitialValues({
+          'searchProvider': 'google',
+          'useGoogleSearch': false,
+          'groqApiKey': 'groq',
+        });
+        expect(await engine.search('q'), isEmpty);
+        expect(search.queries, ['q']);
+
+        SharedPreferences.setMockInitialValues({
+          'searchProvider': 'brave',
+          'useGoogleSearch': true,
+          'groqApiKey': 'groq',
+        });
+        await expectLater(
+          engine.search('q'),
+          throwsA(isA<AnswerEngineNotConfiguredException>()),
+        );
+      },
+    );
   });
 
   group('search', () {
     setUp(() {
-      SharedPreferences.setMockInitialValues(
-          {'braveApiKey': 'brave', 'groqApiKey': 'groq'});
+      SharedPreferences.setMockInitialValues({
+        'braveApiKey': 'brave',
+        'groqApiKey': 'groq',
+      });
     });
 
     test('reads the top five results and trims each page', () async {
@@ -219,25 +232,35 @@ void main() {
       scraper.pages['https://site1.example/page'] = 'Fast page.';
       scraper.stalled.add('https://site2.example/page');
 
-      final sources = await engine.search('q').timeout(
+      final sources = await engine
+          .search('q')
+          .timeout(
             const Duration(seconds: 5),
             onTimeout: () => fail('search waited for the stalled page'),
           );
 
       expect(sources.map((s) => s.content), ['Fast page.', '']);
-      expect(sources.last.snippet, 'Snippet 2',
-          reason: 'the snippet still goes into the summary');
+      expect(
+        sources.last.snippet,
+        'Snippet 2',
+        reason: 'the snippet still goes into the summary',
+      );
     });
 
     final failures = <String, SearchException>{
       'Google blocked the request': const SearchBlockedException(
-          SearchProviderType.google, SearchBlockReason.unsupportedClient),
-      'Brave rejected the key':
-          const SearchInvalidApiKeyException(SearchProviderType.brave),
-      'the provider rate-limited us':
-          const SearchRateLimitException(SearchProviderType.google),
-      'the phone is offline':
-          const SearchNetworkException(SearchProviderType.brave),
+        SearchProviderType.google,
+        SearchBlockReason.unsupportedClient,
+      ),
+      'Brave rejected the key': const SearchInvalidApiKeyException(
+        SearchProviderType.brave,
+      ),
+      'the provider rate-limited us': const SearchRateLimitException(
+        SearchProviderType.google,
+      ),
+      'the phone is offline': const SearchNetworkException(
+        SearchProviderType.brave,
+      ),
     };
     failures.forEach((what, error) {
       test('says why when $what', () async {
@@ -245,8 +268,13 @@ void main() {
 
         await expectLater(
           engine.search('q'),
-          throwsA(isA<AnswerEngineException>()
-              .having((e) => e.message, 'message', error.userMessage)),
+          throwsA(
+            isA<AnswerEngineException>().having(
+              (e) => e.message,
+              'message',
+              error.userMessage,
+            ),
+          ),
         );
         expect(scraper.scraped, isEmpty);
       });
@@ -277,52 +305,63 @@ void main() {
   });
 
   test('passes on why the summary failed', () async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'localServer'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'localServer',
+    });
     engine = SearchAnswerEngine(
       searchService: search,
       scraper: scraper,
       summarizer: Summarizer(
         createProvider: (_) async => throw const SummarizationException(
-            'Could not reach the server at http://192.168.1.10:11434.'),
+          'Could not reach the server at http://192.168.1.10:11434.',
+        ),
       ),
     );
 
     await expectLater(
       engine.summarize('q', const [AnswerSource(title: 't', url: 'u')]),
-      throwsA(isA<AnswerEngineException>().having(
-          (e) => e.message, 'message', contains('Could not reach the server'))),
+      throwsA(
+        isA<AnswerEngineException>().having(
+          (e) => e.message,
+          'message',
+          contains('Could not reach the server'),
+        ),
+      ),
     );
   });
 
-  test('summarizes with the provider chosen in settings, through the cache',
-      () async {
-    SharedPreferences.setMockInitialValues({
-      'searchProvider': 'google',
-      LlmSettingsStore.providerKey: 'localServer',
-      LlmSettingsStore.serverEndpointKey: 'http://192.168.1.10:11434',
-      LlmSettingsStore.serverModelKey: 'llama3.2',
-    });
-    final provider = CountingProvider();
-    final seen = <LlmSettings>[];
-    engine = SearchAnswerEngine(
-      searchService: search,
-      scraper: scraper,
-      summarizer: Summarizer(createProvider: (settings) async {
-        seen.add(settings);
-        return provider;
-      }),
-    );
-    const sources = [AnswerSource(title: 'a', url: 'u1', content: 'page')];
+  test(
+    'summarizes with the provider chosen in settings, through the cache',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'searchProvider': 'google',
+        LlmSettingsStore.providerKey: 'localServer',
+        LlmSettingsStore.serverEndpointKey: 'http://192.168.1.10:11434',
+        LlmSettingsStore.serverModelKey: 'llama3.2',
+      });
+      final provider = CountingProvider();
+      final seen = <LlmSettings>[];
+      engine = SearchAnswerEngine(
+        searchService: search,
+        scraper: scraper,
+        summarizer: Summarizer(
+          createProvider: (settings) async {
+            seen.add(settings);
+            return provider;
+          },
+        ),
+      );
+      const sources = [AnswerSource(title: 'a', url: 'u1', content: 'page')];
 
-    final first = await engine.summarize('jaguar speed', sources);
-    final second = await engine.summarize('jaguar speed', sources);
+      final first = await engine.summarize('jaguar speed', sources);
+      final second = await engine.summarize('jaguar speed', sources);
 
-    expect(first, 'Local summary of "jaguar speed".');
-    expect(second, first);
-    expect(seen.first.provider, SummarizationProviderType.localServer);
-    expect(provider.calls, 1, reason: 'the repeat comes from the cache');
-  });
+      expect(first, 'Local summary of "jaguar speed".');
+      expect(second, first);
+      expect(seen.first.provider, SummarizationProviderType.localServer);
+      expect(provider.calls, 1, reason: 'the repeat comes from the cache');
+    },
+  );
 
   test('asks for the missing keys in the app language', () async {
     useLocale('fr');
@@ -330,18 +369,26 @@ void main() {
 
     await expectLater(
       engine.search('q'),
-      throwsA(isA<AnswerEngineNotConfiguredException>().having(
+      throwsA(
+        isA<AnswerEngineNotConfiguredException>().having(
           (e) => e.message,
           'message',
           "Ajoutez une clé d'API Brave Search ou choisissez Google comme "
-              'moteur de recherche dans les paramètres de Freelexity.')),
+              'moteur de recherche dans les paramètres de Freelexity.',
+        ),
+      ),
     );
 
     SharedPreferences.setMockInitialValues({'braveApiKey': 'brave'});
     await expectLater(
       engine.search('q'),
-      throwsA(isA<AnswerEngineNotConfiguredException>().having((e) => e.message,
-          'message', startsWith("Ajoutez une clé d'API Groq"))),
+      throwsA(
+        isA<AnswerEngineNotConfiguredException>().having(
+          (e) => e.message,
+          'message',
+          startsWith("Ajoutez une clé d'API Groq"),
+        ),
+      ),
     );
   });
 }

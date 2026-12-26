@@ -1,7 +1,10 @@
 import 'package:http/http.dart' as http;
+
 import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/ambiguity_detection_model.dart';
 import 'llm/chat_completion.dart';
 import '../utils/timeouts.dart';
@@ -76,8 +79,7 @@ class DeterminerAgentService {
           'messages': [
             {
               'role': 'system',
-              'content':
-                  '''You are an Ambiguity Determiner Agent. Your task is to analyze a user query and determine if it is ambiguous.
+              'content': '''You are an Ambiguity Determiner Agent. Your task is to analyze a user query and determine if it is ambiguous.
 Respond with JSON only in the format: {"isAmbiguous": boolean, "confidenceScore": float, "ambiguityType": string}
 
 Ambiguity types:
@@ -99,7 +101,7 @@ Examples of ambiguous queries:
 - "MIT ranking" (ambiguous entity: Massachusetts Institute of Technology or Manipal Institute of Technology)
 - "Python installation" (missing version context: which version)
 
-The confidence score should range from 0.0 to 1.0, where 1.0 means completely ambiguous.'''
+The confidence score should range from 0.0 to 1.0, where 1.0 means completely ambiguous.''',
             },
             {'role': 'user', 'content': query},
           ],

@@ -15,18 +15,20 @@ void main() {
   /// An app that, like the real one, is shown in the provider's language.
   Future<LocaleProvider> pumpTile(WidgetTester tester, {Locale? chosen}) async {
     final provider = LocaleProvider(chosen);
-    await tester.pumpWidget(ChangeNotifierProvider.value(
-      value: provider,
-      child: Consumer<LocaleProvider>(
-        builder: (context, locales, _) => MaterialApp(
-          locale: locales.locale,
-          localizationsDelegates: L10n.delegates,
-          supportedLocales: L10n.supportedLocales,
-          builder: L10n.sync,
-          home: const Scaffold(body: LanguageSettingsTile()),
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: provider,
+        child: Consumer<LocaleProvider>(
+          builder: (context, locales, _) => MaterialApp(
+            locale: locales.locale,
+            localizationsDelegates: L10n.delegates,
+            supportedLocales: L10n.supportedLocales,
+            builder: L10n.sync,
+            home: const Scaffold(body: LanguageSettingsTile()),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     return provider;
   }
@@ -41,16 +43,18 @@ void main() {
   Future<String?> saved() async => (await SharedPreferences.getInstance())
       .getString(LocaleProvider.prefsKey);
 
-  testWidgets('says the app follows the phone language by default',
-      (tester) async {
+  testWidgets('says the app follows the phone language by default', (
+    tester,
+  ) async {
     await pumpTile(tester);
 
     expect(find.text('App language'), findsOneWidget);
     expect(find.text('System default (English)'), findsOneWidget);
   });
 
-  testWidgets('lists the system default and each language by its own name',
-      (tester) async {
+  testWidgets('lists the system default and each language by its own name', (
+    tester,
+  ) async {
     await pumpTile(tester, chosen: const Locale('fr'));
     await tester.tap(find.byKey(const Key('language-setting')));
     await tester.pumpAndSettle();
@@ -60,18 +64,23 @@ void main() {
     expect(find.text('Langue du système'), findsOneWidget);
     for (final name in ['English', 'Español', 'Français', 'हिन्दी']) {
       expect(
-          find.descendant(
-              of: find.byType(AlertDialog), matching: find.text(name)),
-          findsOneWidget,
-          reason: name);
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(name),
+        ),
+        findsOneWidget,
+        reason: name,
+      );
     }
-    final french =
-        tester.widget<RadioGroup<String>>(find.byType(RadioGroup<String>));
+    final french = tester.widget<RadioGroup<String>>(
+      find.byType(RadioGroup<String>),
+    );
     expect(french.groupValue, 'fr');
   });
 
-  testWidgets('picking a language switches the app to it and saves it',
-      (tester) async {
+  testWidgets('picking a language switches the app to it and saves it', (
+    tester,
+  ) async {
     final provider = await pumpTile(tester);
 
     await choose(tester, 'es');
@@ -85,8 +94,9 @@ void main() {
     expect(L10n.current.localeName, 'es');
   });
 
-  testWidgets('picking the system default goes back to the phone language',
-      (tester) async {
+  testWidgets('picking the system default goes back to the phone language', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({LocaleProvider.prefsKey: 'hi'});
     final provider = await pumpTile(tester, chosen: const Locale('hi'));
     expect(find.text('ऐप की भाषा'), findsOneWidget);
@@ -117,8 +127,10 @@ void main() {
       await tester.tap(find.byKey(const Key('language-setting')));
       await tester.pumpAndSettle();
 
-      expect(find.text(stringsFor(locale.languageCode).settingsLanguageTitle),
-          findsOneWidget);
+      expect(
+        find.text(stringsFor(locale.languageCode).settingsLanguageTitle),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   }

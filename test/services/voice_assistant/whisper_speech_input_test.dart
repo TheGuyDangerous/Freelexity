@@ -95,12 +95,14 @@ void main() {
     if (await tempDir.exists()) await tempDir.delete(recursive: true);
   });
 
-  Future<void> start() => input.start(SpeechInputCallbacks(
-        onWords: (_) {},
-        onLevel: levels.add,
-        onEnd: () => ends++,
-        onError: errors.add,
-      ));
+  Future<void> start() => input.start(
+    SpeechInputCallbacks(
+      onWords: (_) {},
+      onLevel: levels.add,
+      onEnd: () => ends++,
+      onError: errors.add,
+    ),
+  );
 
   test('prepare follows the recorder permission', () async {
     expect(await input.prepare(), SpeechReadiness.ready);
@@ -144,27 +146,29 @@ void main() {
     expect(errors.map((e) => e.kind), [SpeechInputErrorKind.noSpeech]);
   });
 
-  test('the assistant says it heard nothing and never transcribes silence',
-      () async {
-    final controller = VoiceAssistantController(
-      speechInput: input,
-      answerEngine: FakeAnswerEngine(),
-      speechOutput: FakeSpeechOutput(),
-    );
-    addTearDown(controller.dispose);
+  test(
+    'the assistant says it heard nothing and never transcribes silence',
+    () async {
+      final controller = VoiceAssistantController(
+        speechInput: input,
+        answerEngine: FakeAnswerEngine(),
+        speechOutput: FakeSpeechOutput(),
+      );
+      addTearDown(controller.dispose);
 
-    await controller.startListening();
-    expect(controller.status, VoiceAssistantStatus.listening);
-    for (var i = 0; i < 12; i++) {
-      recorder.level(-70);
-    }
-    await pumpEventQueue();
+      await controller.startListening();
+      expect(controller.status, VoiceAssistantStatus.listening);
+      for (var i = 0; i < 12; i++) {
+        recorder.level(-70);
+      }
+      await pumpEventQueue();
 
-    expect(controller.status, VoiceAssistantStatus.error);
-    expect(controller.error!.kind, VoiceAssistantErrorKind.noSpeech);
-    expect(transcribed, isEmpty);
-    expect(recorder.cancelCalls, 1, reason: 'the silent clip is dropped');
-  });
+      expect(controller.status, VoiceAssistantStatus.error);
+      expect(controller.error!.kind, VoiceAssistantErrorKind.noSpeech);
+      expect(transcribed, isEmpty);
+      expect(recorder.cancelCalls, 1, reason: 'the silent clip is dropped');
+    },
+  );
 
   test('stop sends the recording to Whisper and deletes it', () async {
     await start();
@@ -173,23 +177,30 @@ void main() {
 
     expect(words, 'What is the speed of light?');
     expect(transcribed, [
-      [1, 2, 3, 4]
+      [1, 2, 3, 4],
     ]);
     expect(File(recorder.path!).existsSync(), isFalse);
   });
 
-  test('a failed transcription is a speech error and still cleans up',
-      () async {
-    transcribe = (_) async => throw Exception('Groq API key is not set');
-    await start();
+  test(
+    'a failed transcription is a speech error and still cleans up',
+    () async {
+      transcribe = (_) async => throw Exception('Groq API key is not set');
+      await start();
 
-    await expectLater(
-      input.stop(),
-      throwsA(isA<SpeechInputException>()
-          .having((e) => e.kind, 'kind', SpeechInputErrorKind.failed)),
-    );
-    expect(File(recorder.path!).existsSync(), isFalse);
-  });
+      await expectLater(
+        input.stop(),
+        throwsA(
+          isA<SpeechInputException>().having(
+            (e) => e.kind,
+            'kind',
+            SpeechInputErrorKind.failed,
+          ),
+        ),
+      );
+      expect(File(recorder.path!).existsSync(), isFalse);
+    },
+  );
 
   test('an empty recording is not sent', () async {
     recorder.audio = [];
@@ -216,20 +227,22 @@ void main() {
     expect(await input.stop(), '');
   });
 
-  test('a stop while the recorder is starting drops it and hears nothing',
-      () async {
-    recorder.startGate = Completer();
-    final starting = start();
-    await pumpEventQueue();
+  test(
+    'a stop while the recorder is starting drops it and hears nothing',
+    () async {
+      recorder.startGate = Completer();
+      final starting = start();
+      await pumpEventQueue();
 
-    final stopping = input.stop();
-    recorder.startGate!.complete();
-    await starting;
+      final stopping = input.stop();
+      recorder.startGate!.complete();
+      await starting;
 
-    expect(await stopping, '');
-    expect(recorder.cancelCalls, 1);
-    expect(transcribed, isEmpty);
-  });
+      expect(await stopping, '');
+      expect(recorder.cancelCalls, 1);
+      expect(transcribed, isEmpty);
+    },
+  );
 
   test('cancel drops the recording and stops reporting levels', () async {
     await start();

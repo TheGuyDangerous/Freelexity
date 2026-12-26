@@ -80,8 +80,9 @@ void main() {
     await writeTempGguf(modelsDir, 'mine.gguf');
     await File(p.join(modelsDir.path, 'Llama-3.2-1B-Instruct-Q4_K_M.gguf.part'))
         .writeAsBytes(List.filled(300, 0));
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.onDeviceModelKey: 'mine.gguf'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.onDeviceModelKey: 'mine.gguf',
+    });
 
     expect(vm.isLoaded, isFalse);
     await vm.refresh();
@@ -92,8 +93,9 @@ void main() {
     expect(vm.memoryInfo!.totalBytes, closeTo(8 * _gb, 1024));
     expect(vm.selectedFile, 'mine.gguf');
     expect(vm.isSelected(vm.importedModels.single), isTrue);
-    final llama = curatedModels
-        .firstWhere((m) => m.fileName == 'Llama-3.2-1B-Instruct-Q4_K_M.gguf');
+    final llama = curatedModels.firstWhere(
+      (m) => m.fileName == 'Llama-3.2-1B-Instruct-Q4_K_M.gguf',
+    );
     expect(vm.storedFor(llama), isNull, reason: 'still downloading');
     expect(vm.partialBytesOf(llama), 300);
   });
@@ -115,8 +117,9 @@ void main() {
   });
 
   test('a new download does not replace an existing selection', () async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.onDeviceModelKey: 'other.gguf'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.onDeviceModelKey: 'other.gguf',
+    });
     await vm.refresh();
 
     await vm.download(fakeCuratedModel());
@@ -140,8 +143,11 @@ void main() {
     expect(vm.takeMessage(), contains('paused'));
     expect(vm.downloadOf(model), isNull);
     expect(vm.storedFor(model), isNull);
-    expect(vm.partialBytesOf(model), 0,
-        reason: 'only catalog models are tracked for resume');
+    expect(
+      vm.partialBytesOf(model),
+      0,
+      reason: 'only catalog models are tracked for resume',
+    );
     expect(await store.partialBytes(model.fileName), 1200);
     await server.body!.close();
   });
@@ -171,8 +177,9 @@ void main() {
   test('delete removes the file, the selection and the loaded model', () async {
     await store.directory();
     final path = await writeTempGguf(modelsDir, 'a.gguf');
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.onDeviceModelKey: 'a.gguf'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.onDeviceModelKey: 'a.gguf',
+    });
     await vm.refresh();
     await vm.load(vm.importedModels.single);
     expect(host.isLoaded(path), isTrue);
@@ -285,20 +292,24 @@ void main() {
     vm = build();
     await vm.refresh();
     expect(vm.storedFor(model), isNotNull);
-    expect(await selectedFile(), model.fileName,
-        reason: 'the first model is selected without the screen too');
+    expect(
+      await selectedFile(),
+      model.fileName,
+      reason: 'the first model is selected without the screen too',
+    );
   });
 
   test('a screen opened again shows the download that is running', () async {
     final downloads = ModelDownloads(
-        downloader: ModelDownloader(store: store, client: server.client));
+      downloader: ModelDownloader(store: store, client: server.client),
+    );
     ModelManagerViewModel open() => ModelManagerViewModel(
-          store: store,
-          downloads: downloads,
-          host: host,
-          memory: fakeMemory(total: 8 * _gb, available: 4 * _gb),
-          picker: picker,
-        );
+      store: store,
+      downloads: downloads,
+      host: host,
+      memory: fakeMemory(total: 8 * _gb, available: 4 * _gb),
+      picker: picker,
+    );
     final model = fakeCuratedModel();
     server.body = StreamController<List<int>>();
     final first = open();
@@ -331,7 +342,9 @@ void main() {
     await vm.load(stored);
     expect(vm.takeMessage(), '${stored.displayName} está cargado.');
     await vm.unload();
-    expect(vm.takeMessage(),
-        'Modelo liberado; su memoria vuelve a estar disponible.');
+    expect(
+      vm.takeMessage(),
+      'Modelo liberado; su memoria vuelve a estar disponible.',
+    );
   });
 }

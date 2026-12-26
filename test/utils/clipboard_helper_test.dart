@@ -21,8 +21,9 @@ void main() {
       if (call.method == 'Clipboard.setData') clipboard.add(call.arguments);
       return null;
     });
-    addTearDown(() =>
-        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
   });
 
   group('copyToClipboard', () {

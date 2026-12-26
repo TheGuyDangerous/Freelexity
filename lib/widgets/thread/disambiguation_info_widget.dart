@@ -5,10 +5,7 @@ import '../../l10n/l10n.dart';
 class DisambiguationInfoWidget extends StatelessWidget {
   final Map<String, dynamic> disambiguationInfo;
 
-  const DisambiguationInfoWidget({
-    super.key,
-    required this.disambiguationInfo,
-  });
+  const DisambiguationInfoWidget({super.key, required this.disambiguationInfo});
 
   @override
   Widget build(BuildContext context) {
@@ -68,11 +65,7 @@ class DisambiguationInfoWidget extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            ambiguityIcon,
-            color: theme.colorScheme.secondary,
-            size: 20,
-          ),
+          Icon(ambiguityIcon, color: theme.colorScheme.secondary, size: 20),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -90,8 +83,9 @@ class DisambiguationInfoWidget extends StatelessWidget {
                   Text(
                     l10n.ambiguityOriginalQuery(originalQuery),
                     style: theme.textTheme.bodySmall!.copyWith(
-                      color: theme.colorScheme.onSecondaryContainer
-                          .withValues(alpha: 0.7),
+                      color: theme.colorScheme.onSecondaryContainer.withValues(
+                        alpha: 0.7,
+                      ),
                     ),
                   ),
                 ],

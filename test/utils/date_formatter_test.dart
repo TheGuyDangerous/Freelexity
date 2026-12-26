@@ -12,10 +12,13 @@ void main() {
   final en = stringsFor('en');
 
   String format(DateTime date, {String language = 'en', DateTime? at}) =>
-      formatTimestamp(date.toIso8601String(), stringsFor(language),
-              now: at ?? now)
-          // intl puts a narrow no-break space (U+202F) before AM/PM.
-          .replaceAll('\u202F', ' ');
+      formatTimestamp(
+        date.toIso8601String(),
+        stringsFor(language),
+        now: at ?? now,
+      )
+      // intl puts a narrow no-break space (U+202F) before AM/PM.
+      .replaceAll('\u202F', ' ');
 
   group('formatTimestamp', () {
     test('shows the time for something earlier today', () {
@@ -58,8 +61,10 @@ void main() {
     });
 
     test('rejects a timestamp that is not ISO 8601', () {
-      expect(() => formatTimestamp('not a date', en, now: now),
-          throwsFormatException);
+      expect(
+        () => formatTimestamp('not a date', en, now: now),
+        throwsFormatException,
+      );
     });
   });
 

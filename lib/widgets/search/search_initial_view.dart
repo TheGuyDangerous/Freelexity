@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/scheduler.dart';
+
 import '../../l10n/l10n.dart';
 import '../../custom_page_route.dart';
 import '../../models/search_suggestion.dart';
@@ -11,10 +12,7 @@ class _InfiniteScrollRow extends StatefulWidget {
   final List<SearchSuggestion> suggestions;
   final bool scrollLeft; // Direction of scroll
 
-  const _InfiniteScrollRow({
-    required this.suggestions,
-    this.scrollLeft = true,
-  });
+  const _InfiniteScrollRow({required this.suggestions, this.scrollLeft = true});
 
   @override
   State<_InfiniteScrollRow> createState() => _InfiniteScrollRowState();
@@ -42,7 +40,8 @@ class _InfiniteScrollRowState extends State<_InfiniteScrollRow>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _reduceMotion = MediaQuery.disableAnimationsOf(context) ||
+    _reduceMotion =
+        MediaQuery.disableAnimationsOf(context) ||
         View.of(context).platformDispatcher.accessibilityFeatures.reduceMotion;
     if (_reduceMotion) {
       _ticker.stop();
@@ -57,7 +56,8 @@ class _InfiniteScrollRowState extends State<_InfiniteScrollRow>
     _lastTick = elapsed;
     if (!_scrollController.hasClients) return;
 
-    final distance = _scrollSpeed *
+    final distance =
+        _scrollSpeed *
         (step < _maxStep ? step : _maxStep).inMicroseconds /
         Duration.microsecondsPerSecond;
     final maxOffset = _scrollController.position.maxScrollExtent;
@@ -77,8 +77,9 @@ class _InfiniteScrollRowState extends State<_InfiniteScrollRow>
   }
 
   void _handleTap(SearchSuggestion suggestion) {
-    Navigator.of(context).push(
-        fadePageRoute(context, ThreadLoadingScreen(query: suggestion.text)));
+    Navigator.of(
+      context,
+    ).push(fadePageRoute(context, ThreadLoadingScreen(query: suggestion.text)));
   }
 
   @override
@@ -117,26 +118,26 @@ class SearchInitialView extends StatelessWidget {
   const SearchInitialView({super.key});
 
   List<SearchSuggestion> _suggestions(AppLocalizations l10n) => [
-        // First Row
-        SearchSuggestion(text: l10n.suggestionLoveHormone, emoji: '💝'),
-        SearchSuggestion(text: l10n.suggestionAntarctica, emoji: '🌏'),
-        SearchSuggestion(text: l10n.suggestionTallestBuilding, emoji: '🏢'),
-        SearchSuggestion(text: l10n.suggestionPlanes, emoji: '✈️'),
-        SearchSuggestion(text: l10n.suggestionBlueSky, emoji: '🌤'),
-        SearchSuggestion(text: l10n.suggestionDeepOcean, emoji: '🦑'),
-        SearchSuggestion(text: l10n.suggestionSpaceHistory, emoji: '🚀'),
-        SearchSuggestion(text: l10n.suggestionRainbows, emoji: '🌈'),
+    // First Row
+    SearchSuggestion(text: l10n.suggestionLoveHormone, emoji: '💝'),
+    SearchSuggestion(text: l10n.suggestionAntarctica, emoji: '🌏'),
+    SearchSuggestion(text: l10n.suggestionTallestBuilding, emoji: '🏢'),
+    SearchSuggestion(text: l10n.suggestionPlanes, emoji: '✈️'),
+    SearchSuggestion(text: l10n.suggestionBlueSky, emoji: '🌤'),
+    SearchSuggestion(text: l10n.suggestionDeepOcean, emoji: '🦑'),
+    SearchSuggestion(text: l10n.suggestionSpaceHistory, emoji: '🚀'),
+    SearchSuggestion(text: l10n.suggestionRainbows, emoji: '🌈'),
 
-        // Second Row
-        SearchSuggestion(text: l10n.suggestionPagers, emoji: '📟'),
-        SearchSuggestion(text: l10n.suggestionIphoneRumors, emoji: '📱'),
-        SearchSuggestion(text: l10n.suggestionAncientEgypt, emoji: '🔮'),
-        SearchSuggestion(text: l10n.suggestionBees, emoji: '🐝'),
-        SearchSuggestion(text: l10n.suggestionVolcanoes, emoji: '🌋'),
-        SearchSuggestion(text: l10n.suggestionNorthernLights, emoji: '✨'),
-        SearchSuggestion(text: l10n.suggestionVaccines, emoji: '💉'),
-        SearchSuggestion(text: l10n.suggestionFastestAnimals, emoji: '🐆'),
-      ];
+    // Second Row
+    SearchSuggestion(text: l10n.suggestionPagers, emoji: '📟'),
+    SearchSuggestion(text: l10n.suggestionIphoneRumors, emoji: '📱'),
+    SearchSuggestion(text: l10n.suggestionAncientEgypt, emoji: '🔮'),
+    SearchSuggestion(text: l10n.suggestionBees, emoji: '🐝'),
+    SearchSuggestion(text: l10n.suggestionVolcanoes, emoji: '🌋'),
+    SearchSuggestion(text: l10n.suggestionNorthernLights, emoji: '✨'),
+    SearchSuggestion(text: l10n.suggestionVaccines, emoji: '💉'),
+    SearchSuggestion(text: l10n.suggestionFastestAnimals, emoji: '🐆'),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -185,18 +186,19 @@ class SearchInitialView extends StatelessWidget {
                             // One line in every language: a longer
                             // translation shrinks instead of wrapping.
                             Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 24),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 24,
+                              ),
                               child: FittedBox(
                                 fit: BoxFit.scaleDown,
                                 child: Text(
                                   l10n.searchTagline,
                                   textAlign: TextAlign.center,
-                                  style:
-                                      theme.textTheme.headlineSmall?.copyWith(
-                                    color: theme.colorScheme.onSurface
-                                        .withValues(alpha: 0.8),
-                                  ),
+                                  style: theme.textTheme.headlineSmall
+                                      ?.copyWith(
+                                        color: theme.colorScheme.onSurface
+                                            .withValues(alpha: 0.8),
+                                      ),
                                 ),
                               ),
                             ),
@@ -256,10 +258,7 @@ class _SuggestionChip extends StatelessWidget {
   final SearchSuggestion suggestion;
   final VoidCallback onTap;
 
-  const _SuggestionChip({
-    required this.suggestion,
-    required this.onTap,
-  });
+  const _SuggestionChip({required this.suggestion, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -283,10 +282,7 @@ class _SuggestionChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                suggestion.emoji,
-                style: const TextStyle(fontSize: 18),
-              ),
+              Text(suggestion.emoji, style: const TextStyle(fontSize: 18)),
               const SizedBox(width: 8),
               Text(
                 suggestion.text,

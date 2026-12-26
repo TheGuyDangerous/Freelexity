@@ -45,11 +45,9 @@ class DownloadOutcome {
 /// of a gigabyte or more halfway. They do stop when the app is closed and
 /// resume from where they were the next time.
 class ModelDownloads extends ChangeNotifier {
-  ModelDownloads({
-    ModelDownloader? downloader,
-    LlmSettingsStore? settings,
-  })  : _downloader = downloader ?? ModelDownloader(store: ModelStore()),
-        _settings = settings ?? LlmSettingsStore();
+  ModelDownloads({ModelDownloader? downloader, LlmSettingsStore? settings})
+    : _downloader = downloader ?? ModelDownloader(store: ModelStore()),
+      _settings = settings ?? LlmSettingsStore();
 
   static final ModelDownloads instance = ModelDownloads();
 
@@ -77,8 +75,10 @@ class ModelDownloads extends ChangeNotifier {
   Future<DownloadOutcome> _download(CuratedModel model, int resumeFrom) async {
     final token = DownloadCancelToken();
     _tokens[model.id] = token;
-    _states[model.id] =
-        DownloadState(receivedBytes: resumeFrom, totalBytes: model.sizeBytes);
+    _states[model.id] = DownloadState(
+      receivedBytes: resumeFrom,
+      totalBytes: model.sizeBytes,
+    );
     notifyListeners();
 
     var lastShown = 0;
@@ -92,17 +92,23 @@ class ModelDownloads extends ChangeNotifier {
           if (!done && received - lastShown < total ~/ 200) return;
           lastShown = received;
           _states[model.id] = DownloadState(
-              receivedBytes: received, totalBytes: total, verifying: done);
+            receivedBytes: received,
+            totalBytes: total,
+            verifying: done,
+          );
           notifyListeners();
         },
       );
       final settings = await _settings.load();
       if (settings.onDeviceModelFile == null) {
-        await _settings
-            .save(settings.copyWith(onDeviceModelFile: stored.fileName));
+        await _settings.save(
+          settings.copyWith(onDeviceModelFile: stored.fileName),
+        );
       }
-      return DownloadOutcome._(L10n.current.modelsReady(model.name),
-          stored: stored);
+      return DownloadOutcome._(
+        L10n.current.modelsReady(model.name),
+        stored: stored,
+      );
     } on DownloadCancelledException {
       return DownloadOutcome._(L10n.current.modelsDownloadPaused, paused: true);
     } on ModelDownloadException catch (e) {

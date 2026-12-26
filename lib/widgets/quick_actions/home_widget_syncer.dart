@@ -43,7 +43,8 @@ class _HomeWidgetSyncerState extends State<HomeWidgetSyncer> {
     super.didChangeDependencies();
     if (!_enabled) return;
     unawaited(
-        _sync.apply(HomeWidgetLook.from(Theme.of(context), context.l10n)));
+      _sync.apply(HomeWidgetLook.from(Theme.of(context), context.l10n)),
+    );
   }
 
   @override

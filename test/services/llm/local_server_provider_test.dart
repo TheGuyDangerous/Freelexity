@@ -10,22 +10,27 @@ import 'package:http/testing.dart';
 
 import '../../helpers/l10n.dart';
 
-http.Response _json(Object body, [int status = 200]) =>
-    http.Response(jsonEncode(body), status,
-        headers: {'content-type': 'application/json'});
+http.Response _json(Object body, [int status = 200]) => http.Response(
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json'},
+);
 
 http.Response _completion(String text) => _json({
-      'choices': [
-        {
-          'message': {'role': 'assistant', 'content': text}
-        }
-      ]
-    });
+  'choices': [
+    {
+      'message': {'role': 'assistant', 'content': text},
+    },
+  ],
+});
 
 Matcher _failsWith(String fragment) => throwsA(
-      isA<SummarizationException>()
-          .having((e) => e.message, 'message', contains(fragment)),
-    );
+  isA<SummarizationException>().having(
+    (e) => e.message,
+    'message',
+    contains(fragment),
+  ),
+);
 
 void main() {
   group('tryNormalizeEndpoint', () {
@@ -38,8 +43,10 @@ void main() {
 
     test('drops trailing slashes and OpenAI or Ollama API paths', () {
       expect(normalize('http://10.0.2.2:1234/v1/'), 'http://10.0.2.2:1234');
-      expect(normalize('http://host:8080/v1/chat/completions'),
-          'http://host:8080');
+      expect(
+        normalize('http://host:8080/v1/chat/completions'),
+        'http://host:8080',
+      );
       expect(normalize('http://host:11434/api/tags'), 'http://host:11434');
       expect(normalize('https://example.com/v1/models'), 'https://example.com');
     });
@@ -73,8 +80,10 @@ void main() {
         }),
       );
 
-      expect(await provider.listModels(),
-          ['llama-3.2-1b-instruct', 'qwen2.5-7b-instruct']);
+      expect(await provider.listModels(), [
+        'llama-3.2-1b-instruct',
+        'qwen2.5-7b-instruct',
+      ]);
       expect(requested, ['http://192.168.1.5:1234/v1/models']);
     });
 
@@ -122,7 +131,8 @@ void main() {
         endpoint: 'http://10.0.0.9:11434',
         model: '',
         client: MockClient(
-            (_) async => throw http.ClientException('Connection refused')),
+          (_) async => throw http.ClientException('Connection refused'),
+        ),
       );
 
       await expectLater(
@@ -131,20 +141,23 @@ void main() {
       );
     });
 
-    test('explains a TLS failure, as https:// to a plain HTTP server gives',
-        () async {
-      final provider = LocalServerProvider(
-        endpoint: 'https://10.0.0.9:11434',
-        model: '',
-        client: MockClient((_) async =>
-            throw const HandshakeException('WRONG_VERSION_NUMBER')),
-      );
+    test(
+      'explains a TLS failure, as https:// to a plain HTTP server gives',
+      () async {
+        final provider = LocalServerProvider(
+          endpoint: 'https://10.0.0.9:11434',
+          model: '',
+          client: MockClient(
+            (_) async => throw const HandshakeException('WRONG_VERSION_NUMBER'),
+          ),
+        );
 
-      await expectLater(
-        provider.listModels(),
-        _failsWith('try http:// instead of https://'),
-      );
-    });
+        await expectLater(
+          provider.listModels(),
+          _failsWith('try http:// instead of https://'),
+        );
+      },
+    );
 
     test('gives up after the connect timeout', () async {
       final provider = LocalServerProvider(
@@ -168,7 +181,9 @@ void main() {
       );
 
       await expectLater(
-          provider.listModels(), _failsWith('not with a model list'));
+        provider.listModels(),
+        _failsWith('not with a model list'),
+      );
     });
 
     test('rejects an invalid address without sending anything', () async {
@@ -183,19 +198,21 @@ void main() {
       );
 
       await expectLater(
-          provider.listModels(), _failsWith('not a valid server'));
+        provider.listModels(),
+        _failsWith('not a valid server'),
+      );
       expect(calls, 0);
     });
   });
 
   group('testConnection', () {
     MockClient serverWith(List<String> models) => MockClient(
-          (_) async => _json({
-            'data': [
-              for (final m in models) {'id': m}
-            ],
-          }),
-        );
+      (_) async => _json({
+        'data': [
+          for (final m in models) {'id': m},
+        ],
+      }),
+    );
 
     test('succeeds and lists the models', () async {
       final result = await LocalServerProvider(
@@ -247,7 +264,8 @@ void main() {
         endpoint: 'https://host:11434',
         model: '',
         client: MockClient(
-            (_) async => throw const HandshakeException('handshake failed')),
+          (_) async => throw const HandshakeException('handshake failed'),
+        ),
       ).testConnection();
 
       expect(result.success, isFalse);
@@ -294,13 +312,15 @@ void main() {
       expect(summary, 'Local summary.');
       expect(sent.method, 'POST');
       expect(
-          sent.url.toString(), 'http://192.168.1.5:11434/v1/chat/completions');
+        sent.url.toString(),
+        'http://192.168.1.5:11434/v1/chat/completions',
+      );
       expect(sent.headers.containsKey('Authorization'), isFalse);
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
       expect(body['model'], 'llama3.2:1b');
       expect(body['stream'], isFalse);
-      final messages =
-          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
+      final messages = (body['messages'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
       expect(messages.first['content'], SummarizationPrompt.system);
       expect(messages.last['content'], 'Query: q\nContent: page');
     });
@@ -317,7 +337,10 @@ void main() {
       );
 
       final reply = await provider.complete(
-          system: 'Suggest questions.', user: 'Query: q', maxTokens: 120);
+        system: 'Suggest questions.',
+        user: 'Query: q',
+        maxTokens: 120,
+      );
 
       expect(reply, '1. Why?\n2. How?');
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
@@ -333,8 +356,10 @@ void main() {
       final provider = LocalServerProvider(
         endpoint: 'http://host:1234',
         model: 'qwen3',
-        client: MockClient((_) async =>
-            _completion('<think>\nLet me see.\n</think>\n\nThe answer.')),
+        client: MockClient(
+          (_) async =>
+              _completion('<think>\nLet me see.\n</think>\n\nThe answer.'),
+        ),
       );
 
       expect(await provider.summarize(content: 'c', query: 'q'), 'The answer.');
@@ -362,11 +387,13 @@ void main() {
       final provider = LocalServerProvider(
         endpoint: 'http://host:11434',
         model: 'llama9',
-        client: MockClient((_) async => _json({
-              'error': {
-                'message': 'model "llama9" not found, try pulling it first',
-              },
-            }, 404)),
+        client: MockClient(
+          (_) async => _json({
+            'error': {
+              'message': 'model "llama9" not found, try pulling it first',
+            },
+          }, 404),
+        ),
       );
 
       await expectLater(
@@ -429,12 +456,13 @@ void main() {
   });
 
   group('in the app language', () {
-    MockClient serverWith(List<String> models) =>
-        MockClient((_) async => _json({
-              'data': [
-                for (final m in models) {'id': m}
-              ],
-            }));
+    MockClient serverWith(List<String> models) => MockClient(
+      (_) async => _json({
+        'data': [
+          for (final m in models) {'id': m},
+        ],
+      }),
+    );
 
     test('reports a connection in French, with the right plural', () async {
       useLocale('fr');
@@ -443,13 +471,16 @@ void main() {
             endpoint: 'http://host:1234',
             model: '',
             client: serverWith(models),
-          ).testConnection())
-              .message;
+          ).testConnection()).message;
 
-      expect(await testWith(['a']),
-          'Connecté à http://host:1234 (1 modèle disponible).');
-      expect(await testWith(['a', 'b']),
-          'Connecté à http://host:1234 (2 modèles disponibles).');
+      expect(
+        await testWith(['a']),
+        'Connecté à http://host:1234 (1 modèle disponible).',
+      );
+      expect(
+        await testWith(['a', 'b']),
+        'Connecté à http://host:1234 (2 modèles disponibles).',
+      );
     });
 
     test('explains an unreachable server in Spanish', () async {
@@ -461,9 +492,11 @@ void main() {
       );
 
       await expectLater(
-          provider.listModels(),
-          _failsWith(
-              'No se pudo conectar con el servidor local en http://10.0.0.9:11434'));
+        provider.listModels(),
+        _failsWith(
+          'No se pudo conectar con el servidor local en http://10.0.0.9:11434',
+        ),
+      );
     });
 
     test('names the timeout in Hindi', () async {
@@ -476,9 +509,9 @@ void main() {
       );
 
       await expectLater(
-          provider.listModels(),
-          _failsWith(
-              'http://10.0.0.9:11434 ने 8 सेकंड के अंदर जवाब नहीं दिया।'));
+        provider.listModels(),
+        _failsWith('http://10.0.0.9:11434 ने 8 सेकंड के अंदर जवाब नहीं दिया।'),
+      );
     });
 
     test('rejects an address in French', () async {

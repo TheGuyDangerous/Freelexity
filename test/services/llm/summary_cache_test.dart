@@ -24,7 +24,10 @@ void main() {
   test('keys differ by provider, query and content', () {
     String key(String provider, String query, String content) =>
         SummaryCache.keyFor(
-            providerId: provider, query: query, content: content);
+          providerId: provider,
+          query: query,
+          content: content,
+        );
 
     final base = key('groq:m', 'q', 'c');
     expect(key('groq:m', 'q', 'c'), base);
@@ -55,8 +58,9 @@ void main() {
   });
 
   test('a damaged cache is ignored instead of crashing', () async {
-    SharedPreferences.setMockInitialValues(
-        {SummaryCache.prefsKey: '{not json'});
+    SharedPreferences.setMockInitialValues({
+      SummaryCache.prefsKey: '{not json',
+    });
 
     expect(await cache().get('k'), isNull);
     await cache().put('k', 'fresh');

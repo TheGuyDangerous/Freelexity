@@ -50,8 +50,8 @@ void main() {
 
   test('MainActivity answers on the same channel', () {
     final kotlin = File(
-            'android/app/src/main/kotlin/com/sannidhya/freelexity/MainActivity.kt')
-        .readAsStringSync();
+      'android/app/src/main/kotlin/com/sannidhya/freelexity/MainActivity.kt',
+    ).readAsStringSync();
 
     expect(kotlin, contains('"${AssistantSetup.channelName}"'));
     expect(kotlin, contains('"isDefaultAssistant"'));

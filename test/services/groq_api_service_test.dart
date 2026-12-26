@@ -11,20 +11,23 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/l10n.dart';
 
 http.Response _completion(String text) => http.Response(
-      jsonEncode({
-        'choices': [
-          {
-            'message': {'role': 'assistant', 'content': text}
-          }
-        ]
-      }),
-      200,
-    );
+  jsonEncode({
+    'choices': [
+      {
+        'message': {'role': 'assistant', 'content': text},
+      },
+    ],
+  }),
+  200,
+);
 
 Matcher _failsWith(String fragment) => throwsA(
-      isA<SummarizationException>()
-          .having((e) => e.message, 'message', contains(fragment)),
-    );
+  isA<SummarizationException>().having(
+    (e) => e.message,
+    'message',
+    contains(fragment),
+  ),
+);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -57,24 +60,30 @@ void main() {
         }),
       );
 
-      final summary =
-          await service.summarizeContent('Scraped page text', 'what is dart');
+      final summary = await service.summarizeContent(
+        'Scraped page text',
+        'what is dart',
+      );
 
       expect(summary, 'A short summary.');
       expect(sent.method, 'POST');
-      expect(sent.url.toString(),
-          'https://api.groq.com/openai/v1/chat/completions');
+      expect(
+        sent.url.toString(),
+        'https://api.groq.com/openai/v1/chat/completions',
+      );
       expect(sent.headers['Authorization'], 'Bearer test-key');
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
       expect(body['model'], GroqApiService.model);
       expect(body['max_tokens'], 1000);
       expect(body['temperature'], 0.2);
-      final messages =
-          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
+      final messages = (body['messages'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
       expect(messages.first['role'], 'system');
       expect(messages.first['content'], SummarizationPrompt.system);
-      expect(messages.last['content'],
-          'Query: what is dart\nContent: Scraped page text');
+      expect(
+        messages.last['content'],
+        'Query: what is dart\nContent: Scraped page text',
+      );
     });
 
     test('chat sends any prompt with its own limits', () async {
@@ -88,18 +97,21 @@ void main() {
       );
 
       final reply = await service.chat(
-          system: 'Suggest questions.',
-          user: 'Query: q',
-          maxTokens: 350,
-          temperature: 0.7);
+        system: 'Suggest questions.',
+        user: 'Query: q',
+        maxTokens: 350,
+        temperature: 0.7,
+      );
 
       expect(reply, '1. Why?');
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
       expect(body['model'], GroqApiService.model);
       expect(body['max_tokens'], 350);
       expect(body['temperature'], 0.7);
-      expect((body['messages'] as List<dynamic>).first,
-          {'role': 'system', 'content': 'Suggest questions.'});
+      expect((body['messages'] as List<dynamic>).first, {
+        'role': 'system',
+        'content': 'Suggest questions.',
+      });
     });
 
     test('asks for the summary in the app language', () async {
@@ -116,8 +128,9 @@ void main() {
       await service.summarizeContent('Scraped page text', 'what is dart');
 
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
-      final system = ((body['messages'] as List<dynamic>).first
-          as Map<String, dynamic>)['content'];
+      final system =
+          ((body['messages'] as List<dynamic>).first
+              as Map<String, dynamic>)['content'];
       expect(system, endsWith('Write your answer in French.'));
     });
 
@@ -233,8 +246,10 @@ void main() {
         client: MockClient((_) async => http.Response('nope', 401)),
       );
 
-      await expectLater(service.summarizeContent('c', 'q'),
-          _failsWith('Clave de API no válida.'));
+      await expectLater(
+        service.summarizeContent('c', 'q'),
+        _failsWith('Clave de API no válida.'),
+      );
     });
 
     test('names the timeout in French', () async {
@@ -245,16 +260,20 @@ void main() {
         client: MockClient((_) async => throw TimeoutException('slow')),
       );
 
-      await expectLater(service.summarizeContent('c', 'q'),
-          _failsWith("Groq n'a pas répondu en moins de 60 secondes."));
+      await expectLater(
+        service.summarizeContent('c', 'q'),
+        _failsWith("Groq n'a pas répondu en moins de 60 secondes."),
+      );
     });
 
     test('asks for a key in Hindi', () async {
       useLocale('hi');
       SharedPreferences.setMockInitialValues({});
 
-      await expectLater(GroqApiService().summarizeContent('c', 'q'),
-          _failsWith('Groq API कुंजी सेट नहीं है।'));
+      await expectLater(
+        GroqApiService().summarizeContent('c', 'q'),
+        _failsWith('Groq API कुंजी सेट नहीं है।'),
+      );
     });
   });
 }

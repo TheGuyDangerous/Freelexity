@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../utils/constants.dart';
 
 class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {

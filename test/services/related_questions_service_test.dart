@@ -43,27 +43,33 @@ void main() {
   late _Provider provider;
   late List<LlmSettings> seen;
 
-  RelatedQuestionsService service() =>
-      RelatedQuestionsService(createProvider: (settings) async {
-        seen.add(settings);
-        return provider;
-      });
+  RelatedQuestionsService service() => RelatedQuestionsService(
+    createProvider: (settings) async {
+      seen.add(settings);
+      return provider;
+    },
+  );
 
   setUp(() {
-    provider = _Provider('1. How fast can a jaguar run?\n'
-        '2. Where do jaguars live?\n\n'
-        '- **What do jaguars eat?**\n'
-        '4) Are jaguars endangered?\n'
-        '5. One too many?');
+    provider = _Provider(
+      '1. How fast can a jaguar run?\n'
+      '2. Where do jaguars live?\n\n'
+      '- **What do jaguars eat?**\n'
+      '4) Are jaguars endangered?\n'
+      '5. One too many?',
+    );
     seen = [];
   });
 
   test('asks the local model, without a Groq key', () async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'localServer'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'localServer',
+    });
 
-    final questions =
-        await service().generate(query: 'jaguar', summary: 'Big cats.');
+    final questions = await service().generate(
+      query: 'jaguar',
+      summary: 'Big cats.',
+    );
 
     expect(seen.single.provider, SummarizationProviderType.localServer);
     expect(questions, [
@@ -78,8 +84,9 @@ void main() {
   });
 
   test('keeps an on-device model short', () async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'onDevice'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'onDevice',
+    });
 
     await service().generate(query: 'jaguar', summary: 'Big cats.');
 
@@ -97,8 +104,9 @@ void main() {
   });
 
   test('asks for the questions in the app language', () async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'localServer'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'localServer',
+    });
     useLocale('es');
 
     await service().generate(query: 'jaguar', summary: 'Felinos.');
@@ -107,8 +115,9 @@ void main() {
   });
 
   test('has no questions when the model fails', () async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'localServer'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'localServer',
+    });
     provider = _Provider(const SummarizationException('server offline'));
 
     expect(await service().generate(query: 'q', summary: 's'), isEmpty);
@@ -116,8 +125,10 @@ void main() {
 
   test('parseQuestions drops reasoning and empty lines', () {
     expect(
-        RelatedQuestionsService.parseQuestions(
-            '<think>four?</think>\n\n* First?\n\n• Second?\n'),
-        ['First?', 'Second?']);
+      RelatedQuestionsService.parseQuestions(
+        '<think>four?</think>\n\n* First?\n\n• Second?\n',
+      ),
+      ['First?', 'Second?'],
+    );
   });
 }

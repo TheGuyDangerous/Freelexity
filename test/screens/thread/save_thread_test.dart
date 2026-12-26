@@ -17,19 +17,27 @@ void main() {
     final documents = Directory.systemTemp.createTempSync('save_thread_test');
     addTearDown(() => documents.deleteSync(recursive: true));
     mockDocumentsFolder(documents.path);
-    await tester.pumpWidget(const MaterialApp(
-      home: ThreadScreen(
-          query: 'jaguar', searchResults: [], summary: 'A big cat.'),
-    ));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ThreadScreen(
+          query: 'jaguar',
+          searchResults: [],
+          summary: 'A big cat.',
+        ),
+      ),
+    );
     await tester.pump();
 
     await tester.tap(find.byIcon(Iconsax.document_download));
-    await pumpUntil(tester,
-        () => find.text('Thread saved successfully').evaluate().isNotEmpty);
+    await pumpUntil(
+      tester,
+      () => find.text('Thread saved successfully').evaluate().isNotEmpty,
+    );
 
     final prefs = await SharedPreferences.getInstance();
-    final saved = jsonDecode(prefs.getStringList('saved_threads')!.single)
-        as Map<String, dynamic>;
+    final saved = jsonDecode(
+      prefs.getStringList('saved_threads')!.single,
+    ) as Map<String, dynamic>;
     // Not a full path: iOS changes the folder with every update of the app.
     expect(saved['path'], matches(r'^thread_\d+\.json$'));
     expect(File('${documents.path}/${saved['path']}').existsSync(), isTrue);

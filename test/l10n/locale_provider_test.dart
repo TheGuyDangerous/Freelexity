@@ -68,7 +68,9 @@ void main() {
     final provider = LocaleProvider(const Locale('fr'));
 
     await expectLater(
-        provider.setLocale(const Locale('de')), throwsArgumentError);
+      provider.setLocale(const Locale('de')),
+      throwsArgumentError,
+    );
     expect(provider.locale, const Locale('fr'));
     expect(await saved(), isNull);
   });

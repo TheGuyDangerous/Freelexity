@@ -40,8 +40,10 @@ class _FakeHomeState extends State<_FakeHome> {
               )
             : TextButton(
                 onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                        builder: (_) => const Scaffold(body: Text('Thread')))),
+                  MaterialPageRoute<void>(
+                    builder: (_) => const Scaffold(body: Text('Thread')),
+                  ),
+                ),
                 child: const Text('Library tab'),
               ),
       ),
@@ -58,8 +60,11 @@ void main() {
     log = [];
   });
 
-  Future<void> pumpHome(WidgetTester tester) =>
-      tester.pumpWidget(MaterialApp(home: _FakeHome(source: source, log: log)));
+  Future<void> pumpHome(WidgetTester tester) => tester.pumpWidget(
+    MaterialApp(
+      home: _FakeHome(source: source, log: log),
+    ),
+  );
 
   Future<void> send(WidgetTester tester, QuickAction action) async {
     source.send(action);
@@ -76,16 +81,18 @@ void main() {
     expect(source.controller.hasListener, isFalse);
   });
 
-  testWidgets('shows the search tab and runs the action there once it is built',
-      (tester) async {
-    await pumpHome(tester);
-    expect(find.text('Library tab'), findsOneWidget);
+  testWidgets(
+    'shows the search tab and runs the action there once it is built',
+    (tester) async {
+      await pumpHome(tester);
+      expect(find.text('Library tab'), findsOneWidget);
 
-    await send(tester, QuickAction.search);
+      await send(tester, QuickAction.search);
 
-    expect(find.text('Search tab'), findsOneWidget);
-    expect(log, ['onAction search', 'focus']);
-  });
+      expect(find.text('Search tab'), findsOneWidget);
+      expect(log, ['onAction search', 'focus']);
+    },
+  );
 
   testWidgets('runs every later action on the search tab once', (tester) async {
     await pumpHome(tester);

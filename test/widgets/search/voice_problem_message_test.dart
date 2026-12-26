@@ -20,18 +20,23 @@ class FakeUrlLauncher extends Fake
 }
 
 void main() {
-  Future<int> pumpMessage(WidgetTester tester, VoiceInputProblem problem,
-      {Locale locale = const Locale('en')}) async {
+  Future<int> pumpMessage(
+    WidgetTester tester,
+    VoiceInputProblem problem, {
+    Locale locale = const Locale('en'),
+  }) async {
     var dismissed = 0;
-    await tester.pumpWidget(localizedApp(
-      locale: locale,
-      home: Scaffold(
-        body: VoiceProblemMessage(
-          problem: problem,
-          onDismissed: () => dismissed++,
+    await tester.pumpWidget(
+      localizedApp(
+        locale: locale,
+        home: Scaffold(
+          body: VoiceProblemMessage(
+            problem: problem,
+            onDismissed: () => dismissed++,
+          ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.byType(IconButton));
     return dismissed;
   }
@@ -39,15 +44,18 @@ void main() {
   testWidgets('says what went wrong and can be dismissed', (tester) async {
     final dismissed = await pumpMessage(tester, VoiceInputProblem.nothingHeard);
 
-    expect(find.text('Did not hear anything. Tap the microphone to try again.'),
-        findsOneWidget);
+    expect(
+      find.text('Did not hear anything. Tap the microphone to try again.'),
+      findsOneWidget,
+    );
     expect(find.byTooltip('Dismiss'), findsOneWidget);
     expect(dismissed, 1);
   });
 
   for (final locale in translatedLocales) {
-    testWidgets('explains every problem in ${locale.languageCode}',
-        (tester) async {
+    testWidgets('explains every problem in ${locale.languageCode}', (
+      tester,
+    ) async {
       final strings = stringsFor(locale.languageCode);
       for (final problem in VoiceInputProblem.values) {
         await pumpMessage(tester, problem, locale: locale);
@@ -55,8 +63,10 @@ void main() {
         final text = VoiceProblemMessage.textFor(problem, strings);
         expect(find.text(text), findsOneWidget, reason: '$problem');
         expect(
-            text, isNot(VoiceProblemMessage.textFor(problem, stringsFor('en'))),
-            reason: '$problem is still in English');
+          text,
+          isNot(VoiceProblemMessage.textFor(problem, stringsFor('en'))),
+          reason: '$problem is still in English',
+        );
       }
       expect(find.byTooltip(strings.messageDismiss), findsOneWidget);
     });
@@ -64,15 +74,19 @@ void main() {
 
   test('names the app in the permission message', () {
     expect(
-        VoiceProblemMessage.textFor(
-            VoiceInputProblem.permissionDenied, stringsFor('hi')),
-        startsWith('Freelexity के लिए माइक्रोफ़ोन बंद है।'));
+      VoiceProblemMessage.textFor(
+        VoiceInputProblem.permissionDenied,
+        stringsFor('hi'),
+      ),
+      startsWith('Freelexity के लिए माइक्रोफ़ोन बंद है।'),
+    );
   });
 
   final settings = find.text('Open Settings');
 
-  testWidgets('a blocked microphone can be allowed from here on iOS',
-      (tester) async {
+  testWidgets('a blocked microphone can be allowed from here on iOS', (
+    tester,
+  ) async {
     final real = UrlLauncherPlatform.instance;
     final launcher = FakeUrlLauncher();
     UrlLauncherPlatform.instance = launcher;
@@ -84,8 +98,9 @@ void main() {
     expect(launcher.launched, ['app-settings:']);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('other problems have nothing to do with the settings',
-      (tester) async {
+  testWidgets('other problems have nothing to do with the settings', (
+    tester,
+  ) async {
     await pumpMessage(tester, VoiceInputProblem.nothingHeard);
 
     expect(settings, findsNothing);
@@ -97,8 +112,9 @@ void main() {
     expect(settings, findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
-  testWidgets('the settings button is in the app language and fits',
-      (tester) async {
+  testWidgets('the settings button is in the app language and fits', (
+    tester,
+  ) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(375, 667);
@@ -108,8 +124,11 @@ void main() {
       ('fr', 'Ouvrir les réglages'),
       ('hi', 'सेटिंग्स खोलें'),
     ]) {
-      await pumpMessage(tester, VoiceInputProblem.permissionDenied,
-          locale: Locale(language));
+      await pumpMessage(
+        tester,
+        VoiceInputProblem.permissionDenied,
+        locale: Locale(language),
+      );
       expect(find.text(label), findsOneWidget);
     }
     expect(tester.takeException(), isNull);

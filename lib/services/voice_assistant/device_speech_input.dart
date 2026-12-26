@@ -23,10 +23,10 @@ class DeviceSpeechInput implements SpeechInput {
     this.finalResultTimeout = const Duration(seconds: 2),
     String? Function()? appLanguage,
     List<Locale> Function()? phoneLocales,
-  })  : _speech = speech ?? stt.SpeechToText(),
-        _appLanguage = appLanguage ?? (() => null),
-        _phoneLocales =
-            phoneLocales ?? (() => PlatformDispatcher.instance.locales);
+  }) : _speech = speech ?? stt.SpeechToText(),
+       _appLanguage = appLanguage ?? (() => null),
+       _phoneLocales =
+           phoneLocales ?? (() => PlatformDispatcher.instance.locales);
 
   final stt.SpeechToText _speech;
 
@@ -105,17 +105,17 @@ class DeviceSpeechInput implements SpeechInput {
   }
 
   Future<void> _listen(String? localeId) => _speech.listen(
-        onResult: _handleResult,
-        onSoundLevelChange: _handleLevel,
-        listenOptions: stt.SpeechListenOptions(
-          listenFor: listenFor,
-          pauseFor: pauseFor,
-          localeId: localeId,
-          partialResults: true,
-          cancelOnError: true,
-          listenMode: stt.ListenMode.search,
-        ),
-      );
+    onResult: _handleResult,
+    onSoundLevelChange: _handleLevel,
+    listenOptions: stt.SpeechListenOptions(
+      listenFor: listenFor,
+      pauseFor: pauseFor,
+      localeId: localeId,
+      partialResults: true,
+      cancelOnError: true,
+      listenMode: stt.ListenMode.search,
+    ),
+  );
 
   /// The recogniser's id for the language picked in the app, in the phone's
   /// region for it when the recogniser has that, or null to listen in the
@@ -158,8 +158,10 @@ class DeviceSpeechInput implements SpeechInput {
     final pending = _final;
     if (!_active || pending == null) return _words;
     if (_speech.isListening) await _speech.stop();
-    final words = await pending.future
-        .timeout(finalResultTimeout, onTimeout: () => _words);
+    final words = await pending.future.timeout(
+      finalResultTimeout,
+      onTimeout: () => _words,
+    );
     _active = false;
     return words.trim().isEmpty ? _words : words;
   }

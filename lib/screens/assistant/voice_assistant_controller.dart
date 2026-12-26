@@ -108,14 +108,16 @@ class VoiceAssistantController extends ChangeNotifier {
     _status = VoiceAssistantStatus.listening;
     _notify();
     try {
-      await _speechInput.start(SpeechInputCallbacks(
-        onWords: (words) => _onWords(session, words),
-        onLevel: (level) => _onLevel(session, level),
-        onEnd: () {
-          if (_isListening(session)) finishListening();
-        },
-        onError: (error) => _onInputError(session, error),
-      ));
+      await _speechInput.start(
+        SpeechInputCallbacks(
+          onWords: (words) => _onWords(session, words),
+          onLevel: (level) => _onLevel(session, level),
+          onEnd: () {
+            if (_isListening(session)) finishListening();
+          },
+          onError: (error) => _onInputError(session, error),
+        ),
+      );
     } catch (e) {
       if (!_isListening(session)) return;
       await _quietly(_speechInput.cancel, 'release the microphone');
@@ -318,15 +320,17 @@ class VoiceAssistantController extends ChangeNotifier {
 
   VoiceAssistantErrorKind _kindFor(SpeechInputException error) =>
       error.kind == SpeechInputErrorKind.noSpeech
-          ? VoiceAssistantErrorKind.noSpeech
-          : VoiceAssistantErrorKind.speechFailed;
+      ? VoiceAssistantErrorKind.noSpeech
+      : VoiceAssistantErrorKind.speechFailed;
 
   void _fail(VoiceAssistantErrorKind kind, [String? message]) {
     _status = VoiceAssistantStatus.error;
     _processingStep = null;
     _level = 0;
     _error = VoiceAssistantError(
-        kind, message ?? VoiceAssistantError.defaultMessage(kind));
+      kind,
+      message ?? VoiceAssistantError.defaultMessage(kind),
+    );
     _notify();
   }
 

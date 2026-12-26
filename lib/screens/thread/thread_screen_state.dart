@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:convert';
+
 import 'package:flutter_tts/flutter_tts.dart';
+
 import '../../l10n/l10n.dart';
 import '../../widgets/thread/summary_card.dart';
 import '../../widgets/thread/sources_section.dart';
@@ -116,15 +119,14 @@ class ThreadScreenState extends State<ThreadScreen>
   }
 
   Future<void> _saveToHistory() async {
-    await const SearchHistory()
-        .add(query: widget.query, summary: widget.summary);
+    await const SearchHistory().add(
+      query: widget.query,
+      summary: widget.summary,
+    );
   }
 
   Future<void> _loadData(ThreadSection section) async {
-    await Future.wait([
-      _fetchRelatedQuestions(section),
-      _fetchImages(section),
-    ]);
+    await Future.wait([_fetchRelatedQuestions(section), _fetchImages(section)]);
   }
 
   // Requests can overlap, so each one writes to the section it was made for.
@@ -133,7 +135,9 @@ class ThreadScreenState extends State<ThreadScreen>
     // From the summarization provider picked in Settings, so a user without
     // a Groq key gets them from a local server or on-device model.
     final questions = await _relatedQuestions.generate(
-        query: section.query, summary: section.summary ?? '');
+      query: section.query,
+      summary: section.summary ?? '',
+    );
     if (!mounted || questions.isEmpty) return;
     setState(() => section.relatedQuestions = questions);
   }
@@ -178,18 +182,21 @@ class ThreadScreenState extends State<ThreadScreen>
         'searchResults': widget.searchResults,
         'images': _threadSections
             .expand(
-                (section) => section.images ?? const <Map<String, String?>>[])
+              (section) => section.images ?? const <Map<String, String?>>[],
+            )
             .take(3)
             .map((img) => Map<String, String?>.from(img))
             .toList(),
         'sections': _threadSections
-            .map((section) => {
-                  'query': section.query,
-                  'summary': section.summary,
-                  'searchResults': section.searchResults,
-                  'relatedQuestions': section.relatedQuestions,
-                  'images': section.images,
-                })
+            .map(
+              (section) => {
+                'query': section.query,
+                'summary': section.summary,
+                'searchResults': section.searchResults,
+                'relatedQuestions': section.relatedQuestions,
+                'images': section.images,
+              },
+            )
             .toList(),
       };
 
@@ -236,26 +243,27 @@ class ThreadScreenState extends State<ThreadScreen>
       debugPrint('Updated search_history in SharedPreferences: $searchHistory');
 
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.threadSaved)),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.l10n.threadSaved)));
       }
     } catch (e) {
       debugPrint('Error saving thread: $e');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.l10n.threadSaveFailed)),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(context.l10n.threadSaveFailed)));
       }
     }
   }
 
   void _addInitialSection() {
-    _threadSections.add(ThreadSection(
-      query: widget.query,
-      summary: widget.summary,
-      searchResults: widget.searchResults,
-    ));
+    _threadSections.add(
+      ThreadSection(
+        query: widget.query,
+        summary: widget.summary,
+        searchResults: widget.searchResults,
+      ),
+    );
   }
 
   void _addFollowUpSection(String question) {
@@ -315,8 +323,10 @@ class ThreadScreenState extends State<ThreadScreen>
             ?.map((item) => item as String)
             .toList(),
         images: (section['images'] as List<dynamic>?)
-            ?.map((item) =>
-                Map<String, String?>.from(item as Map<dynamic, dynamic>))
+            ?.map(
+              (item) =>
+                  Map<String, String?>.from(item as Map<dynamic, dynamic>),
+            )
             .toList(),
         failed: section['summary'] == null,
       );
@@ -405,9 +415,13 @@ class ThreadScreenState extends State<ThreadScreen>
           });
         },
       ),
-      title: Text(context.l10n.threadTitle,
-          style: const TextStyle(
-              fontFamily: 'Raleway', fontWeight: FontWeight.bold)),
+      title: Text(
+        context.l10n.threadTitle,
+        style: const TextStyle(
+          fontFamily: 'Raleway',
+          fontWeight: FontWeight.bold,
+        ),
+      ),
       backgroundColor: theme.scaffoldBackgroundColor,
       foregroundColor: theme.textTheme.bodyLarge?.color,
       elevation: 0,
@@ -431,11 +445,7 @@ class ThreadScreenState extends State<ThreadScreen>
           isSpeaking: _isSpeaking,
         ),
         if (index < _threadSections.length - 1)
-          Divider(
-            color: theme.dividerColor,
-            thickness: 1,
-            height: 32,
-          ),
+          Divider(color: theme.dividerColor, thickness: 1, height: 32),
         if (index == _threadSections.length - 1) const SizedBox(height: 80),
       ],
     );

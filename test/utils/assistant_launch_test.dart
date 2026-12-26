@@ -11,7 +11,9 @@ void main() {
       expect(
         AssistantLaunch.fromRoute('/assistant?source=assist'),
         const AssistantLaunch(
-            trigger: AssistantTrigger.assist, autoListen: true),
+          trigger: AssistantTrigger.assist,
+          autoListen: true,
+        ),
       );
     });
 
@@ -23,8 +25,9 @@ void main() {
     });
 
     test('waits for a tap when the user prefers the keyboard', () {
-      final launch =
-          AssistantLaunch.fromRoute('/assistant?source=assist&input=keyboard');
+      final launch = AssistantLaunch.fromRoute(
+        '/assistant?source=assist&input=keyboard',
+      );
 
       expect(launch.trigger, AssistantTrigger.assist);
       expect(launch.autoListen, isFalse);
@@ -50,7 +53,9 @@ void main() {
       for (final launch in [
         const AssistantLaunch(trigger: AssistantTrigger.assist),
         const AssistantLaunch(
-            trigger: AssistantTrigger.voiceCommand, autoListen: false),
+          trigger: AssistantTrigger.voiceCommand,
+          autoListen: false,
+        ),
         const AssistantLaunch(),
       ]) {
         expect(AssistantLaunch.fromRoute(launch.toRoute()), launch);
@@ -61,7 +66,9 @@ void main() {
   test('isAssistantRoute only matches the assistant path', () {
     expect(AssistantLaunch.isAssistantRoute('/assistant'), isTrue);
     expect(
-        AssistantLaunch.isAssistantRoute('/assistant?source=assist'), isTrue);
+      AssistantLaunch.isAssistantRoute('/assistant?source=assist'),
+      isTrue,
+    );
     expect(AssistantLaunch.isAssistantRoute('/'), isFalse);
     expect(AssistantLaunch.isAssistantRoute('/assistants'), isFalse);
     expect(AssistantLaunch.isAssistantRoute(null), isFalse);
@@ -70,11 +77,11 @@ void main() {
   // The Android half of the launch cannot run in a Dart test, so check that
   // it still says what the Dart half expects.
   group('Android side', () {
-    final manifest =
-        File('android/app/src/main/AndroidManifest.xml').readAsStringSync();
-    final activity = File(
-            'android/app/src/main/kotlin/com/sannidhya/freelexity/AssistantActivity.kt')
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
+    final activity = File(
+      'android/app/src/main/kotlin/com/sannidhya/freelexity/AssistantActivity.kt',
+    ).readAsStringSync();
 
     String activityBlock() {
       final start = manifest.indexOf('android:name=".AssistantActivity"');
@@ -93,8 +100,10 @@ void main() {
         'android.intent.action.ASSIST',
         'android.intent.action.VOICE_COMMAND',
       ]) {
-        final filter = filters.firstWhere((f) => f.contains(action),
-            orElse: () => fail('no intent filter for $action'));
+        final filter = filters.firstWhere(
+          (f) => f.contains(action),
+          orElse: () => fail('no intent filter for $action'),
+        );
         expect(filter, contains('android.intent.category.DEFAULT'));
       }
       expect(block, contains('android:exported="true"'));
@@ -102,9 +111,9 @@ void main() {
     });
 
     test('the overlay theme is translucent', () {
-      final styles =
-          File('android/app/src/main/res/values/assistant_styles.xml')
-              .readAsStringSync();
+      final styles = File(
+        'android/app/src/main/res/values/assistant_styles.xml',
+      ).readAsStringSync();
 
       expect(styles, contains('name="AssistantTheme"'));
       expect(styles, contains('Theme.Translucent'));
@@ -115,17 +124,21 @@ void main() {
       expect(activity, contains('"/assistant?source=\$source"'));
       expect(activity, contains('Intent.ACTION_ASSIST -> "assist"'));
       expect(
-          activity, contains('Intent.ACTION_VOICE_COMMAND -> "voice_command"'));
+        activity,
+        contains('Intent.ACTION_VOICE_COMMAND -> "voice_command"'),
+      );
       expect(activity, contains('"&input=keyboard"'));
-      expect(activity,
-          contains('CHANNEL = "${AssistantPlatformBridge.channelName}"'));
+      expect(
+        activity,
+        contains('CHANNEL = "${AssistantPlatformBridge.channelName}"'),
+      );
       expect(activity, contains('"assistantMain"'));
       expect(activity, contains('BackgroundMode.transparent'));
       for (final method in [
         'finish',
         'openAppSettings',
         'openApp',
-        'relaunch'
+        'relaunch',
       ]) {
         expect(activity, contains('"$method"'));
       }

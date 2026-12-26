@@ -21,7 +21,7 @@ class OnDeviceModelHost extends ChangeNotifier {
     LocalLlmRuntime Function()? createRuntime,
     this.contextSize = defaultContextSize,
     this._speeds = const ModelSpeedStore(),
-  })  : _createRuntime = createRuntime ?? LlamadartRuntime.new;
+  }) : _createRuntime = createRuntime ?? LlamadartRuntime.new;
 
   /// 2048 tokens hold the prompt (about 1000 tokens of page text) and a
   /// 512-token summary while keeping the KV cache small on phones.
@@ -106,9 +106,11 @@ class OnDeviceModelHost extends ChangeNotifier {
     final speed =
         tokens / (time.inMicroseconds / Duration.microsecondsPerSecond);
     _lastTokensPerSecond = speed;
-    unawaited(_speeds
-        .record(p.basename(modelPath), speed)
-        .catchError((Object e) => debugPrint('Could not save the speed: $e')));
+    unawaited(
+      _speeds
+          .record(p.basename(modelPath), speed)
+          .catchError((Object e) => debugPrint('Could not save the speed: $e')),
+    );
   }
 
   Future<void> _load(String modelPath) async {
@@ -127,7 +129,8 @@ class OnDeviceModelHost extends ChangeNotifier {
       _state = ModelLoadState.failed;
       _error = _describe(e);
       throw SummarizationException(
-          L10n.current.modelLoadFailed(p.basename(modelPath), '$_error'));
+        L10n.current.modelLoadFailed(p.basename(modelPath), '$_error'),
+      );
     } finally {
       notifyListeners();
     }

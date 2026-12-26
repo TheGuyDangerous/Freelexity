@@ -48,8 +48,11 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
     lastMaxTokens = maxTokens;
     lastTemperature = temperature;
     if (generateError != null) throw generateError!;
-    return LocalLlmReply(reply,
-        completionTokens: replyTokens, generationTime: replyTime);
+    return LocalLlmReply(
+      reply,
+      completionTokens: replyTokens,
+      generationTime: replyTime,
+    );
   }
 
   @override

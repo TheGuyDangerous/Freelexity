@@ -12,8 +12,10 @@ enum SummarizationProviderType {
   final String storageValue;
 
   static SummarizationProviderType fromStorage(String? value) =>
-      values.firstWhere((type) => type.storageValue == value,
-          orElse: () => SummarizationProviderType.groq);
+      values.firstWhere(
+        (type) => type.storageValue == value,
+        orElse: () => SummarizationProviderType.groq,
+      );
 }
 
 /// The user's summarization choices.
@@ -73,8 +75,9 @@ class LlmSettingsStore {
   Future<LlmSettings> load() async {
     final prefs = await SharedPreferences.getInstance();
     return LlmSettings(
-      provider:
-          SummarizationProviderType.fromStorage(prefs.getString(providerKey)),
+      provider: SummarizationProviderType.fromStorage(
+        prefs.getString(providerKey),
+      ),
       serverEndpoint: prefs.getString(serverEndpointKey) ?? '',
       serverModel: prefs.getString(serverModelKey) ?? '',
       serverApiKey: prefs.getString(serverApiKeyKey) ?? '',

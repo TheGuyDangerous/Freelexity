@@ -62,32 +62,30 @@ ImageQueryService fakeGroq({
   int status = 200,
   Future<void>? hold,
   List<http.Request>? requests,
-}) =>
-    ImageQueryService(
-      readApiKey: () async => apiKey,
-      readLlmSettings: () async => const LlmSettings(),
-      client: MockClient((request) async {
-        requests?.add(request);
-        if (hold != null) await hold;
-        if (status != 200) return http.Response('{}', status);
-        return http.Response(
-          jsonEncode({
-            'choices': [
-              {
-                'message': {'content': query},
-              },
-            ],
-          }),
-          200,
-        );
+}) => ImageQueryService(
+  readApiKey: () async => apiKey,
+  readLlmSettings: () async => const LlmSettings(),
+  client: MockClient((request) async {
+    requests?.add(request);
+    if (hold != null) await hold;
+    if (status != 200) return http.Response('{}', status);
+    return http.Response(
+      jsonEncode({
+        'choices': [
+          {
+            'message': {'content': query},
+          },
+        ],
       }),
+      200,
     );
+  }),
+);
 
 ImageSearchService fakeImageSearch({
   FakeImagePicker? picker,
   ImageQueryService? groq,
-}) =>
-    ImageSearchService(
-      picker: picker ?? FakeImagePicker(image: testPhoto),
-      describer: groq ?? fakeGroq(),
-    );
+}) => ImageSearchService(
+  picker: picker ?? FakeImagePicker(image: testPhoto),
+  describer: groq ?? fakeGroq(),
+);

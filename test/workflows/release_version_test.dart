@@ -6,39 +6,46 @@ import 'package:yaml/yaml.dart';
 /// Runs the version steps of build_and_release.yml, exactly as the workflow has
 /// them, on a throwaway repository.
 void main() {
-  final jobs = (loadYaml(
-          File('.github/workflows/build_and_release.yml').readAsStringSync())
-      as YamlMap)['jobs'] as YamlMap;
+  final jobs =
+      (loadYaml(
+            File('.github/workflows/build_and_release.yml').readAsStringSync(),
+          ) as YamlMap)['jobs']
+          as YamlMap;
 
   /// The step of [job] whose name contains [name].
   YamlMap step(String job, String name) =>
-      ((jobs[job] as YamlMap)['steps'] as YamlList)
-          .cast<YamlMap>()
-          .singleWhere((step) => '${step['name']}'.contains(name));
+      ((jobs[job] as YamlMap)['steps'] as YamlList).cast<YamlMap>().singleWhere(
+        (step) => '${step['name']}'.contains(name),
+      );
 
   late Directory temp;
   late String origin;
 
-  ProcessResult bash(String script, String directory,
-          [Map<String, String> environment = const {}]) =>
-      Process.runSync(
-        'bash',
-        ['-e', '-c', script],
-        workingDirectory: directory,
-        environment: {
-          'GIT_CONFIG_GLOBAL': '/dev/null',
-          'GIT_CONFIG_NOSYSTEM': '1',
-          'GIT_AUTHOR_NAME': 'Test',
-          'GIT_AUTHOR_EMAIL': 'test@example.com',
-          'GIT_COMMITTER_NAME': 'Test',
-          'GIT_COMMITTER_EMAIL': 'test@example.com',
-          'GITHUB_REF': 'refs/heads/main',
-          ...environment,
-        },
-      );
+  ProcessResult bash(
+    String script,
+    String directory, [
+    Map<String, String> environment = const {},
+  ]) => Process.runSync(
+    'bash',
+    ['-e', '-c', script],
+    workingDirectory: directory,
+    environment: {
+      'GIT_CONFIG_GLOBAL': '/dev/null',
+      'GIT_CONFIG_NOSYSTEM': '1',
+      'GIT_AUTHOR_NAME': 'Test',
+      'GIT_AUTHOR_EMAIL': 'test@example.com',
+      'GIT_COMMITTER_NAME': 'Test',
+      'GIT_COMMITTER_EMAIL': 'test@example.com',
+      'GITHUB_REF': 'refs/heads/main',
+      ...environment,
+    },
+  );
 
-  String run(String script, String directory,
-      [Map<String, String> environment = const {}]) {
+  String run(
+    String script,
+    String directory, [
+    Map<String, String> environment = const {},
+  ]) {
     final result = bash(script, directory, environment);
     expect(result.exitCode, 0, reason: '${result.stdout}${result.stderr}');
     return '${result.stdout}'.trim();
@@ -53,16 +60,18 @@ void main() {
 
   /// Merges a change into main and returns its commit.
   String merge(String file) => run(
-        'touch $file && git add . && git commit -qm "Add $file" && '
-        'git push -q origin HEAD:main && git rev-parse HEAD',
-        checkout('main'),
-      );
+    'touch $file && git add . && git commit -qm "Add $file" && '
+    'git push -q origin HEAD:main && git rev-parse HEAD',
+    checkout('main'),
+  );
 
   /// The outputs of the version job for a push of [commit].
   Map<String, String> version(String commit, {required int runNumber}) {
     final outputs = File('${temp.path}/outputs')..writeAsStringSync('');
-    run(step('version', 'Next version')['run'] as String, checkout(commit),
-        {'GITHUB_OUTPUT': outputs.path, 'GITHUB_RUN_NUMBER': '$runNumber'});
+    run(step('version', 'Next version')['run'] as String, checkout(commit), {
+      'GITHUB_OUTPUT': outputs.path,
+      'GITHUB_RUN_NUMBER': '$runNumber',
+    });
     return {
       for (final line in outputs.readAsLinesSync())
         line.split('=').first: line.split('=').last,
@@ -70,10 +79,10 @@ void main() {
   }
 
   Map<String, String> publishEnvironment(Map<String, String> version) => {
-        'VERSION_NAME': version['name']!,
-        'VERSION_NUMBER': version['number']!,
-        'GITHUB_OUTPUT': '${temp.path}/outputs',
-      };
+    'VERSION_NAME': version['name']!,
+    'VERSION_NUMBER': version['number']!,
+    'GITHUB_OUTPUT': '${temp.path}/outputs',
+  };
 
   /// Pushes the bump for [version], built from [commit], and tags it like the
   /// release action does.
@@ -83,12 +92,17 @@ void main() {
     final ref = (checkoutStep['with'] as YamlMap)['ref'];
     final clone = checkout(ref as String? ?? commit);
     final outputs = File('${temp.path}/outputs')..writeAsStringSync('');
-    run(step('publish', 'version bump')['run'] as String, clone,
-        publishEnvironment(version));
+    run(
+      step('publish', 'version bump')['run'] as String,
+      clone,
+      publishEnvironment(version),
+    );
     final sha = outputs.readAsStringSync().trim().split('sha=').last;
     if (tag) {
-      run('git tag v${version['name']} $sha && git push -q origin --tags',
-          clone);
+      run(
+        'git tag v${version['name']} $sha && git push -q origin --tags',
+        clone,
+      );
     }
   }
 

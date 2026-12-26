@@ -15,7 +15,10 @@ void main() {
     test('cuts content to the given length', () {
       expect(
         SummarizationPrompt.user(
-            query: 'q', content: 'abcdefghij', maxContentChars: 4),
+          query: 'q',
+          content: 'abcdefghij',
+          maxContentChars: 4,
+        ),
         'Query: q\nContent: abcd',
       );
     });
@@ -25,39 +28,46 @@ void main() {
     test('removes reasoning blocks and surrounding space', () {
       expect(
         SummarizationPrompt.cleanReply(
-            '<think>step 1\nstep 2</think>\n  Final answer. '),
+          '<think>step 1\nstep 2</think>\n  Final answer. ',
+        ),
         'Final answer.',
       );
     });
 
     test('leaves ordinary replies alone', () {
       expect(
-          SummarizationPrompt.cleanReply('Plain summary.'), 'Plain summary.');
+        SummarizationPrompt.cleanReply('Plain summary.'),
+        'Plain summary.',
+      );
     });
   });
 
   group('SummarizationPrompt.system', () {
     test('asks for the summary in the language the app is shown in', () {
-      expect(SummarizationPrompt.system,
-          endsWith('Write your answer in English.'));
+      expect(
+        SummarizationPrompt.system,
+        endsWith('Write your answer in English.'),
+      );
 
       useLocale('hi');
       expect(
-          SummarizationPrompt.system, endsWith('Write your answer in Hindi.'));
-      expect(SummarizationPrompt.system,
-          startsWith('You are a helpful Search Summarizer Assistant.'));
+        SummarizationPrompt.system,
+        endsWith('Write your answer in Hindi.'),
+      );
+      expect(
+        SummarizationPrompt.system,
+        startsWith('You are a helpful Search Summarizer Assistant.'),
+      );
     });
 
     test('names every language of the app', () {
-      expect({
-        for (final code in ['en', 'es', 'fr', 'hi'])
-          code: SummarizationPrompt.languageName(code)
-      }, {
-        'en': 'English',
-        'es': 'Spanish',
-        'fr': 'French',
-        'hi': 'Hindi'
-      });
+      expect(
+        {
+          for (final code in ['en', 'es', 'fr', 'hi'])
+            code: SummarizationPrompt.languageName(code),
+        },
+        {'en': 'English', 'es': 'Spanish', 'fr': 'French', 'hi': 'Hindi'},
+      );
       expect(SummarizationPrompt.languageName('de'), 'English');
     });
   });

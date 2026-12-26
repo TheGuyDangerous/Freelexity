@@ -20,13 +20,15 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final store = LlmSettingsStore();
 
-    await store.save(const LlmSettings(
-      provider: SummarizationProviderType.localServer,
-      serverEndpoint: 'http://192.168.1.5:11434',
-      serverModel: 'llama3.2:1b',
-      serverApiKey: 'token',
-      onDeviceModelFile: 'model.gguf',
-    ));
+    await store.save(
+      const LlmSettings(
+        provider: SummarizationProviderType.localServer,
+        serverEndpoint: 'http://192.168.1.5:11434',
+        serverModel: 'llama3.2:1b',
+        serverApiKey: 'token',
+        onDeviceModelFile: 'model.gguf',
+      ),
+    );
     final loaded = await store.load();
 
     expect(loaded.provider, SummarizationProviderType.localServer);
@@ -40,8 +42,9 @@ void main() {
   });
 
   test('clearing the on-device model removes it from storage', () async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.onDeviceModelKey: 'old.gguf'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.onDeviceModelKey: 'old.gguf',
+    });
     final store = LlmSettingsStore();
 
     final settings = await store.load();
@@ -51,11 +54,14 @@ void main() {
   });
 
   test('an unknown stored provider falls back to Groq', () async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'somethingNew'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'somethingNew',
+    });
 
-    expect((await LlmSettingsStore().load()).provider,
-        SummarizationProviderType.groq);
+    expect(
+      (await LlmSettingsStore().load()).provider,
+      SummarizationProviderType.groq,
+    );
   });
 
   test('copyWith keeps fields that are not given', () {

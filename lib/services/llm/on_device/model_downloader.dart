@@ -18,7 +18,9 @@ typedef FileHasher = Future<String> Function(String path);
 
 /// Opens the partial download for writing.
 typedef PartFileOpener = Future<RandomAccessFile> Function(
-    File file, FileMode mode);
+  File file,
+  FileMode mode,
+);
 
 /// A download failure whose [message] is written for the user.
 class ModelDownloadException implements Exception {
@@ -55,9 +57,9 @@ class DownloadCancelToken {
 /// SHA-256 of the file at [path], computed on a background isolate so a
 /// multi-gigabyte model does not freeze the UI.
 Future<String> sha256OfFile(String path) => Isolate.run(() async {
-      final digest = await crypto.sha256.bind(File(path).openRead()).first;
-      return digest.toString();
-    });
+  final digest = await crypto.sha256.bind(File(path).openRead()).first;
+  return digest.toString();
+});
 
 /// Downloads curated GGUF files into the [ModelStore].
 ///
@@ -72,8 +74,8 @@ class ModelDownloader {
     PartFileOpener? openPart,
     this.connectTimeout = const Duration(seconds: 30),
     this.stallTimeout = const Duration(seconds: 60),
-  })  : _hasher = hasher ?? sha256OfFile,
-        _openPart = openPart ?? _openForWriting;
+  }) : _hasher = hasher ?? sha256OfFile,
+       _openPart = openPart ?? _openForWriting;
 
   final ModelStore _store;
   final http.Client? _client;
@@ -114,8 +116,15 @@ class ModelDownloader {
     if (offset < model.sizeBytes) {
       final client = _client ?? http.Client();
       try {
-        await _fetch(model, part, offset, client, onProgress, cancelToken,
-            retryFromStart: true);
+        await _fetch(
+          model,
+          part,
+          offset,
+          client,
+          onProgress,
+          cancelToken,
+          retryFromStart: true,
+        );
       } finally {
         if (_client == null) client.close();
       }
@@ -166,12 +175,20 @@ class ModelDownloader {
         // The partial file no longer matches the remote one.
         await _drain(response);
         if (await part.exists()) await part.delete();
-        return _fetch(model, part, 0, client, onProgress, cancelToken,
-            retryFromStart: false);
+        return _fetch(
+          model,
+          part,
+          0,
+          client,
+          onProgress,
+          cancelToken,
+          retryFromStart: false,
+        );
       default:
         await _drain(response);
         throw ModelDownloadException(
-            L10n.current.downloadHttpFailed('${response.statusCode}'));
+          L10n.current.downloadHttpFailed('${response.statusCode}'),
+        );
     }
 
     if (cancelToken?.isCancelled ?? false) {
@@ -182,7 +199,9 @@ class ModelDownloader {
     final RandomAccessFile file;
     try {
       file = await _openPart(
-          part, append ? FileMode.writeOnlyAppend : FileMode.writeOnly);
+        part,
+        append ? FileMode.writeOnlyAppend : FileMode.writeOnly,
+      );
     } on FileSystemException catch (e) {
       await response.stream.listen(null).cancel();
       throw _saveFailed(e);
@@ -200,17 +219,24 @@ class ModelDownloader {
 
     var writing = Future<void>.value();
     late final StreamSubscription<List<int>> subscription;
-    subscription = response.stream.timeout(stallTimeout).listen(
+    subscription = response.stream
+        .timeout(stallTimeout)
+        .listen(
           (chunk) {
             subscription.pause();
-            writing = file.writeFrom(chunk).then((_) {
-              received += chunk.length;
-              onProgress?.call(received, model.sizeBytes);
-              subscription.resume();
-            }, onError: (Object error) {
-              subscription.cancel();
-              fail(_WriteFailure(error));
-            });
+            writing = file
+                .writeFrom(chunk)
+                .then(
+                  (_) {
+                    received += chunk.length;
+                    onProgress?.call(received, model.sizeBytes);
+                    subscription.resume();
+                  },
+                  onError: (Object error) {
+                    subscription.cancel();
+                    fail(_WriteFailure(error));
+                  },
+                );
           },
           onError: fail,
           onDone: () {
@@ -262,9 +288,12 @@ class ModelDownloader {
   Future<void> _verify(CuratedModel model, File part) async {
     final size = await part.length();
     if (size != model.sizeBytes) {
-      throw ModelDownloadException(L10n.current.downloadIncomplete(
+      throw ModelDownloadException(
+        L10n.current.downloadIncomplete(
           formatNumber(size, L10n.current),
-          formatNumber(model.sizeBytes, L10n.current)));
+          formatNumber(model.sizeBytes, L10n.current),
+        ),
+      );
     }
     final digest = await _hasher(part.path);
     if (digest.toLowerCase() != model.sha256.toLowerCase()) {

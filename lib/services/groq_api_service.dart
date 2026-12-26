@@ -10,10 +10,7 @@ import '../l10n/l10n.dart';
 import 'llm/summarization_provider.dart';
 
 class GroqApiService {
-  GroqApiService({
-    this._client,
-    this.timeout = const Duration(seconds: 60),
-  });
+  GroqApiService({this._client, this.timeout = const Duration(seconds: 60)});
 
   static const String model = 'llama-3.3-70b-versatile';
   static const String _baseUrl =
@@ -40,11 +37,11 @@ class GroqApiService {
   }
 
   Future<String> summarizeContent(String content, String userQuery) => chat(
-        system: SummarizationPrompt.system,
-        user: SummarizationPrompt.user(query: userQuery, content: content),
-        maxTokens: 1000,
-        temperature: 0.2,
-      );
+    system: SummarizationPrompt.system,
+    user: SummarizationPrompt.user(query: userQuery, content: content),
+    maxTokens: 1000,
+    temperature: 0.2,
+  );
 
   /// One chat turn with the saved Groq key: the reply to [user] under the
   /// instructions in [system].
@@ -75,8 +72,11 @@ class GroqApiService {
         'temperature': temperature,
       });
     } on TimeoutException {
-      throw SummarizationException(L10n.current
-          .groqTimeout(L10n.current.durationSeconds(timeout.inSeconds)));
+      throw SummarizationException(
+        L10n.current.groqTimeout(
+          L10n.current.durationSeconds(timeout.inSeconds),
+        ),
+      );
     } on SocketException {
       throw SummarizationException(L10n.current.groqUnreachable);
     } on http.ClientException {
@@ -91,8 +91,12 @@ class GroqApiService {
       case 429:
         throw SummarizationException(L10n.current.groqRateLimited);
       default:
-        throw SummarizationException(L10n.current
-            .groqFailed('${response.statusCode}', _shorten(response.body)));
+        throw SummarizationException(
+          L10n.current.groqFailed(
+            '${response.statusCode}',
+            _shorten(response.body),
+          ),
+        );
     }
   }
 
@@ -100,8 +104,9 @@ class GroqApiService {
     try {
       final data = jsonDecode(body) as Map<String, dynamic>;
       final choices = data['choices'] as List<dynamic>;
-      final message = (choices.first as Map<String, dynamic>)['message']
-          as Map<String, dynamic>;
+      final message =
+          (choices.first as Map<String, dynamic>)['message']
+              as Map<String, dynamic>;
       final summary = message['content'] as String?;
       if (summary == null || summary.trim().isEmpty) {
         throw SummarizationException(L10n.current.groqEmptySummary);
@@ -122,7 +127,7 @@ class GroqApiService {
       final response = await _post(apiKey, {
         'model': model,
         'messages': [
-          {'role': 'user', 'content': 'Hello'}
+          {'role': 'user', 'content': 'Hello'},
         ],
         'max_tokens': 5,
       });

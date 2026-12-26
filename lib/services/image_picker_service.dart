@@ -47,7 +47,7 @@ abstract interface class ImagePickerService {
 /// them well inside what a vision model accepts and quick to upload.
 class PluginImagePickerService implements ImagePickerService {
   PluginImagePickerService({ImagePicker? picker})
-      : _picker = picker ?? ImagePicker();
+    : _picker = picker ?? ImagePicker();
 
   static const double maxDimension = 1280;
   static const int imageQuality = 80;
@@ -102,7 +102,8 @@ class PluginImagePickerService implements ImagePickerService {
       bytes: bytes,
       // The bytes first: a scaled photo keeps its original name, so a .heic
       // or .webp pick usually holds a JPEG.
-      mimeType: mimeTypeForBytes(bytes) ??
+      mimeType:
+          mimeTypeForBytes(bytes) ??
           file.mimeType ??
           mimeTypeForPath(file.path),
     );

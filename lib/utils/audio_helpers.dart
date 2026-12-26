@@ -24,8 +24,10 @@ String ttsLanguageFor(AppLocalizations strings) {
 /// Sets the voice up to read answers in the app's language ([strings], or
 /// [L10n.current]), falling back to US English when the phone has no voice
 /// for it.
-Future<void> initializeTts(FlutterTts flutterTts,
-    {AppLocalizations? strings}) async {
+Future<void> initializeTts(
+  FlutterTts flutterTts, {
+  AppLocalizations? strings,
+}) async {
   final language = ttsLanguageFor(strings ?? L10n.current);
   // flutter_tts answers 1 when the engine has the language.
   final result = await flutterTts.setLanguage(language);

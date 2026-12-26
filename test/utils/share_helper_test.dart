@@ -16,10 +16,10 @@ void main() {
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
   Future<void> share() => shareText(
-        'Try it',
-        origin: const Rect.fromLTWH(300, 60, 48, 40),
-        copiedMessage: 'Copied',
-      );
+    'Try it',
+    origin: const Rect.fromLTWH(300, 60, 48, 40),
+    copiedMessage: 'Copied',
+  );
 
   test('opens the share sheet at the button', () async {
     final calls = <MethodCall>[];
@@ -40,13 +40,16 @@ void main() {
   test('copies the text when there is no share sheet', () async {
     final copied = <Object?>[];
     messenger.setMockMethodCallHandler(
-        channel, (_) async => throw PlatformException(code: 'unavailable'));
+      channel,
+      (_) async => throw PlatformException(code: 'unavailable'),
+    );
     messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       copied.add(call.arguments);
       return null;
     });
-    addTearDown(() =>
-        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
 
     await share();
 

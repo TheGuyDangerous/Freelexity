@@ -31,13 +31,14 @@ class ModelManagerViewModel extends ChangeNotifier {
     LlmSettingsStore? settings,
     GgufFilePicker? picker,
     ModelSpeedStore speeds = const ModelSpeedStore(),
-  })  : _speedStore = speeds,
-        _store = store ?? ModelStore(),
-        _host = host ?? OnDeviceModelHost.instance,
-        _memory = memory ?? DeviceMemory(),
-        _settings = settings ?? LlmSettingsStore(),
-        _picker = picker ?? const PlatformGgufFilePicker() {
-    _downloads = downloads ??
+  }) : _speedStore = speeds,
+       _store = store ?? ModelStore(),
+       _host = host ?? OnDeviceModelHost.instance,
+       _memory = memory ?? DeviceMemory(),
+       _settings = settings ?? LlmSettingsStore(),
+       _picker = picker ?? const PlatformGgufFilePicker() {
+    _downloads =
+        downloads ??
         (downloader == null
             ? ModelDownloads.instance
             : ModelDownloads(downloader: downloader, settings: _settings));
@@ -150,8 +151,10 @@ class ModelManagerViewModel extends ChangeNotifier {
   /// Downloads [model] (resuming a stopped download) and selects it when
   /// no model is selected yet. The download goes on when the screen closes.
   Future<void> download(CuratedModel model) async {
-    final outcome =
-        await _downloads.start(model, resumeFrom: partialBytesOf(model));
+    final outcome = await _downloads.start(
+      model,
+      resumeFrom: partialBytesOf(model),
+    );
     _message = outcome.message;
     if (!_disposed) await refresh();
   }
@@ -189,8 +192,10 @@ class ModelManagerViewModel extends ChangeNotifier {
     try {
       final picked = await _picker.pick();
       if (picked != null) {
-        final stored = await _store.import(picked.path,
-            deleteSource: picked.isTemporaryCopy);
+        final stored = await _store.import(
+          picked.path,
+          deleteSource: picked.isTemporaryCopy,
+        );
         if (_selectedFile == null) await _select(stored.fileName);
         _message = L10n.current.modelsImported(stored.fileName);
       }

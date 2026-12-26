@@ -1,15 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+
 import 'dart:math';
 
 class SparkleLogo extends StatefulWidget {
   final double size;
   final Color color;
 
-  const SparkleLogo({
-    super.key,
-    this.size = 48,
-    required this.color,
-  });
+  const SparkleLogo({super.key, this.size = 48, required this.color});
 
   @override
   State<SparkleLogo> createState() => _SparkleLogoState();
@@ -32,18 +29,12 @@ class _SparkleLogoState extends State<SparkleLogo>
     _scaleAnimation = Tween<double>(
       begin: 0.95,
       end: 1.05,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
 
     _opacityAnimation = Tween<double>(
       begin: 0.8,
       end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOut,
-    ));
+    ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut));
   }
 
   @override

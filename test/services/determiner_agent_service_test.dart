@@ -40,31 +40,35 @@ void main() {
   });
 
   group('DeterminerAgentService.detectAmbiguity', () {
-    test('treats an empty query as unambiguous without calling the API',
-        () async {
-      final service = serviceReplying(groqReply('{}'));
+    test(
+      'treats an empty query as unambiguous without calling the API',
+      () async {
+        final service = serviceReplying(groqReply('{}'));
 
-      final result = await service.detectAmbiguity('   ');
+        final result = await service.detectAmbiguity('   ');
 
-      expect(result.isAmbiguous, isFalse);
-      expect(result.ambiguityType, 'none');
-      expect(result.confidenceScore, 0.0);
-      expect(requests, isEmpty);
-    });
+        expect(result.isAmbiguous, isFalse);
+        expect(result.ambiguityType, 'none');
+        expect(result.confidenceScore, 0.0);
+        expect(requests, isEmpty);
+      },
+    );
 
-    test('always marks "Trapti Sharma" as an ambiguous name, offline',
-        () async {
-      SharedPreferences.setMockInitialValues({});
-      final service = serviceReplying(groqReply('{}'));
+    test(
+      'always marks "Trapti Sharma" as an ambiguous name, offline',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final service = serviceReplying(groqReply('{}'));
 
-      final result = await service.detectAmbiguity('Who is Trapti Sharma?');
+        final result = await service.detectAmbiguity('Who is Trapti Sharma?');
 
-      expect(result.isAmbiguous, isTrue);
-      expect(result.confidenceScore, 1.0);
-      expect(result.ambiguityType, 'named_entity');
-      expect(result.originalQuery, 'Who is Trapti Sharma?');
-      expect(requests, isEmpty);
-    });
+        expect(result.isAmbiguous, isTrue);
+        expect(result.confidenceScore, 1.0);
+        expect(result.ambiguityType, 'named_entity');
+        expect(result.originalQuery, 'Who is Trapti Sharma?');
+        expect(requests, isEmpty);
+      },
+    );
 
     test('skips the API when detection is turned off in settings', () async {
       SharedPreferences.setMockInitialValues({
@@ -92,16 +96,21 @@ void main() {
     });
 
     test('posts the query to the Groq chat completions API', () async {
-      final service = serviceReplying(groqReply(
-          '{"isAmbiguous": false, "confidenceScore": 0.1, "ambiguityType": "none"}'));
+      final service = serviceReplying(
+        groqReply(
+          '{"isAmbiguous": false, "confidenceScore": 0.1, "ambiguityType": "none"}',
+        ),
+      );
 
       await service.detectAmbiguity('jaguar speed');
 
       expect(requests, hasLength(1));
       final request = requests.single;
       expect(request.method, 'POST');
-      expect(request.url,
-          Uri.parse('https://api.groq.com/openai/v1/chat/completions'));
+      expect(
+        request.url,
+        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+      );
       expect(request.headers['Authorization'], 'Bearer test-key');
       expect(request.headers['Content-Type'], startsWith('application/json'));
 
@@ -109,29 +118,37 @@ void main() {
       expect(body['model'], 'llama-3.3-70b-versatile');
       expect(body['max_tokens'], 100);
       expect(body['temperature'], 0.1);
-      final messages =
-          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
+      final messages = (body['messages'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
       expect(messages.first['role'], 'system');
       expect(messages.first['content'], contains('Ambiguity Determiner Agent'));
       expect(messages.last, {'role': 'user', 'content': 'jaguar speed'});
     });
 
-    test('reports an ambiguous query that reaches the default threshold',
-        () async {
-      final service = serviceReplying(groqReply(
-          '{"isAmbiguous": true, "confidenceScore": 0.45, "ambiguityType": "homonym"}'));
+    test(
+      'reports an ambiguous query that reaches the default threshold',
+      () async {
+        final service = serviceReplying(
+          groqReply(
+            '{"isAmbiguous": true, "confidenceScore": 0.45, "ambiguityType": "homonym"}',
+          ),
+        );
 
-      final result = await service.detectAmbiguity('jaguar');
+        final result = await service.detectAmbiguity('jaguar');
 
-      expect(result.isAmbiguous, isTrue);
-      expect(result.confidenceScore, 0.45);
-      expect(result.ambiguityType, 'homonym');
-      expect(result.originalQuery, 'jaguar');
-    });
+        expect(result.isAmbiguous, isTrue);
+        expect(result.confidenceScore, 0.45);
+        expect(result.ambiguityType, 'homonym');
+        expect(result.originalQuery, 'jaguar');
+      },
+    );
 
     test('ignores ambiguity below the default threshold of 0.45', () async {
-      final service = serviceReplying(groqReply(
-          '{"isAmbiguous": true, "confidenceScore": 0.44, "ambiguityType": "homonym"}'));
+      final service = serviceReplying(
+        groqReply(
+          '{"isAmbiguous": true, "confidenceScore": 0.44, "ambiguityType": "homonym"}',
+        ),
+      );
 
       final result = await service.detectAmbiguity('jaguar');
 
@@ -145,8 +162,11 @@ void main() {
         'groqApiKey': 'test-key',
         'ambiguityThreshold': 0.9,
       });
-      final service = serviceReplying(groqReply(
-          '{"isAmbiguous": true, "confidenceScore": 0.8, "ambiguityType": "acronym"}'));
+      final service = serviceReplying(
+        groqReply(
+          '{"isAmbiguous": true, "confidenceScore": 0.8, "ambiguityType": "acronym"}',
+        ),
+      );
 
       final result = await service.detectAmbiguity('MIT ranking');
 
@@ -155,8 +175,11 @@ void main() {
     });
 
     test('accepts a whole-number confidence score', () async {
-      final service = serviceReplying(groqReply(
-          '{"isAmbiguous": true, "confidenceScore": 1, "ambiguityType": "acronym"}'));
+      final service = serviceReplying(
+        groqReply(
+          '{"isAmbiguous": true, "confidenceScore": 1, "ambiguityType": "acronym"}',
+        ),
+      );
 
       final result = await service.detectAmbiguity('MIT ranking');
 
@@ -175,8 +198,9 @@ void main() {
     });
 
     test('reports a reply that is not JSON as a parsing error', () async {
-      final service =
-          serviceReplying(groqReply('Sure! The query is ambiguous.'));
+      final service = serviceReplying(
+        groqReply('Sure! The query is ambiguous.'),
+      );
 
       final result = await service.detectAmbiguity('jaguar');
 
@@ -184,15 +208,17 @@ void main() {
       expect(result.ambiguityType, 'parsing_error');
     });
 
-    test('reports a reply that is not a JSON object as a parsing error',
-        () async {
-      final service = serviceReplying(groqReply('[true, 0.9, "homonym"]'));
+    test(
+      'reports a reply that is not a JSON object as a parsing error',
+      () async {
+        final service = serviceReplying(groqReply('[true, 0.9, "homonym"]'));
 
-      final result = await service.detectAmbiguity('jaguar');
+        final result = await service.detectAmbiguity('jaguar');
 
-      expect(result.isAmbiguous, isFalse);
-      expect(result.ambiguityType, 'parsing_error');
-    });
+        expect(result.isAmbiguous, isFalse);
+        expect(result.ambiguityType, 'parsing_error');
+      },
+    );
 
     test('reports fields of the wrong type as a parsing error', () async {
       for (final reply in [
@@ -210,16 +236,18 @@ void main() {
     });
 
     test('reports a message without text as a parsing error', () async {
-      final service = serviceReplying(http.Response(
-        jsonEncode({
-          'choices': [
-            {
-              'message': {'role': 'assistant', 'content': null},
-            },
-          ],
-        }),
-        200,
-      ));
+      final service = serviceReplying(
+        http.Response(
+          jsonEncode({
+            'choices': [
+              {
+                'message': {'role': 'assistant', 'content': null},
+              },
+            ],
+          }),
+          200,
+        ),
+      );
 
       final result = await service.detectAmbiguity('jaguar');
 
@@ -227,8 +255,9 @@ void main() {
     });
 
     test('reports a failed request as an API error', () async {
-      final service =
-          serviceReplying(http.Response('{"error": "bad key"}', 401));
+      final service = serviceReplying(
+        http.Response('{"error": "bad key"}', 401),
+      );
 
       final result = await service.detectAmbiguity('jaguar');
 
@@ -248,8 +277,9 @@ void main() {
     });
 
     test('reports an unexpected response shape as a service error', () async {
-      final service =
-          serviceReplying(http.Response('{"unexpected": true}', 200));
+      final service = serviceReplying(
+        http.Response('{"unexpected": true}', 200),
+      );
 
       final result = await service.detectAmbiguity('jaguar');
 
@@ -264,12 +294,15 @@ void main() {
         () => MockClient((request) async {
           requests.add(request);
           return groqReply(
-              '{"isAmbiguous": true, "confidenceScore": 0.9, "ambiguityType": "homonym"}');
+            '{"isAmbiguous": true, "confidenceScore": 0.9, "ambiguityType": "homonym"}',
+          );
         }),
       );
 
-      expect(requests.single.url,
-          Uri.parse('https://api.groq.com/openai/v1/chat/completions'));
+      expect(
+        requests.single.url,
+        Uri.parse('https://api.groq.com/openai/v1/chat/completions'),
+      );
       expect(requests.single.headers['Authorization'], 'Bearer test-key');
       expect(result.isAmbiguous, isTrue);
       expect(result.ambiguityType, 'homonym');

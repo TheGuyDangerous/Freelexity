@@ -41,7 +41,8 @@ Widget sources(List<Map<String, dynamic>> searchResults) {
   return MaterialApp(
     home: Scaffold(
       body: SingleChildScrollView(
-          child: SourcesSection(searchResults: searchResults)),
+        child: SourcesSection(searchResults: searchResults),
+      ),
     ),
   );
 }
@@ -65,8 +66,9 @@ void main() {
 
   tearDown(() => UrlLauncherPlatform.instance = realLauncher);
 
-  testWidgets('starts collapsed with favicons for the first two sources',
-      (tester) async {
+  testWidgets('starts collapsed with favicons for the first two sources', (
+    tester,
+  ) async {
     await tester.pumpWidget(sources(results));
 
     expect(find.text('Sources'), findsOneWidget);
@@ -78,29 +80,32 @@ void main() {
     ]);
   });
 
-  testWidgets('expands to list every source with its host, and collapses again',
-      (tester) async {
-    await tester.pumpWidget(sources(results));
+  testWidgets(
+    'expands to list every source with its host, and collapses again',
+    (tester) async {
+      await tester.pumpWidget(sources(results));
 
-    await tester.tap(find.text('Sources'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Sources'));
+      await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.arrow_drop_up), findsOneWidget);
-    expect(find.text('Jaguar Cars'), findsOneWidget);
-    expect(find.text('www.jaguar.com'), findsOneWidget);
-    expect(find.text('en.wikipedia.org'), findsOneWidget);
-    // Two favicons in the header plus one per visible source card.
-    expect(networkImageUrls(tester).length, greaterThanOrEqualTo(4));
+      expect(find.byIcon(Icons.arrow_drop_up), findsOneWidget);
+      expect(find.text('Jaguar Cars'), findsOneWidget);
+      expect(find.text('www.jaguar.com'), findsOneWidget);
+      expect(find.text('en.wikipedia.org'), findsOneWidget);
+      // Two favicons in the header plus one per visible source card.
+      expect(networkImageUrls(tester).length, greaterThanOrEqualTo(4));
 
-    await tester.tap(find.text('Sources'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Sources'));
+      await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.arrow_drop_down), findsOneWidget);
-    expect(find.text('Jaguar Cars'), findsNothing);
-  });
+      expect(find.byIcon(Icons.arrow_drop_down), findsOneWidget);
+      expect(find.text('Jaguar Cars'), findsNothing);
+    },
+  );
 
-  testWidgets('shows a source\'s details with tidied text in a bottom sheet',
-      (tester) async {
+  testWidgets('shows a source\'s details with tidied text in a bottom sheet', (
+    tester,
+  ) async {
     await tester.pumpWidget(sources(results));
     await tester.tap(find.text('Sources'));
     await tester.pumpAndSettle();
@@ -110,19 +115,27 @@ void main() {
 
     expect(find.byType(BottomSheet), findsOneWidget);
     final sheet = find.byType(BottomSheet);
-    expect(find.descendant(of: sheet, matching: find.text('Jaguar facts')),
-        findsOneWidget);
     expect(
-        find.descendant(
-            of: sheet, matching: find.text('The jaguar is a large cat.')),
-        findsOneWidget);
-    expect(find.descendant(of: sheet, matching: find.text('en.wikipedia.org')),
-        findsOneWidget);
+      find.descendant(of: sheet, matching: find.text('Jaguar facts')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: sheet,
+        matching: find.text('The jaguar is a large cat.'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('en.wikipedia.org')),
+      findsOneWidget,
+    );
     expect(find.text('Visit Website'), findsOneWidget);
   });
 
-  testWidgets('opens the source in the browser from the details sheet',
-      (tester) async {
+  testWidgets('opens the source in the browser from the details sheet', (
+    tester,
+  ) async {
     await tester.pumpWidget(sources(results));
     await tester.tap(find.text('Sources'));
     await tester.pumpAndSettle();
@@ -152,9 +165,11 @@ void main() {
   });
 
   testWidgets('uses "No Title" for a source without a title', (tester) async {
-    await tester.pumpWidget(sources([
-      {'url': 'https://example.com/page'},
-    ]));
+    await tester.pumpWidget(
+      sources([
+        {'url': 'https://example.com/page'},
+      ]),
+    );
     await tester.tap(find.text('Sources'));
     await tester.pumpAndSettle();
 
@@ -170,18 +185,23 @@ void main() {
     expect(physics, isA<BouncingScrollPhysics>());
   });
 
-  testWidgets('shows the sources and the details sheet in Spanish',
-      (tester) async {
-    await tester.pumpWidget(localizedApp(
-      locale: const Locale('es'),
-      home: const Scaffold(
-        body: SingleChildScrollView(
-          child: SourcesSection(searchResults: [
-            {'url': 'https://example.com/page'},
-          ]),
+  testWidgets('shows the sources and the details sheet in Spanish', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      localizedApp(
+        locale: const Locale('es'),
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: SourcesSection(
+              searchResults: [
+                {'url': 'https://example.com/page'},
+              ],
+            ),
+          ),
         ),
       ),
-    ));
+    );
     expect(find.text('Fuentes'), findsOneWidget);
 
     await tester.tap(find.text('Fuentes'));
@@ -193,26 +213,32 @@ void main() {
     expect(find.text('Visitar sitio web'), findsOneWidget);
   });
 
-  testWidgets('keeps page titles and text in other scripts and accents',
-      (tester) async {
-    await tester.pumpWidget(sources([
-      {
-        'title': 'भारत का  इतिहास\u200B',
-        'url': 'https://hi.wikipedia.org/wiki/x',
-        'scrapedContent': 'Les élèves\u0007 étudient.',
-      },
-    ]));
+  testWidgets('keeps page titles and text in other scripts and accents', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      sources([
+        {
+          'title': 'भारत का  इतिहास\u200B',
+          'url': 'https://hi.wikipedia.org/wiki/x',
+          'scrapedContent': 'Les élèves\u0007 étudient.',
+        },
+      ]),
+    );
     await tester.tap(find.text('Sources'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('hi.wikipedia.org'));
     await tester.pumpAndSettle();
 
     final sheet = find.byType(BottomSheet);
-    expect(find.descendant(of: sheet, matching: find.text('भारत का इतिहास')),
-        findsOneWidget);
     expect(
-        find.descendant(of: sheet, matching: find.text('Les élèves étudient.')),
-        findsOneWidget);
+      find.descendant(of: sheet, matching: find.text('भारत का इतिहास')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: sheet, matching: find.text('Les élèves étudient.')),
+      findsOneWidget,
+    );
   });
 
   for (final (name, stored) in [
@@ -221,37 +247,45 @@ void main() {
     ('in older saved threads', 'Failed to load page: 403'),
   ]) {
     testWidgets(
-        'says in the app language when a page could not be read, as stored $name',
-        (tester) async {
-      usePhoneSize(tester);
-      await tester.pumpWidget(localizedApp(
-        locale: const Locale('fr'),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: SourcesSection(searchResults: [
-              {
-                'title': 'Le jaguar',
-                'url': 'https://example.com/page',
-                'scrapedContent': stored,
-              },
-            ]),
+      'says in the app language when a page could not be read, as stored $name',
+      (tester) async {
+        usePhoneSize(tester);
+        await tester.pumpWidget(
+          localizedApp(
+            locale: const Locale('fr'),
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: SourcesSection(
+                  searchResults: [
+                    {
+                      'title': 'Le jaguar',
+                      'url': 'https://example.com/page',
+                      'scrapedContent': stored,
+                    },
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-      ));
-      await tester.tap(find.text('Sources'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('example.com'));
-      await tester.pumpAndSettle();
+        );
+        await tester.tap(find.text('Sources'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('example.com'));
+        await tester.pumpAndSettle();
 
-      final sheet = find.byType(BottomSheet);
-      expect(
+        final sheet = find.byType(BottomSheet);
+        expect(
           find.descendant(
-              of: sheet,
-              matching:
-                  find.text('Impossible de charger le texte de cette page.')),
-          findsOneWidget);
-      expect(find.textContaining('Failed to load page'), findsNothing);
-    });
+            of: sheet,
+            matching: find.text(
+              'Impossible de charger le texte de cette page.',
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Failed to load page'), findsNothing);
+      },
+    );
   }
 }
 

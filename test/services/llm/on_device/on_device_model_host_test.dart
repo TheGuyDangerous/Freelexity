@@ -20,10 +20,12 @@ void main() {
 
   test('starts with nothing loaded and does not create the runtime', () {
     var created = 0;
-    final lazy = OnDeviceModelHost(createRuntime: () {
-      created++;
-      return runtime;
-    });
+    final lazy = OnDeviceModelHost(
+      createRuntime: () {
+        created++;
+        return runtime;
+      },
+    );
 
     expect(lazy.state, ModelLoadState.unloaded);
     expect(lazy.modelPath, isNull);
@@ -31,8 +33,10 @@ void main() {
   });
 
   test('loads a model with the host context size', () async {
-    final small =
-        OnDeviceModelHost(createRuntime: () => runtime, contextSize: 1024);
+    final small = OnDeviceModelHost(
+      createRuntime: () => runtime,
+      contextSize: 1024,
+    );
 
     await small.load('/models/a.gguf');
 
@@ -64,7 +68,7 @@ void main() {
     expect(runtime.events, [
       'load /models/a.gguf',
       'unload /models/a.gguf',
-      'load /models/b.gguf'
+      'load /models/b.gguf',
     ]);
     expect(host.isLoaded('/models/b.gguf'), isTrue);
   });
@@ -90,8 +94,13 @@ void main() {
 
     await expectLater(
       host.load('/models/bad.gguf'),
-      throwsA(isA<SummarizationException>().having((e) => e.message, 'message',
-          'Could not load bad.gguf: unsupported GGUF architecture')),
+      throwsA(
+        isA<SummarizationException>().having(
+          (e) => e.message,
+          'message',
+          'Could not load bad.gguf: unsupported GGUF architecture',
+        ),
+      ),
     );
     expect(host.state, ModelLoadState.failed);
     expect(host.error, 'unsupported GGUF architecture');
@@ -103,12 +112,18 @@ void main() {
 
   test('a runtime that cannot start is reported, not thrown raw', () async {
     final broken = OnDeviceModelHost(
-        createRuntime: () => throw StateError('libllamadart.so not found'));
+      createRuntime: () => throw StateError('libllamadart.so not found'),
+    );
 
     await expectLater(
       broken.load('/models/a.gguf'),
-      throwsA(isA<SummarizationException>()
-          .having((e) => e.message, 'message', contains('libllamadart.so'))),
+      throwsA(
+        isA<SummarizationException>().having(
+          (e) => e.message,
+          'message',
+          contains('libllamadart.so'),
+        ),
+      ),
     );
     expect(broken.state, ModelLoadState.failed);
   });
@@ -122,26 +137,39 @@ void main() {
         ..replyTime = const Duration(seconds: 5);
 
       await host.generate(
-          modelPath: '/models/a.gguf', system: 's', user: 'u', maxTokens: 64);
+        modelPath: '/models/a.gguf',
+        system: 's',
+        user: 'u',
+        maxTokens: 64,
+      );
 
       expect(host.lastTokensPerSecond, closeTo(8.4, 1e-9));
       await pumpEventQueue();
-      expect(
-          await const ModelSpeedStore().all(), {'a.gguf': closeTo(8.4, 1e-9)});
+      expect(await const ModelSpeedStore().all(), {
+        'a.gguf': closeTo(8.4, 1e-9),
+      });
     });
 
     test('times the whole call when the engine gives no time', () async {
       runtime.replyTokens = 10;
 
       await host.generate(
-          modelPath: '/models/a.gguf', system: 's', user: 'u', maxTokens: 64);
+        modelPath: '/models/a.gguf',
+        system: 's',
+        user: 'u',
+        maxTokens: 64,
+      );
 
       expect(host.lastTokensPerSecond, greaterThan(0));
     });
 
     test('keeps nothing when the engine does not count tokens', () async {
       await host.generate(
-          modelPath: '/models/a.gguf', system: 's', user: 'u', maxTokens: 64);
+        modelPath: '/models/a.gguf',
+        system: 's',
+        user: 'u',
+        maxTokens: 64,
+      );
 
       expect(host.lastTokensPerSecond, isNull);
       await pumpEventQueue();
@@ -171,9 +199,18 @@ void main() {
 
     await expectLater(
       host.generate(
-          modelPath: '/models/a.gguf', system: 's', user: 'u', maxTokens: 8),
-      throwsA(isA<SummarizationException>().having((e) => e.message, 'message',
-          contains('failed while summarizing: context full'))),
+        modelPath: '/models/a.gguf',
+        system: 's',
+        user: 'u',
+        maxTokens: 8,
+      ),
+      throwsA(
+        isA<SummarizationException>().having(
+          (e) => e.message,
+          'message',
+          contains('failed while summarizing: context full'),
+        ),
+      ),
     );
     expect(host.isGenerating, isFalse);
   });
@@ -183,7 +220,11 @@ void main() {
 
     final first = host.load('/models/a.gguf');
     final second = host.generate(
-        modelPath: '/models/b.gguf', system: 's', user: 'u', maxTokens: 8);
+      modelPath: '/models/b.gguf',
+      system: 's',
+      user: 'u',
+      maxTokens: 8,
+    );
     final third = host.unload();
     await Future<void>.delayed(Duration.zero);
     expect(runtime.events, ['load /models/a.gguf']);

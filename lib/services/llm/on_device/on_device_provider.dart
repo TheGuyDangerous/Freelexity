@@ -19,9 +19,9 @@ class OnDeviceProvider implements SummarizationProvider {
     this.maxContentChars = 4000,
     bool? supported,
     DeviceConditionsReader? conditions,
-  })  : _host = host ?? OnDeviceModelHost.instance,
-        _supported = supported ?? onDeviceInferenceSupported(),
-        _conditions = conditions ?? DeviceConditionsReader();
+  }) : _host = host ?? OnDeviceModelHost.instance,
+       _supported = supported ?? onDeviceInferenceSupported(),
+       _conditions = conditions ?? DeviceConditionsReader();
 
   /// The selected GGUF file, or null when none is selected.
   final String? modelPath;
@@ -93,7 +93,8 @@ class OnDeviceProvider implements SummarizationProvider {
     }
     if (!await File(path).exists()) {
       throw SummarizationException(
-          L10n.current.onDeviceModelMissing(p.basename(path)));
+        L10n.current.onDeviceModelMissing(p.basename(path)),
+      );
     }
     return path;
   }

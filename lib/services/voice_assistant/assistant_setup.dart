@@ -9,7 +9,7 @@ import 'package:flutter/services.dart';
 /// false.
 class AssistantSetup {
   AssistantSetup({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(channelName);
+    : _channel = channel ?? const MethodChannel(channelName);
 
   /// Must match `MainActivity.ASSISTANT_SETUP_CHANNEL` in Kotlin.
   static const String channelName = 'com.sannidhya.freelexity/assistant_setup';

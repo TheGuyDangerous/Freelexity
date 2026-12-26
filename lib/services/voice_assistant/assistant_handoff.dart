@@ -53,12 +53,11 @@ class AssistantHandoff {
     await prefs.remove(prefsKey);
     try {
       final data = jsonDecode(raw);
-      if (data
-          case {
-            'query': final String query,
-            'summary': final String summary,
-            'savedAt': final int savedAt,
-          }) {
+      if (data case {
+        'query': final String query,
+        'summary': final String summary,
+        'savedAt': final int savedAt,
+      }) {
         final age = _now()
             .difference(DateTime.fromMillisecondsSinceEpoch(savedAt))
             .abs();

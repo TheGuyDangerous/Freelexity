@@ -42,15 +42,17 @@ void main() {
       createServer: (settings) => LocalServerProvider(
         endpoint: settings.serverEndpoint,
         model: settings.serverModel,
-        client: MockClient((request) async => http.Response(
-              jsonEncode({
-                'models': [
-                  {'name': 'llama3.2:1b'},
-                  {'name': 'qwen2.5:0.5b'},
-                ],
-              }),
-              request.url.path == '/api/tags' ? 200 : 404,
-            )),
+        client: MockClient(
+          (request) async => http.Response(
+            jsonEncode({
+              'models': [
+                {'name': 'llama3.2:1b'},
+                {'name': 'qwen2.5:0.5b'},
+              ],
+            }),
+            request.url.path == '/api/tags' ? 200 : 404,
+          ),
+        ),
       ),
     );
   });
@@ -65,22 +67,26 @@ void main() {
       viewModel: vm,
       modelManagerBuilder: (_) => const Scaffold(body: Text('manager page')),
     );
-    await tester.pumpWidget(locale == null
-        ? MaterialApp(home: screen)
-        : localizedApp(locale: locale, home: screen));
+    await tester.pumpWidget(
+      locale == null
+          ? MaterialApp(home: screen)
+          : localizedApp(locale: locale, home: screen),
+    );
     await pumpUntil(tester, () => vm.isLoaded);
     await tester.pump();
   }
 
-  testWidgets('offers the three providers with Groq chosen by default',
-      (tester) async {
+  testWidgets('offers the three providers with Groq chosen by default', (
+    tester,
+  ) async {
     await pumpScreen(tester);
 
     expect(find.text('Groq (cloud)'), findsOneWidget);
     expect(find.text('Local server'), findsOneWidget);
     expect(find.text('On this device'), findsOneWidget);
-    final groq =
-        tester.widget<ListTile>(find.byKey(const Key('provider-groq')));
+    final groq = tester.widget<ListTile>(
+      find.byKey(const Key('provider-groq')),
+    );
     expect(groq.selected, isTrue);
     expect(find.byKey(const Key('server-endpoint')), findsNothing);
     expect(find.byKey(const Key('manage-models')), findsNothing);
@@ -92,7 +98,9 @@ void main() {
     await tester.tap(find.byKey(const Key('provider-localServer')));
     await tester.pumpAndSettle();
     await tester.enterText(
-        find.byKey(const Key('server-endpoint')), 'http://192.168.1.5:11434');
+      find.byKey(const Key('server-endpoint')),
+      'http://192.168.1.5:11434',
+    );
     await tester.pump();
     await tester.ensureVisible(find.byKey(const Key('test-connection')));
     await tester.pump();
@@ -100,11 +108,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-        find.text(
-            'Connected to http://192.168.1.5:11434 (2 models available).'),
-        findsOneWidget);
-    final modelField =
-        tester.widget<TextField>(find.byKey(const Key('server-model')));
+      find.text('Connected to http://192.168.1.5:11434 (2 models available).'),
+      findsOneWidget,
+    );
+    final modelField = tester.widget<TextField>(
+      find.byKey(const Key('server-model')),
+    );
     expect(modelField.controller!.text, 'llama3.2:1b');
 
     await tester.tap(find.byKey(const Key('server-model-picker')));
@@ -129,11 +138,14 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-        find.textContaining('Enter the local server address'), findsOneWidget);
+      find.textContaining('Enter the local server address'),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('on-device mode shows the model and opens the manager',
-      (tester) async {
+  testWidgets('on-device mode shows the model and opens the manager', (
+    tester,
+  ) async {
     File('${dir.path}/mine.gguf').writeAsBytesSync(fakeGgufBytes);
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.providerKey: 'onDevice',
@@ -151,17 +163,20 @@ void main() {
   });
 
   testWidgets('on-device mode without a model says so', (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'onDevice'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'onDevice',
+    });
     await pumpScreen(tester);
 
     expect(find.text('No model selected'), findsOneWidget);
   });
 
-  testWidgets('a 32-bit phone is told it cannot run on-device models',
-      (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'onDevice'});
+  testWidgets('a 32-bit phone is told it cannot run on-device models', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'onDevice',
+    });
     vm.dispose();
     vm = SummarizationSettingsViewModel(
       modelStore: ModelStore(directory: () async => dir),
@@ -174,16 +189,21 @@ void main() {
     expect(find.byKey(const Key('manage-models')), findsNothing);
   });
 
-  testWidgets('closing the screen before the settings load is safe',
-      (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.serverEndpointKey: 'http://192.168.1.5:11434'});
+  testWidgets('closing the screen before the settings load is safe', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.serverEndpointKey: 'http://192.168.1.5:11434',
+    });
     final gate = Completer<void>();
-    final slow = _SlowViewModel(gate,
-        modelStore: ModelStore(directory: () async => dir));
+    final slow = _SlowViewModel(
+      gate,
+      modelStore: ModelStore(directory: () async => dir),
+    );
     addTearDown(slow.dispose);
     await tester.pumpWidget(
-        MaterialApp(home: SummarizationSettingsScreen(viewModel: slow)));
+      MaterialApp(home: SummarizationSettingsScreen(viewModel: slow)),
+    );
 
     await tester.pumpWidget(const SizedBox());
     gate.complete();
@@ -195,16 +215,19 @@ void main() {
 
   group('in other languages', () {
     for (final locale in translatedLocales) {
-      testWidgets('explains every provider in ${locale.languageCode}',
-          (tester) async {
+      testWidgets('explains every provider in ${locale.languageCode}', (
+        tester,
+      ) async {
         usePhoneSize(tester);
         final strings = stringsFor(locale.languageCode);
         await pumpScreen(tester, locale: locale);
 
         expect(find.text(strings.summarizationTitle), findsOneWidget);
         expect(find.text(strings.summarizationProviderGroq), findsOneWidget);
-        expect(find.text(strings.summarizationProviderOnDeviceDescription),
-            findsOneWidget);
+        expect(
+          find.text(strings.summarizationProviderOnDeviceDescription),
+          findsOneWidget,
+        );
         expect(find.text('Groq (cloud)'), findsNothing);
         expect(tester.takeException(), isNull);
       });
@@ -218,10 +241,14 @@ void main() {
       expect(find.text('Adresse du serveur'), findsOneWidget);
       expect(find.text('Clé d\'API (facultative)'), findsOneWidget);
       expect(
-          find.text(stringsFor('fr').summarizationServerHelp), findsOneWidget);
+        find.text(stringsFor('fr').summarizationServerHelp),
+        findsOneWidget,
+      );
 
       await tester.enterText(
-          find.byKey(const Key('server-endpoint')), 'http://192.168.1.5:11434');
+        find.byKey(const Key('server-endpoint')),
+        'http://192.168.1.5:11434',
+      );
       await tester.pump();
       await tester.ensureVisible(find.byKey(const Key('test-connection')));
       await tester.pump();
@@ -229,9 +256,11 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-          find.text(
-              'Connecté à http://192.168.1.5:11434 (2 modèles disponibles).'),
-          findsOneWidget);
+        find.text(
+          'Connecté à http://192.168.1.5:11434 (2 modèles disponibles).',
+        ),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 

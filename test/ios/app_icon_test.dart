@@ -38,8 +38,10 @@ bool hasAlphaChannel(String path) =>
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final config = (loadYaml(File('pubspec.yaml').readAsStringSync())
-      as YamlMap)['flutter_icons'] as YamlMap;
+  final config =
+      (loadYaml(File('pubspec.yaml').readAsStringSync())
+              as YamlMap)['flutter_icons']
+          as YamlMap;
   final background = config['adaptive_icon_background'] as String;
   final backgroundArgb =
       0xFF000000 | int.parse(background.substring(1), radix: 16);
@@ -58,9 +60,11 @@ void main() {
     );
   });
 
-  final images = ((jsonDecode(File('$iconSet/Contents.json').readAsStringSync())
-          as Map<String, dynamic>)['images'] as List)
-      .cast<Map<String, dynamic>>();
+  final images =
+      ((jsonDecode(File('$iconSet/Contents.json').readAsStringSync())
+                  as Map<String, dynamic>)['images']
+              as List)
+          .cast<Map<String, dynamic>>();
 
   test('the icon set has a file of the right size in every slot', () async {
     expect(images, isNotEmpty);
@@ -69,13 +73,11 @@ void main() {
       final points = double.parse((image['size'] as String).split('x').first);
       final scale = int.parse((image['scale'] as String).replaceAll('x', ''));
       final icon = await decode('$iconSet/$name');
-      expect((
-        icon.width,
-        icon.height
-      ), (
-        (points * scale).round(),
-        (points * scale).round()
-      ), reason: name);
+      expect(
+        (icon.width, icon.height),
+        ((points * scale).round(), (points * scale).round()),
+        reason: name,
+      );
     }
   });
 
@@ -108,11 +110,13 @@ void main() {
 
   for (final storyboard in ['LaunchScreen', 'Main']) {
     test('$storyboard starts on the icon background, not white', () {
-      final color = XmlDocument.parse(
-              File('ios/Runner/Base.lproj/$storyboard.storyboard')
-                  .readAsStringSync())
-          .findAllElements('color')
-          .singleWhere((e) => e.getAttribute('key') == 'backgroundColor');
+      final color =
+          XmlDocument.parse(
+                File('ios/Runner/Base.lproj/$storyboard.storyboard')
+                    .readAsStringSync(),
+              )
+              .findAllElements('color')
+              .singleWhere((e) => e.getAttribute('key') == 'backgroundColor');
       int channel(String name) =>
           (double.parse(color.getAttribute(name)!) * 255).round();
       expect(

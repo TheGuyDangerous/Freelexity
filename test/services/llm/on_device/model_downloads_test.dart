@@ -21,11 +21,13 @@ void main() {
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     root = await Directory.systemTemp.createTemp('model_downloads_test');
-    store =
-        ModelStore(directory: () async => Directory(p.join(root.path, 'm')));
+    store = ModelStore(
+      directory: () async => Directory(p.join(root.path, 'm')),
+    );
     server = FakeModelServer();
     downloads = ModelDownloads(
-        downloader: ModelDownloader(store: store, client: server.client));
+      downloader: ModelDownloader(store: store, client: server.client),
+    );
   });
 
   tearDown(() => root.delete(recursive: true));

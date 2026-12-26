@@ -23,10 +23,10 @@ class WhisperSpeechInput implements SpeechInput {
     Future<Directory> Function()? temporaryDirectory,
     SilenceDetector Function()? silenceDetector,
     this.levelInterval = const Duration(milliseconds: 100),
-  })  : _recorder = recorder ?? AudioRecorder(),
-        _transcribe = transcribe ?? WhisperService().transcribeAudio,
-        _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory,
-        _newDetector = silenceDetector ?? SilenceDetector.new;
+  }) : _recorder = recorder ?? AudioRecorder(),
+       _transcribe = transcribe ?? WhisperService().transcribeAudio,
+       _temporaryDirectory = temporaryDirectory ?? getTemporaryDirectory,
+       _newDetector = silenceDetector ?? SilenceDetector.new;
 
   final AudioRecorder _recorder;
   final Future<String> Function(List<int> audio) _transcribe;
@@ -77,8 +77,12 @@ class WhisperSpeechInput implements SpeechInput {
         if (detector.heardSpeech) {
           callbacks.onEnd();
         } else {
-          callbacks.onError(const SpeechInputException(
-              SpeechInputErrorKind.noSpeech, 'Only silence was recorded'));
+          callbacks.onError(
+            const SpeechInputException(
+              SpeechInputErrorKind.noSpeech,
+              'Only silence was recorded',
+            ),
+          );
         }
       }
     });

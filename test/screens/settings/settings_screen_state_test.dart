@@ -23,26 +23,31 @@ import '../../helpers/pump.dart';
 void main() {
   /// The settings screen in an app wired like the real one, in [locale]
   /// (the test device's language when null).
-  Future<void> pumpSettings(WidgetTester tester,
-      {Locale? locale, Widget screen = const SettingsScreen()}) async {
+  Future<void> pumpSettings(
+    WidgetTester tester, {
+    Locale? locale,
+    Widget screen = const SettingsScreen(),
+  }) async {
     tester.view.physicalSize = const Size(1000, 4000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider(create: (_) => LocaleProvider(locale)),
-      ],
-      child: Consumer<LocaleProvider>(
-        builder: (context, locales, _) => MaterialApp(
-          locale: locales.locale,
-          localizationsDelegates: L10n.delegates,
-          supportedLocales: L10n.supportedLocales,
-          builder: L10n.sync,
-          home: screen,
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => LocaleProvider(locale)),
+        ],
+        child: Consumer<LocaleProvider>(
+          builder: (context, locales, _) => MaterialApp(
+            locale: locales.locale,
+            localizationsDelegates: L10n.delegates,
+            supportedLocales: L10n.supportedLocales,
+            builder: L10n.sync,
+            home: screen,
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
@@ -50,13 +55,15 @@ void main() {
 
   Set<SearchProviderType> selectedProvider(WidgetTester tester) => tester
       .widget<SegmentedButton<SearchProviderType>>(
-          find.byKey(const Key('searchProviderPicker')))
+        find.byKey(const Key('searchProviderPicker')),
+      )
       .selected;
 
   /// The texts of the snack bars on screen.
   List<String?> messages(WidgetTester tester) => tester
-      .widgetList<Text>(find.descendant(
-          of: find.byType(SnackBar), matching: find.byType(Text)))
+      .widgetList<Text>(
+        find.descendant(of: find.byType(SnackBar), matching: find.byType(Text)),
+      )
       .map((text) => text.data)
       .toList();
 
@@ -77,8 +84,9 @@ void main() {
     expect(find.byType(SummarizationSettingsTile), findsOneWidget);
   });
 
-  testWidgets('has a language section that switches the whole screen',
-      (tester) async {
+  testWidgets('has a language section that switches the whole screen', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     await ignoringListTileInk(() => pumpSettings(tester));
     expect(find.text('Language'), findsOneWidget);
@@ -118,10 +126,12 @@ void main() {
     expect(find.text('Freelexity as your assistant'), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-  testWidgets('saves without a Groq key when a local provider is chosen',
-      (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'onDevice'});
+  testWidgets('saves without a Groq key when a local provider is chosen', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'onDevice',
+    });
     await ignoringListTileInk(() async {
       await pumpSettings(tester);
       await enableGoogleAndSave(tester);
@@ -133,8 +143,9 @@ void main() {
     expect(prefs.getBool('useGoogleSearch'), isTrue);
   });
 
-  testWidgets('still requires a Groq key for the Groq provider',
-      (tester) async {
+  testWidgets('still requires a Groq key for the Groq provider', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     await ignoringListTileInk(() async {
       await pumpSettings(tester);
@@ -147,8 +158,9 @@ void main() {
     expect(prefs.getBool('useGoogleSearch'), isNull);
   });
 
-  testWidgets('existing useGoogleSearch users see Google selected',
-      (tester) async {
+  testWidgets('existing useGoogleSearch users see Google selected', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'useGoogleSearch': true});
     await ignoringListTileInk(() async {
       await pumpSettings(tester);
@@ -160,8 +172,9 @@ void main() {
     });
   });
 
-  testWidgets('the Brave key field only shows while Brave is selected',
-      (tester) async {
+  testWidgets('the Brave key field only shows while Brave is selected', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'braveApiKey': 'saved-key'});
     await ignoringListTileInk(() async {
       await pumpSettings(tester);
@@ -183,20 +196,26 @@ void main() {
       await tester.pump();
 
       expect(braveKeyField, findsOneWidget);
-      expect(find.text('Switched to Brave Search. Save to apply.'),
-          findsOneWidget);
+      expect(
+        find.text('Switched to Brave Search. Save to apply.'),
+        findsOneWidget,
+      );
     });
   });
 
-  testWidgets('saves a copied key without the spaces around it',
-      (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'onDevice'});
-    await ignoringListTileInk(() => http.runWithClient(() async {
-          await pumpSettings(tester);
-          await tester.enterText(find.byType(TextField).last, ' gsk_copied ');
-          await enableGoogleAndSave(tester);
-        }, () => MockClient((_) async => http.Response('{}', 200))));
+  testWidgets('saves a copied key without the spaces around it', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'onDevice',
+    });
+    await ignoringListTileInk(
+      () => http.runWithClient(() async {
+        await pumpSettings(tester);
+        await tester.enterText(find.byType(TextField).last, ' gsk_copied ');
+        await enableGoogleAndSave(tester);
+      }, () => MockClient((_) async => http.Response('{}', 200))),
+    );
 
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('groqApiKey'), 'gsk_copied');
@@ -211,17 +230,23 @@ void main() {
         SettingsScreen(searchService: keys.search, groqApiService: keys.groq);
 
     Future<void> enterKeysAndSave(
-        WidgetTester tester, String brave, String groq) async {
+      WidgetTester tester,
+      String brave,
+      String groq,
+    ) async {
       await tester.enterText(braveKeyField, brave);
       await tester.enterText(
-          find.widgetWithText(TextField, 'Groq API Key'), groq);
+        find.widgetWithText(TextField, 'Groq API Key'),
+        groq,
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save & Validate'));
       await tester.pumpAndSettle();
     }
 
-    testWidgets('checks both keys and saves them when they work',
-        (tester) async {
+    testWidgets('checks both keys and saves them when they work', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       await ignoringListTileInk(() async {
         await pumpSettings(tester, screen: screen());
@@ -238,8 +263,9 @@ void main() {
       expect(prefs.getString('searchProvider'), 'brave');
     });
 
-    testWidgets('keeps a rejected Brave key unsaved and says so',
-        (tester) async {
+    testWidgets('keeps a rejected Brave key unsaved and says so', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       keys.goodBraveKey = 'something else';
       await ignoringListTileInk(() async {
@@ -254,10 +280,12 @@ void main() {
       expect(prefs.getString('braveApiKey'), isNull);
     });
 
-    testWidgets('needs the Brave key even with a local summarizer',
-        (tester) async {
-      SharedPreferences.setMockInitialValues(
-          {LlmSettingsStore.providerKey: 'localServer'});
+    testWidgets('needs the Brave key even with a local summarizer', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues({
+        LlmSettingsStore.providerKey: 'localServer',
+      });
       keys.goodBraveKey = 'something else';
       await ignoringListTileInk(() async {
         await pumpSettings(tester, screen: screen());
@@ -304,7 +332,9 @@ void main() {
         expect(find.text(strings.settingsDarkMode), findsOneWidget);
         expect(find.text(strings.settingsAmbiguityThreshold), findsOneWidget);
         expect(
-            find.text(strings.settingsAboutApp('Freelexity')), findsOneWidget);
+          find.text(strings.settingsAboutApp('Freelexity')),
+          findsOneWidget,
+        );
         expect(find.text('API Keys'), findsNothing);
         expect(tester.takeException(), isNull);
       });
@@ -317,8 +347,10 @@ void main() {
         await tester.tap(find.text('Google'));
         await tester.pumpAndSettle();
         expect(find.text('Tienes cambios sin guardar'), findsOneWidget);
-        expect(find.text(stringsFor('es').settingsSwitchedToGoogle),
-            findsOneWidget);
+        expect(
+          find.text(stringsFor('es').settingsSwitchedToGoogle),
+          findsOneWidget,
+        );
         await tester.tap(find.text('Validar y guardar'));
         await tester.pumpAndSettle();
       });
@@ -331,32 +363,39 @@ void main() {
       await ignoringListTileInk(() async {
         await pumpSettings(tester, locale: const Locale('hi'));
         final whisperRow = find.ancestor(
-            of: find.text('OpenAI Whisper मॉडल इस्तेमाल करें'),
-            matching: find.byType(SwitchListTile));
+          of: find.text('OpenAI Whisper मॉडल इस्तेमाल करें'),
+          matching: find.byType(SwitchListTile),
+        );
         await tester.tap(
-            find.descendant(of: whisperRow, matching: find.byType(IconButton)));
+          find.descendant(of: whisperRow, matching: find.byType(IconButton)),
+        );
         await tester.pumpAndSettle();
       });
 
       expect(find.text('OpenAI Whisper मॉडल'), findsOneWidget);
-      expect(find.text(stringsFor('hi').settingsWhisperDialogBody),
-          findsOneWidget);
+      expect(
+        find.text(stringsFor('hi').settingsWhisperDialogBody),
+        findsOneWidget,
+      );
       await tester.tap(find.text('बंद करें'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
     });
 
-    testWidgets('says in Hindi that images come from either provider',
-        (tester) async {
+    testWidgets('says in Hindi that images come from either provider', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
       final strings = stringsFor('hi');
       await ignoringListTileInk(() async {
         await pumpSettings(tester, locale: const Locale('hi'));
         final imageRow = find.ancestor(
-            of: find.text(strings.settingsImageSearch),
-            matching: find.byType(SwitchListTile));
+          of: find.text(strings.settingsImageSearch),
+          matching: find.byType(SwitchListTile),
+        );
         await tester.tap(
-            find.descendant(of: imageRow, matching: find.byType(IconButton)));
+          find.descendant(of: imageRow, matching: find.byType(IconButton)),
+        );
         await tester.pumpAndSettle();
       });
 
@@ -364,15 +403,22 @@ void main() {
       expect(find.textContaining('(Brave या Google)'), findsOneWidget);
     });
 
-    testWidgets('writes the ambiguity threshold the French way',
-        (tester) async {
+    testWidgets('writes the ambiguity threshold the French way', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
       await ignoringListTileInk(() async {
         await pumpSettings(tester, locale: const Locale('fr'));
         final slider = find.ancestor(
-            of: find.text("Seuil d'ambiguïté"), matching: find.byType(Column));
-        await tester.tap(find.descendant(
-            of: slider.first, matching: find.byIcon(Iconsax.info_circle)));
+          of: find.text("Seuil d'ambiguïté"),
+          matching: find.byType(Column),
+        );
+        await tester.tap(
+          find.descendant(
+            of: slider.first,
+            matching: find.byIcon(Iconsax.info_circle),
+          ),
+        );
         await tester.pumpAndSettle();
       });
 

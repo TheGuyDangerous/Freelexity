@@ -29,8 +29,9 @@ void main() {
     }
   });
 
-  testWidgets('the keyboard closes in every way and frees the navigation bar',
-      (tester) async {
+  testWidgets('the keyboard closes in every way and frees the navigation bar', (
+    tester,
+  ) async {
     final field = find.byType(TextField);
     final hideButton = find.byIcon(Icons.keyboard_hide_outlined);
     final page = find.text('Where knowledge begins');
@@ -62,9 +63,11 @@ void main() {
       await tester.tap(field);
       await waitUntil('the keyboard opens', () => keyboard() > 150);
       expect(hideButton, findsOneWidget);
-      expect(tester.getRect(find.byType(NavigationBar)).top,
-          greaterThan(screen() - keyboard()),
-          reason: 'the keyboard covers the navigation bar');
+      expect(
+        tester.getRect(find.byType(NavigationBar)).top,
+        greaterThan(screen() - keyboard()),
+        reason: 'the keyboard covers the navigation bar',
+      );
       expect(tester.getRect(field).bottom, lessThan(screen() - keyboard()));
     }
 
@@ -77,8 +80,10 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool('first_launch', false);
     app.main();
-    await waitUntil('the app starts',
-        () => find.byType(CustomSearchBar).evaluate().isNotEmpty);
+    await waitUntil(
+      'the app starts',
+      () => find.byType(CustomSearchBar).evaluate().isNotEmpty,
+    );
     await show('1-start');
 
     await openKeyboard();
@@ -106,11 +111,16 @@ void main() {
     await show('7-closed-by-button');
 
     await tester.tap(find.text('Library'));
-    await waitUntil('the library opens',
-        () => find.byType(LibraryScreen).evaluate().isNotEmpty);
-    await tester.tap(find.descendant(
+    await waitUntil(
+      'the library opens',
+      () => find.byType(LibraryScreen).evaluate().isNotEmpty,
+    );
+    await tester.tap(
+      find.descendant(
         of: find.byType(LibraryScreen),
-        matching: find.byIcon(Iconsax.search_normal)));
+        matching: find.byIcon(Iconsax.search_normal),
+      ),
+    );
     await waitUntil('the keyboard opens', () => keyboard() > 150);
     await show('8-library-search');
     await tester.tap(hideButton);

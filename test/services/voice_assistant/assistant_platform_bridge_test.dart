@@ -65,14 +65,20 @@ void main() {
 
     await messenger.handlePlatformMessage(
       AssistantPlatformBridge.channelName,
-      const StandardMethodCodec().encodeMethodCall(const MethodCall(
-          'relaunch', '/assistant?source=voice_command&input=keyboard')),
+      const StandardMethodCodec().encodeMethodCall(
+        const MethodCall(
+          'relaunch',
+          '/assistant?source=voice_command&input=keyboard',
+        ),
+      ),
       (_) {},
     );
 
     expect(launches, [
       const AssistantLaunch(
-          trigger: AssistantTrigger.voiceCommand, autoListen: false),
+        trigger: AssistantTrigger.voiceCommand,
+        autoListen: false,
+      ),
     ]);
   });
 
@@ -80,11 +86,12 @@ void main() {
     final launches = <AssistantLaunch>[];
     bridge.setRelaunchHandler(launches.add);
     Future<void> send(String method) => messenger.handlePlatformMessage(
-          AssistantPlatformBridge.channelName,
-          const StandardMethodCodec()
-              .encodeMethodCall(MethodCall(method, '/assistant')),
-          (_) {},
-        );
+      AssistantPlatformBridge.channelName,
+      const StandardMethodCodec().encodeMethodCall(
+        MethodCall(method, '/assistant'),
+      ),
+      (_) {},
+    );
 
     await send('somethingElse');
     bridge.setRelaunchHandler(null);
@@ -95,8 +102,8 @@ void main() {
 
   test('AssistantActivity reports how fast the overlay appears', () {
     final kotlin = File(
-            'android/app/src/main/kotlin/com/sannidhya/freelexity/AssistantActivity.kt')
-        .readAsStringSync();
+      'android/app/src/main/kotlin/com/sannidhya/freelexity/AssistantActivity.kt',
+    ).readAsStringSync();
 
     expect(kotlin, contains('override fun onFlutterUiDisplayed()'));
     expect(kotlin, contains('SystemClock.elapsedRealtime() - startedAt'));

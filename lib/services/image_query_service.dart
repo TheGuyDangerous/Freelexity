@@ -40,12 +40,13 @@ class ImageQueryService {
     Future<LlmSettings> Function()? readLlmSettings,
     this.model = defaultModel,
     this.timeout = defaultTimeout,
-  })  : _readApiKey = readApiKey ?? _apiKeyFromPreferences,
-        _readLlmSettings = readLlmSettings ?? LlmSettingsStore().load;
+  }) : _readApiKey = readApiKey ?? _apiKeyFromPreferences,
+       _readLlmSettings = readLlmSettings ?? LlmSettingsStore().load;
 
   static const String defaultModel = 'qwen/qwen3.8-27b';
-  static final Uri endpoint =
-      Uri.parse('https://api.groq.com/openai/v1/chat/completions');
+  static final Uri endpoint = Uri.parse(
+    'https://api.groq.com/openai/v1/chat/completions',
+  );
 
   /// How long [describe] waits for Groq's answer before giving up.
   static const Duration defaultTimeout = Duration(seconds: 30);
@@ -102,8 +103,9 @@ class ImageQueryService {
     if (settings.provider != SummarizationProviderType.localServer) {
       return null;
     }
-    final base =
-        LocalServerProvider.tryNormalizeEndpoint(settings.serverEndpoint);
+    final base = LocalServerProvider.tryNormalizeEndpoint(
+      settings.serverEndpoint,
+    );
     final serverModel = settings.serverModel.trim();
     if (base == null || serverModel.isEmpty) return null;
     return _VisionTarget(
@@ -119,8 +121,10 @@ class ImageQueryService {
   /// Throws [MissingGroqApiKeyException] without a Groq key or a local
   /// server, and [ImageQueryException] when the model fails or returns
   /// nothing usable.
-  Future<String> describe(Uint8List bytes,
-      {String mimeType = 'image/jpeg'}) async {
+  Future<String> describe(
+    Uint8List bytes, {
+    String mimeType = 'image/jpeg',
+  }) async {
     final target = await _target();
     if (target == null) throw const MissingGroqApiKeyException();
 
@@ -134,7 +138,7 @@ class ImageQueryService {
             {
               'type': 'image_url',
               'image_url': {
-                'url': 'data:$mimeType;base64,${base64Encode(bytes)}'
+                'url': 'data:$mimeType;base64,${base64Encode(bytes)}',
               },
             },
           ],
@@ -164,9 +168,11 @@ class ImageQueryService {
     } on TimeoutException {
       throw ImageQueryException(L10n.current.photoSearchTimeout);
     } on Exception {
-      throw ImageQueryException(target.isLocal
-          ? L10n.current.localServerUnreachable(target.url.origin)
-          : L10n.current.photoSearchUnreachable);
+      throw ImageQueryException(
+        target.isLocal
+            ? L10n.current.localServerUnreachable(target.url.origin)
+            : L10n.current.photoSearchUnreachable,
+      );
     } finally {
       if (_client == null) client.close();
     }
@@ -176,12 +182,17 @@ class ImageQueryService {
         case 200:
           break;
         case 401 || 403:
-          throw ImageQueryException(L10n.current
-              .localServerRefused(target.url.origin, '${response.statusCode}'));
+          throw ImageQueryException(
+            L10n.current.localServerRefused(
+              target.url.origin,
+              '${response.statusCode}',
+            ),
+          );
         default:
           // Most often a model that does not take images.
           throw ImageQueryException(
-              L10n.current.photoSearchLocalFailed(target.model));
+            L10n.current.photoSearchLocalFailed(target.model),
+          );
       }
     } else {
       switch (response.statusCode) {
@@ -195,7 +206,8 @@ class ImageQueryService {
           throw ImageQueryException(L10n.current.photoSearchRateLimited);
         default:
           throw ImageQueryException(
-              L10n.current.photoSearchUnreadable('${response.statusCode}'));
+            L10n.current.photoSearchUnreadable('${response.statusCode}'),
+          );
       }
     }
 
@@ -225,7 +237,9 @@ class ImageQueryService {
         .firstWhere((line) => line.isNotEmpty, orElse: () => '');
     text = line
         .replaceFirst(
-            RegExp(r'^(search\s+)?query\s*:\s*', caseSensitive: false), '')
+          RegExp(r'^(search\s+)?query\s*:\s*', caseSensitive: false),
+          '',
+        )
         .replaceAll(RegExp(r'''^["'`*\s]+|["'`*\s]+$'''), '')
         .replaceFirst(RegExp(r'\.$'), '')
         .trim();

@@ -34,8 +34,13 @@ void main() {
 
       await expectLater(
         service.transcribeAudio(audio),
-        throwsA(isA<Exception>().having((e) => e.toString(), 'message',
-            contains('Groq API key is not set'))),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            contains('Groq API key is not set'),
+          ),
+        ),
       );
       expect(requests, isEmpty);
     });
@@ -48,11 +53,15 @@ void main() {
       expect(requests, hasLength(1));
       final request = requests.single;
       expect(request.method, 'POST');
-      expect(request.url,
-          Uri.parse('https://api.groq.com/openai/v1/audio/transcriptions'));
+      expect(
+        request.url,
+        Uri.parse('https://api.groq.com/openai/v1/audio/transcriptions'),
+      );
       expect(request.headers['Authorization'], 'Bearer test-key');
-      expect(request.headers['content-type'],
-          startsWith('multipart/form-data; boundary='));
+      expect(
+        request.headers['content-type'],
+        startsWith('multipart/form-data; boundary='),
+      );
 
       final body = latin1.decode(request.bodyBytes);
       expect(body, contains('name="file"; filename="audio.m4a"'));
@@ -62,8 +71,9 @@ void main() {
     });
 
     test('returns the transcribed text', () async {
-      final service =
-          serviceReplying(http.Response('{"text": "what is a jaguar"}', 200));
+      final service = serviceReplying(
+        http.Response('{"text": "what is a jaguar"}', 200),
+      );
 
       expect(await service.transcribeAudio(audio), 'what is a jaguar');
     });
@@ -78,30 +88,43 @@ void main() {
       for (final reply in [
         '["what is a jaguar"]',
         '{"text": 42}',
-        'not json'
+        'not json',
       ]) {
         final service = serviceReplying(http.Response(reply, 200));
 
         await expectLater(
           service.transcribeAudio(audio),
-          throwsA(isA<Exception>().having((e) => e.toString(), 'message',
-              contains('Error transcribing audio'))),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              contains('Error transcribing audio'),
+            ),
+          ),
           reason: reply,
         );
       }
     });
 
-    test('includes the status and body of a failed request in the error',
-        () async {
-      final service =
-          serviceReplying(http.Response('{"error": "invalid key"}', 401));
+    test(
+      'includes the status and body of a failed request in the error',
+      () async {
+        final service = serviceReplying(
+          http.Response('{"error": "invalid key"}', 401),
+        );
 
-      await expectLater(
-        service.transcribeAudio(audio),
-        throwsA(isA<Exception>().having((e) => e.toString(), 'message',
-            allOf(contains('401'), contains('invalid key')))),
-      );
-    });
+        await expectLater(
+          service.transcribeAudio(audio),
+          throwsA(
+            isA<Exception>().having(
+              (e) => e.toString(),
+              'message',
+              allOf(contains('401'), contains('invalid key')),
+            ),
+          ),
+        );
+      },
+    );
 
     test('wraps a network failure in an exception', () async {
       final service = WhisperService(
@@ -110,27 +133,36 @@ void main() {
 
       await expectLater(
         service.transcribeAudio(audio),
-        throwsA(isA<Exception>().having((e) => e.toString(), 'message',
-            allOf(contains('Error transcribing audio'), contains('offline')))),
+        throwsA(
+          isA<Exception>().having(
+            (e) => e.toString(),
+            'message',
+            allOf(contains('Error transcribing audio'), contains('offline')),
+          ),
+        ),
       );
     });
 
-    test('sends the upload through the default client when none is injected',
-        () async {
-      // request.send() asks http for a default client, and runWithClient
-      // supplies this one; the app never passes a client.
-      final text = await http.runWithClient(
-        () => WhisperService().transcribeAudio(audio),
-        () => MockClient((request) async {
-          requests.add(request);
-          return http.Response('{"text": "default client"}', 200);
-        }),
-      );
+    test(
+      'sends the upload through the default client when none is injected',
+      () async {
+        // request.send() asks http for a default client, and runWithClient
+        // supplies this one; the app never passes a client.
+        final text = await http.runWithClient(
+          () => WhisperService().transcribeAudio(audio),
+          () => MockClient((request) async {
+            requests.add(request);
+            return http.Response('{"text": "default client"}', 200);
+          }),
+        );
 
-      expect(requests.single.url,
-          Uri.parse('https://api.groq.com/openai/v1/audio/transcriptions'));
-      expect(requests.single.headers['Authorization'], 'Bearer test-key');
-      expect(text, 'default client');
-    });
+        expect(
+          requests.single.url,
+          Uri.parse('https://api.groq.com/openai/v1/audio/transcriptions'),
+        );
+        expect(requests.single.headers['Authorization'], 'Bearer test-key');
+        expect(text, 'default client');
+      },
+    );
   });
 }

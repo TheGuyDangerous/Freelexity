@@ -31,8 +31,10 @@ void main() {
     expect(taken!.query, answer.query);
     expect(taken.summary, answer.summary);
     expect(taken.spokenText, answer.spokenText);
-    expect(taken.sources.single.toSearchResult(),
-        answer.sources.single.toSearchResult());
+    expect(
+      taken.sources.single.toSearchResult(),
+      answer.sources.single.toSearchResult(),
+    );
     expect(await const AssistantHandoff().take(), isNull);
   });
 
@@ -67,8 +69,9 @@ void main() {
   });
 
   test('ignores a damaged entry', () async {
-    SharedPreferences.setMockInitialValues(
-        {AssistantHandoff.prefsKey: '{"query": 3'});
+    SharedPreferences.setMockInitialValues({
+      AssistantHandoff.prefsKey: '{"query": 3',
+    });
 
     expect(await const AssistantHandoff().take(), isNull);
   });

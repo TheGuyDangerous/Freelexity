@@ -25,8 +25,9 @@ void main() {
       'assets/animations/freelexity-lightgrey.json',
     ]) {
       testWidgets('$asset loads as a composition', (tester) async {
-        final composition =
-            await tester.runAsync(() => AssetLottie(asset).load());
+        final composition = await tester.runAsync(
+          () => AssetLottie(asset).load(),
+        );
 
         expect(composition, isNotNull);
         expect(composition!.duration, greaterThan(Duration.zero));
@@ -36,8 +37,9 @@ void main() {
   });
 
   group('SplashScreen', () {
-    testWidgets('shows the splash animation, then onboarding on first launch',
-        (tester) async {
+    testWidgets('shows the splash animation, then onboarding on first launch', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({});
 
       await tester.pumpWidget(_app());
@@ -52,8 +54,9 @@ void main() {
     });
 
     testWidgets('goes home when onboarding was already seen', (tester) async {
-      SharedPreferences.setMockInitialValues(
-          {AppConstants.kFirstLaunchKey: false});
+      SharedPreferences.setMockInitialValues({
+        AppConstants.kFirstLaunchKey: false,
+      });
 
       await tester.pumpWidget(_app());
       await tester.pump(const Duration(milliseconds: 1600));

@@ -10,7 +10,7 @@ class PreferredSpeechInput implements SpeechInput {
     required this._device,
     required this._whisper,
     Future<bool> Function()? useWhisper,
-  })  : _useWhisper = useWhisper ?? _readUseWhisper;
+  }) : _useWhisper = useWhisper ?? _readUseWhisper;
 
   static const useWhisperKey = 'useWhisperModel';
 

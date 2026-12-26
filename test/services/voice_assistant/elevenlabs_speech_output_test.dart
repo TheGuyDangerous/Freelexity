@@ -60,8 +60,10 @@ void main() {
 
       expect(audio, mp3);
       final request = requests.single;
-      expect(request.url.toString(),
-          'https://api.elevenlabs.io/v1/text-to-speech/voice-1?output_format=mp3_44100_128');
+      expect(
+        request.url.toString(),
+        'https://api.elevenlabs.io/v1/text-to-speech/voice-1?output_format=mp3_44100_128',
+      );
       expect(request.headers['xi-api-key'], 'sk_test');
       expect(jsonDecode(request.body), {
         'text': 'Paris is the capital of France.',
@@ -70,7 +72,8 @@ void main() {
     });
 
     test('lists the account voices by name', () async {
-      final voices = await api((_) async => http.Response(
+      final voices = await api(
+        (_) async => http.Response(
           jsonEncode({
             'voices': [
               {'voice_id': 'b', 'name': 'rachel'},
@@ -78,7 +81,9 @@ void main() {
               {'name': 'no id'},
             ],
           }),
-          200)).voices();
+          200,
+        ),
+      ).voices();
 
       expect(voices, const [
         ElevenLabsVoice(id: 'a', name: 'Adam'),
@@ -99,8 +104,13 @@ void main() {
       for (final MapEntry(key: answer, value: message) in cases.entries) {
         await expectLater(
           api(answer).speech('Bonjour', voiceId: 'v'),
-          throwsA(isA<ElevenLabsException>()
-              .having((e) => e.message, 'message', message)),
+          throwsA(
+            isA<ElevenLabsException>().having(
+              (e) => e.message,
+              'message',
+              message,
+            ),
+          ),
         );
       }
     });
@@ -153,12 +163,15 @@ void main() {
 
   group('FallbackSpeechOutput', () {
     test('uses the phone voice when ElevenLabs fails', () async {
-      final primary =
-          _FakeOutput(error: const ElevenLabsException('no connection'));
+      final primary = _FakeOutput(
+        error: const ElevenLabsException('no connection'),
+      );
       final fallback = _FakeOutput();
 
-      await FallbackSpeechOutput(primary: primary, fallback: fallback)
-          .speak('Paris.');
+      await FallbackSpeechOutput(
+        primary: primary,
+        fallback: fallback,
+      ).speak('Paris.');
 
       expect(primary.spoken, ['Paris.']);
       expect(fallback.spoken, ['Paris.']);
@@ -168,8 +181,10 @@ void main() {
       final primary = _FakeOutput();
       final fallback = _FakeOutput();
 
-      await FallbackSpeechOutput(primary: primary, fallback: fallback)
-          .speak('Paris.');
+      await FallbackSpeechOutput(
+        primary: primary,
+        fallback: fallback,
+      ).speak('Paris.');
 
       expect(fallback.spoken, isEmpty);
     });

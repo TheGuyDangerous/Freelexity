@@ -19,30 +19,34 @@ String _read(String path) => File(path).readAsStringSync();
 
 /// `const val NAME = "value"` pairs of a Kotlin file.
 Map<String, String> _kotlinConstants(String path) => {
-      for (final match
-          in RegExp(r'const val (\w+) = "([^"]*)"').allMatches(_read(path)))
-        match.group(1)!: match.group(2)!,
-    };
+  for (final match in RegExp(
+    r'const val (\w+) = "([^"]*)"',
+  ).allMatches(_read(path)))
+    match.group(1)!: match.group(2)!,
+};
 
 /// The `@+id/...` ids a layout declares.
-Set<String> _layoutIds(String name) => RegExp(r'android:id="@\+id/(\w+)"')
-    .allMatches(_read('$_main/res/layout/$name.xml'))
-    .map((match) => match.group(1)!)
-    .toSet();
+Set<String> _layoutIds(String name) =>
+    RegExp(r'android:id="@\+id/(\w+)"')
+        .allMatches(_read('$_main/res/layout/$name.xml'))
+        .map((match) => match.group(1)!)
+        .toSet();
 
 void main() {
   group('QuickActionUris.kt', () {
     final uris = _kotlinConstants('$_widgets/QuickActionUris.kt');
 
-    test('launches the app with the URI QuickActionRouter gives each action',
-        () {
-      expect(uris, {
-        'SEARCH': QuickActionRouter.uriFor(QuickAction.search).toString(),
-        'VOICE': QuickActionRouter.uriFor(QuickAction.voice).toString(),
-        'CAMERA': QuickActionRouter.uriFor(QuickAction.camera).toString(),
-        'GALLERY': QuickActionRouter.uriFor(QuickAction.gallery).toString(),
-      });
-    });
+    test(
+      'launches the app with the URI QuickActionRouter gives each action',
+      () {
+        expect(uris, {
+          'SEARCH': QuickActionRouter.uriFor(QuickAction.search).toString(),
+          'VOICE': QuickActionRouter.uriFor(QuickAction.voice).toString(),
+          'CAMERA': QuickActionRouter.uriFor(QuickAction.camera).toString(),
+          'GALLERY': QuickActionRouter.uriFor(QuickAction.gallery).toString(),
+        });
+      },
+    );
 
     test('only uses URIs the router understands', () {
       for (final uri in uris.values) {
@@ -52,22 +56,26 @@ void main() {
 
     test('opens the running MainActivity instead of a second copy', () {
       final source = _read('$_widgets/QuickActionUris.kt');
-      final launch =
-          RegExp(r'fun launch\([\s\S]*?\n    \}').firstMatch(source)?.group(0);
+      final launch = RegExp(r'fun launch\([\s\S]*?\n    \}')
+          .firstMatch(source)
+          ?.group(0);
 
       expect(launch, isNotNull);
       // home_widget only hands URIs of its own launch action to Dart.
       expect(
-          launch,
-          contains(
-              'action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION'));
+        launch,
+        contains('action = HomeWidgetLaunchIntent.HOME_WIDGET_LAUNCH_ACTION'),
+      );
       expect(launch, contains('Intent(context, MainActivity::class.java)'));
       // Without these a tap while a Custom Tab or the camera is on top of the
       // app starts a second app on top of it.
       expect(
-          launch,
-          contains('flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or '
-              'Intent.FLAG_ACTIVITY_SINGLE_TOP'));
+        launch,
+        contains(
+          'flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or '
+          'Intent.FLAG_ACTIVITY_SINGLE_TOP',
+        ),
+      );
       expect(launch, contains('PendingIntent.FLAG_IMMUTABLE'));
     });
   });
@@ -76,8 +84,9 @@ void main() {
     test('bind every button of the quick actions widget to an action', () {
       final source = _read('$_widgets/QuickActionsWidgetProvider.kt');
       final bindings = {
-        for (final match in RegExp(r'R\.id\.(\w+) to QuickActionUris\.(\w+)')
-            .allMatches(source))
+        for (final match in RegExp(
+          r'R\.id\.(\w+) to QuickActionUris\.(\w+)',
+        ).allMatches(source))
           match.group(1)!: match.group(2)!,
       };
 
@@ -99,15 +108,27 @@ void main() {
       final source = _read('$_widgets/SearchBarWidgetProvider.kt');
 
       expect(
-          source,
-          matches(RegExp(r'R\.id\.widget_search_bar,\s*'
-              r'QuickActionUris\.launch\(context, QuickActionUris\.SEARCH\)')));
+        source,
+        matches(
+          RegExp(
+            r'R\.id\.widget_search_bar,\s*'
+            r'QuickActionUris\.launch\(context, QuickActionUris\.SEARCH\)',
+          ),
+        ),
+      );
       expect(
-          source,
-          matches(RegExp(r'R\.id\.widget_search_voice,\s*'
-              r'QuickActionUris\.launch\(context, QuickActionUris\.VOICE\)')));
-      expect(_layoutIds('widget_search_bar'),
-          containsAll(['widget_search_bar', 'widget_search_voice']));
+        source,
+        matches(
+          RegExp(
+            r'R\.id\.widget_search_voice,\s*'
+            r'QuickActionUris\.launch\(context, QuickActionUris\.VOICE\)',
+          ),
+        ),
+      );
+      expect(
+        _layoutIds('widget_search_bar'),
+        containsAll(['widget_search_bar', 'widget_search_voice']),
+      );
     });
   });
 
@@ -135,24 +156,29 @@ void main() {
     test('keeps Flutter from pushing widget URIs as routes', () {
       // With Flutter's deep linking on, a tap while the app runs would push
       // "/" (a second splash and home screen) or an unknown "/?focus=1".
-      final activity = RegExp(r'<activity[\s\S]*?android:name="\.MainActivity"'
-              r'[\s\S]*?</activity>')
-          .firstMatch(manifest)
-          ?.group(0);
+      final activity = RegExp(
+        r'<activity[\s\S]*?android:name="\.MainActivity"'
+        r'[\s\S]*?</activity>',
+      ).firstMatch(manifest)?.group(0);
 
       expect(
-          activity,
-          matches(RegExp(r'android:name="flutter_deeplinking_enabled"\s*'
-              r'android:value="false"')));
+        activity,
+        matches(
+          RegExp(
+            r'android:name="flutter_deeplinking_enabled"\s*'
+            r'android:value="false"',
+          ),
+        ),
+      );
     });
 
     test('keeps MainActivity singleTop so a widget tap reuses it', () {
       // The widgets launch with FLAG_ACTIVITY_CLEAR_TOP. Without singleTop
       // that would destroy the running app and start it again.
-      final activity = RegExp(r'<activity\s[^>]*android:name="\.MainActivity"'
-              r'[^>]*>')
-          .firstMatch(manifest)
-          ?.group(0);
+      final activity = RegExp(
+        r'<activity\s[^>]*android:name="\.MainActivity"'
+        r'[^>]*>',
+      ).firstMatch(manifest)?.group(0);
 
       expect(activity, contains('android:launchMode="singleTop"'));
     });
@@ -161,10 +187,14 @@ void main() {
   group('the app\'s theme and language', () {
     final look = _read('$_widgets/WidgetLook.kt');
     final darkLook = HomeWidgetLook.from(
-        ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-                seedColor: Colors.blue, brightness: Brightness.dark)),
-        lookupAppLocalizations(const Locale('en')));
+      ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.blue,
+          brightness: Brightness.dark,
+        ),
+      ),
+      lookupAppLocalizations(const Locale('en')),
+    );
 
     test('WidgetLook.kt reads every key the app saves', () {
       final keys = _kotlinConstants('$_widgets/WidgetLook.kt').values.toSet();
@@ -194,52 +224,65 @@ void main() {
         'TEXT_CAMERA',
         'TEXT_GALLERY',
         'TEXT_VOICE',
-        'TEXT_TEXT'
+        'TEXT_TEXT',
       ]) {
         expect(quickActions, contains('WidgetLook.$key'), reason: key);
       }
-      expect(_layoutIds('widget_search_bar'),
-          containsAll(['widget_search_hint', 'widget_search_logo']));
+      expect(
+        _layoutIds('widget_search_bar'),
+        containsAll(['widget_search_hint', 'widget_search_logo']),
+      );
       for (final layout in [
         'widget_quick_actions',
-        'widget_quick_actions_grid'
+        'widget_quick_actions_grid',
       ]) {
-        expect(_layoutIds(layout), contains('widget_quick_actions'),
-            reason: layout);
+        expect(
+          _layoutIds(layout),
+          contains('widget_quick_actions'),
+          reason: layout,
+        );
       }
     });
 
-    test('every background has a dark and a light version the providers use',
-        () {
-      final providers = _read('$_widgets/SearchBarWidgetProvider.kt') +
-          _read('$_widgets/QuickActionsWidgetProvider.kt');
-      for (final drawable in [
-        'widget_background',
-        'widget_action_background',
-        'widget_search_bar_background',
-        'widget_voice_background',
-      ]) {
-        for (final variant in ['dark', 'light']) {
-          final file = '$_main/res/drawable/${drawable}_$variant.xml';
-          expect(File(file).existsSync(), isTrue, reason: file);
-          expect(_read(file), contains('_$variant"'),
-              reason: '$file uses the $variant colors');
-          expect(providers, contains('R.drawable.${drawable}_$variant'));
+    test(
+      'every background has a dark and a light version the providers use',
+      () {
+        final providers =
+            _read('$_widgets/SearchBarWidgetProvider.kt') +
+            _read('$_widgets/QuickActionsWidgetProvider.kt');
+        for (final drawable in [
+          'widget_background',
+          'widget_action_background',
+          'widget_search_bar_background',
+          'widget_voice_background',
+        ]) {
+          for (final variant in ['dark', 'light']) {
+            final file = '$_main/res/drawable/${drawable}_$variant.xml';
+            expect(File(file).existsSync(), isTrue, reason: file);
+            expect(
+              _read(file),
+              contains('_$variant"'),
+              reason: '$file uses the $variant colors',
+            );
+            expect(providers, contains('R.drawable.${drawable}_$variant'));
+          }
         }
-      }
-    });
+      },
+    );
 
     Map<String, String> colors(String folder) => {
-          for (final match in RegExp(r'<color name="(\w+)">([^<]+)</color>')
-              .allMatches(_read('$_main/res/$folder/widget_colors.xml')))
-            match.group(1)!: match.group(2)!,
-        };
+      for (final match in RegExp(
+        r'<color name="(\w+)">([^<]+)</color>',
+      ).allMatches(_read('$_main/res/$folder/widget_colors.xml')))
+        match.group(1)!: match.group(2)!,
+    };
 
     test('follow the phone\'s dark mode before the app has run', () {
       final day = colors('values');
       final night = colors('values-night');
-      final roles =
-          widgetColorRoles(ColorScheme.fromSeed(seedColor: Colors.blue));
+      final roles = widgetColorRoles(
+        ColorScheme.fromSeed(seedColor: Colors.blue),
+      );
 
       for (final name in roles.keys) {
         expect(day[name], '@color/${name}_light', reason: name);
@@ -250,13 +293,16 @@ void main() {
     for (final brightness in Brightness.values) {
       test('the ${brightness.name} colours are the app\'s blue scheme', () {
         final defined = colors('values');
-        final roles = widgetColorRoles(ColorScheme.fromSeed(
-            seedColor: Colors.blue, brightness: brightness));
+        final roles = widgetColorRoles(
+          ColorScheme.fromSeed(seedColor: Colors.blue, brightness: brightness),
+        );
 
         for (final MapEntry(:key, :value) in roles.entries) {
-          expect(defined['${key}_${brightness.name}'],
-              HomeWidgetLook.hex(value).replaceFirst('#FF', '#'),
-              reason: key);
+          expect(
+            defined['${key}_${brightness.name}'],
+            HomeWidgetLook.hex(value).replaceFirst('#FF', '#'),
+            reason: key,
+          );
         }
       });
     }
@@ -270,14 +316,20 @@ void main() {
         expect(info, contains('android:initialLayout="@layout/$name"'));
         expect(info, contains('android:previewLayout="@layout/$name"'));
         expect(
-            info, contains('android:previewImage="@drawable/${name}_preview"'));
+          info,
+          contains('android:previewImage="@drawable/${name}_preview"'),
+        );
         expect(info, contains('android:updatePeriodMillis="0"'));
-        expect(info, contains('android:resizeMode="horizontal|vertical"'),
-            reason: 'both widgets come in more than one size');
+        expect(
+          info,
+          contains('android:resizeMode="horizontal|vertical"'),
+          reason: 'both widgets come in more than one size',
+        );
         expect(File('$_main/res/layout/$name.xml').existsSync(), isTrue);
         expect(
-            File('$_main/res/drawable-nodpi/${name}_preview.png').existsSync(),
-            isTrue);
+          File('$_main/res/drawable-nodpi/${name}_preview.png').existsSync(),
+          isTrue,
+        );
       });
     }
   });

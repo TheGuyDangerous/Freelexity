@@ -5,11 +5,13 @@ import 'package:freelexity/widgets/assistant/voice_circle.dart';
 import '../../helpers/l10n.dart';
 
 void main() {
-  Widget host(VoiceCircleMode mode,
-      {double level = 0,
-      double intensity = 1,
-      double size = VoiceCircle.defaultSize,
-      VoidCallback? onTap}) {
+  Widget host(
+    VoiceCircleMode mode, {
+    double level = 0,
+    double intensity = 1,
+    double size = VoiceCircle.defaultSize,
+    VoidCallback? onTap,
+  }) {
     return MaterialApp(
       home: Scaffold(
         body: Center(
@@ -34,9 +36,13 @@ void main() {
       .transform
       .entry(0, 0);
 
-  VoiceOrbPainter orbOf(WidgetTester tester) => tester
-      .widget<CustomPaint>(find.byKey(const ValueKey('voice-circle-orb')))
-      .painter! as VoiceOrbPainter;
+  VoiceOrbPainter orbOf(WidgetTester tester) =>
+      tester
+              .widget<CustomPaint>(
+                find.byKey(const ValueKey('voice-circle-orb')),
+              )
+              .painter!
+          as VoiceOrbPainter;
 
   VoiceRipplePainter rippleOf(WidgetTester tester) =>
       tester.widget<CustomPaint>(ripple).painter! as VoiceRipplePainter;
@@ -51,8 +57,9 @@ void main() {
     return scales;
   }
 
-  testWidgets('is a 120dp circle with a black ring at 80% opacity',
-      (tester) async {
+  testWidgets('is a 120dp circle with a black ring at 80% opacity', (
+    tester,
+  ) async {
     await tester.pumpWidget(host(VoiceCircleMode.idle));
 
     expect(tester.getSize(ring), const Size(120, 120));
@@ -69,7 +76,8 @@ void main() {
 
     final scales = await sampleScale(tester);
 
-    final range = scales.reduce((a, b) => a > b ? a : b) -
+    final range =
+        scales.reduce((a, b) => a > b ? a : b) -
         scales.reduce((a, b) => a < b ? a : b);
     expect(range, greaterThan(0.02), reason: 'it pulses');
     expect(range, lessThanOrEqualTo(0.04 + 1e-9), reason: 'subtly');
@@ -79,8 +87,9 @@ void main() {
     expect(find.bySemanticsLabel('Tap to ask Freelexity'), findsOneWidget);
   });
 
-  testWidgets('listening: the wave rises from the bottom and moves',
-      (tester) async {
+  testWidgets('listening: the wave rises from the bottom and moves', (
+    tester,
+  ) async {
     await tester.pumpWidget(host(VoiceCircleMode.listening, level: 0.5));
     await tester.pump(const Duration(milliseconds: 60));
     final early = orbOf(tester);
@@ -97,8 +106,9 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^Listening')), findsOneWidget);
   });
 
-  testWidgets('listening: the ripple and wave follow the input level',
-      (tester) async {
+  testWidgets('listening: the ripple and wave follow the input level', (
+    tester,
+  ) async {
     await tester.pumpWidget(host(VoiceCircleMode.listening, level: 0));
     await tester.pump(const Duration(milliseconds: 700));
     final quiet = rippleOf(tester);
@@ -116,15 +126,19 @@ void main() {
     expect(loudOrb.waterLevel, greaterThan(quietOrb.waterLevel));
   });
 
-  testWidgets('processing: shows the circular loader and holds still',
-      (tester) async {
+  testWidgets('processing: shows the circular loader and holds still', (
+    tester,
+  ) async {
     await tester.pumpWidget(host(VoiceCircleMode.processing));
     final first = scaleOf(tester);
     await tester.pump(const Duration(milliseconds: 700));
 
     expect(loader, findsOneWidget);
-    expect(tester.widget<CircularProgressIndicator>(loader).value, isNull,
-        reason: 'indeterminate spinner');
+    expect(
+      tester.widget<CircularProgressIndicator>(loader).value,
+      isNull,
+      reason: 'indeterminate spinner',
+    );
     expect(scaleOf(tester), first);
     expect(first, 1.0);
     expect(ripple, findsNothing);
@@ -136,7 +150,8 @@ void main() {
 
     final scales = await sampleScale(tester);
 
-    final range = scales.reduce((a, b) => a > b ? a : b) -
+    final range =
+        scales.reduce((a, b) => a > b ? a : b) -
         scales.reduce((a, b) => a < b ? a : b);
     expect(range, greaterThan(0.05));
     expect(range, lessThanOrEqualTo(0.1 + 1e-9));
@@ -144,7 +159,9 @@ void main() {
     expect(loader, findsNothing);
     expect(ripple, findsNothing);
     expect(
-        find.bySemanticsLabel(RegExp('^Speaking the answer')), findsOneWidget);
+      find.bySemanticsLabel(RegExp('^Speaking the answer')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('switching modes swaps the visuals', (tester) async {
@@ -159,8 +176,11 @@ void main() {
 
     await tester.pumpWidget(host(VoiceCircleMode.listening, level: 0.4));
     await tester.pump(const Duration(milliseconds: 16));
-    expect(orbOf(tester).waterLevel, lessThan(0.1),
-        reason: 'the wave starts from the bottom again');
+    expect(
+      orbOf(tester).waterLevel,
+      lessThan(0.1),
+      reason: 'the wave starts from the bottom again',
+    );
   });
 
   group('animation intensity', () {
@@ -193,10 +213,13 @@ void main() {
     test('scales the pulse', () {
       expect(VoiceCircle.pulseScale(VoiceCircleMode.idle, 0), 0.96);
       expect(
-          VoiceCircle.pulseScale(VoiceCircleMode.idle, 0, intensity: 0), 1.0);
+        VoiceCircle.pulseScale(VoiceCircleMode.idle, 0, intensity: 0),
+        1.0,
+      );
       expect(
-          VoiceCircle.pulseScale(VoiceCircleMode.responding, 1, intensity: 0.5),
-          closeTo(1.025, 1e-9));
+        VoiceCircle.pulseScale(VoiceCircleMode.responding, 1, intensity: 0.5),
+        closeTo(1.025, 1e-9),
+      );
     });
   });
 
@@ -218,18 +241,26 @@ void main() {
   group('painters', () {
     test('repaint only when something changed', () {
       VoiceOrbPainter orb({double phase = 0}) => VoiceOrbPainter(
-          mode: VoiceCircleMode.listening, phase: phase, rise: 1, level: 0.2);
+        mode: VoiceCircleMode.listening,
+        phase: phase,
+        rise: 1,
+        level: 0.2,
+      );
 
       expect(orb().shouldRepaint(orb()), isFalse);
       expect(orb(phase: 0.3).shouldRepaint(orb()), isTrue);
       expect(
-        VoiceRipplePainter(level: 0.2, progress: 0.1)
-            .shouldRepaint(VoiceRipplePainter(level: 0.2, progress: 0.1)),
+        VoiceRipplePainter(
+          level: 0.2,
+          progress: 0.1,
+        ).shouldRepaint(VoiceRipplePainter(level: 0.2, progress: 0.1)),
         isFalse,
       );
       expect(
-        VoiceRipplePainter(level: 0.9, progress: 0.1)
-            .shouldRepaint(VoiceRipplePainter(level: 0.2, progress: 0.1)),
+        VoiceRipplePainter(
+          level: 0.9,
+          progress: 0.1,
+        ).shouldRepaint(VoiceRipplePainter(level: 0.2, progress: 0.1)),
         isTrue,
       );
     });
@@ -240,23 +271,27 @@ void main() {
       (VoiceCircleMode.idle, 'Touchez pour interroger Freelexity'),
       (
         VoiceCircleMode.listening,
-        'Écoute en cours. Touchez quand vous avez terminé.'
+        'Écoute en cours. Touchez quand vous avez terminé.',
       ),
       (
         VoiceCircleMode.processing,
-        "Recherche d'une réponse. Touchez pour annuler."
+        "Recherche d'une réponse. Touchez pour annuler.",
       ),
       (
         VoiceCircleMode.responding,
-        'Lecture de la réponse. Touchez pour arrêter.'
+        'Lecture de la réponse. Touchez pour arrêter.',
       ),
     ]) {
-      await tester.pumpWidget(localizedApp(
-        locale: const Locale('fr'),
-        home: Scaffold(
-          body: Center(child: VoiceCircle(mode: mode, onTap: () {})),
+      await tester.pumpWidget(
+        localizedApp(
+          locale: const Locale('fr'),
+          home: Scaffold(
+            body: Center(
+              child: VoiceCircle(mode: mode, onTap: () {}),
+            ),
+          ),
         ),
-      ));
+      );
 
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: '$mode');
     }

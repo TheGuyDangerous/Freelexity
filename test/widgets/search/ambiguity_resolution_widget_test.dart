@@ -32,35 +32,42 @@ void main() {
   });
 
   Future<void> pumpOptions(
-      WidgetTester tester, List<DisambiguationOption> options) {
-    return tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: AmbiguityResolutionWidget(
-          ambiguityResult: const AmbiguityDetectionResult(
-            isAmbiguous: true,
-            confidenceScore: 0.9,
-            ambiguityType: 'homonym',
-            originalQuery: 'jaguar speed',
+    WidgetTester tester,
+    List<DisambiguationOption> options,
+  ) {
+    return tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AmbiguityResolutionWidget(
+            ambiguityResult: const AmbiguityDetectionResult(
+              isAmbiguous: true,
+              confidenceScore: 0.9,
+              ambiguityType: 'homonym',
+              originalQuery: 'jaguar speed',
+            ),
+            options: options,
+            onOptionSelected: selected.add,
+            onContinueWithOriginal: () => continued++,
           ),
-          options: options,
-          onOptionSelected: selected.add,
-          onContinueWithOriginal: () => continued++,
         ),
       ),
-    ));
+    );
   }
 
   testWidgets('asks which meaning was intended', (tester) async {
     await pumpOptions(tester, [animal, car]);
 
     expect(
-        find.text('Your query could have multiple meanings'), findsOneWidget);
+      find.text('Your query could have multiple meanings'),
+      findsOneWidget,
+    );
     expect(find.text('Did you mean:'), findsOneWidget);
     expect(find.text('Continue with original search'), findsOneWidget);
   });
 
-  testWidgets('lists every option, with its description when it has one',
-      (tester) async {
+  testWidgets('lists every option, with its description when it has one', (
+    tester,
+  ) async {
     await pumpOptions(tester, [animal, car]);
 
     expect(find.text('Jaguar (animal)'), findsOneWidget);
@@ -70,8 +77,10 @@ void main() {
     final carTile = find
         .ancestor(of: find.text('Jaguar Cars'), matching: find.byType(Column))
         .first;
-    expect(find.descendant(of: carTile, matching: find.byType(Text)),
-        findsOneWidget);
+    expect(
+      find.descendant(of: carTile, matching: find.byType(Text)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('reports the option that was tapped', (tester) async {
@@ -92,8 +101,9 @@ void main() {
     expect(selected, isEmpty);
   });
 
-  testWidgets('still offers the original query without options',
-      (tester) async {
+  testWidgets('still offers the original query without options', (
+    tester,
+  ) async {
     await pumpOptions(tester, []);
 
     expect(find.text('Continue with original search'), findsOneWidget);
@@ -102,25 +112,29 @@ void main() {
 
   testWidgets('asks what the query meant in French', (tester) async {
     usePhoneSize(tester);
-    await tester.pumpWidget(localizedApp(
-      locale: const Locale('fr'),
-      home: Scaffold(
-        body: AmbiguityResolutionWidget(
-          ambiguityResult: const AmbiguityDetectionResult(
-            isAmbiguous: true,
-            confidenceScore: 0.9,
-            ambiguityType: 'homonym',
-            originalQuery: 'jaguar',
+    await tester.pumpWidget(
+      localizedApp(
+        locale: const Locale('fr'),
+        home: Scaffold(
+          body: AmbiguityResolutionWidget(
+            ambiguityResult: const AmbiguityDetectionResult(
+              isAmbiguous: true,
+              confidenceScore: 0.9,
+              ambiguityType: 'homonym',
+              originalQuery: 'jaguar',
+            ),
+            options: const [animal, car],
+            onOptionSelected: selected.add,
+            onContinueWithOriginal: () => continued++,
           ),
-          options: const [animal, car],
-          onOptionSelected: selected.add,
-          onContinueWithOriginal: () => continued++,
         ),
       ),
-    ));
+    );
 
     expect(
-        find.text('Votre recherche peut avoir plusieurs sens'), findsOneWidget);
+      find.text('Votre recherche peut avoir plusieurs sens'),
+      findsOneWidget,
+    );
     expect(find.text('Vouliez-vous dire\u00A0:'), findsOneWidget);
     await tester.tap(find.text("Continuer avec la recherche d'origine"));
     expect(continued, 1);

@@ -14,15 +14,16 @@ import 'info_plist_test.dart' show readPlist;
 
 /// The `"key" = "value";` entries of a .strings file.
 Map<String, String> _readStrings(String path) => {
-      for (final match in RegExp(r'"(\w+)" = "((?:[^"\\]|\\.)*)";')
-          .allMatches(File(path).readAsStringSync()))
-        match.group(1)!: match.group(2)!,
-    };
+  for (final match in RegExp(
+    r'"(\w+)" = "((?:[^"\\]|\\.)*)";',
+  ).allMatches(File(path).readAsStringSync()))
+    match.group(1)!: match.group(2)!,
+};
 
 void main() {
   final plist = readPlist('ios/Runner/Info.plist');
-  final project =
-      File('ios/Runner.xcodeproj/project.pbxproj').readAsStringSync();
+  final project = File('ios/Runner.xcodeproj/project.pbxproj')
+      .readAsStringSync();
   final languages = [
     for (final locale in L10n.supportedLocales) locale.languageCode,
   ];
@@ -61,20 +62,21 @@ void main() {
       test('is built into the app', () {
         expect(project, contains('path = $language.lproj/InfoPlist.strings;'));
         expect(
-            RegExp(r'knownRegions = \(([^)]*)\)').firstMatch(project)!.group(1),
-            contains('$language,'));
+          RegExp(r'knownRegions = \(([^)]*)\)').firstMatch(project)!.group(1),
+          contains('$language,'),
+        );
       });
     });
   }
 
   test('copies the translations into the app bundle', () {
     // The Runner target's resources are the ones with the storyboards.
-    final phases =
-        RegExp(r'isa = PBXResourcesBuildPhase;[^}]*?files = \(([^)]*)\)')
-            .allMatches(project)
-            .map((match) => match.group(1)!);
-    final runner =
-        phases.singleWhere((files) => files.contains('Main.storyboard'));
+    final phases = RegExp(
+      r'isa = PBXResourcesBuildPhase;[^}]*?files = \(([^)]*)\)',
+    ).allMatches(project).map((match) => match.group(1)!);
+    final runner = phases.singleWhere(
+      (files) => files.contains('Main.storyboard'),
+    );
     expect(runner, contains('InfoPlist.strings in Resources'));
   });
 }

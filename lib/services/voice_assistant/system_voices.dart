@@ -40,16 +40,18 @@ class SystemVoices {
     }
     if (raw is! List) return const [];
     final language = languageCode.toLowerCase();
-    final voices = <SystemVoice>{
-      for (final item in raw)
-        if (item case {'name': final String name, 'locale': final String locale}
-            when locale.toLowerCase().split(RegExp('[-_]')).first == language)
-          SystemVoice(name: name, locale: locale),
-    }.toList()
-      ..sort((a, b) {
-        final byLocale = a.locale.compareTo(b.locale);
-        return byLocale != 0 ? byLocale : a.name.compareTo(b.name);
-      });
+    final voices =
+        <SystemVoice>{
+          for (final item in raw)
+            if (item
+                case {'name': final String name, 'locale': final String locale}
+                when locale.toLowerCase().split(RegExp('[-_]')).first ==
+                    language)
+              SystemVoice(name: name, locale: locale),
+        }.toList()..sort((a, b) {
+          final byLocale = a.locale.compareTo(b.locale);
+          return byLocale != 0 ? byLocale : a.name.compareTo(b.name);
+        });
     return voices;
   }
 }

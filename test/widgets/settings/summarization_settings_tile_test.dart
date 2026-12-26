@@ -8,9 +8,11 @@ import '../../helpers/l10n.dart';
 
 void main() {
   Future<void> pumpTile(WidgetTester tester, {VoidCallback? onChanged}) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: SummarizationSettingsTile(onChanged: onChanged)),
-    ));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: SummarizationSettingsTile(onChanged: onChanged)),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 
@@ -24,16 +26,18 @@ void main() {
   });
 
   testWidgets('shows the saved provider', (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'localServer'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'localServer',
+    });
 
     await pumpTile(tester);
 
     expect(find.text('Using Local server'), findsOneWidget);
   });
 
-  testWidgets('opens the summarization screen and reflects the change',
-      (tester) async {
+  testWidgets('opens the summarization screen and reflects the change', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     var changed = 0;
     await pumpTile(tester, onChanged: () => changed++);
@@ -52,13 +56,16 @@ void main() {
   });
 
   testWidgets('names the provider in the app language', (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {LlmSettingsStore.providerKey: 'onDevice'});
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'onDevice',
+    });
 
-    await tester.pumpWidget(localizedApp(
-      locale: const Locale('es'),
-      home: const Scaffold(body: SummarizationSettingsTile()),
-    ));
+    await tester.pumpWidget(
+      localizedApp(
+        locale: const Locale('es'),
+        home: const Scaffold(body: SummarizationSettingsTile()),
+      ),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Proveedor de resúmenes'), findsOneWidget);

@@ -18,5 +18,7 @@ String formatBytes(int bytes, AppLocalizations strings) {
   }
   final digits = value >= 100 ? 0 : (value >= 10 ? 1 : 2);
   return strings.byteSize(
-      formatNumber(value, strings, decimalDigits: digits), units[unit]);
+    formatNumber(value, strings, decimalDigits: digits),
+    units[unit],
+  );
 }

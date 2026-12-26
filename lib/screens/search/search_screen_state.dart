@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../l10n/l10n.dart';
 import '../../custom_page_route.dart';
 import '../../services/voice_input/device_voice_engine.dart';
@@ -58,9 +59,9 @@ class SearchScreenState extends State<SearchScreen>
     _voice.cancel();
     dismissKeyboard();
     QuickActionHost.maybeOf(context)?.dispatcher.dispatch(switch (source) {
-          ImagePickSource.camera => QuickAction.camera,
-          ImagePickSource.gallery => QuickAction.gallery,
-        });
+      ImagePickSource.camera => QuickAction.camera,
+      ImagePickSource.gallery => QuickAction.gallery,
+    });
   }
 
   void _searchFromQuickAction(String query) {
@@ -171,7 +172,10 @@ class SearchScreenState extends State<SearchScreen>
                 constraints: BoxConstraints(maxHeight: constraints.maxHeight),
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(
-                      start: 16, end: 16, bottom: 16),
+                    start: 16,
+                    end: 16,
+                    bottom: 16,
+                  ),
                   // Runs the home screen widget taps: focus, voice or photo search.
                   child: QuickActionListener(
                     onFocusSearch: _searchFocusNode.requestFocus,

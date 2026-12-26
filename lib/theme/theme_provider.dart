@@ -23,15 +23,11 @@ class ThemeProvider with ChangeNotifier {
             elevation: 0,
             scrolledUnderElevation: 0,
           ),
-          cardTheme: CardThemeData(
-            color: Colors.grey[900],
-          ),
+          cardTheme: CardThemeData(color: Colors.grey[900]),
           bottomNavigationBarTheme: const BottomNavigationBarThemeData(
             backgroundColor: Colors.black,
           ),
-          dialogTheme: DialogThemeData(
-            backgroundColor: Colors.grey[900],
-          ),
+          dialogTheme: DialogThemeData(backgroundColor: Colors.grey[900]),
         )
       : ThemeData(
           useMaterial3: true,

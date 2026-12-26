@@ -25,8 +25,10 @@ void main() {
       ],
     });
 
-    expect(await history.add(query: 'capital of France', summary: 'Paris.'),
-        isTrue);
+    expect(
+      await history.add(query: 'capital of France', summary: 'Paris.'),
+      isTrue,
+    );
 
     final entries = await stored();
     expect(entries.map((e) => e['query']), ['capital of France', 'older']);
@@ -46,13 +48,19 @@ void main() {
     SharedPreferences.setMockInitialValues({});
 
     await history.add(query: 'jaguar speed', summary: 'About 80 km/h.');
-    expect(await history.add(query: 'jaguar speed', summary: 'About 80 km/h.'),
-        isFalse);
-    expect(await history.add(query: 'jaguar speed', summary: 'Up to 80 km/h.'),
-        isTrue);
+    expect(
+      await history.add(query: 'jaguar speed', summary: 'About 80 km/h.'),
+      isFalse,
+    );
+    expect(
+      await history.add(query: 'jaguar speed', summary: 'Up to 80 km/h.'),
+      isTrue,
+    );
 
-    expect((await stored()).map((e) => e['summary']),
-        ['Up to 80 km/h.', 'About 80 km/h.']);
+    expect((await stored()).map((e) => e['summary']), [
+      'Up to 80 km/h.',
+      'About 80 km/h.',
+    ]);
   });
 
   test('keeps entries another Flutter engine wrote meanwhile', () async {
@@ -75,7 +83,9 @@ void main() {
 
     await history.add(query: 'typed in the app', summary: 'Typed answer.');
 
-    expect((await stored()).map((e) => e['query']),
-        ['typed in the app', 'asked the assistant']);
+    expect((await stored()).map((e) => e['query']), [
+      'typed in the app',
+      'asked the assistant',
+    ]);
   });
 }

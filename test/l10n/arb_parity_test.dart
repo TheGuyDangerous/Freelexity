@@ -26,26 +26,32 @@ Map<String, dynamic> _readArb(String locale) =>
 
 /// The message entries of an ARB file, without `@` metadata.
 Map<String, String> _messages(Map<String, dynamic> arb) => {
-      for (final entry in arb.entries)
-        if (!entry.key.startsWith('@')) entry.key: entry.value as String,
-    };
+  for (final entry in arb.entries)
+    if (!entry.key.startsWith('@')) entry.key: entry.value as String,
+};
 
 void main() {
-  final locales = Directory(_arbDir)
-      .listSync()
-      .map((file) => RegExp(r'app_(\w+)\.arb$').firstMatch(file.path)?.group(1))
-      .whereType<String>()
-      .toList()
-    ..sort();
+  final locales =
+      Directory(_arbDir)
+          .listSync()
+          .map(
+            (file) =>
+                RegExp(r'app_(\w+)\.arb$').firstMatch(file.path)?.group(1),
+          )
+          .whereType<String>()
+          .toList()
+        ..sort();
   final template = _readArb(_template);
   final english = _messages(template);
 
   test('there is an ARB file for every supported language and no other', () {
     expect(locales, ['en', 'es', 'fr', 'hi']);
-    expect(
-      L10n.supportedLocales.map((locale) => locale.languageCode),
-      ['en', 'es', 'fr', 'hi'],
-    );
+    expect(L10n.supportedLocales.map((locale) => locale.languageCode), [
+      'en',
+      'es',
+      'fr',
+      'hi',
+    ]);
   });
 
   test('every English message has a description for translators', () {
@@ -61,7 +67,7 @@ void main() {
     for (final MapEntry(:key, :value) in english.entries) {
       final declared =
           ((template['@$key'] as Map)['placeholders'] as Map?)?.keys.toSet() ??
-              <String>{};
+          <String>{};
       expect(placeholdersOf(value), declared, reason: key);
     }
   });
@@ -76,18 +82,27 @@ void main() {
       });
 
       test('has every English message and nothing else', () {
-        expect(english.keys.toSet().difference(messages.keys.toSet()), isEmpty,
-            reason: 'missing in app_$locale.arb');
-        expect(messages.keys.toSet().difference(english.keys.toSet()), isEmpty,
-            reason: 'not in app_en.arb');
+        expect(
+          english.keys.toSet().difference(messages.keys.toSet()),
+          isEmpty,
+          reason: 'missing in app_$locale.arb',
+        );
+        expect(
+          messages.keys.toSet().difference(english.keys.toSet()),
+          isEmpty,
+          reason: 'not in app_en.arb',
+        );
       });
 
       test('uses the same placeholders as English in every message', () {
         for (final MapEntry(:key, :value) in messages.entries) {
           final englishMessage = english[key];
           if (englishMessage == null) continue;
-          expect(placeholdersOf(value), placeholdersOf(englishMessage),
-              reason: '$key in app_$locale.arb');
+          expect(
+            placeholdersOf(value),
+            placeholdersOf(englishMessage),
+            reason: '$key in app_$locale.arb',
+          );
         }
       });
 
@@ -99,8 +114,11 @@ void main() {
           for (final MapEntry(:key, :value) in messages.entries)
             if (value == english[key]) key,
         };
-        expect(untranslated.difference(_sameAsEnglish[locale] ?? {}), isEmpty,
-            reason: 'still in English in app_$locale.arb');
+        expect(
+          untranslated.difference(_sameAsEnglish[locale] ?? {}),
+          isEmpty,
+          reason: 'still in English in app_$locale.arb',
+        );
       });
     });
   }
@@ -110,11 +128,13 @@ void main() {
       expect(placeholdersOf('Hello {name}'), {'name'});
       expect(
         placeholdersOf(
-            '{count, plural, =1{one model at {host}} other{{count} models}}'),
+          '{count, plural, =1{one model at {host}} other{{count} models}}',
+        ),
         {'count', 'host'},
       );
-      expect(
-          placeholdersOf('{kind, select, a{text} other{more text}}'), {'kind'});
+      expect(placeholdersOf('{kind, select, a{text} other{more text}}'), {
+        'kind',
+      });
       expect(placeholdersOf('No placeholders here'), isEmpty);
     });
   });
@@ -124,8 +144,11 @@ void main() {
 /// plural and select cases (but not the cases' own text).
 Set<String> placeholdersOf(String message) {
   final reader = _IcuReader(message)..readMessage();
-  expect(reader.position, message.length,
-      reason: 'unbalanced braces in "$message"');
+  expect(
+    reader.position,
+    message.length,
+    reason: 'unbalanced braces in "$message"',
+  );
   return reader.names;
 }
 

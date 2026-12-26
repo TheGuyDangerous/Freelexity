@@ -18,8 +18,9 @@ class VoiceProblemMessage extends StatelessWidget {
 
   static String textFor(VoiceInputProblem problem, AppLocalizations l10n) =>
       switch (problem) {
-        VoiceInputProblem.permissionDenied =>
-          l10n.voiceProblemPermission(AppConstants.appName),
+        VoiceInputProblem.permissionDenied => l10n.voiceProblemPermission(
+          AppConstants.appName,
+        ),
         VoiceInputProblem.unavailable => l10n.voiceProblemUnavailable,
         VoiceInputProblem.nothingHeard => l10n.voiceProblemNothingHeard,
         VoiceInputProblem.failed => l10n.voiceProblemFailed,
@@ -33,7 +34,8 @@ class VoiceProblemMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     // iOS asks for a permission only once. After that it takes the Settings.
-    final canOpenSettings = problem == VoiceInputProblem.permissionDenied &&
+    final canOpenSettings =
+        problem == VoiceInputProblem.permissionDenied &&
         theme.platform == TargetPlatform.iOS;
     return Semantics(
       liveRegion: true,

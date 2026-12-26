@@ -32,23 +32,28 @@ void main() {
 
   /// A search screen in miniature: a search field and a listener wired the
   /// way SearchScreen wires it.
-  Future<void> pumpSearch(WidgetTester tester,
-      {required ImageSearchService imageSearch, Locale? locale}) async {
-    await tester.pumpWidget(localizedApp(
-      locale: locale ?? const Locale('en'),
-      home: QuickActionHost(
-        source: source,
-        imageSearch: imageSearch,
-        child: Scaffold(
-          body: QuickActionListener(
-            onFocusSearch: focusNode.requestFocus,
-            onStartVoice: () => voiceStarts.add('voice'),
-            onQuery: queries.add,
-            child: TextField(focusNode: focusNode),
+  Future<void> pumpSearch(
+    WidgetTester tester, {
+    required ImageSearchService imageSearch,
+    Locale? locale,
+  }) async {
+    await tester.pumpWidget(
+      localizedApp(
+        locale: locale ?? const Locale('en'),
+        home: QuickActionHost(
+          source: source,
+          imageSearch: imageSearch,
+          child: Scaffold(
+            body: QuickActionListener(
+              onFocusSearch: focusNode.requestFocus,
+              onStartVoice: () => voiceStarts.add('voice'),
+              onQuery: queries.add,
+              child: TextField(focusNode: focusNode),
+            ),
           ),
         ),
       ),
-    ));
+    );
   }
 
   Future<void> send(WidgetTester tester, QuickAction action) async {
@@ -64,12 +69,17 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('searches for a photo Android kept while the app was stopped',
-      (tester) async {
+  testWidgets('searches for a photo Android kept while the app was stopped', (
+    tester,
+  ) async {
     final picker = FakeImagePicker()..lost = testPhoto;
-    await pumpSearch(tester,
-        imageSearch: fakeImageSearch(
-            picker: picker, groq: fakeGroq(query: 'Golden Gate Bridge')));
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(
+        picker: picker,
+        groq: fakeGroq(query: 'Golden Gate Bridge'),
+      ),
+    );
     await tester.pump();
     await tester.pump();
     await tester.pump();
@@ -113,15 +123,17 @@ void main() {
     final picker = FakeImagePicker(image: testPhoto);
     final groqAnswer = Completer<void>();
     final requests = <http.Request>[];
-    await pumpSearch(tester,
-        imageSearch: fakeImageSearch(
-          picker: picker,
-          groq: fakeGroq(
-            query: '"Golden Gate Bridge history"',
-            hold: groqAnswer.future,
-            requests: requests,
-          ),
-        ));
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(
+        picker: picker,
+        groq: fakeGroq(
+          query: '"Golden Gate Bridge history"',
+          hold: groqAnswer.future,
+          requests: requests,
+        ),
+      ),
+    );
 
     await send(tester, QuickAction.camera);
 
@@ -135,21 +147,27 @@ void main() {
 
     expect(queries, ['Golden Gate Bridge history']);
     final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
-    final messages =
-        (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
-    final content =
-        (messages[0]['content'] as List<dynamic>).cast<Map<String, dynamic>>();
-    expect((content[1]['image_url'] as Map<String, dynamic>)['url'],
-        startsWith('data:image/jpeg;base64,'));
+    final messages = (body['messages'] as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    final content = (messages[0]['content'] as List<dynamic>)
+        .cast<Map<String, dynamic>>();
+    expect(
+      (content[1]['image_url'] as Map<String, dynamic>)['url'],
+      startsWith('data:image/jpeg;base64,'),
+    );
     await tester.pumpAndSettle();
     expect(find.text(_en.photoSearchReading), findsNothing);
   });
 
   testWidgets('searches with a photo from the gallery', (tester) async {
     final picker = FakeImagePicker(image: testPhoto);
-    await pumpSearch(tester,
-        imageSearch: fakeImageSearch(
-            picker: picker, groq: fakeGroq(query: 'red panda habitat')));
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(
+        picker: picker,
+        groq: fakeGroq(query: 'red panda habitat'),
+      ),
+    );
 
     await send(tester, QuickAction.gallery);
 
@@ -158,12 +176,17 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('asks for a Groq key instead of opening the camera',
-      (tester) async {
+  testWidgets('asks for a Groq key instead of opening the camera', (
+    tester,
+  ) async {
     final picker = FakeImagePicker(image: testPhoto);
-    await pumpSearch(tester,
-        imageSearch:
-            fakeImageSearch(picker: picker, groq: fakeGroq(apiKey: null)));
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(
+        picker: picker,
+        groq: fakeGroq(apiKey: null),
+      ),
+    );
 
     await send(tester, QuickAction.camera);
 
@@ -175,11 +198,13 @@ void main() {
 
   testWidgets('does nothing when the user cancels the picker', (tester) async {
     final requests = <http.Request>[];
-    await pumpSearch(tester,
-        imageSearch: fakeImageSearch(
-          picker: FakeImagePicker(),
-          groq: fakeGroq(requests: requests),
-        ));
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(
+        picker: FakeImagePicker(),
+        groq: fakeGroq(requests: requests),
+      ),
+    );
 
     await send(tester, QuickAction.gallery);
 
@@ -189,11 +214,14 @@ void main() {
   });
 
   testWidgets('says why the camera could not be opened', (tester) async {
-    await pumpSearch(tester,
-        imageSearch: fakeImageSearch(
-          picker: FakeImagePicker(
-              error: const ImagePickException('No camera for you.')),
-        ));
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(
+        picker: FakeImagePicker(
+          error: const ImagePickException('No camera for you.'),
+        ),
+      ),
+    );
 
     await send(tester, QuickAction.camera);
 
@@ -203,24 +231,32 @@ void main() {
   });
 
   testWidgets('says why Groq could not read the photo', (tester) async {
-    await pumpSearch(tester,
-        imageSearch: fakeImageSearch(groq: fakeGroq(status: 401)));
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(groq: fakeGroq(status: 401)),
+    );
 
     await send(tester, QuickAction.gallery);
     await tester.pumpAndSettle();
 
-    expect(find.text('Groq rejected your API key. Check it in Settings.'),
-        findsOneWidget);
+    expect(
+      find.text('Groq rejected your API key. Check it in Settings.'),
+      findsOneWidget,
+    );
     expect(find.text(_en.photoSearchReading), findsNothing);
     expect(queries, isEmpty);
     await dismissSnackBars(tester);
   });
 
-  testWidgets('falls back to a general message for unexpected errors',
-      (tester) async {
-    await pumpSearch(tester,
-        imageSearch: fakeImageSearch(
-            picker: FakeImagePicker(error: StateError('broken'))));
+  testWidgets('falls back to a general message for unexpected errors', (
+    tester,
+  ) async {
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(
+        picker: FakeImagePicker(error: StateError('broken')),
+      ),
+    );
 
     await send(tester, QuickAction.gallery);
 
@@ -228,13 +264,18 @@ void main() {
     await dismissSnackBars(tester);
   });
 
-  testWidgets('ignores a second photo search while one is running',
-      (tester) async {
+  testWidgets('ignores a second photo search while one is running', (
+    tester,
+  ) async {
     final picker = FakeImagePicker(image: testPhoto);
     final groqAnswer = Completer<void>();
-    await pumpSearch(tester,
-        imageSearch: fakeImageSearch(
-            picker: picker, groq: fakeGroq(hold: groqAnswer.future)));
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(
+        picker: picker,
+        groq: fakeGroq(hold: groqAnswer.future),
+      ),
+    );
 
     await send(tester, QuickAction.camera);
     await send(tester, QuickAction.gallery);
@@ -248,16 +289,18 @@ void main() {
   });
 
   testWidgets('does nothing outside a QuickActionHost', (tester) async {
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: QuickActionListener(
-          onFocusSearch: focusNode.requestFocus,
-          onStartVoice: () => voiceStarts.add('voice'),
-          onQuery: queries.add,
-          child: TextField(focusNode: focusNode),
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: QuickActionListener(
+            onFocusSearch: focusNode.requestFocus,
+            onStartVoice: () => voiceStarts.add('voice'),
+            onQuery: queries.add,
+            child: TextField(focusNode: focusNode),
+          ),
         ),
       ),
-    ));
+    );
 
     expect(tester.takeException(), isNull);
     expect(focusNode.hasFocus, isFalse);
@@ -265,45 +308,59 @@ void main() {
 
   group('in the app language', () {
     testWidgets('asks for a Groq key in Spanish', (tester) async {
-      await pumpSearch(tester,
-          locale: const Locale('es'),
-          imageSearch: fakeImageSearch(
-              picker: FakeImagePicker(image: testPhoto),
-              groq: fakeGroq(apiKey: null)));
+      await pumpSearch(
+        tester,
+        locale: const Locale('es'),
+        imageSearch: fakeImageSearch(
+          picker: FakeImagePicker(image: testPhoto),
+          groq: fakeGroq(apiKey: null),
+        ),
+      );
 
       await send(tester, QuickAction.camera);
 
       expect(
-          find.text('Para buscar con una foto, añade tu clave de API de Groq '
-              'en Ajustes o elige para los resúmenes un servidor local con un '
-              'modelo que entienda imágenes.'),
-          findsOneWidget);
+        find.text(
+          'Para buscar con una foto, añade tu clave de API de Groq '
+          'en Ajustes o elige para los resúmenes un servidor local con un '
+          'modelo que entienda imágenes.',
+        ),
+        findsOneWidget,
+      );
       await dismissSnackBars(tester);
     });
 
-    testWidgets('says in French why Groq could not read the photo',
-        (tester) async {
-      await pumpSearch(tester,
-          locale: const Locale('fr'),
-          imageSearch: fakeImageSearch(groq: fakeGroq(status: 401)));
+    testWidgets('says in French why Groq could not read the photo', (
+      tester,
+    ) async {
+      await pumpSearch(
+        tester,
+        locale: const Locale('fr'),
+        imageSearch: fakeImageSearch(groq: fakeGroq(status: 401)),
+      );
 
       await send(tester, QuickAction.gallery);
       await tester.pumpAndSettle();
 
       expect(
-          find.text(
-              "Groq a refusé votre clé d'API. Vérifiez-la dans les paramètres."),
-          findsOneWidget);
+        find.text(
+          "Groq a refusé votre clé d'API. Vérifiez-la dans les paramètres.",
+        ),
+        findsOneWidget,
+      );
       await dismissSnackBars(tester);
     });
 
     testWidgets('looks at the photo in Hindi', (tester) async {
       final groqAnswer = Completer<void>();
-      await pumpSearch(tester,
-          locale: const Locale('hi'),
-          imageSearch: fakeImageSearch(
-              picker: FakeImagePicker(image: testPhoto),
-              groq: fakeGroq(hold: groqAnswer.future)));
+      await pumpSearch(
+        tester,
+        locale: const Locale('hi'),
+        imageSearch: fakeImageSearch(
+          picker: FakeImagePicker(image: testPhoto),
+          groq: fakeGroq(hold: groqAnswer.future),
+        ),
+      );
 
       await send(tester, QuickAction.gallery);
 

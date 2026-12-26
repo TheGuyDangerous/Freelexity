@@ -24,24 +24,32 @@ void main() {
     mockTtsChannel();
   });
 
-  Future<void> startSearch(WidgetTester tester,
-      [SearchService? service]) async {
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
-      child: const MaterialApp(home: Scaffold(body: Text('home'))),
-    ));
-    unawaited(Navigator.of(tester.element(find.text('home')))
-        .push(MaterialPageRoute<void>(
-      builder: (_) =>
-          ThreadLoadingScreen(query: 'jaguar', searchService: service),
-    )));
+  Future<void> startSearch(
+    WidgetTester tester, [
+    SearchService? service,
+  ]) async {
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => ThemeProvider(),
+        child: const MaterialApp(home: Scaffold(body: Text('home'))),
+      ),
+    );
+    unawaited(
+      Navigator.of(tester.element(find.text('home'))).push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ThreadLoadingScreen(query: 'jaguar', searchService: service),
+        ),
+      ),
+    );
     // The loading animation never settles.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('a failed search goes back to the home screen, not further',
-      (tester) async {
+  testWidgets('a failed search goes back to the home screen, not further', (
+    tester,
+  ) async {
     // The real service: every request in a widget test is answered with 400.
     await startSearch(tester);
     await tester.pumpAndSettle();
@@ -55,8 +63,9 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   });
 
-  testWidgets('a search that ends while its screen closes changes nothing',
-      (tester) async {
+  testWidgets('a search that ends while its screen closes changes nothing', (
+    tester,
+  ) async {
     for (final failed in [true, false]) {
       final service = FakeSearchService();
       await startSearch(tester, service);

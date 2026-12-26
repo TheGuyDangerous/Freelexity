@@ -50,13 +50,13 @@ class SearchResult {
   /// The map the rest of the app (thread screen, saved threads, summaries)
   /// works with. Both providers produce exactly these keys.
   Map<String, dynamic> toMap() => {
-        'title': title,
-        'url': url,
-        'description': description,
-        'date': date,
-        'favicon': favicon,
-        'provider': provider.name,
-      };
+    'title': title,
+    'url': url,
+    'description': description,
+    'date': date,
+    'favicon': favicon,
+    'provider': provider.name,
+  };
 
   @override
   String toString() => 'SearchResult($title, $url)';
@@ -64,11 +64,7 @@ class SearchResult {
 
 /// An image result in the map shape the image section already renders.
 class ImageResult {
-  const ImageResult({
-    required this.url,
-    this.websiteName,
-    this.favicon,
-  });
+  const ImageResult({required this.url, this.websiteName, this.favicon});
 
   /// Image (or thumbnail) URL.
   final String url;
@@ -79,10 +75,10 @@ class ImageResult {
   final String? favicon;
 
   Map<String, String?> toMap() => {
-        'url': url,
-        'websiteName': websiteName,
-        'favicon': favicon,
-      };
+    'url': url,
+    'websiteName': websiteName,
+    'favicon': favicon,
+  };
 
   @override
   String toString() => 'ImageResult($url, $websiteName)';

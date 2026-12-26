@@ -34,19 +34,24 @@ void main() {
       .toList();
 
   /// Opens the loading screen over a home page and shows its first frame.
-  Future<void> open(WidgetTester tester, Locale locale,
-      {String? savedThreadPath}) async {
-    await tester.pumpWidget(localizedApp(
-      locale: locale,
-      home: const Text('home'),
-    ));
-    unawaited(Navigator.of(tester.element(find.text('home')))
-        .push(MaterialPageRoute<void>(
-      builder: (_) => ThreadLoadingScreen(
-        query: 'jaguar',
-        savedThreadPath: savedThreadPath,
+  Future<void> open(
+    WidgetTester tester,
+    Locale locale, {
+    String? savedThreadPath,
+  }) async {
+    await tester.pumpWidget(
+      localizedApp(locale: locale, home: const Text('home')),
+    );
+    unawaited(
+      Navigator.of(tester.element(find.text('home'))).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ThreadLoadingScreen(
+            query: 'jaguar',
+            savedThreadPath: savedThreadPath,
+          ),
+        ),
       ),
-    )));
+    );
     // The new route is offstage for its first frame.
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
@@ -59,14 +64,17 @@ void main() {
   }
 
   for (final locale in translatedLocales) {
-    testWidgets('says it is searching in ${locale.languageCode}',
-        (tester) async {
+    testWidgets('says it is searching in ${locale.languageCode}', (
+      tester,
+    ) async {
       final strings = stringsFor(locale.languageCode);
       // As the first page, so its title is on screen from the first frame.
-      await tester.pumpWidget(localizedApp(
-        locale: locale,
-        home: const ThreadLoadingScreen(query: 'jaguar'),
-      ));
+      await tester.pumpWidget(
+        localizedApp(
+          locale: locale,
+          home: const ThreadLoadingScreen(query: 'jaguar'),
+        ),
+      );
 
       expect(find.text(strings.threadSearching), findsOneWidget);
       expect(find.text('Searching...'), findsNothing);
@@ -74,8 +82,9 @@ void main() {
     });
   }
 
-  testWidgets('without API keys it says why in the app language and closes',
-      (tester) async {
+  testWidgets('without API keys it says why in the app language and closes', (
+    tester,
+  ) async {
     await open(tester, const Locale('es'));
     await finish(tester);
 
@@ -96,16 +105,20 @@ void main() {
 
     setUp(() => service = FakeSearchService());
 
-    Future<void> search(WidgetTester tester,
-        {Locale locale = const Locale('en')}) async {
-      await tester.pumpWidget(localizedApp(
-        locale: locale,
-        home: ThreadLoadingScreen(
-          query: 'jaguar',
-          searchService: service,
-          slowAfter: const Duration(seconds: 12),
+    Future<void> search(
+      WidgetTester tester, {
+      Locale locale = const Locale('en'),
+    }) async {
+      await tester.pumpWidget(
+        localizedApp(
+          locale: locale,
+          home: ThreadLoadingScreen(
+            query: 'jaguar',
+            searchService: service,
+            slowAfter: const Duration(seconds: 12),
+          ),
         ),
-      ));
+      );
       // The ambiguity check runs first; it needs no network without a key.
       await pumpUntil(tester, () => service.queries.isNotEmpty);
       await tester.pump();
@@ -140,8 +153,11 @@ void main() {
 
       service.onStage!(SearchStage.reading);
       await tester.pump();
-      expect(find.byKey(const Key('googleSlowSearchHint')), findsNothing,
-          reason: 'Google is done once the pages are read');
+      expect(
+        find.byKey(const Key('googleSlowSearchHint')),
+        findsNothing,
+        reason: 'Google is done once the pages are read',
+      );
 
       service.fail('jaguar');
       await finish(tester);
@@ -158,8 +174,9 @@ void main() {
       await finish(tester);
     });
 
-    testWidgets('shows no search steps while a saved thread opens',
-        (tester) async {
+    testWidgets('shows no search steps while a saved thread opens', (
+      tester,
+    ) async {
       await open(tester, const Locale('en'), savedThreadPath: '/missing.json');
 
       expect(find.byKey(const Key('searchStage')), findsNothing);
@@ -170,28 +187,34 @@ void main() {
   group('a saved thread', () {
     /// Writes [contents] to a thread file and returns its path.
     Future<String> threadFile(WidgetTester tester, String contents) async {
-      final dir = (await tester
-          .runAsync(() => Directory.systemTemp.createTemp('loading_test')))!;
+      final dir = (await tester.runAsync(
+        () => Directory.systemTemp.createTemp('loading_test'),
+      ))!;
       addTearDown(() => dir.deleteSync(recursive: true));
       final file = File('${dir.path}/thread.json');
       await tester.runAsync(() => file.writeAsString(contents));
       return file.path;
     }
 
-    Future<void> openSaved(WidgetTester tester,
-        {String? path, Map<String, dynamic>? data}) async {
+    Future<void> openSaved(
+      WidgetTester tester, {
+      String? path,
+      Map<String, dynamic>? data,
+    }) async {
       mockTtsChannel();
-      await tester.pumpWidget(ChangeNotifierProvider(
-        create: (_) => ThemeProvider(),
-        child: localizedApp(
-          locale: const Locale('en'),
-          home: ThreadLoadingScreen(
-            query: 'jaguar',
-            savedThreadPath: path,
-            savedThreadData: data,
+      await tester.pumpWidget(
+        ChangeNotifierProvider(
+          create: (_) => ThemeProvider(),
+          child: localizedApp(
+            locale: const Locale('en'),
+            home: ThreadLoadingScreen(
+              query: 'jaguar',
+              savedThreadPath: path,
+              savedThreadData: data,
+            ),
           ),
         ),
-      ));
+      );
     }
 
     const thread = {
@@ -218,7 +241,9 @@ void main() {
       await openSaved(tester, path: path);
 
       await pumpUntil(
-          tester, () => find.byType(ThreadScreen).evaluate().isNotEmpty);
+        tester,
+        () => find.byType(ThreadScreen).evaluate().isNotEmpty,
+      );
       await tester.pumpAndSettle();
 
       expectThread(tester);
@@ -231,8 +256,9 @@ void main() {
       expectThread(tester);
     });
 
-    testWidgets('searches again when its file is not a JSON object',
-        (tester) async {
+    testWidgets('searches again when its file is not a JSON object', (
+      tester,
+    ) async {
       final path = await threadFile(tester, jsonEncode([thread]));
       await openSaved(tester, path: path);
 

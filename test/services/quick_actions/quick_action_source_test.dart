@@ -20,8 +20,9 @@ class FakeHomeWidgetPlatform {
   void install() {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
-    messenger.setMockMethodCallHandler(const MethodChannel('home_widget'),
-        (call) async {
+    messenger.setMockMethodCallHandler(const MethodChannel('home_widget'), (
+      call,
+    ) async {
       if (call.method == 'initiallyLaunchedFromHomeWidget') return initialUri;
       return null;
     });
@@ -43,9 +44,13 @@ class FakeHomeWidgetPlatform {
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     messenger.setMockMethodCallHandler(
-        const MethodChannel('home_widget'), null);
+      const MethodChannel('home_widget'),
+      null,
+    );
     messenger.setMockStreamHandler(
-        const EventChannel('home_widget/updates'), null);
+      const EventChannel('home_widget/updates'),
+      null,
+    );
   }
 }
 
@@ -67,8 +72,9 @@ void main() {
     test('emits an action for every widget tap while the app runs', () async {
       final platform = FakeHomeWidgetPlatform()..install();
       final actions = <QuickAction>[];
-      final subscription =
-          const HomeWidgetQuickActionSource().launches().listen(actions.add);
+      final subscription = const HomeWidgetQuickActionSource()
+          .launches()
+          .listen(actions.add);
       await platform.listening;
 
       platform.tap('freelexity://voice');
@@ -76,8 +82,11 @@ void main() {
       platform.tap('freelexity://gallery');
       await pumpEventQueue();
 
-      expect(actions,
-          [QuickAction.voice, QuickAction.search, QuickAction.gallery]);
+      expect(actions, [
+        QuickAction.voice,
+        QuickAction.search,
+        QuickAction.gallery,
+      ]);
       await subscription.cancel();
     });
 
@@ -85,8 +94,9 @@ void main() {
       final platform = FakeHomeWidgetPlatform(initialUri: 'https://example.com')
         ..install();
       final actions = <QuickAction>[];
-      final subscription =
-          const HomeWidgetQuickActionSource().launches().listen(actions.add);
+      final subscription = const HomeWidgetQuickActionSource()
+          .launches()
+          .listen(actions.add);
       await platform.listening;
 
       platform.tap('freelexity://settings');

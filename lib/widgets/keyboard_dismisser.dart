@@ -94,9 +94,11 @@ class _KeyboardDismisserState extends State<KeyboardDismisser> {
     }
   }
 
-  EditableTextState? _focusedField() =>
-      FocusManager.instance.primaryFocus?.context
-          ?.findAncestorStateOfType<EditableTextState>();
+  EditableTextState? _focusedField() => FocusManager
+      .instance
+      .primaryFocus
+      ?.context
+      ?.findAncestorStateOfType<EditableTextState>();
 
   @override
   Widget build(BuildContext context) {
@@ -104,19 +106,21 @@ class _KeyboardDismisserState extends State<KeyboardDismisser> {
     final keyboard = media.viewInsets.bottom;
     // Follows the keyboard's own animation, so the bar slides in with it.
     final bar = Theme.of(context).platform == TargetPlatform.iOS
-        ? (keyboard - KeyboardDismisser._shortcutBarHeight)
-            .clamp(0.0, KeyboardDismisser.barHeight)
+        ? (keyboard - KeyboardDismisser._shortcutBarHeight).clamp(
+            0.0,
+            KeyboardDismisser.barHeight,
+          )
         : 0.0;
 
     return Actions(
       actions: <Type, Action<Intent>>{
         EditableTextTapOutsideIntent:
             CallbackAction<EditableTextTapOutsideIntent>(
-          onInvoke: (intent) {
-            intent.focusNode.unfocus();
-            return null;
-          },
-        ),
+              onInvoke: (intent) {
+                intent.focusNode.unfocus();
+                return null;
+              },
+            ),
       },
       child: Listener(
         onPointerDown: _onPointerDown,

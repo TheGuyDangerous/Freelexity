@@ -82,8 +82,9 @@ void main() {
     await pumpEventQueue();
     tts.onComplete!();
 
-    expect(
-        tts.calls.where((c) => c.startsWith('language')), ['language en-US']);
+    expect(tts.calls.where((c) => c.startsWith('language')), [
+      'language en-US',
+    ]);
     expect(tts.calls, containsAll(['pitch 1.0', 'rate 0.5', 'await false']));
     expect(tts.spoken, ['One.', 'Two.']);
   });
@@ -107,8 +108,11 @@ void main() {
 
   test('keeps the default voice when the picked one is gone', () async {
     tts.voiceError = Exception('voice not installed');
-    output =
-        TtsSpeechOutput(tts: tts, voiceName: 'removed', voiceLocale: 'en-GB');
+    output = TtsSpeechOutput(
+      tts: tts,
+      voiceName: 'removed',
+      voiceLocale: 'en-GB',
+    );
 
     unawaited(output.speak('Hello.'));
     await pumpEventQueue();

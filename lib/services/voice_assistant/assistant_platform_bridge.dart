@@ -7,7 +7,7 @@ import '../../utils/assistant_launch.dart';
 /// overlay is already open.
 class AssistantPlatformBridge {
   AssistantPlatformBridge({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(channelName);
+    : _channel = channel ?? const MethodChannel(channelName);
 
   /// Must match `AssistantActivity.CHANNEL` in Kotlin.
   static const String channelName = 'com.sannidhya.freelexity/assistant';
@@ -50,8 +50,9 @@ class AssistantPlatformBridge {
     }
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'relaunch') {
-        final route =
-            call.arguments is String ? call.arguments as String : null;
+        final route = call.arguments is String
+            ? call.arguments as String
+            : null;
         onRelaunch(AssistantLaunch.fromRoute(route));
       }
       return null;

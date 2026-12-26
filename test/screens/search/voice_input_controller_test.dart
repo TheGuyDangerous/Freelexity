@@ -97,10 +97,10 @@ void main() {
 
   /// Runs [body] on a clock that only moves with [FakeAsync.elapse].
   void timed(void Function(FakeAsync time) body) => fakeAsync((time) {
-        body(time);
-        time.flushMicrotasks();
-        expect(time.pendingTimers, isEmpty, reason: 'left a timer running');
-      });
+    body(time);
+    time.flushMicrotasks();
+    expect(time.pendingTimers, isEmpty, reason: 'left a timer running');
+  });
 
   void startListening(FakeAsync time) {
     voice.start();
@@ -125,8 +125,11 @@ void main() {
 
         expect(device.micOn, isFalse);
         expect(voice.status, VoiceInputStatus.idle);
-        expect(
-            words, ['who owns', 'who owns antarctica', 'Who owns Antarctica']);
+        expect(words, [
+          'who owns',
+          'who owns antarctica',
+          'Who owns Antarctica',
+        ]);
         expect(finished, ['Who owns Antarctica']);
       });
     });

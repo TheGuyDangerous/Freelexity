@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
+
 import '../../l10n/l10n.dart';
 import '../../theme/theme_provider.dart';
 import 'full_screen_image.dart';
@@ -55,7 +56,10 @@ class ImageSection extends StatelessWidget {
   /// Two rows of two that fill the height at any width. It must not scroll:
   /// it would take the drags that are meant for the page.
   Widget _buildGrid(
-      BuildContext context, double width, ThemeProvider themeProvider) {
+    BuildContext context,
+    double width,
+    ThemeProvider themeProvider,
+  ) {
     return GridView.count(
       physics: const NeverScrollableScrollPhysics(),
       crossAxisCount: 2,
@@ -74,8 +78,11 @@ class ImageSection extends StatelessWidget {
     );
   }
 
-  Widget _buildTappableImage(BuildContext context,
-      Map<String, String?> imageData, ThemeProvider themeProvider) {
+  Widget _buildTappableImage(
+    BuildContext context,
+    Map<String, String?> imageData,
+    ThemeProvider themeProvider,
+  ) {
     return GestureDetector(
       onTap: () => _openFullScreenImage(context, imageData),
       child: Hero(
@@ -97,7 +104,7 @@ class ImageSection extends StatelessWidget {
                 child: CircularProgressIndicator(
                   value: loadingProgress.expectedTotalBytes != null
                       ? loadingProgress.cumulativeBytesLoaded /
-                          loadingProgress.expectedTotalBytes!
+                            loadingProgress.expectedTotalBytes!
                       : null,
                 ),
               ),
@@ -112,15 +119,19 @@ class ImageSection extends StatelessWidget {
     return Container(
       color: themeProvider.isDarkMode ? Colors.grey[800] : Colors.grey[200],
       child: Center(
-        child: Icon(Iconsax.image,
-            color: themeProvider.isDarkMode ? Colors.white70 : Colors.black54,
-            size: 40),
+        child: Icon(
+          Iconsax.image,
+          color: themeProvider.isDarkMode ? Colors.white70 : Colors.black54,
+          size: 40,
+        ),
       ),
     );
   }
 
   void _openFullScreenImage(
-      BuildContext context, Map<String, String?> imageData) {
+    BuildContext context,
+    Map<String, String?> imageData,
+  ) {
     Navigator.of(context).push(
       PageRouteBuilder<void>(
         opaque: false,

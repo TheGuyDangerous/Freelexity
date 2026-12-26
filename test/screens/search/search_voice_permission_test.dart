@@ -7,15 +7,16 @@ import '../../helpers/fake_phone.dart';
 
 void main() {
   for (final useWhisper in [false, true]) {
-    testWidgets(
-        'without the permission it says what to do '
+    testWidgets('without the permission it says what to do '
         '(${useWhisper ? 'Whisper' : 'phone recogniser'})', (tester) async {
       final phone = FakePhone(tester, settings: {'useWhisperModel': useWhisper})
         ..micAllowed = false;
       await phone.openApp();
-      await tester.tap(useWhisper
-          ? find.byIcon(Iconsax.microphone_2)
-          : find.byIcon(Iconsax.microphone));
+      await tester.tap(
+        useWhisper
+            ? find.byIcon(Iconsax.microphone_2)
+            : find.byIcon(Iconsax.microphone),
+      );
       await phone.settle();
 
       expect(phone.micOn, isFalse);

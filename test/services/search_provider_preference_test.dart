@@ -11,19 +11,23 @@ Future<SharedPreferences> prefsWith(Map<String, Object> values) async {
 void main() {
   group('read', () {
     test('defaults to Brave on a fresh install', () async {
-      expect(SearchProviderPreference.read(await prefsWith({})),
-          SearchProviderType.brave);
+      expect(
+        SearchProviderPreference.read(await prefsWith({})),
+        SearchProviderType.brave,
+      );
     });
 
     test('honours the legacy useGoogleSearch flag', () async {
       expect(
         SearchProviderPreference.read(
-            await prefsWith({'useGoogleSearch': true})),
+          await prefsWith({'useGoogleSearch': true}),
+        ),
         SearchProviderType.google,
       );
       expect(
         SearchProviderPreference.read(
-            await prefsWith({'useGoogleSearch': false})),
+          await prefsWith({'useGoogleSearch': false}),
+        ),
         SearchProviderType.brave,
       );
     });
@@ -61,8 +65,10 @@ void main() {
     test('copies an existing Google choice to the new key', () async {
       final prefs = await prefsWith({'useGoogleSearch': true});
 
-      expect(await SearchProviderPreference.migrate(prefs),
-          SearchProviderType.google);
+      expect(
+        await SearchProviderPreference.migrate(prefs),
+        SearchProviderType.google,
+      );
       expect(prefs.getString('searchProvider'), 'google');
       expect(prefs.getBool('useGoogleSearch'), isTrue);
     });
@@ -70,8 +76,10 @@ void main() {
     test('writes nothing on a fresh install', () async {
       final prefs = await prefsWith({});
 
-      expect(await SearchProviderPreference.migrate(prefs),
-          SearchProviderType.brave);
+      expect(
+        await SearchProviderPreference.migrate(prefs),
+        SearchProviderType.brave,
+      );
       expect(prefs.getKeys(), isEmpty);
     });
 
@@ -81,8 +89,10 @@ void main() {
         'useGoogleSearch': false,
       });
 
-      expect(await SearchProviderPreference.migrate(prefs),
-          SearchProviderType.google);
+      expect(
+        await SearchProviderPreference.migrate(prefs),
+        SearchProviderType.google,
+      );
       expect(prefs.getBool('useGoogleSearch'), isFalse);
     });
   });

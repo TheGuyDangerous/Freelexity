@@ -20,8 +20,10 @@ void main() {
 
   test('publishes only from main, after both builds', () {
     expect(publish['if'], "github.ref == 'refs/heads/main'");
-    expect(publish['needs'],
-        containsAll(['version', 'build-android', 'build-ios']));
+    expect(
+      publish['needs'],
+      containsAll(['version', 'build-android', 'build-ios']),
+    );
     expect(jobNamed('build-android')['needs'], contains('test'));
     expect(jobNamed('build-ios')['needs'], contains('test'));
   });
@@ -47,20 +49,27 @@ void main() {
           .split('\n')
           .singleWhere((line) => line.startsWith(build));
       expect(
-          command,
-          endsWith(
-              r'--build-name "$VERSION_NAME" --build-number "$VERSION_NUMBER"'));
+        command,
+        endsWith(
+          r'--build-name "$VERSION_NAME" --build-number "$VERSION_NUMBER"',
+        ),
+      );
     }
   });
 
   test('the release holds the APKs and the IPA and says how to install it', () {
-    final options = (publish['steps'] as YamlList).cast<YamlMap>().singleWhere(
-        (step) => '${step['uses']}'
-            .startsWith('softprops/action-gh-release'))['with'] as YamlMap;
+    final options =
+        (publish['steps'] as YamlList).cast<YamlMap>().singleWhere(
+              (step) =>
+                  '${step['uses']}'.startsWith('softprops/action-gh-release'),
+            )['with']
+            as YamlMap;
     expect(options['files'], allOf(contains('*.apk'), contains('*.ipa')));
     expect(options['fail_on_unmatched_files'], isTrue);
     expect(
-        options['body'], allOf(contains('not signed'), contains('AltStore')));
+      options['body'],
+      allOf(contains('not signed'), contains('AltStore')),
+    );
   });
 
   test('pull requests build iOS with the toolchain of a release', () {

@@ -32,16 +32,17 @@ void main() {
     });
 
     test(
-        'the black seed builds the pure-black theme with card and dialog themes',
-        () {
-      final provider = ThemeProvider()..updateSeedColor(Colors.black);
-      final theme = provider.theme;
+      'the black seed builds the pure-black theme with card and dialog themes',
+      () {
+        final provider = ThemeProvider()..updateSeedColor(Colors.black);
+        final theme = provider.theme;
 
-      expect(theme.scaffoldBackgroundColor, Colors.black);
-      expect(theme.cardTheme.color, Colors.grey[900]);
-      expect(theme.dialogTheme.backgroundColor, Colors.grey[900]);
-      expect(theme.bottomNavigationBarTheme.backgroundColor, Colors.black);
-    });
+        expect(theme.scaffoldBackgroundColor, Colors.black);
+        expect(theme.cardTheme.color, Colors.grey[900]);
+        expect(theme.dialogTheme.backgroundColor, Colors.grey[900]);
+        expect(theme.bottomNavigationBarTheme.backgroundColor, Colors.black);
+      },
+    );
 
     test('remembers the dark mode choice in preferences', () async {
       final provider = ThemeProvider();
@@ -65,8 +66,9 @@ void main() {
     });
 
     test('loads a saved seed color', () async {
-      SharedPreferences.setMockInitialValues(
-          {'seedColor': Colors.green.toARGB32()});
+      SharedPreferences.setMockInitialValues({
+        'seedColor': Colors.green.toARGB32(),
+      });
       final provider = ThemeProvider();
       await Future<void>.delayed(Duration.zero);
 

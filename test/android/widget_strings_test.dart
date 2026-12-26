@@ -14,11 +14,11 @@ const _res = 'android/app/src/main/res';
 
 /// The `<string>` resources of a widget_strings.xml, by name.
 Map<String, String> _strings(String folder) => {
-      for (final match in RegExp(r'<string name="(\w+)">([^<]*)</string>')
-          .allMatches(
-              File('$_res/$folder/widget_strings.xml').readAsStringSync()))
-        match.group(1)!: match.group(2)!,
-    };
+  for (final match in RegExp(
+    r'<string name="(\w+)">([^<]*)</string>',
+  ).allMatches(File('$_res/$folder/widget_strings.xml').readAsStringSync()))
+    match.group(1)!: match.group(2)!,
+};
 
 void main() {
   final english = _strings('values');
@@ -28,8 +28,9 @@ void main() {
     expect(english['widget_search_hint'], 'Ask anything...');
   });
 
-  for (final locale
-      in L10n.supportedLocales.where((l) => l.languageCode != 'en')) {
+  for (final locale in L10n.supportedLocales.where(
+    (l) => l.languageCode != 'en',
+  )) {
     final language = locale.languageCode;
 
     group('values-$language/widget_strings.xml', () {
@@ -54,7 +55,9 @@ void main() {
 
       test('uses the app\'s own hint in the search bar widget', () {
         expect(
-            translated['widget_search_hint'], stringsFor(language).searchHint);
+          translated['widget_search_hint'],
+          stringsFor(language).searchHint,
+        );
       });
     });
   }

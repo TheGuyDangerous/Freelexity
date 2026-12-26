@@ -15,9 +15,9 @@ class WhisperVoiceEngine implements VoiceEngine {
     AudioRecorder? recorder,
     Future<String> Function(List<int> audio)? transcribe,
     Future<Directory> Function()? directory,
-  })  : _recorder = recorder ?? AudioRecorder(),
-        _transcribe = transcribe ?? WhisperService().transcribeAudio,
-        _directory = directory ?? getTemporaryDirectory;
+  }) : _recorder = recorder ?? AudioRecorder(),
+       _transcribe = transcribe ?? WhisperService().transcribeAudio,
+       _directory = directory ?? getTemporaryDirectory;
 
   final AudioRecorder _recorder;
   final Future<String> Function(List<int> audio) _transcribe;
@@ -40,8 +40,10 @@ class WhisperVoiceEngine implements VoiceEngine {
   @override
   Future<void> start(VoiceEngineEvents events) async {
     final directory = await _directory();
-    final file = _file = File('${directory.path}/'
-        'audio_${DateTime.now().microsecondsSinceEpoch}.m4a');
+    final file = _file = File(
+      '${directory.path}/'
+      'audio_${DateTime.now().microsecondsSinceEpoch}.m4a',
+    );
     // Set first: if start() fails half way, cancel() still closes the recorder.
     _recording = true;
     await _recorder.start(const RecordConfig(), path: file.path);
