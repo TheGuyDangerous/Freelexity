@@ -35,9 +35,9 @@ class SearchResult {
     'site': site,
     'description': description,
     'isLinkHidden': isLinkHidden,
-    'icon': icon,
-    'picture': picture,
-    'isVideo': isVideo,
+    'icon': ?icon,
+    'picture': ?picture,
+    if (isVideo) 'isVideo': true,
     'provider': provider.name,
   };
 
@@ -60,7 +60,7 @@ class ImageResult {
 
   Map<String, String?> toMap() => {
     'url': url,
-    'thumbnail': thumbnail,
+    'thumbnail': ?thumbnail,
     'websiteName': websiteName,
     'favicon': favicon,
   };

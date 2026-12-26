@@ -58,8 +58,8 @@ class AnswerSource {
     'description': snippet,
     'scrapedContent': content,
     'isLinkHidden': isLinkHidden,
-    'icon': icon,
-    'picture': picture,
-    'isVideo': isVideo,
+    'icon': ?icon,
+    'picture': ?picture,
+    if (isVideo) 'isVideo': true,
   };
 }

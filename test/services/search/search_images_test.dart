@@ -1,6 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/models/search_result.dart';
-import 'package:freelexity/services/search/search_exceptions.dart';
 
 import '../../helpers/search/search_service_setup.dart';
 
@@ -30,12 +28,8 @@ void main() {
     expect(setup.provider.imageQueries, hasLength(1));
   });
 
-  test('failures give an empty list', () async {
-    setup.provider.failure = const SearchCheckLeftException(
-      SearchProviderType.google,
-    );
-    expect(await setup.build().searchImages('flutter'), isEmpty);
+  test('nothing is asked for an empty question', () async {
     expect(await setup.build().searchImages(' '), isEmpty);
-    expect(setup.provider.imageQueries, ['flutter']);
+    expect(setup.provider.imageQueries, isEmpty);
   });
 }

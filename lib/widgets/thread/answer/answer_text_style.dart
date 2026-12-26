@@ -37,7 +37,7 @@ MarkdownStyleSheet answerTextStyle(BuildContext context) {
     codeblockPadding: const EdgeInsets.all(12),
     codeblockDecoration: box,
     blockquote: body.copyWith(color: colors.onSurfaceVariant),
-    blockquotePadding: const EdgeInsets.only(left: 12),
+    blockquotePadding: const EdgeInsets.symmetric(horizontal: 12),
     blockquoteDecoration: BoxDecoration(
       border: BorderDirectional(
         start: BorderSide(color: colors.primary, width: 3),

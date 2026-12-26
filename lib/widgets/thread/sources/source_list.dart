@@ -21,7 +21,7 @@ class SourceList extends StatelessWidget {
         behavior: BouncyScrollBehavior(),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
           itemCount: count + missing,
           separatorBuilder: (context, index) => const SizedBox(width: 10),
           itemBuilder: (context, index) => SoftSwap(

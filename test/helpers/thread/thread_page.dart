@@ -12,6 +12,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../app/themed_app.dart';
 import '../l10n/l10n.dart';
 import '../search/fake_search_provider.dart';
+import 'live_thread.dart';
 
 Future<void> pumpThread(
   WidgetTester tester,
@@ -36,7 +37,7 @@ Future<void> pumpThread(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await settleThread(tester);
 }
 
 Future<void> pumpThreadWithKeys(
