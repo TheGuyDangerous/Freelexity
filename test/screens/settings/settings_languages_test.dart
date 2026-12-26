@@ -22,7 +22,6 @@ void main() {
       expect(find.text(strings.settingsIncognito), findsOneWidget);
       expect(find.text(strings.settingsWhisper), findsOneWidget);
       expect(find.text(strings.settingsDarkMode), findsOneWidget);
-      expect(find.text(strings.settingsAmbiguityThreshold), findsOneWidget);
       expect(find.text(strings.settingsAboutApp('Freelexity')), findsOneWidget);
       expect(find.text('API Keys'), findsNothing);
       expect(tester.takeException(), isNull);

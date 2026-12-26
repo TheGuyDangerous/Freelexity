@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -32,24 +31,5 @@ void main() {
 
     expect(find.text(strings.settingsImageSearchDialogBody), findsOneWidget);
     expect(find.textContaining('(Brave या Google)'), findsOneWidget);
-  });
-
-  testWidgets('writes the ambiguity threshold the French way', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await pumpSettings(tester, locale: const Locale('fr'));
-    final slider = find.ancestor(
-      of: find.text("Seuil d'ambiguïté"),
-      matching: find.byType(Column),
-    );
-    await tester.tap(
-      find.descendant(
-        of: slider.first,
-        matching: find.byIcon(Iconsax.info_circle),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.textContaining('Un seuil de 1,0 détecte'), findsOneWidget);
-    expect(find.textContaining('Un seuil de 0,0 revient'), findsOneWidget);
   });
 }

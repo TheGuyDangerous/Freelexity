@@ -12,8 +12,6 @@ class SettingsController extends SafeChangeNotifier {
   bool enableImageSearch = true;
   bool isIncognitoMode = false;
   bool useWhisperModel = false;
-  bool detectAmbiguity = true;
-  double ambiguityThreshold = 0.6;
   bool _hasUnsavedChanges = false;
 
   bool get useGoogleSearch => searchProvider == SearchProviderType.google;
@@ -27,9 +25,7 @@ class SettingsController extends SafeChangeNotifier {
     isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
     useWhisperModel = prefs.getBool('useWhisperModel') ?? false;
     searchProvider = SearchProviderPreference.read(prefs);
-    detectAmbiguity = prefs.getBool('enableAmbiguityDetection') ?? true;
     enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
-    ambiguityThreshold = prefs.getDouble('ambiguityThreshold') ?? 0.6;
     notifyListeners();
   }
 
@@ -40,9 +36,7 @@ class SettingsController extends SafeChangeNotifier {
     await prefs.setBool('incognitoMode', isIncognitoMode);
     await prefs.setBool('useWhisperModel', useWhisperModel);
     await SearchProviderPreference.write(prefs, searchProvider);
-    await prefs.setBool('enableAmbiguityDetection', detectAmbiguity);
     await prefs.setBool('enableImageSearch', enableImageSearch);
-    await prefs.setDouble('ambiguityThreshold', ambiguityThreshold);
     _hasUnsavedChanges = false;
     notifyListeners();
   }

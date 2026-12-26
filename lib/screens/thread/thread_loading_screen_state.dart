@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../custom_page_route.dart';
-import '../../models/disambiguation_option_model.dart';
-import '../../services/query_enhancement_service.dart';
 import '../../widgets/thread/thread_loading_app_bar.dart';
 import '../../widgets/thread/thread_loading_body.dart';
 import 'thread_loading_screen.dart';
@@ -36,16 +34,11 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
         debugPrint('Error loading saved thread: $e');
       }
     }
-    await _controller.findMeanings(widget.query);
-    if (mounted && _controller.meanings.isEmpty) await _search(widget.query);
+    if (mounted) await _search();
   }
 
-  void _searchMeaning(DisambiguationOption meaning) {
-    _search(QueryEnhancementService().enhanceQuery(widget.query, meaning));
-  }
-
-  Future<void> _search(String query) async {
-    final results = await _controller.search(context, query);
+  Future<void> _search() async {
+    final results = await _controller.search(context, widget.query);
     if (!mounted || !_isOnTop) return;
     if (results != null) {
       _showThread(results);
@@ -62,7 +55,6 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
       searchResults: List<Map<String, dynamic>>.from(results),
       summary: thread['summary'] as String,
       savedSections: thread['sections'] as List<dynamic>?,
-      disambiguationInfo: _controller.disambiguationInfo,
     );
     Navigator.of(context).pushReplacement(fadePageRoute(context, screen));
   }
@@ -79,15 +71,10 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
       listenable: _controller,
       builder: (context, child) => Scaffold(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        appBar: ThreadLoadingAppBar(
-          isSearch: widget.isSearch,
-          isClarifying: _controller.meanings.isNotEmpty,
-        ),
+        appBar: ThreadLoadingAppBar(isSearch: widget.isSearch),
         body: ThreadLoadingBody(
           controller: _controller,
           isSearch: widget.isSearch,
-          onMeaningSelected: _searchMeaning,
-          onContinueWithOriginal: () => _search(widget.query),
         ),
       ),
     );

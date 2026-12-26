@@ -1,16 +1,17 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io' show SocketException;
 
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
-import 'groq_chat_request.dart';
 import 'groq_reply.dart';
 import 'llm/summarization_provider.dart';
 
 class GroqApiService {
-  static const String model = groqModel;
+  static const String model = 'llama-3.3-70b-versatile';
+  static const String _url = 'https://api.groq.com/openai/v1/chat/completions';
 
   final http.Client? _client;
   final Duration timeout;
@@ -34,12 +35,14 @@ class GroqApiService {
     final apiKey = prefs.getString('groqApiKey') ?? '';
     if (apiKey.isEmpty) throw SummarizationException(L10n.current.groqNoKey);
 
-    final request = groqChat(
-      system: system,
-      user: user,
-      maxTokens: maxTokens,
-      temperature: temperature,
-    );
+    final request = {
+      'messages': [
+        {'role': 'system', 'content': system},
+        {'role': 'user', 'content': user},
+      ],
+      'max_tokens': maxTokens,
+      'temperature': temperature,
+    };
     try {
       return readGroqReply(await _send(request, apiKey));
     } on TimeoutException {
@@ -66,6 +69,15 @@ class GroqApiService {
     }
   }
 
-  Future<http.Response> _send(Map<String, Object> request, String apiKey) =>
-      sendToGroq(request, apiKey: apiKey, timeout: timeout, client: _client);
+  Future<http.Response> _send(Map<String, Object> request, String apiKey) {
+    final post = _client?.post ?? http.post;
+    return post(
+      Uri.parse(_url),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $apiKey',
+      },
+      body: jsonEncode({'model': model, ...request}),
+    ).timeout(timeout);
+  }
 }

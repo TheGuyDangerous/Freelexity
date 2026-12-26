@@ -85,7 +85,6 @@ class ThreadScreenState extends State<ThreadScreen>
                   child: ThreadSectionList(
                     controller: _controller,
                     reader: _reader,
-                    disambiguationInfo: widget.disambiguationInfo,
                   ),
                 ),
               ),

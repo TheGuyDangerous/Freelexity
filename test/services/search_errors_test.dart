@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/services/search_provider.dart';
 import 'package:freelexity/services/search_service.dart';
 import 'package:freelexity/utils/ttl_cache.dart';
@@ -7,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/failures.dart';
 import '../helpers/google_fixture.dart';
+import '../helpers/loading_screen.dart';
 import '../helpers/search_service_setup.dart';
 
 void main() {
@@ -30,26 +32,20 @@ void main() {
     );
   });
 
-  test('getBasicSearchResults turns failures into an empty list', () async {
-    SharedPreferences.setMockInitialValues({});
-    expect(await setup.build().getBasicSearchResults('flutter'), isEmpty);
-    expect(setup.braveRequests, isEmpty, reason: 'no key, no request');
-
-    SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
-    setup.googlePage = fixture('consent.html');
-    expect(await setup.build().getBasicSearchResults('flutter'), isEmpty);
-    expect(await setup.build().getBasicSearchResults('   '), isEmpty);
-  });
-
-  test('an unexpected error gives an empty list too', () async {
+  testWidgets('an unexpected error ends the search and says so', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
     final service = SearchService(
       httpClient: MockClient((_) => throw StateError('broken')),
       resultCache: TtlCache(ttl: const Duration(minutes: 10)),
       imageCache: TtlCache(ttl: const Duration(minutes: 10)),
+      showError: setup.errors.add,
     );
+    final context = await openLoadingScreen(tester);
 
-    expect(await service.getBasicSearchResults('flutter'), isEmpty);
+    expect(await service.performSearch(context, 'flutter'), isNull);
+    expect(setup.errors, [L10n.current.searchConnectionError]);
     expect(await service.searchImages('flutter'), isEmpty);
   });
 }

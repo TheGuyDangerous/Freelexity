@@ -5,7 +5,6 @@ import '../../screens/settings/settings_controller.dart';
 import 'sections/about_section.dart';
 import 'sections/api_keys_section.dart';
 import 'sections/assistant_section.dart';
-import 'sections/disambiguation_section.dart';
 import 'sections/language_section.dart';
 import 'sections/privacy_section.dart';
 import 'sections/search_section.dart';
@@ -37,7 +36,6 @@ class SettingsList extends StatelessWidget {
             const AssistantSection(),
           const ThemeSection(),
           const LanguageSection(),
-          DisambiguationSection(controller: controller),
           const AboutSection(),
         ],
       ),

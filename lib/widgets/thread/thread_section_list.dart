@@ -2,19 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../screens/thread/answer_reader.dart';
 import '../../screens/thread/thread_controller.dart';
-import 'disambiguation_info_widget.dart';
 import 'thread_section_widget.dart';
 
 class ThreadSectionList extends StatelessWidget {
   final ThreadController controller;
   final AnswerReader reader;
-  final Map<String, dynamic>? disambiguationInfo;
 
   const ThreadSectionList({
     super.key,
     required this.controller,
     required this.reader,
-    this.disambiguationInfo,
   });
 
   @override
@@ -27,8 +24,6 @@ class ThreadSectionList extends StatelessWidget {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         padding: const EdgeInsets.only(top: 8),
         children: [
-          if (disambiguationInfo != null)
-            DisambiguationInfoWidget(disambiguationInfo: disambiguationInfo!),
           for (final section in controller.sections)
             Column(
               children: [

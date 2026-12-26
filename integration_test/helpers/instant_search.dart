@@ -4,11 +4,6 @@ import 'package:freelexity/services/search_service.dart';
 
 class InstantSearch extends Fake implements SearchService {
   @override
-  Future<List<Map<String, dynamic>>> getBasicSearchResults(
-    String query,
-  ) async => [];
-
-  @override
   Future<Map<String, dynamic>?> performSearch(
     BuildContext context,
     String query, {

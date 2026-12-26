@@ -67,16 +67,6 @@ class SearchService {
     }
   }
 
-  Future<List<Map<String, dynamic>>> getBasicSearchResults(String query) async {
-    if (query.trim().isEmpty) return [];
-    try {
-      return await search(query);
-    } catch (e) {
-      debugPrint('Error getting basic search results: $e');
-      return [];
-    }
-  }
-
   Future<Map<String, dynamic>?> performSearch(
     BuildContext context,
     String query, {
