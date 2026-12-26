@@ -1,3 +1,4 @@
+import '../utils/merge_sources.dart';
 import 'search_stage.dart';
 import 'thread_part.dart';
 
@@ -57,18 +58,21 @@ class ThreadSection {
     loading.addAll(ThreadPart.values);
   }
 
-  void showSources(List<Map<String, dynamic>> found) {
-    final known = {for (final row in searchResults ?? found) row['url']: row};
-    final fresh = {for (final row in found) row['url']: row};
-    final isSearching = loading.contains(ThreadPart.sources);
-    searchResults = [
-      for (final url in isSearching ? fresh.keys : known.keys)
-        {
-          ...?known[url],
-          for (final MapEntry(:key, :value) in (fresh[url] ?? {}).entries)
-            if (value != null && value != '') key: value,
-        },
-    ];
+  void showStage(SearchStage newStage) {
+    stage = newStage;
+    isSlow = false;
+    if (stage != SearchStage.searching) loading.remove(ThreadPart.sources);
+  }
+
+  void showDraft(Map<String, dynamic> draft) {
+    searchResults = mergeSources(
+      searchResults,
+      draft['searchResults'] as List<Map<String, dynamic>>,
+      mayGrow: loading.contains(ThreadPart.sources),
+    );
+    model = draft['model'] as String? ?? model;
+    final questions = draft['relatedQuestions'] as List<String>? ?? const [];
+    if (questions.isNotEmpty) relatedQuestions = questions;
   }
 
   void fail(String? problem) {

@@ -64,18 +64,14 @@ class LiveSection {
   void _showStage(SearchStage stage) {
     _slowTimer?.cancel();
     _slowTimer = Timer(slowAfter, () => update(() => section.isSlow = true));
-    update(() {
-      section.stage = stage;
-      section.isSlow = false;
-      if (stage != SearchStage.searching) {
-        section.loading.remove(ThreadPart.sources);
-      }
-    });
+    update(() => section.showStage(stage));
   }
 
   void _showDraft(Map<String, dynamic> draft) {
-    update(() => _show(draft));
     final text = draft['summary'] as String? ?? '';
+    if (text.isEmpty || section.model == null) {
+      update(() => section.showDraft(draft));
+    }
     if (text.isEmpty) return;
     _startImages();
     if (_isWrittenLive) _pace.add(text);
@@ -84,18 +80,11 @@ class LiveSection {
   void _finish(Map<String, dynamic> answer) {
     _pace.stop();
     update(() {
-      _show(answer);
+      section.showDraft(answer);
       section.summary = answer['summary'] as String?;
       section.loading.removeAll({ThreadPart.sources, ThreadPart.answer});
     });
     _startImages();
-  }
-
-  void _show(Map<String, dynamic> answer) {
-    section.showSources(answer['searchResults'] as List<Map<String, dynamic>>);
-    section.model = answer['model'] as String? ?? section.model;
-    final questions = answer['relatedQuestions'] as List<String>? ?? const [];
-    if (questions.isNotEmpty) section.relatedQuestions = questions;
   }
 
   void _startImages() {

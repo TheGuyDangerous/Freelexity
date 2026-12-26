@@ -1,7 +1,7 @@
-import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import 'send_button.dart';
 
 class FollowUpInput extends StatelessWidget {
   final Widget? modelButton;
@@ -50,19 +50,10 @@ class FollowUpInput extends StatelessWidget {
                   child: modelButton,
                 ),
               ),
-              if (isAnswering)
-                const SizedBox.square(
-                  dimension: 48,
-                  child: Padding(
-                    padding: EdgeInsets.all(14),
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                )
-              else
-                IconButton(
-                  icon: Icon(Iconsax.send_1, color: theme.colorScheme.primary),
-                  onPressed: () => onSubmitted(controller.text),
-                ),
+              SendButton(
+                isAnswering: isAnswering,
+                onPressed: () => onSubmitted(controller.text),
+              ),
             ],
           ),
         ],

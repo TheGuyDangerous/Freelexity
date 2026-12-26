@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'shimmer.dart';
+import 'shimmer_wave.dart';
 import 'skeleton_painter.dart';
 
 class SkeletonBox extends StatelessWidget {
@@ -17,7 +17,7 @@ class SkeletonBox extends StatelessWidget {
     return CustomPaint(
       painter: SkeletonPainter(
         context: context,
-        wave: Shimmer.of(context) ?? kAlwaysDismissedAnimation,
+        wave: ShimmerWave.of(context),
         color: color.withValues(alpha: 0.08),
         highlight: color.withValues(alpha: 0.16),
         radius: radius,

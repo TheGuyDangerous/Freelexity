@@ -1,15 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/reduced_motion.dart';
+import 'shimmer_wave.dart';
 
 class Shimmer extends StatefulWidget {
   final bool isActive;
   final Widget child;
 
   const Shimmer({super.key, required this.isActive, required this.child});
-
-  static Animation<double>? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_ShimmerWave>()?.wave;
 
   @override
   State<Shimmer> createState() => _ShimmerState();
@@ -47,15 +45,6 @@ class _ShimmerState extends State<Shimmer> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return _ShimmerWave(wave: _wave, child: widget.child);
+    return ShimmerWave(wave: _wave, child: widget.child);
   }
-}
-
-class _ShimmerWave extends InheritedWidget {
-  final Animation<double> wave;
-
-  const _ShimmerWave({required this.wave, required super.child});
-
-  @override
-  bool updateShouldNotify(_ShimmerWave oldWidget) => wave != oldWidget.wave;
 }

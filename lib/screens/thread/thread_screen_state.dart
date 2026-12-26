@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/l10n.dart';
 import '../../models/thread_section.dart';
 import '../../services/history/thread_saver.dart';
 import '../../widgets/thread/questions/follow_up_bar.dart';
@@ -49,14 +48,6 @@ class ThreadScreenState extends State<ThreadScreen>
 
   void _search() => _controller.search(context, _controller.sections.first);
 
-  Future<void> _saveThread() async {
-    final isSaved = await _saver.save();
-    if (!mounted) return;
-    final l10n = context.l10n;
-    final message = Text(isSaved ? l10n.threadSaved : l10n.threadSaveFailed);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: message));
-  }
-
   Future<void> _close() async {
     await _fade.reverse();
     if (!mounted) return;
@@ -85,7 +76,7 @@ class ThreadScreenState extends State<ThreadScreen>
               ThreadAppBar(
                 controller: _controller,
                 onClose: _close,
-                onSave: _saveThread,
+                saver: _saver,
               ),
               Expanded(
                 child: FadeTransition(

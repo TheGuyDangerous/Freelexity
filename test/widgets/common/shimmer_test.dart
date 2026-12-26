@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/common/skeleton/shimmer.dart';
+import 'package:freelexity/widgets/common/skeleton/shimmer_wave.dart';
 import 'package:freelexity/widgets/common/skeleton/skeleton_box.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +21,7 @@ void main() {
         ),
       ),
     );
-    return Shimmer.of(tester.element(find.byType(SkeletonBox)))!;
+    return ShimmerWave.of(tester.element(find.byType(SkeletonBox)));
   }
 
   testWidgets('moves while something is loading and rests afterwards', (
