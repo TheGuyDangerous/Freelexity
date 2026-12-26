@@ -3,7 +3,6 @@ import 'package:freelexity/models/answer_source.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
-import 'package:freelexity/services/search/answer_content.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -23,10 +22,7 @@ void main() {
 
     expect(summary, 'A short summary.');
     expect(summarizer.query, 'jaguar speed');
-    expect(
-      summarizer.content,
-      '$snippetNote\na (): page one\n[snippet] b (): s2',
-    );
+    expect(summarizer.content, '[1] a (): page one\n[2] b (): s2');
   });
 
   test('passes on why the summary failed', () async {

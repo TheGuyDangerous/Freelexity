@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../services/voice_input/audio_session.dart';
 import '../../utils/audio_helpers.dart';
+import '../../utils/spoken_text.dart';
 
 class AnswerReader with ChangeNotifier {
   final FlutterTts _flutterTts = FlutterTts();
@@ -20,7 +21,10 @@ class AnswerReader with ChangeNotifier {
     if (_isSpeaking) return stop();
     _setSpeaking(true);
     _flutterTts.setCompletionHandler(() => _setSpeaking(false));
-    await speakAloud(_flutterTts, text);
+    await speakAloud(
+      _flutterTts,
+      toSpokenText(text, maxChars: text.length + 1),
+    );
   }
 
   Future<void> stop() async {

@@ -50,6 +50,8 @@ class OnDeviceModelHost extends ChangeNotifier {
 
   Future<void> unload() => _queue.run(_loader.unload);
 
+  void stopWriting() => _writer.stop();
+
   Future<void> warmUp(String modelPath, {required String system}) {
     return _queue.run(() async {
       if (_loader.isLoaded(modelPath)) return;
@@ -69,10 +71,8 @@ class OnDeviceModelHost extends ChangeNotifier {
     required String user,
     required int maxTokens,
     double temperature = 0.2,
-    bool canWait = false,
     ValueChanged<String>? onText,
   }) {
-    if (!canWait) _writer.stop();
     final turn = _writer.turn;
     return _queue.run(() async {
       _writer.checkTurn(turn);

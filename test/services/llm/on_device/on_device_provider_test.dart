@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/llm/on_device/on_device_prompt.dart';
 import 'package:freelexity/services/llm/on_device/on_device_provider.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 
@@ -12,18 +13,21 @@ void main() {
 
   tearDown(() => phone.delete());
 
-  test('summarizes with the selected model and the shared prompt', () async {
-    final summary = await phone.provider.summarize(
-      content: 'page text',
-      query: 'what is gguf',
-    );
+  test(
+    'summarizes with the selected model and a prompt for small models',
+    () async {
+      final summary = await phone.provider.summarize(
+        content: 'page text',
+        query: 'what is gguf',
+      );
 
-    expect(summary, 'On-device summary.');
-    expect(phone.runtime.loadedPath, phone.modelPath);
-    expect(phone.runtime.lastSystem, SummarizationPrompt.system);
-    expect(phone.runtime.lastUser, 'Query: what is gguf\nContent: page text');
-    expect(phone.runtime.lastMaxTokens, 512);
-  });
+      expect(summary, 'On-device summary.');
+      expect(phone.runtime.loadedPath, phone.modelPath);
+      expect(phone.runtime.lastSystem, onDeviceSystemPrompt());
+      expect(phone.runtime.lastUser, 'page text\nQuestion: what is gguf');
+      expect(phone.runtime.lastMaxTokens, 300);
+    },
+  );
 
   test('complete runs any prompt on the selected model', () async {
     phone.runtime.reply = '<think>hmm</think> 1. Why?';
@@ -40,16 +44,26 @@ void main() {
     expect(phone.runtime.lastMaxTokens, 160);
   });
 
-  test('cuts long page text to fit the context window', () async {
-    final provider = OnDeviceProvider(
-      modelPath: phone.modelPath,
-      host: phone.host,
-      maxContentChars: 10,
+  test('warms up with the prompt every answer starts with', () async {
+    await phone.provider.warmUp();
+
+    expect(phone.runtime.loadedPath, phone.modelPath);
+    expect(phone.runtime.lastSystem, onDeviceSystemPrompt());
+  });
+
+  test('shows the words as they come and names the sources', () async {
+    phone.runtime.reply = 'Jaguars live in America.';
+    final drafts = <String>[];
+
+    final summary = await phone.provider.summarize(
+      content:
+          '[1] Dogs (a): Dogs bark.\n[3] Cats (b): Jaguars live in America',
+      query: 'q',
+      onText: drafts.add,
     );
 
-    await provider.summarize(content: 'x' * 50, query: 'q');
-
-    expect(phone.runtime.lastUser, 'Query: q\nContent: ${'x' * 10}');
+    expect(drafts, ['Jaguars live in America.']);
+    expect(summary, 'Jaguars live in America [3].');
   });
 
   test('strips reasoning from the reply', () async {

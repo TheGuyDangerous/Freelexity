@@ -1,8 +1,8 @@
 const String _number = r'(\d{1,9}(?:\.\d{1,6})?)';
 
 final RegExp _questionWords = RegExp(
-  "^(what is|what's|how much is|cuánto es|cuanto es|combien font|combien fait)"
-  r'\s+|\s*(कितना|कितने) (होता है|होते हैं)|[?¿\s]+$|^¿',
+  "^¿?(what is|what's|how much is|cuánto es|cuanto es|combien font|combien fait)"
+  r'\s+|\s*(कितना|कितने) (होता है|होते हैं)|[?\s]+$',
   caseSensitive: false,
 );
 final RegExp _clearSum = RegExp('^$_number\\s*([+*×÷])\\s*$_number\\s*=?\$');

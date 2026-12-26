@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/search_result.dart';
+import '../../utils/answer_timing.dart';
 import '../../utils/ttl_cache.dart';
 import '../llm/summarizer.dart';
 import 'cached_search.dart';
+import 'direct/needs_no_search.dart';
 import 'search_answer_builder.dart';
 import 'search_error.dart';
 import 'search_exceptions.dart';
@@ -64,10 +68,13 @@ class SearchService {
     BuildContext context,
     String query, {
     ValueChanged<SearchStage>? onStage,
+    ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     if (query.trim().isEmpty) return null;
-
+    final timing = AnswerTiming();
     try {
+      unawaited(_answerBuilder.summarizer.warmUp(isNewQuestion: true));
+      if (needsNoSearch(query)) return await _answerBuilder.chat(query);
       onStage?.call(SearchStage.searching);
       final results = await search(query, isCancelled: () => !context.mounted);
       if (!context.mounted) return null;
@@ -75,7 +82,13 @@ class SearchService {
         _showError(L10n.current.searchNoResults);
         return null;
       }
-      return await _answerBuilder.build(query, results, onStage: onStage);
+      return await _answerBuilder.build(
+        query,
+        results,
+        timing: timing,
+        onStage: onStage,
+        onDraft: onDraft,
+      );
     } on SearchCheckLeftException {
       rethrow;
     } catch (e) {

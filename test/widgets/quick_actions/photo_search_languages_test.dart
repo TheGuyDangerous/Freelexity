@@ -25,7 +25,7 @@ void main() {
 
     expect(
       find.text(
-        'Para buscar con una foto, añade tu clave de API de Groq '
+        'Para buscar con una foto, añade una clave de API de Claude o Groq '
         'en Ajustes o elige para los resúmenes un servidor local con un '
         'modelo que entienda imágenes.',
       ),

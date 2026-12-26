@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/settings_controller.dart';
+import '../claude/claude_key_card.dart';
 import '../common/settings_section.dart';
 import '../search/api_key_input.dart';
 
@@ -19,7 +20,9 @@ class ApiKeysSection extends StatelessWidget {
       title: l10n.settingsApiKeysSection,
       icon: Iconsax.key,
       children: [
+        const ClaudeKeyCard(),
         ApiKeyInput(
+          key: const Key('groq-key'),
           label: l10n.settingsGroqApiKey,
           controller: controller.groqApiKey,
           icon: Iconsax.code,

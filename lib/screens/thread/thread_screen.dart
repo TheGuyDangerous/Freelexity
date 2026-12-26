@@ -8,6 +8,7 @@ class ThreadScreen extends StatefulWidget {
   final String query;
   final List<Map<String, dynamic>> searchResults;
   final String summary;
+  final String? model;
   final List<dynamic>? savedSections;
   final SearchService? searchService;
   final RelatedQuestionsService? relatedQuestionsService;
@@ -17,6 +18,7 @@ class ThreadScreen extends StatefulWidget {
     required this.query,
     required this.searchResults,
     required this.summary,
+    this.model,
     this.savedSections,
     this.searchService,
     this.relatedQuestionsService,

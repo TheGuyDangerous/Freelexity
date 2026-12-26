@@ -66,6 +66,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) => Scaffold(
+        appBar: Navigator.of(context).canPop() ? AppBar() : null,
         body: SafeArea(child: SettingsList(controller: _controller)),
         bottomNavigationBar: _controller.hasUnsavedChanges
             ? SettingsSaveBar(

@@ -20,7 +20,6 @@ class GoogleSearchService implements SearchProvider {
   late final GooglePageReader _reader;
   final RateLimiter _rateLimiter;
   final OneAtATime _queue = OneAtATime();
-  bool _isWarm = false;
   int _questions = 0;
 
   GoogleSearchService({
@@ -42,15 +41,7 @@ class GoogleSearchService implements SearchProvider {
   @override
   SearchProviderType get type => SearchProviderType.google;
 
-  Future<void> warmUp() async {
-    if (_isWarm) return;
-    _isWarm = true;
-    try {
-      await browser.open(googleStartPage);
-    } on Object {
-      return;
-    }
-  }
+  Future<void> warmUp() => _reader.warmUp();
 
   @override
   Future<List<SearchResult>> search(
@@ -58,7 +49,6 @@ class GoogleSearchService implements SearchProvider {
     int maxResults = 5,
     IsCancelled isCancelled = neverCancelled,
   }) async {
-    _isWarm = true;
     _questions++;
     final address = googleSearchUrl(query);
     final page = await _read(address, 'results', maxResults, isCancelled);

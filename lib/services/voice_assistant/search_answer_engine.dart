@@ -1,17 +1,17 @@
-import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:async';
 
-import '../../l10n/l10n.dart';
 import '../../models/answer_source.dart';
-import '../../utils/constants.dart';
 import '../llm/llm_settings.dart';
 import '../llm/summarization_provider.dart';
 import '../llm/summarizer.dart';
 import '../search/answer_content.dart';
+import '../search/direct/needs_no_search.dart';
 import '../search/search_exceptions.dart';
 import '../search/search_provider.dart';
 import '../search/search_service.dart';
 import '../search/web_scraper_service.dart';
 import 'answer_engine.dart';
+import 'missing_model_key.dart';
 import 'page_excerpt.dart';
 
 class SearchAnswerEngine implements AnswerEngine {
@@ -38,15 +38,14 @@ class SearchAnswerEngine implements AnswerEngine {
          timeout: pageTimeout,
        );
 
-  static String get missingGroqKeyMessage =>
-      L10n.current.assistantNeedsGroqKey(AppConstants.appName);
-
   @override
   Future<List<AnswerSource>> search(
     String query, {
     IsCancelled isCancelled = neverCancelled,
   }) async {
     await _checkKeys();
+    unawaited(_summarizer.warmUp(isNewQuestion: true));
+    if (needsNoSearch(query)) return [];
     final List<Map<String, dynamic>> results;
     try {
       results = await _searchService.search(query, isCancelled: isCancelled);
@@ -65,10 +64,9 @@ class SearchAnswerEngine implements AnswerEngine {
   }
 
   Future<void> _checkKeys() async {
-    final prefs = await SharedPreferences.getInstance();
-    final groqApiKey = prefs.getString('groqApiKey') ?? '';
-    if (groqApiKey.isEmpty && (await _llmSettings.load()).requiresGroqKey) {
-      throw AnswerEngineNotConfiguredException(missingGroqKeyMessage);
+    final missingKey = await missingModelKey(await _llmSettings.load());
+    if (missingKey != null) {
+      throw AnswerEngineNotConfiguredException(missingKey);
     }
   }
 
@@ -80,6 +78,7 @@ class SearchAnswerEngine implements AnswerEngine {
   @override
   Future<String> summarize(String query, List<AnswerSource> sources) async {
     try {
+      if (needsNoSearch(query)) return await _summarizer.chat(query);
       return await _summarizer.summarize(
         content: answerContent(sources),
         query: query,

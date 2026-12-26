@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../screens/thread/thread_controller.dart';
+import '../../model_picker/model_button.dart';
 import 'follow_up_input.dart';
 
 class FollowUpBar extends StatefulWidget {
@@ -35,7 +36,11 @@ class _FollowUpBarState extends State<FollowUpBar> {
         listenable: widget.controller,
         builder: (context, child) => widget.controller.isLoading
             ? const Center(child: CircularProgressIndicator())
-            : FollowUpInput(controller: _textController, onSubmitted: _ask),
+            : FollowUpInput(
+                modelButton: const ModelButton(),
+                controller: _textController,
+                onSubmitted: _ask,
+              ),
       ),
     );
   }

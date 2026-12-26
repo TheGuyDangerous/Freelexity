@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '../../../models/search_result.dart';
 import '../../../utils/rate_limiter.dart';
 import '../search_exceptions.dart';
 import '../search_provider.dart';
 import 'google_browser.dart';
 import 'google_checks.dart';
+import 'google_links.dart';
 import 'google_page.dart';
 
 class GooglePageReader {
@@ -18,7 +21,19 @@ class GooglePageReader {
   final Clock _clock;
   final Sleep _sleep;
 
-  const GooglePageReader(this._browser, this._checks, this._clock, this._sleep);
+  bool _isWarm = false;
+
+  GooglePageReader(this._browser, this._checks, this._clock, this._sleep);
+
+  Future<void> warmUp() async {
+    if (_isWarm) return;
+    _isWarm = true;
+    try {
+      await _browser.open(googleStartPage);
+    } on Object catch (e) {
+      debugPrint('Could not open Google early: $e');
+    }
+  }
 
   Future<GooglePage> read(
     Uri address,
@@ -27,6 +42,7 @@ class GooglePageReader {
     required IsCancelled isCancelled,
   }) async {
     if (isCancelled()) throw const SearchCancelledException();
+    _isWarm = true;
     try {
       await _browser.open(address);
     } on Object {

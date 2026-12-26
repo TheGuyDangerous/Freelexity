@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/thread_section.dart';
 import '../../services/llm/related_questions_service.dart';
+import '../../services/search/direct/needs_no_search.dart';
 import '../../services/search/search_exceptions.dart';
 import '../../services/search/search_service.dart';
 import '../../utils/safe_change_notifier.dart';
@@ -30,8 +31,7 @@ class ThreadController extends SafeChangeNotifier {
 
   void showAnswer(ThreadSection section) {
     sections.add(section);
-    _loadRelatedQuestions(section);
-    _loadImages(section);
+    _loadExtras(section);
   }
 
   Future<void> ask(BuildContext context, String question) async {
@@ -50,23 +50,27 @@ class ThreadController extends SafeChangeNotifier {
     });
     Map<String, dynamic>? result;
     try {
-      result = await _searchService.performSearch(context, section.query);
+      result = await _searchService.performSearch(
+        context,
+        section.query,
+        onDraft: (draft) => _update(() => section.showAnswer(draft)),
+      );
     } on SearchCheckLeftException catch (e) {
       section.problem = e.userMessage;
     } catch (e) {
       debugPrint('Error performing search: $e');
     }
     _update(() {
-      section.searchResults =
-          result?['searchResults'] as List<Map<String, dynamic>>?;
-      section.summary = result?['summary'] as String?;
+      section.showAnswer(result);
       section.failed = result == null;
       _isLoading = false;
     });
-    if (result == null || isDisposed) return;
+    if (result != null && !isDisposed) await _loadExtras(section);
+  }
 
-    await _loadRelatedQuestions(section);
-    await _loadImages(section);
+  Future<void> _loadExtras(ThreadSection section) async {
+    if (needsNoSearch(section.query)) return;
+    await (_loadRelatedQuestions(section), _loadImages(section)).wait;
   }
 
   Future<void> _loadRelatedQuestions(ThreadSection section) async {

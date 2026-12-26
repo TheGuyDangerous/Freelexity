@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search/answer_content.dart';
 import 'package:freelexity/services/search/search_answer_builder.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -45,8 +44,8 @@ void main() {
     expect(setup.groq.query, 'flutter framework');
     expect(
       setup.groq.content,
-      'One (one.example): Content of https://one.example/a\n'
-      'Two (two.example): Content of https://two.example/a',
+      '[1] One (one.example): Content of https://one.example/a\n'
+      '[2] Two (two.example): Content of https://two.example/a',
     );
     expect(stages, [
       SearchStage.searching,
@@ -66,10 +65,7 @@ void main() {
     await ask(tester);
 
     expect(setup.scraper.scraped, isEmpty);
-    expect(
-      setup.groq.content,
-      '$snippetNote\n[snippet] One (one.example): About one.',
-    );
+    expect(setup.groq.content, '[1] One (one.example): About one.');
     expect(stages, [SearchStage.searching, SearchStage.summarizing]);
   });
 }

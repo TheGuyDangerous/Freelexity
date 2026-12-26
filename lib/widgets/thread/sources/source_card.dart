@@ -5,10 +5,16 @@ import 'site_favicon.dart';
 import 'source_details_sheet.dart';
 
 class SourceCard extends StatelessWidget {
+  final int number;
   final Map<String, dynamic> source;
   final EdgeInsetsGeometry margin;
 
-  const SourceCard({super.key, required this.source, required this.margin});
+  const SourceCard({
+    super.key,
+    required this.number,
+    required this.source,
+    required this.margin,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,6 +33,8 @@ class SourceCard extends StatelessWidget {
         ),
         child: Row(
           children: [
+            Text('$number', style: theme.textTheme.labelMedium),
+            const SizedBox(width: 8),
             SiteFavicon(site: site),
             const SizedBox(width: 8),
             Expanded(

@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'vision_target.dart';
 
-const String _prompt =
+const String imageQueryPrompt =
     'You turn photos into web search queries. Look at the image and write '
     'the one short search query (at most 12 words) that would best help '
     'someone learn about what it shows. Name specific things you can '
@@ -21,7 +21,7 @@ String imageQueryRequest(
       {
         'role': 'user',
         'content': [
-          {'type': 'text', 'text': _prompt},
+          {'type': 'text', 'text': imageQueryPrompt},
           {
             'type': 'image_url',
             'image_url': {

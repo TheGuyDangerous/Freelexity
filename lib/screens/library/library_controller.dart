@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../services/history/library_store.dart';
 import '../../services/llm/summary_cache.dart';
+import '../../services/search/result_cache.dart';
+import '../../services/search/shared_search_state.dart';
 
 class LibraryController with ChangeNotifier {
   final LibraryStore _store = LibraryStore();
@@ -60,6 +62,8 @@ class LibraryController with ChangeNotifier {
     notifyListeners();
     await _save();
     await SummaryCache().clear();
+    await ResultCache().clear();
+    sharedResultCache.clear();
   }
 
   Future<void> _save() async {

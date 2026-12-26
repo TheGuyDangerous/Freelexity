@@ -18,6 +18,7 @@ class SourceList extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           itemCount: searchResults.length,
           itemBuilder: (context, index) => SourceCard(
+            number: index + 1,
             source: searchResults[index],
             margin: EdgeInsetsDirectional.only(
               start: index == 0 ? 16 : 8,

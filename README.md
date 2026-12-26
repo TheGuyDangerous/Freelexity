@@ -32,7 +32,7 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 - Dark-themed UI for comfortable viewing
 - Voice search capability
 - Web scraping for comprehensive answers
-- AI-powered summarization of search results
+- AI-powered summarization of search results with Claude, Groq, a local server or a model on the phone, picked right at the question field
 - Related questions suggestion
 - Search history with local storage
 - Image search results
@@ -88,6 +88,14 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 Searching needs no key. To have Groq write the answers, get a key for it:
 
+### Claude API Key
+
+1. Go to [https://platform.claude.com/keys/api-keys](https://platform.claude.com/keys/api-keys)
+2. Make a key; it starts with `sk-ant-api` (sign-in tokens of claude.ai or Claude Code do not work here)
+3. Paste it in the app's Settings and tap "Check key"
+
+The key stays in the phone's secure storage. With Claude no Groq key is needed.
+
 ### Groq API Key
 
 1. Go to [https://console.groq.com/keys](https://console.groq.com/keys)
@@ -124,7 +132,7 @@ lib/
 ├── screens/<feature>/    a screen, its state and its controllers
 ├── services/
 │   ├── history/          searches and saved threads
-│   ├── llm/              Groq, a local server and models on the phone
+│   ├── llm/              Claude, Groq, a local server and models on the phone
 │   ├── photo/            photo search
 │   ├── quick_actions/    home screen widgets
 │   ├── search/           Google and reading web pages

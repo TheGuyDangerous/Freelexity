@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/custom_page_route.dart';
 import '../../l10n/l10n.dart';
+import '../../services/llm/summarizer.dart';
 import '../../services/photo/picked_image.dart';
 import '../../services/quick_actions/quick_action_router.dart';
 import '../../utils/audio_helpers.dart';
@@ -26,6 +27,11 @@ class SearchScreenState extends State<SearchScreen> with VoiceSearch {
   void initState() {
     super.initState();
     initializeTts(_flutterTts);
+    _searchFocusNode.addListener(_warmUpModel);
+  }
+
+  void _warmUpModel() {
+    if (_searchFocusNode.hasFocus) Summarizer().warmUp();
   }
 
   @override

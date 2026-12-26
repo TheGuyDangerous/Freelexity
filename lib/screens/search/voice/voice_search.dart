@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../services/voice_input/device_voice_engine.dart';
+import '../../../services/voice_input/whisper_service.dart';
 import '../../../services/voice_input/whisper_voice_engine.dart';
 import '../search_screen.dart';
 import 'voice_input_controller.dart';
@@ -54,7 +55,7 @@ mixin VoiceSearch on State<SearchScreen> {
     final prefs = await SharedPreferences.getInstance();
     if (!mounted) return;
     setState(() {
-      voice.useWhisper = prefs.getBool('useWhisperModel') ?? false;
+      voice.useWhisper = WhisperService.isChosen(prefs);
     });
   }
 

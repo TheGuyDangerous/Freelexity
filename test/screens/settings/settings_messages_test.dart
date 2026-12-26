@@ -11,9 +11,9 @@ void main() {
     await phone.openApp();
     await tester.tap(find.text('Settings'));
     await phone.settle();
-    await phone.openKeyboard(find.byType(TextField).first);
-    await tester.enterText(find.byType(TextField).first, 'x');
-    await tester.enterText(find.byType(TextField).first, '');
+    await phone.openKeyboard(find.byKey(const Key('groq-key')));
+    await tester.enterText(find.byKey(const Key('groq-key')), 'x');
+    await tester.enterText(find.byKey(const Key('groq-key')), '');
     await phone.settle();
 
     tester
