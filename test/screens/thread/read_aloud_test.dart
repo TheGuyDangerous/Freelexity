@@ -37,8 +37,6 @@ void main() {
   testWidgets('the speaker button reads the answer', (tester) async {
     await startReading(tester);
 
-    // The plugin sets the audio category only on a real iPhone; see
-    // audio_helpers_test.dart.
     expect(tts.last.method, 'speak');
     expect(tts.last.arguments, 'A big cat.');
     expect(session, isEmpty);
