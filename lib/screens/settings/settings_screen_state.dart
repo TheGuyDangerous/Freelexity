@@ -13,7 +13,6 @@ class SettingsScreenState extends State<SettingsScreen> {
 
   late final ApiKeyCheck _apiKeyCheck = ApiKeyCheck(
     searchService: widget.searchService,
-    groqApiService: widget.groqApiService,
   );
 
   @override

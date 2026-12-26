@@ -8,11 +8,9 @@ import '../../utils/safe_change_notifier.dart';
 
 class SettingsController extends SafeChangeNotifier {
   final TextEditingController braveApiKey = TextEditingController();
-  final TextEditingController groqApiKey = TextEditingController();
   SearchProviderType searchProvider = SearchProviderType.brave;
   bool enableImageSearch = true;
   bool isIncognitoMode = false;
-  bool useWhisperModel = false;
   bool _hasUnsavedChanges = false;
 
   bool get useGoogleSearch => searchProvider == SearchProviderType.google;
@@ -30,9 +28,7 @@ class SettingsController extends SafeChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     if (isDisposed) return;
     braveApiKey.text = prefs.getString('braveApiKey') ?? '';
-    groqApiKey.text = prefs.getString('groqApiKey') ?? '';
     isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
-    useWhisperModel = prefs.getBool('useWhisperModel') ?? false;
     searchProvider = SearchProviderPreference.read(prefs);
     enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
     notifyListeners();
@@ -41,9 +37,7 @@ class SettingsController extends SafeChangeNotifier {
   Future<void> save() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('braveApiKey', braveApiKey.text);
-    await prefs.setString('groqApiKey', groqApiKey.text);
     await prefs.setBool('incognitoMode', isIncognitoMode);
-    await prefs.setBool('useWhisperModel', useWhisperModel);
     await SearchProviderPreference.write(prefs, searchProvider);
     await prefs.setBool('enableImageSearch', enableImageSearch);
     _hasUnsavedChanges = false;
@@ -52,9 +46,8 @@ class SettingsController extends SafeChangeNotifier {
   }
 
   void trimApiKeys() {
-    for (final key in [braveApiKey, groqApiKey]) {
-      if (key.text != key.text.trim()) key.text = key.text.trim();
-    }
+    final key = braveApiKey.text.trim();
+    if (braveApiKey.text != key) braveApiKey.text = key;
   }
 
   void change(VoidCallback update) {
@@ -71,7 +64,6 @@ class SettingsController extends SafeChangeNotifier {
   void dispose() {
     llmChanges.removeListener(_reload);
     braveApiKey.dispose();
-    groqApiKey.dispose();
     super.dispose();
   }
 }

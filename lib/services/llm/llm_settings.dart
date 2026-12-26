@@ -8,7 +8,7 @@ export 'summarization_provider_type.dart';
 
 class LlmSettings {
   const LlmSettings({
-    this.provider = SummarizationProviderType.groq,
+    this.provider = SummarizationProviderType.onDevice,
     this.claudeModel = defaultClaudeModel,
     this.serverEndpoint = '',
     this.serverModel = '',
@@ -26,8 +26,6 @@ class LlmSettings {
   final String serverApiKey;
 
   final String? onDeviceModelFile;
-
-  bool get requiresGroqKey => provider == SummarizationProviderType.groq;
 
   LlmSettings copyWith({
     SummarizationProviderType? provider,

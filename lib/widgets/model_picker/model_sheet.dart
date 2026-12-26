@@ -66,7 +66,7 @@ class _ModelSheetState extends State<ModelSheet> {
       shrinkWrap: true,
       padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
       children: [
-        const ModelSheetTitle(),
+        ModelSheetTitle(isChosen: _models.isEmpty || _selected != null),
         for (final MapEntry(key: provider, value: models) in _models.entries)
           ModelGroup(
             provider: provider,

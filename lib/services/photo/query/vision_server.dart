@@ -22,11 +22,13 @@ Future<String> askVisionServer(
   try {
     response = await sender
         .post(target.url, headers: target.headers, body: request)
-        .timeout(target.isLocal ? timeout * 3 : timeout);
+        .timeout(timeout);
   } on TimeoutException {
     throw ImageQueryException(L10n.current.photoSearchTimeout);
   } on Exception {
-    throw ImageQueryException(unreachableMessage(target));
+    throw ImageQueryException(
+      L10n.current.localServerUnreachable(target.url.origin),
+    );
   } finally {
     if (client == null) sender.close();
   }

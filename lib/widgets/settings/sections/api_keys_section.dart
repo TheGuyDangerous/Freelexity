@@ -28,13 +28,6 @@ class ApiKeysSection extends StatelessWidget {
             icon: Iconsax.search_normal,
             onChanged: controller.markChanged,
           ),
-        ApiKeyInput(
-          key: const Key('groq-key'),
-          label: l10n.settingsGroqApiKey,
-          controller: controller.groqApiKey,
-          icon: Iconsax.code,
-          onChanged: controller.markChanged,
-        ),
       ],
     );
   }

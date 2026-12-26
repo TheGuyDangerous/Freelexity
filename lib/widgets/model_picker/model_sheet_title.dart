@@ -4,7 +4,9 @@ import '../../l10n/l10n.dart';
 import '../settings/common/muted_style.dart';
 
 class ModelSheetTitle extends StatelessWidget {
-  const ModelSheetTitle({super.key});
+  final bool isChosen;
+
+  const ModelSheetTitle({super.key, required this.isChosen});
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +26,7 @@ class ModelSheetTitle extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            l10n.modelSheetHint,
+            isChosen ? l10n.modelSheetHint : l10n.modelSheetFirstHint,
             style: mutedStyle(theme, theme.textTheme.bodyMedium),
           ),
         ],

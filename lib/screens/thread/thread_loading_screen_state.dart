@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/custom_page_route.dart';
+import '../../widgets/model_picker/ask_for_model.dart';
 import '../../widgets/thread/loading/thread_loading_app_bar.dart';
 import '../../widgets/thread/loading/thread_loading_body.dart';
 import 'thread_loading_screen.dart';
@@ -17,11 +20,14 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   @override
   void initState() {
     super.initState();
-    _controller.trackProgress(widget.slowAfter);
     WidgetsBinding.instance.addPostFrameCallback((_) => _search());
   }
 
   Future<void> _search() async {
+    final hasModel = await askForModel(context);
+    if (!mounted || !_isOnTop) return;
+    if (!hasModel) return Navigator.of(context).pop();
+    unawaited(_controller.trackProgress(widget.slowAfter));
     final results = await _controller.search(context, widget.query);
     if (!mounted || !_isOnTop) return;
     if (results != null) {
