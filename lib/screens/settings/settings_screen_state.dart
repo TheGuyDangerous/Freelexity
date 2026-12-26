@@ -37,8 +37,10 @@ class SettingsScreenState extends State<SettingsScreen> {
   bool _isValidating = false;
   bool _hasUnsavedChanges = false;
 
-  final SearchService _searchService = SearchService();
-  final GroqApiService _groqApiService = GroqApiService();
+  late final SearchService _searchService =
+      widget.searchService ?? SearchService();
+  late final GroqApiService _groqApiService =
+      widget.groqApiService ?? GroqApiService();
 
   @override
   void initState() {
