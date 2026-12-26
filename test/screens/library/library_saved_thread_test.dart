@@ -33,7 +33,7 @@ void main() {
     expect(thread.query, 'Saved jaguar');
     expect(thread.summary, 'Jaguars are the largest cats in the Americas.');
     expect(
-      thread.searchResults.single['url'],
+      thread.searchResults!.single['url'],
       'https://en.wikipedia.org/wiki/Jaguar',
     );
     expect(thread.savedSections, isNull);

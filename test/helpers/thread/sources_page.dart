@@ -42,3 +42,10 @@ Future<void> openSource(
 
 Finder inSheet(String text) =>
     find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
+
+List<String> networkImageUrls(WidgetTester tester) {
+  return tester
+      .widgetList<Image>(find.byType(Image))
+      .map((image) => (image.image as NetworkImage).url)
+      .toList();
+}

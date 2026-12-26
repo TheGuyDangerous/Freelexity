@@ -1,16 +1,24 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/widgets/thread/summary_card.dart';
+import 'package:freelexity/models/thread_section.dart';
+import 'package:freelexity/widgets/thread/answer/summary_card.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/l10n/l10n.dart';
+import '../../../helpers/l10n/l10n.dart';
 
-Widget card({required bool isSpeaking, void Function(String)? onSpeakPressed}) {
-  return MaterialApp(
+Widget card({
+  required bool isSpeaking,
+  void Function(String)? onSpeakPressed,
+  String summary = 'Jaguars are big cats native to the Americas.',
+  Locale locale = const Locale('en'),
+}) {
+  return localizedApp(
+    locale: locale,
     home: Scaffold(
       body: SummaryCard(
-        summary: 'Jaguars are big cats native to the Americas.',
+        section: ThreadSection(query: 'jaguar', summary: summary),
         isSpeaking: isSpeaking,
+        onRetry: () {},
         onSpeakPressed: onSpeakPressed ?? (_) {},
       ),
     ),
@@ -53,19 +61,24 @@ void main() {
 
   testWidgets('shows the answer heading in Spanish', (tester) async {
     await tester.pumpWidget(
-      localizedApp(
-        locale: const Locale('es'),
-        home: Scaffold(
-          body: SummaryCard(
-            summary: 'Resumen',
-            isSpeaking: false,
-            onSpeakPressed: (_) {},
-          ),
-        ),
-      ),
+      card(isSpeaking: false, locale: const Locale('es')),
     );
 
     expect(find.text('Respuesta'), findsOneWidget);
     expect(find.text('Answer'), findsNothing);
+  });
+
+  testWidgets('shows headings, lists and bold text instead of marks', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      card(
+        isSpeaking: false,
+        summary: '## Habitat\n\n- **Forests** near water',
+      ),
+    );
+
+    expect(find.text('Habitat'), findsOneWidget);
+    expect(find.text('Forests near water'), findsOneWidget);
   });
 }

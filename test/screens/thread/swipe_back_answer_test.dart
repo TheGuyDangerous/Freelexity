@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,7 +14,7 @@ void main() {
     final service = FakeSearchService();
     await openPage(
       phone,
-      ThreadLoadingScreen(query: 'jaguar', searchService: service),
+      ThreadScreen(query: 'jaguar', searchService: service),
     );
     service.answer('jaguar');
     await phone.settle();

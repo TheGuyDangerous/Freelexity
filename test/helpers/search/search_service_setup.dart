@@ -12,7 +12,6 @@ class SearchServiceSetup {
   final FakeScraper scraper = FakeScraper(
     otherPage: (url) => 'Content   of\n$url',
   );
-  final List<String> errors = [];
   final FakeGroq groq = FakeGroq();
 
   late final Summarizer summarizer = Summarizer(
@@ -25,6 +24,5 @@ class SearchServiceSetup {
     summarizer: summarizer,
     resultCache: TtlCache(ttl: const Duration(minutes: 10)),
     imageCache: TtlCache(ttl: const Duration(minutes: 10)),
-    showError: errors.add,
   );
 }

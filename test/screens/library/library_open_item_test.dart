@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 
 import '../../helpers/app/plugin_mocks.dart';
 import '../../helpers/app/pump.dart';
@@ -20,8 +20,8 @@ void main() {
     await tester.pump();
 
     final pages = routes.pages;
-    expect(pages, [isA<ThreadLoadingScreen>()]);
-    expect((pages.single as ThreadLoadingScreen).query, 'Newest search');
+    expect(pages, [isA<ThreadScreen>()]);
+    expect((pages.single as ThreadScreen).query, 'Newest search');
 
     await tester.pump(const Duration(seconds: 5));
   });
@@ -43,8 +43,8 @@ void main() {
     await tester.tap(searchAgain);
     await tester.pump();
     final pages = routes.pages;
-    expect(pages, [isA<ThreadLoadingScreen>()]);
-    expect((pages.single as ThreadLoadingScreen).query, 'Saved jaguar');
+    expect(pages, [isA<ThreadScreen>()]);
+    expect((pages.single as ThreadScreen).query, 'Saved jaguar');
 
     await tester.pump(const Duration(seconds: 5));
   });

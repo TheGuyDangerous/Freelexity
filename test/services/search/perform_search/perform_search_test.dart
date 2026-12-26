@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/search/answer_content.dart';
-import 'package:freelexity/services/search/search_answer_builder.dart';
+import 'package:freelexity/models/search_stage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/search/fake_search_provider.dart';
@@ -26,7 +26,6 @@ void main() {
         onStage: stages.add,
       ),
     );
-    expect(setup.errors, isEmpty);
     return result!;
   }
 

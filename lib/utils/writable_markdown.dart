@@ -12,11 +12,11 @@ String writableMarkdown(String text) {
   if (_startOfMark.hasMatch(lines.last)) lines.removeLast();
   _dropOpenTable(lines);
   if (lines.isEmpty) return '';
-  lines.last = _closeMarks(
-    lines.last.replaceFirstMapped(_openLink, (link) => link[1]!),
-  );
+  lines.last = _closeMarks(lines.last.replaceFirstMapped(_openLink, _linkText));
   return lines.join('\n');
 }
+
+String _linkText(Match link) => int.tryParse(link[1]!) == null ? link[1]! : '';
 
 void _dropOpenTable(List<String> lines) {
   if (lines.isEmpty || !_tableLine.hasMatch(lines.last)) return;

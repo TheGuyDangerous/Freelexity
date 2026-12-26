@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,7 +13,7 @@ final questionField = find.byType(TextField);
 final microphone = find.byIcon(Iconsax.microphone);
 final stopButton = find.byIcon(Iconsax.stop_circle);
 final sendButton = find.byIcon(Iconsax.send_1);
-final startedSearches = find.byType(ThreadLoadingScreen, skipOffstage: false);
+final startedSearches = find.byType(ThreadScreen, skipOffstage: false);
 
 Future<FakePhone> startListening(WidgetTester tester) async {
   final phone = FakePhone(tester);

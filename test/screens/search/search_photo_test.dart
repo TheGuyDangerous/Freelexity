@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/search/search_screen.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/services/photo/picked_image.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/widgets/quick_actions/quick_action_host.dart';
@@ -71,7 +71,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(picker.sources, [source]);
-      final searches = routes.pages.whereType<ThreadLoadingScreen>();
+      final searches = routes.pages.whereType<ThreadScreen>();
       expect(searches.map((page) => page.query), ['Eiffel Tower history']);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));

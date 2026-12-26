@@ -1,20 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
-import 'package:freelexity/screens/thread/thread_screen.dart';
-import 'package:freelexity/widgets/thread/loading/loading_shimmer.dart';
+import 'package:freelexity/widgets/thread/answer/answer_skeleton.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
-import '../../../helpers/app/themed_app.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 import '../../../helpers/thread/follow_up_thread.dart';
-
-Map<String, dynamic> _draft(String summary) => {
-  'searchResults': <Map<String, dynamic>>[],
-  'summary': summary,
-  'model': 'Opus 5.5',
-};
+import '../../../helpers/thread/live_thread.dart';
 
 void main() {
   late FakeSearchService service;
@@ -25,27 +17,39 @@ void main() {
     mockTtsChannel();
   });
 
-  testWidgets('the first answer grows on the loading screen', (tester) async {
-    await tester.pumpWidget(
-      themedApp(ThreadLoadingScreen(query: 'jaguar', searchService: service)),
-    );
-    await tester.pump();
-    expect(find.byType(LoadingShimmer), findsOneWidget);
+  testWidgets('the first answer grows word by word', (tester) async {
+    await openLiveThread(tester, service);
+    expect(find.byType(AnswerSkeleton), findsOneWidget);
 
-    service.onDraft!(_draft('Jaguars'));
-    await tester.pump();
-    service.onDraft!(_draft('Jaguars are cats'));
-    await tester.pump();
-
-    expect(find.byType(LoadingShimmer), findsNothing);
-    expect(find.text('jaguar'), findsOneWidget);
-    expect(find.text('Jaguars are cats'), findsOneWidget);
+    service.onDraft!(draft(summary: 'Jaguars are', model: 'Opus 5.5'));
+    await settleThread(tester);
+    expect(find.byType(AnswerSkeleton), findsNothing);
+    expect(find.text('Jaguars'), findsOneWidget);
     expect(find.text('Written by Opus 5.5'), findsOneWidget);
+
+    service.onDraft!(draft(summary: 'Jaguars are **big ca'));
+    await settleThread(tester);
+    expect(find.text('Jaguars are big'), findsOneWidget);
 
     service.answer('jaguar', model: 'Opus 4.8');
     await tester.pumpAndSettle();
-    expect(find.byType(ThreadScreen), findsOneWidget);
+    expect(find.text('Answer to jaguar'), findsOneWidget);
     expect(find.text('Written by Opus 4.8'), findsOneWidget);
+  });
+
+  testWidgets('with the setting off it appears at once', (tester) async {
+    SharedPreferences.setMockInitialValues({'writeAnswerLive': false});
+    await openLiveThread(tester, service);
+
+    service.onDraft!(draft(summary: 'Jaguars are big'));
+    await settleThread(tester);
+    expect(find.byType(AnswerSkeleton), findsOneWidget);
+    expect(find.textContaining('Jaguars'), findsNothing);
+
+    service.answer('jaguar');
+    await settleThread(tester);
+    expect(find.text('Answer to jaguar'), findsOneWidget);
+    await closeThread(tester);
   });
 
   testWidgets('a follow-up answer grows in its place', (tester) async {
@@ -54,14 +58,14 @@ void main() {
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
 
-    service.onDraft!(_draft('In the'));
+    service.onDraft!(draft(summary: 'In the', model: 'Opus 5.5'));
     await tester.pump();
-    expect(inSection('where', 'In the'), findsOneWidget);
+    expect(inSection('where', 'In'), findsOneWidget);
     expect(inSection('where', 'Written by Opus 5.5'), findsOneWidget);
 
     service.fail('where');
     await tester.pumpAndSettle();
-    expect(find.text('In the'), findsNothing);
+    expect(find.text('In'), findsNothing);
     expect(find.text('Try again'), findsOneWidget);
   });
 

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,11 +14,11 @@ void main() {
     await tester.pump();
     await tester.tap(find.byIcon(Iconsax.send_1));
     await phone.settle();
-    expect(find.byType(ThreadLoadingScreen), findsOneWidget);
+    expect(find.byType(ThreadScreen), findsOneWidget);
 
     await swipeBack(phone);
 
-    expect(find.byType(ThreadLoadingScreen), findsNothing);
+    expect(find.byType(ThreadScreen), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
     await phone.closeApp();
   }, variant: onlyIOS);
@@ -38,11 +38,11 @@ void main() {
           .first,
     );
     await phone.settle();
-    expect(find.byType(ThreadLoadingScreen), findsOneWidget);
+    expect(find.byType(ThreadScreen), findsOneWidget);
 
     await swipeBack(phone);
 
-    expect(find.byType(ThreadLoadingScreen), findsNothing);
+    expect(find.byType(ThreadScreen), findsNothing);
     await phone.closeApp();
   }, variant: onlyIOS);
 }
