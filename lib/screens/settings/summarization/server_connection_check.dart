@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../services/llm/llm_settings.dart';
-import '../../../services/llm/local_server/local_server_provider.dart';
 import '../../../services/llm/local_server/connection_test_result.dart';
+import '../../../services/llm/local_server/local_server_provider.dart';
 
 typedef ServerProviderFactory = LocalServerProvider Function(
   LlmSettings settings,

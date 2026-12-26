@@ -8,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../l10n/l10n.dart';
 import '../app/route_recorder.dart';
+import '../l10n/l10n.dart';
 
 const savedTimestamp = '2024-12-10T10:00:00.000';
 

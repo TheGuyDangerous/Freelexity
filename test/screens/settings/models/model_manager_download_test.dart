@@ -7,10 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/app/pump.dart';
 import '../../../helpers/llm/model_manager_fakes.dart';
 import '../../../helpers/llm/model_manager_page.dart';
 import '../../../helpers/llm/model_manager_setup.dart';
-import '../../../helpers/app/pump.dart';
 
 void main() {
   late ModelManagerSetup setup;

@@ -1,11 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/models/answer_source.dart';
+import 'package:freelexity/models/voice_answer.dart';
 import 'package:freelexity/services/voice_assistant/assistant_handoff.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
-import 'package:freelexity/models/answer_source.dart';
-import 'package:freelexity/models/voice_answer.dart';
 
 void main() {
   const answer = VoiceAnswer(

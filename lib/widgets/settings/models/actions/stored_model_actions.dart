@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../screens/settings/models/model_manager_view_model.dart';
-import 'delete_model_button.dart';
-import 'load_model_button.dart';
-import '../status/model_speed_label.dart';
-import 'use_model_button.dart';
 import '../../../../services/llm/on_device/model_loader.dart';
 import '../../../../services/llm/on_device/storage/stored_model.dart';
+import '../status/model_speed_label.dart';
+import 'delete_model_button.dart';
+import 'load_model_button.dart';
+import 'use_model_button.dart';
 
 class StoredModelActions extends StatelessWidget {
   final StoredModel model;

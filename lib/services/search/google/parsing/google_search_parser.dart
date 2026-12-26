@@ -1,8 +1,8 @@
 import 'package:html/parser.dart' as html_parser;
 
+import '../google_pages.dart';
 import 'google_block_page.dart';
 import 'google_image_results.dart';
-import '../google_pages.dart';
 import 'google_web_results.dart';
 
 GoogleWebPage parseGoogleWebPage(String html, {int maxResults = 10}) {

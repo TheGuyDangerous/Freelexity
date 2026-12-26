@@ -1,12 +1,12 @@
 import '../../../services/llm/llm_settings.dart';
-import '../../../services/llm/on_device/device_memory.dart';
+import '../../../services/llm/on_device/catalog/curated_model.dart';
 import '../../../services/llm/on_device/catalog/model_catalog.dart';
+import '../../../services/llm/on_device/device_memory.dart';
 import '../../../services/llm/on_device/speed/model_speed_store.dart';
 import '../../../services/llm/on_device/storage/model_store.dart';
+import '../../../services/llm/on_device/storage/stored_model.dart';
 import '../../../utils/safe_change_notifier.dart';
 import 'ram_fit.dart';
-import '../../../services/llm/on_device/catalog/curated_model.dart';
-import '../../../services/llm/on_device/storage/stored_model.dart';
 
 class ModelLibrary extends SafeChangeNotifier {
   final ModelStore store;

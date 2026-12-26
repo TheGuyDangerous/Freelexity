@@ -3,9 +3,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import '../../../models/search_result.dart';
 import '../../../utils/rate_limiter.dart';
 import '../../../utils/timeouts.dart';
-import '../../../models/search_result.dart';
 import '../search_exceptions.dart';
 
 class BraveApi {

@@ -3,8 +3,8 @@ import 'package:freelexity/widgets/search/search_initial_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../l10n/l10n.dart';
 import '../app/route_recorder.dart';
+import '../l10n/l10n.dart';
 
 Future<void> pumpSearchStart(
   WidgetTester tester, {

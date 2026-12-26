@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
 
-import 'answer_engine_fakes.dart';
 import '../search/fake_scraper.dart';
+import 'answer_engine_fakes.dart';
 
 late FakeResultSearch search;
 late FakeScraper scraper;

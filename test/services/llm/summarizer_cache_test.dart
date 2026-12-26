@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/llm/counting_summarizer.dart';
 import '../../helpers/l10n/l10n.dart';
+import '../../helpers/llm/counting_summarizer.dart';
 
 void main() {
   late CountingSummarizer summarizer;

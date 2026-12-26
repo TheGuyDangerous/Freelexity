@@ -1,15 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../models/search_result.dart';
 import '../../../utils/rate_limiter.dart';
 import '../../../utils/timeouts.dart';
+import '../search_exceptions.dart';
 import 'google_browser_loader.dart';
 import 'google_cooldown.dart';
 import 'google_headers.dart';
 import 'google_pages.dart';
 import 'user_agent_rotator.dart';
-import '../../../models/search_result.dart';
-import '../search_exceptions.dart';
 
 class GooglePageLoader {
   static const SearchProviderType _google = SearchProviderType.google;

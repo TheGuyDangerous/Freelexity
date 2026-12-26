@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../utils/search_language.dart';
+import '../search_exceptions.dart';
 import 'google_browser.dart';
 import 'google_cooldown.dart';
 import 'google_pages.dart';
-import '../search_exceptions.dart';
 
 class GoogleBrowserLoader {
   static const Duration _timeout = Duration(seconds: 10);

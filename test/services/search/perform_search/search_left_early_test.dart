@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/models/search_result.dart';
 import 'package:freelexity/services/search/google/google_search_service.dart';
 import 'package:freelexity/services/search/search_service.dart';
 import 'package:freelexity/utils/ttl_cache.dart';
@@ -10,12 +11,10 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/search/search_caller_page.dart';
 import '../../../helpers/search/fake_scraper.dart';
+import '../../../helpers/search/search_caller_page.dart';
 import '../../../helpers/search/search_service_fakes.dart';
 import '../../../helpers/search/search_service_setup.dart';
-
-import 'package:freelexity/models/search_result.dart';
 
 void main() {
   late SearchServiceSetup setup;

@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
-import '../catalog/model_catalog.dart';
 import '../catalog/curated_model.dart';
+import '../catalog/model_catalog.dart';
 
 const String partSuffix = '.part';
 

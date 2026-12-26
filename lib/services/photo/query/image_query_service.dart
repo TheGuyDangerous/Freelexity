@@ -5,10 +5,10 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../llm/llm_settings.dart';
 import 'image_query_errors.dart';
 import 'image_query_request.dart';
 import 'image_query_text.dart';
-import '../../llm/llm_settings.dart';
 import 'vision_target.dart';
 
 class ImageQueryService {

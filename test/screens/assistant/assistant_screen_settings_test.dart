@@ -2,13 +2,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
+import 'package:freelexity/services/voice_assistant/settings/assistant_choices.dart';
 import 'package:freelexity/services/voice_assistant/settings/assistant_settings.dart';
 import 'package:freelexity/widgets/assistant/voice_circle/voice_circle.dart';
 
 import '../../helpers/assistant/assistant_controller_setup.dart';
 import '../../helpers/assistant/assistant_overlay.dart';
-
-import 'package:freelexity/services/voice_assistant/settings/assistant_choices.dart';
 
 void main() {
   setUpAssistantOverlay();

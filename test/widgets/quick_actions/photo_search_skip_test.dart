@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/photo/picked_image.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -8,8 +9,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../helpers/home_widget/quick_action_page.dart';
 import '../../helpers/photo/fake_image_search.dart';
 import '../../helpers/photo/fake_photo_picker.dart';
-
-import 'package:freelexity/services/photo/picked_image.dart';
 
 void main() {
   setUpQuickActionPage();

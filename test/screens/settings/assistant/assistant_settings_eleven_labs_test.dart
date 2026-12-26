@@ -1,14 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/voice_assistant/settings/assistant_choices.dart';
 import 'package:freelexity/services/voice_assistant/settings/assistant_settings.dart';
+import 'package:freelexity/services/voice_assistant/settings/assistant_settings_store.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/assistant/assistant_settings_page.dart';
 import '../../../helpers/l10n/l10n.dart';
-
-import 'package:freelexity/services/voice_assistant/settings/assistant_choices.dart';
-import 'package:freelexity/services/voice_assistant/settings/assistant_settings_store.dart';
 
 void main() {
   late AssistantSettingsPage page;

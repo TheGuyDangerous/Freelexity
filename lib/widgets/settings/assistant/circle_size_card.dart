@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/assistant/assistant_settings_controller.dart';
+import '../../../services/voice_assistant/settings/assistant_choices.dart';
 import '../../../services/voice_assistant/settings/assistant_settings.dart';
 import 'assistant_choice_card.dart';
 import 'circle_position_hint.dart';
-import '../../../services/voice_assistant/settings/assistant_choices.dart';
 
 class CircleSizeCard extends StatelessWidget {
   final AssistantSettingsController controller;

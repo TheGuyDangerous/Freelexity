@@ -2,15 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/photo/picked_image.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:http/http.dart' as http;
 
-import '../../helpers/l10n/l10n.dart';
 import '../../helpers/home_widget/quick_action_page.dart';
+import '../../helpers/l10n/l10n.dart';
 import '../../helpers/photo/fake_image_search.dart';
 import '../../helpers/photo/fake_photo_picker.dart';
-
-import 'package:freelexity/services/photo/picked_image.dart';
 
 final _en = stringsFor('en');
 

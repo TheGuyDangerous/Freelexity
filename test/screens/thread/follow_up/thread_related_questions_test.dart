@@ -7,9 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/settings/fake_apis.dart';
-import '../../../helpers/llm/replying_provider.dart';
 import '../../../helpers/app/plugin_mocks.dart';
+import '../../../helpers/llm/replying_provider.dart';
+import '../../../helpers/settings/fake_apis.dart';
 import '../../../helpers/thread/thread_page.dart';
 
 void main() {

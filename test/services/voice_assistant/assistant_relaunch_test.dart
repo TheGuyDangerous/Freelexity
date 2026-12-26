@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/voice_assistant/assistant_platform_bridge.dart';
 import 'package:freelexity/services/voice_assistant/assistant_launch.dart';
+import 'package:freelexity/services/voice_assistant/assistant_platform_bridge.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

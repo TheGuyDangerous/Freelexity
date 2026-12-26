@@ -2,11 +2,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/search/fake_internet.dart';
-import '../../../helpers/l10n/l10n.dart';
-import '../../../helpers/search/search_caller_page.dart';
 import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/app/toast_texts.dart';
+import '../../../helpers/l10n/l10n.dart';
+import '../../../helpers/search/fake_internet.dart';
+import '../../../helpers/search/search_caller_page.dart';
 
 void main() {
   late List<MethodCall> toasts;

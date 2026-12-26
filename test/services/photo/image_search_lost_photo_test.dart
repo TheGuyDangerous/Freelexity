@@ -1,11 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/photo/image_search_service.dart';
+import 'package:freelexity/services/photo/query/image_query_errors.dart';
 import 'package:http/http.dart' as http;
 
 import '../../helpers/photo/fake_image_search.dart';
 import '../../helpers/photo/fake_photo_picker.dart';
-
-import 'package:freelexity/services/photo/query/image_query_errors.dart';
 
 void main() {
   test('searches for the photo Android kept for the app', () async {

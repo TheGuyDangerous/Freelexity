@@ -1,10 +1,9 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/search/voice/voice_input_controller.dart';
+import 'package:freelexity/screens/search/voice/voice_input_status.dart';
 
 import 'fake_voice_engine.dart';
-
-import 'package:freelexity/screens/search/voice/voice_input_status.dart';
 
 late FakeVoiceEngine device;
 late FakeVoiceEngine whisper;

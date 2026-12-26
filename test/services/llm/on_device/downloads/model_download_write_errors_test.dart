@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import '../../../../helpers/llm/download_setup.dart';
 import '../../../../helpers/app/failures.dart';
+import '../../../../helpers/llm/download_setup.dart';
 import '../../../../helpers/llm/filling_file.dart';
 
 void main() {

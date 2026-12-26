@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import '../../../services/voice_assistant/settings/assistant_settings.dart';
+import '../../../services/voice_assistant/settings/assistant_settings_store.dart';
 import '../../../services/voice_assistant/settings/assistant_setup.dart';
 import '../../../services/voice_assistant/speaking/system_voices.dart';
 import '../../../utils/safe_change_notifier.dart';
 import 'eleven_labs_voices_controller.dart';
-import '../../../services/voice_assistant/settings/assistant_settings_store.dart';
 
 class AssistantSettingsController extends SafeChangeNotifier {
   final AssistantSettingsStore store;

@@ -1,10 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/app/my_app.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
-import 'package:freelexity/app/my_app.dart';
 import 'package:freelexity/screens/splash/splash_screen.dart';
 import 'package:freelexity/theme/theme_provider.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

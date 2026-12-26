@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/app/plugin_mocks.dart';
+import '../../../helpers/app/toast_texts.dart';
 import '../../../helpers/search/fake_internet.dart';
 import '../../../helpers/search/json_replies.dart';
 import '../../../helpers/search/search_caller_page.dart';
-import '../../../helpers/app/plugin_mocks.dart';
-import '../../../helpers/app/toast_texts.dart';
 
 void main() {
   late List<MethodCall> toasts;

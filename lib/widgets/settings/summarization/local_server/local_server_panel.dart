@@ -4,10 +4,10 @@ import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/summarization/local_server_form.dart';
 import '../../../../screens/settings/summarization/summarization_settings_view_model.dart';
 import '../../common/muted_style.dart';
+import '../summarization_panel.dart';
 import 'connection_result.dart';
 import 'connection_test_button.dart';
 import 'local_server_fields.dart';
-import '../summarization_panel.dart';
 
 class LocalServerPanel extends StatelessWidget {
   final SummarizationSettingsViewModel viewModel;

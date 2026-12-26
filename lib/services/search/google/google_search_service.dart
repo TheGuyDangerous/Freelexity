@@ -4,19 +4,19 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../models/search_result.dart';
 import '../../../utils/rate_limiter.dart';
 import '../../../utils/timeouts.dart';
+import '../search_exceptions.dart';
+import '../search_provider.dart';
 import 'google_browser.dart';
 import 'google_browser_loader.dart';
 import 'google_cooldown.dart';
-import 'parsing/google_links.dart';
 import 'google_page_loader.dart';
 import 'google_result_pages.dart';
+import 'parsing/google_links.dart';
 import 'parsing/google_search_parser.dart';
-import '../search_provider.dart';
 import 'user_agent_rotator.dart';
-import '../../../models/search_result.dart';
-import '../search_exceptions.dart';
 
 class GoogleSearchService implements SearchProvider {
   final GooglePageLoader _loader;

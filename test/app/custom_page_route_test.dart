@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/app/custom_page_route.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('takes 300 ms to transition', () {

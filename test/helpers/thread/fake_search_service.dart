@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search/search_service.dart';
 import 'package:freelexity/services/search/search_answer_builder.dart';
+import 'package:freelexity/services/search/search_service.dart';
 
 class FakeSearchService extends Fake implements SearchService {
   final Map<String, Completer<Map<String, dynamic>?>> _searches = {};

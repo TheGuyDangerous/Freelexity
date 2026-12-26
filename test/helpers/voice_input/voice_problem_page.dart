@@ -1,10 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/screens/search/voice/voice_input_status.dart';
 import 'package:freelexity/widgets/search/voice_problem_message.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
-
-import 'package:freelexity/screens/search/voice/voice_input_status.dart';
 
 Future<int> pumpMessage(
   WidgetTester tester,

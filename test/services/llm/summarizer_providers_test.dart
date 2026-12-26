@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/groq/groq_provider.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/local_server/local_server_provider.dart';
-import 'package:freelexity/services/llm/on_device/storage/model_store.dart';
 import 'package:freelexity/services/llm/on_device/on_device_provider.dart';
+import 'package:freelexity/services/llm/on_device/storage/model_store.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:path/path.dart' as p;
 

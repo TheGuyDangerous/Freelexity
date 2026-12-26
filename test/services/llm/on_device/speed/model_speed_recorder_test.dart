@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/llm/on_device/speed/model_speed_store.dart';
 import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
+import 'package:freelexity/services/llm/on_device/speed/model_speed_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../helpers/llm/fake_local_llm_runtime.dart';

@@ -1,6 +1,6 @@
-import 'package:freelexity/services/photo/query/image_query_service.dart';
-import 'package:freelexity/services/photo/image_search_service.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
+import 'package:freelexity/services/photo/image_search_service.dart';
+import 'package:freelexity/services/photo/query/image_query_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 

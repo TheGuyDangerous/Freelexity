@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/voice_assistant/speaking/elevenlabs_exception.dart';
 import 'package:freelexity/services/voice_assistant/speaking/fallback_speech_output.dart';
 import 'package:freelexity/services/voice_assistant/speaking/speech_output.dart';
-import 'package:freelexity/services/voice_assistant/speaking/elevenlabs_exception.dart';
 
 class _FakeOutput implements SpeechOutput {
   _FakeOutput({this.error});

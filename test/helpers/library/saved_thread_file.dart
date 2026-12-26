@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'library_page.dart';
 import '../app/route_recorder.dart';
+import 'library_page.dart';
 import 'thread_file.dart';
 
 Future<void> waitForPush(WidgetTester tester, RouteRecorder routes) async {

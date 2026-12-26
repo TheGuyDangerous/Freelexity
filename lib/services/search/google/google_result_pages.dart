@@ -1,9 +1,9 @@
 import '../../../models/search_result.dart';
-import 'parsing/google_links.dart';
+import '../search_exceptions.dart';
 import 'google_page_loader.dart';
 import 'google_pages.dart';
+import 'parsing/google_links.dart';
 import 'parsing/google_search_parser.dart';
-import '../search_exceptions.dart';
 
 const int _maxPages = 2;
 

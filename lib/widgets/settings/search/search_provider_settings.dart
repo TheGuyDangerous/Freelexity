@@ -4,10 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/search_result.dart';
 import '../common/muted_style.dart';
-import 'google_slow_hint.dart';
-import 'search_provider_picker.dart';
 import '../common/settings_panel.dart';
 import '../common/settings_panel_title.dart';
+import 'google_slow_hint.dart';
+import 'search_provider_picker.dart';
 
 class SearchProviderSettings extends StatelessWidget {
   final SearchProviderType provider;

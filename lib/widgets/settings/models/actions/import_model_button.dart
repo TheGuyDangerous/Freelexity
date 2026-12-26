@@ -2,8 +2,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
-import '../../../../screens/settings/models/model_manager_view_model.dart';
 import '../../../../screens/settings/models/model_import.dart';
+import '../../../../screens/settings/models/model_manager_view_model.dart';
 
 class ImportModelButton extends StatelessWidget {
   final ModelManagerViewModel viewModel;

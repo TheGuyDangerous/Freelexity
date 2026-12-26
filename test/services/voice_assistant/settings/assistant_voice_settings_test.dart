@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/voice_assistant/settings/assistant_settings.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:freelexity/services/voice_assistant/settings/assistant_choices.dart';
+import 'package:freelexity/services/voice_assistant/settings/assistant_settings.dart';
 import 'package:freelexity/services/voice_assistant/settings/assistant_settings_store.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   const store = AssistantSettingsStore();

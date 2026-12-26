@@ -4,8 +4,8 @@ import 'package:freelexity/screens/settings/models/model_manager_view_model.dart
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/on_device/downloads/model_downloader.dart';
 import 'package:freelexity/services/llm/on_device/downloads/model_downloads.dart';
-import 'package:freelexity/services/llm/on_device/storage/model_store.dart';
 import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
+import 'package:freelexity/services/llm/on_device/storage/model_store.dart';
 import 'package:path/path.dart' as p;
 
 import 'fake_local_llm_runtime.dart';

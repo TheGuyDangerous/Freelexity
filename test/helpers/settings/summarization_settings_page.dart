@@ -10,8 +10,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../l10n/l10n.dart';
 import '../app/pump.dart';
+import '../l10n/l10n.dart';
 
 class SummarizationSettingsPage {
   final Directory dir = Directory.systemTemp.createTempSync('summarization');

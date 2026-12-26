@@ -3,9 +3,9 @@ import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 import '../../../helpers/thread/follow_up_thread.dart';
-import '../../../helpers/app/plugin_mocks.dart';
 
 void main() {
   late FakeSearchService service;

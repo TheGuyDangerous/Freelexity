@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
-import 'package:freelexity/services/search/search_service.dart';
 import 'package:freelexity/services/search/search_exceptions.dart';
+import 'package:freelexity/services/search/search_service.dart';
 
 class FakeResultSearch extends Fake implements SearchService {
   List<Map<String, dynamic>> results = [];

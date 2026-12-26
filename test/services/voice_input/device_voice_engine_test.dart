@@ -1,10 +1,9 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/voice_assistant/listening/speech_input.dart';
 import 'package:freelexity/services/voice_input/device_voice_engine.dart';
 
 import '../../helpers/voice_input/device_voice_setup.dart';
-
-import 'package:freelexity/services/voice_assistant/listening/speech_input.dart';
 
 void main() {
   setUpDeviceVoice();

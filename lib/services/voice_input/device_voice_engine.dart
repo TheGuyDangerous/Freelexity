@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:record/record.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
+import '../voice_assistant/listening/speech_input.dart';
 import 'device_voice_events.dart';
 import 'phone_speech_language.dart';
 import 'voice_engine.dart';
-import '../voice_assistant/listening/speech_input.dart';
 
 class DeviceVoiceEngine implements VoiceEngine {
   final SpeechToText _speech;

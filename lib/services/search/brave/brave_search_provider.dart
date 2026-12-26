@@ -1,12 +1,12 @@
 import 'package:http/http.dart' as http;
 
+import '../../../models/search_result.dart';
 import '../../../utils/rate_limiter.dart';
 import '../../../utils/search_language.dart';
+import '../search_exceptions.dart';
+import '../search_provider.dart';
 import 'brave_api.dart';
 import 'brave_results.dart';
-import '../search_provider.dart';
-import '../../../models/search_result.dart';
-import '../search_exceptions.dart';
 
 class BraveSearchProvider implements SearchProvider {
   final BraveApi _api;

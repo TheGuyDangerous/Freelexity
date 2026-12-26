@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/voice_assistant/listening/speech_input.dart';
 
 import '../../helpers/voice_input/whisper_voice_setup.dart';
-
-import 'package:freelexity/services/voice_assistant/listening/speech_input.dart';
 
 void main() {
   setUpWhisperVoice();

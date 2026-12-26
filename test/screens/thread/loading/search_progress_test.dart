@@ -1,14 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/services/search/search_answer_builder.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/thread/fake_search_service.dart';
-import '../../../helpers/l10n/l10n.dart';
-import '../../../helpers/thread/loading_screen_page.dart';
 import '../../../helpers/app/pump.dart';
-
-import 'package:freelexity/services/search/search_answer_builder.dart';
+import '../../../helpers/l10n/l10n.dart';
+import '../../../helpers/thread/fake_search_service.dart';
+import '../../../helpers/thread/loading_screen_page.dart';
 
 void main() {
   late FakeSearchService service;

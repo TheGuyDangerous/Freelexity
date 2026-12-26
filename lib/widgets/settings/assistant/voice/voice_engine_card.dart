@@ -2,10 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/assistant/assistant_settings_controller.dart';
+import '../../../../services/voice_assistant/settings/assistant_choices.dart';
 import '../../common/settings_card.dart';
 import 'eleven_labs_settings.dart';
 import 'voice_engine_picker.dart';
-import '../../../../services/voice_assistant/settings/assistant_choices.dart';
 
 class VoiceEngineCard extends StatelessWidget {
   final AssistantSettingsController controller;

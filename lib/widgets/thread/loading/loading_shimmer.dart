@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../sources/sources_shimmer.dart';
 import 'shimmer_box.dart';
 import 'shimmer_card.dart';
-import '../sources/sources_shimmer.dart';
 
 class LoadingShimmer extends StatelessWidget {
   final bool isDarkMode;

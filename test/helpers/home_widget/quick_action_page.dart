@@ -5,8 +5,8 @@ import 'package:freelexity/widgets/quick_actions/quick_action_host.dart';
 import 'package:freelexity/widgets/quick_actions/quick_action_listener.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'fake_quick_action_source.dart';
 import '../l10n/l10n.dart';
+import 'fake_quick_action_source.dart';
 
 late FakeQuickActionSource source;
 late FocusNode focusNode;

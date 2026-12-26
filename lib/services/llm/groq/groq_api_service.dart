@@ -6,8 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../l10n/l10n.dart';
-import 'groq_reply.dart';
 import '../summarization_provider.dart';
+import 'groq_reply.dart';
 
 class GroqApiService {
   static const String model = 'llama-3.3-70b-versatile';

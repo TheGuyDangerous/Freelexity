@@ -5,13 +5,13 @@ import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/l10n/l10n.dart';
-import '../../../helpers/thread/loading_screen_page.dart';
 import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/app/pump.dart';
 import '../../../helpers/app/themed_app.dart';
 import '../../../helpers/app/toast_texts.dart';
+import '../../../helpers/l10n/l10n.dart';
 import '../../../helpers/library/thread_file.dart';
+import '../../../helpers/thread/loading_screen_page.dart';
 
 void main() {
   late List<MethodCall> toastCalls;

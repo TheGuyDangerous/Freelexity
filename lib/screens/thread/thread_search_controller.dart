@@ -6,9 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/search_result.dart';
 import '../../services/history/saved_threads.dart';
+import '../../services/search/search_answer_builder.dart';
 import '../../services/search/search_provider_preference.dart';
 import '../../services/search/search_service.dart';
-import '../../services/search/search_answer_builder.dart';
 
 class ThreadSearchController with ChangeNotifier {
   final SearchService _searchService;

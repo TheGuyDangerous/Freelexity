@@ -2,10 +2,10 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../services/llm/on_device/storage/stored_model.dart';
 import '../../../utils/format/byte_format.dart';
 import '../common/muted_style.dart';
 import 'summarization_panel.dart';
-import '../../../services/llm/on_device/storage/stored_model.dart';
 
 class OnDevicePanel extends StatelessWidget {
   final StoredModel? model;

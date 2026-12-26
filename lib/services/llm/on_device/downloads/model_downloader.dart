@@ -2,13 +2,13 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 
+import '../catalog/curated_model.dart';
+import '../storage/model_store.dart';
+import '../storage/stored_model.dart';
 import 'download_cancel_token.dart';
 import 'model_checksum.dart';
-import '../storage/model_store.dart';
 import 'model_transfer.dart';
 import 'part_file_writer.dart';
-import '../catalog/curated_model.dart';
-import '../storage/stored_model.dart';
 
 class ModelDownloader {
   final ModelStore _store;

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../../../models/voice_answer.dart';
 import '../../../models/voice_assistant_models.dart';
 import '../../../services/voice_assistant/answer_engine.dart';
 import '../../../services/voice_assistant/listening/speech_input.dart';
@@ -10,7 +11,6 @@ import 'answer_speaker.dart';
 import 'assistant_progress.dart';
 import 'question_answerer.dart';
 import 'question_listener.dart';
-import '../../../models/voice_answer.dart';
 
 class VoiceAssistantController extends AssistantProgress {
   final Future<void> Function(VoiceAnswer answer)? _saveAnswer;

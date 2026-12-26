@@ -3,8 +3,8 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
-import 'gguf_import.dart';
 import '../catalog/model_catalog.dart';
+import 'gguf_import.dart';
 import 'stored_model.dart';
 
 class ModelStore {

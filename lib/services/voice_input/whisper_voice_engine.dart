@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
+import '../voice_assistant/listening/speech_input.dart';
 import 'audio_session.dart';
-import 'whisper_service.dart';
 import 'speech_level_detector.dart';
 import 'voice_engine.dart';
-import '../voice_assistant/listening/speech_input.dart';
+import 'whisper_service.dart';
 
 class WhisperVoiceEngine implements VoiceEngine {
   WhisperVoiceEngine({

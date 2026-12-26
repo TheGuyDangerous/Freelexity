@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:freelexity/app/my_app.dart';
+import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../voice_input/fake_speech_channel.dart';
 import '../home_widget/home_widget_taps.dart';
+import '../voice_input/fake_speech_channel.dart';
 import 'plugin_mocks.dart';
 import 'silent_network.dart';
 

@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/screens/assistant/controller/voice_assistant_controller.dart';
 
-import 'fake_answer_engine.dart';
 import '../speech/fake_speech_input.dart';
 import '../speech/fake_speech_output.dart';
+import 'fake_answer_engine.dart';
 
 late FakeSpeechInput input;
 late FakeAnswerEngine engine;

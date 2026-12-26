@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/search/search_exceptions.dart';
 
 import '../../../../helpers/google/google_fixture.dart';
 import '../../../../helpers/google/google_parsing.dart';
-
-import 'package:freelexity/services/search/search_exceptions.dart';
 
 void main() {
   test('recognises each interstitial', () {

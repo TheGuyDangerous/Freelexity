@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../theme/theme_provider.dart';

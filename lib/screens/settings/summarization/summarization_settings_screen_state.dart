@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../widgets/settings/summarization/summarization_settings_list.dart';
-import 'local_server_form.dart';
 import '../models/model_manager_screen.dart';
+import 'local_server_form.dart';
 import 'summarization_settings_screen.dart';
 import 'summarization_settings_view_model.dart';
 

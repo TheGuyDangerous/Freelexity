@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/custom_page_route.dart';
 import '../../l10n/l10n.dart';
+import '../../services/photo/picked_image.dart';
 import '../../services/quick_actions/quick_action_router.dart';
 import '../../utils/audio_helpers.dart';
 import '../../utils/constants.dart';
@@ -16,7 +17,6 @@ import '../../widgets/search/search_layout.dart';
 import '../thread/thread_loading_screen.dart';
 import 'search_screen.dart';
 import 'voice/voice_search.dart';
-import '../../services/photo/picked_image.dart';
 
 class SearchScreenState extends State<SearchScreen> with VoiceSearch {
   final FocusNode _searchFocusNode = FocusNode();

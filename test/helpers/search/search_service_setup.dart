@@ -1,15 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search/google/google_search_service.dart';
 import 'package:freelexity/services/llm/groq/groq_provider.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
+import 'package:freelexity/services/search/google/google_search_service.dart';
 import 'package:freelexity/services/search/search_service.dart';
 import 'package:freelexity/utils/ttl_cache.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import '../google/fake_google.dart';
-import 'fake_scraper.dart';
 import '../google/google_fixture.dart';
+import 'fake_scraper.dart';
 import 'json_replies.dart';
 import 'search_service_fakes.dart';
 

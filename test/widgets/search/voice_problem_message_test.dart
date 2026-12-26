@@ -1,10 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/screens/search/voice/voice_input_status.dart';
 import 'package:freelexity/widgets/search/voice_problem_message.dart';
 
 import '../../helpers/l10n/l10n.dart';
 import '../../helpers/voice_input/voice_problem_page.dart';
-
-import 'package:freelexity/screens/search/voice/voice_input_status.dart';
 
 void main() {
   testWidgets('says what went wrong and can be dismissed', (tester) async {

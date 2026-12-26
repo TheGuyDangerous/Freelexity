@@ -2,15 +2,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/screens/assistant/assistant_screen.dart';
-import 'package:freelexity/services/voice_assistant/settings/assistant_settings.dart';
 import 'package:freelexity/services/voice_assistant/assistant_launch.dart';
+import 'package:freelexity/services/voice_assistant/settings/assistant_settings.dart';
+import 'package:freelexity/services/voice_assistant/settings/assistant_settings_store.dart';
 import 'package:freelexity/widgets/assistant/voice_circle/voice_circle.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/assistant/assistant_app_page.dart';
 import '../../helpers/assistant/assistant_controller_setup.dart';
-
-import 'package:freelexity/services/voice_assistant/settings/assistant_settings_store.dart';
 
 void main() {
   setUpAssistantApp();

@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/library/incognito_message.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/home/fake_home_screen.dart';
 import '../../helpers/l10n/l10n.dart';

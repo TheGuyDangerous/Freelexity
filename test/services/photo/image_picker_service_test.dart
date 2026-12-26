@@ -1,11 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/photo/image_picker_service.dart';
+import 'package:freelexity/services/photo/picked_image.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../helpers/photo/fake_image_picker.dart';
-
-import 'package:freelexity/services/photo/picked_image.dart';
 
 void main() {
   final bytes = Uint8List.fromList([1, 2, 3, 4]);

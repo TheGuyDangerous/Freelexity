@@ -1,7 +1,7 @@
 import 'package:html/dom.dart';
 
-import 'google_dom.dart';
 import '../../search_exceptions.dart';
+import 'google_dom.dart';
 
 SearchBlockReason? googleBlockReason(Document document, String html) {
   bool has(String selector) => document.querySelector(selector) != null;

@@ -5,8 +5,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/library/history_page.dart';
 import '../../../helpers/l10n/l10n.dart';
+import '../../../helpers/library/history_page.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

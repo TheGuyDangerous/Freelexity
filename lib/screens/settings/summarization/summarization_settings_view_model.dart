@@ -1,10 +1,10 @@
 import '../../../services/llm/llm_settings.dart';
-import '../../../services/llm/on_device/storage/model_store.dart';
+import '../../../services/llm/local_server/connection_test_result.dart';
 import '../../../services/llm/on_device/on_device_support.dart';
+import '../../../services/llm/on_device/storage/model_store.dart';
+import '../../../services/llm/on_device/storage/stored_model.dart';
 import '../../../utils/safe_change_notifier.dart';
 import 'server_connection_check.dart';
-import '../../../services/llm/local_server/connection_test_result.dart';
-import '../../../services/llm/on_device/storage/stored_model.dart';
 
 class SummarizationSettingsViewModel extends SafeChangeNotifier {
   final LlmSettingsStore _store;

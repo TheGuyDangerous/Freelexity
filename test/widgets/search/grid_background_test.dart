@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/search/grid_background.dart';
+import 'package:material_ui/material_ui.dart';
 
 class LineRecordingCanvas extends Fake implements Canvas {
   final lines = <(Offset, Offset, Paint)>[];

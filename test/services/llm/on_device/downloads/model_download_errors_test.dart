@@ -4,8 +4,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 
-import '../../../../helpers/llm/download_setup.dart';
 import '../../../../helpers/app/failures.dart';
+import '../../../../helpers/llm/download_setup.dart';
 
 void main() {
   late DownloadSetup setup;

@@ -1,11 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/photo/picked_image.dart';
 import 'package:freelexity/widgets/search/search_bar.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/l10n.dart';
-
-import 'package:freelexity/services/photo/picked_image.dart';
 
 class SearchBarPage {
   static final Finder stop = find.byIcon(Iconsax.stop_circle);

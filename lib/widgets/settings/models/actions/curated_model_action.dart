@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../screens/settings/models/model_manager_view_model.dart';
+import '../../../../services/llm/on_device/catalog/curated_model.dart';
 import 'model_download_button.dart';
 import 'model_download_progress.dart';
 import 'stored_model_actions.dart';
-import '../../../../services/llm/on_device/catalog/curated_model.dart';
 
 class CuratedModelAction extends StatelessWidget {
   final CuratedModel model;

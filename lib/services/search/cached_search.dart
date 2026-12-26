@@ -1,13 +1,13 @@
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../models/search_result.dart';
 import '../../utils/search_language.dart';
 import '../../utils/ttl_cache.dart';
 import 'brave/brave_search_provider.dart';
 import 'google/google_search_service.dart';
 import 'search_provider.dart';
 import 'search_provider_preference.dart';
-import '../../models/search_result.dart';
 
 class CachedSearch {
   final http.Client httpClient;

@@ -1,16 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 
+import '../../models/search_result.dart';
 import '../../utils/ttl_cache.dart';
+import '../llm/summarizer.dart';
 import 'brave/brave_search_provider.dart';
 import 'cached_search.dart';
 import 'google/google_search_service.dart';
-import '../llm/summarizer.dart';
 import 'search_answer_builder.dart';
 import 'search_error.dart';
 import 'shared_search_state.dart';
 import 'web_scraper_service.dart';
-import '../../models/search_result.dart';
 
 class SearchService {
   static const int resultCount = 5;

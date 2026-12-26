@@ -1,9 +1,9 @@
 import '../../../services/voice_assistant/settings/assistant_settings.dart';
+import '../../../services/voice_assistant/speaking/elevenlabs_api.dart';
 import '../../../services/voice_assistant/speaking/elevenlabs_speech_output.dart';
 import '../../../services/voice_assistant/speaking/fallback_speech_output.dart';
 import '../../../services/voice_assistant/speaking/speech_output.dart';
 import '../../../services/voice_assistant/speaking/tts_speech_output.dart';
-import '../../../services/voice_assistant/speaking/elevenlabs_api.dart';
 
 SpeechOutput speechOutputFor(AssistantSettings settings) {
   final system = TtsSpeechOutput(

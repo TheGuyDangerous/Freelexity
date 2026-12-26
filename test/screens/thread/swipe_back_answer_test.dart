@@ -5,8 +5,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/app/fake_phone.dart';
-import '../../helpers/thread/fake_search_service.dart';
 import '../../helpers/app/swipe_back.dart';
+import '../../helpers/thread/fake_search_service.dart';
 
 void main() {
   testWidgets('a swipe from the edge leaves an answer', (tester) async {

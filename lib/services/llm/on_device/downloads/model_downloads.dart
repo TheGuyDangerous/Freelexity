@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../llm_settings.dart';
-import 'download_state.dart';
-import 'model_downloader.dart';
+import '../catalog/curated_model.dart';
 import '../storage/model_store.dart';
 import 'download_cancel_token.dart';
+import 'download_state.dart';
 import 'model_download_errors.dart';
-import '../catalog/curated_model.dart';
+import 'model_downloader.dart';
 
 class ModelDownloads extends ChangeNotifier {
   static final ModelDownloads instance = ModelDownloads();

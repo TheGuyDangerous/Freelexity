@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/models/model_manager_view_model.dart';
-import '../../../../utils/format/byte_format.dart';
 import '../../../../screens/settings/models/ram_fit.dart';
+import '../../../../utils/format/byte_format.dart';
 
 class RamWarning extends StatelessWidget {
   final int ramBytes;

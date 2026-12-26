@@ -3,8 +3,8 @@ import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/widgets/thread/thread_section_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'fake_search_service.dart';
 import '../app/themed_app.dart';
+import 'fake_search_service.dart';
 
 Future<void> pumpFollowUpThread(
   WidgetTester tester,

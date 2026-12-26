@@ -7,8 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/app/pump.dart';
-import '../../../helpers/library/thread_file.dart';
 import '../../../helpers/app/themed_app.dart';
+import '../../../helpers/library/thread_file.dart';
 
 const thread = {
   'query': 'jaguar',

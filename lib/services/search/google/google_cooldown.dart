@@ -1,5 +1,5 @@
-import '../../../utils/rate_limiter.dart';
 import '../../../models/search_result.dart';
+import '../../../utils/rate_limiter.dart';
 import '../search_exceptions.dart';
 
 class GoogleCooldown {

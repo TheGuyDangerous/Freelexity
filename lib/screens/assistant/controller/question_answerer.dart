@@ -1,11 +1,11 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../models/voice_answer.dart';
 import '../../../models/voice_assistant_error.dart';
 import '../../../models/voice_assistant_models.dart';
 import '../../../services/voice_assistant/answer_engine.dart';
 import '../../../utils/spoken_text.dart';
 import 'assistant_progress.dart';
-import '../../../models/voice_answer.dart';
 
 class QuestionAnswerer {
   final AssistantProgress _progress;

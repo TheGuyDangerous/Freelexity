@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/photo/image_picker_service.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 
-import '../../helpers/l10n/l10n.dart';
 import '../../helpers/home_widget/quick_action_page.dart';
+import '../../helpers/l10n/l10n.dart';
 import '../../helpers/photo/fake_image_search.dart';
 import '../../helpers/photo/fake_photo_picker.dart';
 

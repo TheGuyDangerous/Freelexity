@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import 'history_item_icon.dart';
 import '../offline_label.dart';
+import 'history_item_icon.dart';
 
 class HistoryItemHeader extends StatelessWidget {
   final Map<String, dynamic> item;

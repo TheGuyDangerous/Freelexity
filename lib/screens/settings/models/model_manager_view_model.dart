@@ -1,13 +1,13 @@
 import 'package:path/path.dart' as p;
 
-import '../../../services/llm/on_device/storage/gguf_file_picker.dart';
-import '../../../services/llm/on_device/downloads/model_downloads.dart';
-import '../../../services/llm/on_device/on_device_model_host.dart';
-import 'model_library.dart';
-import '../../../services/llm/on_device/model_loader.dart';
-import '../../../services/llm/on_device/downloads/download_state.dart';
 import '../../../services/llm/on_device/catalog/curated_model.dart';
+import '../../../services/llm/on_device/downloads/download_state.dart';
+import '../../../services/llm/on_device/downloads/model_downloads.dart';
+import '../../../services/llm/on_device/model_loader.dart';
+import '../../../services/llm/on_device/on_device_model_host.dart';
+import '../../../services/llm/on_device/storage/gguf_file_picker.dart';
 import '../../../services/llm/on_device/storage/stored_model.dart';
+import 'model_library.dart';
 
 class ModelManagerViewModel extends ModelLibrary {
   final OnDeviceModelHost host;

@@ -1,7 +1,7 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/widgets/settings/summarization/summarization_settings_tile.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/l10n/l10n.dart';

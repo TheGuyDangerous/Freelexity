@@ -9,8 +9,8 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../l10n/l10n.dart';
 import '../app/themed_app.dart';
+import '../l10n/l10n.dart';
 
 Future<void> pumpThread(
   WidgetTester tester,

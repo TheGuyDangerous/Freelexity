@@ -4,11 +4,11 @@ import '../../../l10n/l10n.dart';
 import '../../../screens/settings/models/model_manager_view_model.dart';
 import '../../../services/llm/on_device/catalog/model_catalog.dart';
 import '../common/muted_style.dart';
-import 'curated_model_card.dart';
 import 'actions/import_model_button.dart';
+import 'curated_model_card.dart';
 import 'imported_model_card.dart';
-import 'status/model_status_card.dart';
 import 'models_heading.dart';
+import 'status/model_status_card.dart';
 
 class ModelList extends StatelessWidget {
   final ModelManagerViewModel viewModel;

@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/models/answer_source.dart';
+import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 
 class FakeAnswerEngine implements AnswerEngine {
   List<AnswerSource> sources = const [

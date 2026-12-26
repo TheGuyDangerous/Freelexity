@@ -3,11 +3,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/models/model_manager_view_model.dart';
+import '../../../../screens/settings/models/stored_model_commands.dart';
+import '../../../../services/llm/on_device/model_loader.dart';
 import '../../common/muted_style.dart';
 import '../../common/settings_panel.dart';
 import 'model_status_rows.dart';
-import '../../../../services/llm/on_device/model_loader.dart';
-import '../../../../screens/settings/models/stored_model_commands.dart';
 
 class ModelStatusCard extends StatelessWidget {
   final ModelManagerViewModel viewModel;

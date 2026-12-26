@@ -3,8 +3,8 @@ import 'package:freelexity/widgets/assistant/voice_circle/voice_circle.dart';
 import 'package:freelexity/widgets/assistant/voice_circle/voice_circle_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../helpers/l10n/l10n.dart';
 import '../../../helpers/assistant/voice_circle_page.dart';
+import '../../../helpers/l10n/l10n.dart';
 
 void main() {
   testWidgets('is a 120dp circle with a black ring at 80% opacity', (

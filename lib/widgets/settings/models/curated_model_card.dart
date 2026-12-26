@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/models/model_manager_view_model.dart';
+import '../../../services/llm/on_device/catalog/curated_model.dart';
 import '../../../utils/format/byte_format.dart';
 import '../common/muted_style.dart';
 import '../common/settings_panel.dart';
@@ -9,7 +10,6 @@ import 'actions/curated_model_action.dart';
 import 'model_descriptions.dart';
 import 'model_title.dart';
 import 'status/ram_warning.dart';
-import '../../../services/llm/on_device/catalog/curated_model.dart';
 
 class CuratedModelCard extends StatelessWidget {
   final CuratedModel model;

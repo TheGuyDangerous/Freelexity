@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../l10n/locale_provider.dart';
-import 'language_dialog.dart';
 import '../common/settings_link_tile.dart';
+import 'language_dialog.dart';
 
 class LanguageSettingsTile extends StatelessWidget {
   const LanguageSettingsTile({super.key});

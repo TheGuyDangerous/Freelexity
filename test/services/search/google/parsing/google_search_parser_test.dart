@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/search/google/parsing/google_search_parser.dart';
+import 'package:freelexity/services/search/search_exceptions.dart';
 
 import '../../../../helpers/google/google_fixture.dart';
-
-import 'package:freelexity/services/search/search_exceptions.dart';
 
 void main() {
   test('parseGoogleWebPage returns results and the next link together', () {

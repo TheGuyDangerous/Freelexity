@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/models/model_manager_view_model.dart';
-import '../status/model_in_use_label.dart';
-import '../../../../services/llm/on_device/storage/stored_model.dart';
 import '../../../../screens/settings/models/stored_model_commands.dart';
+import '../../../../services/llm/on_device/storage/stored_model.dart';
+import '../status/model_in_use_label.dart';
 
 class UseModelButton extends StatelessWidget {
   final StoredModel model;

@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import '../../../l10n/l10n.dart';
+import '../summarization_provider.dart';
 import 'connection_test_result.dart';
 import 'local_server_api.dart';
-import '../summarization_provider.dart';
 
 Future<List<String>> loadServerModels(
   LocalServerApi api,

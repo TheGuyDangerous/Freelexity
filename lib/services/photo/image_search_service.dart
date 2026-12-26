@@ -1,7 +1,7 @@
 import 'image_picker_service.dart';
-import 'query/image_query_service.dart';
-import 'query/image_query_errors.dart';
 import 'picked_image.dart';
+import 'query/image_query_errors.dart';
+import 'query/image_query_service.dart';
 
 class ImageSearchService {
   ImageSearchService({ImagePickerService? picker, ImageQueryService? describer})

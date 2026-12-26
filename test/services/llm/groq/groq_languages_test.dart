@@ -7,8 +7,8 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/failures.dart';
-import '../../../helpers/search/json_replies.dart';
 import '../../../helpers/l10n/l10n.dart';
+import '../../../helpers/search/json_replies.dart';
 
 void main() {
   test('asks for the summary in the app language', () async {

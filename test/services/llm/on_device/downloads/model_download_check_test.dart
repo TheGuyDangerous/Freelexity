@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../../helpers/llm/download_setup.dart';
 import '../../../../helpers/app/failures.dart';
 import '../../../../helpers/l10n/l10n.dart';
+import '../../../../helpers/llm/download_setup.dart';
 
 void main() {
   late DownloadSetup setup;

@@ -5,8 +5,8 @@ import 'package:home_widget/home_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../home_widget/home_widget_taps.dart';
 import '../app/plugin_mocks.dart';
+import '../home_widget/home_widget_taps.dart';
 
 class HomeScreenPage {
   final WidgetTester tester;

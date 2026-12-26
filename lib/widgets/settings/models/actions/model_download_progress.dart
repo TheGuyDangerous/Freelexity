@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
+import '../../../../services/llm/on_device/catalog/curated_model.dart';
+import '../../../../services/llm/on_device/downloads/download_state.dart';
 import '../../../../utils/format/byte_format.dart';
 import '../../../../utils/format/number_formatter.dart';
-import '../../../../services/llm/on_device/downloads/download_state.dart';
-import '../../../../services/llm/on_device/catalog/curated_model.dart';
 
 class ModelDownloadProgress extends StatelessWidget {
   final CuratedModel model;
