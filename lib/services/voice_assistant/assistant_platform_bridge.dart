@@ -30,6 +30,17 @@ class AssistantPlatformBridge {
   /// Opens the full app (and closes the overlay).
   Future<void> openApp() => _invoke('openApp');
 
+  /// Opens the full app (and closes the overlay) like [openApp], and says
+  /// whether it could: false outside the Android overlay.
+  Future<bool> tryOpenApp() async {
+    try {
+      await _channel.invokeMethod<void>('openApp');
+      return true;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   /// [onRelaunch] runs when the assist gesture fires again while the
   /// overlay is open. Pass null to stop listening.
   void setRelaunchHandler(void Function(AssistantLaunch launch)? onRelaunch) {

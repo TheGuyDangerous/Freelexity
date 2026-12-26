@@ -4,6 +4,7 @@ import '../../l10n/l10n.dart';
 import '../../screens/search/search_screen.dart';
 import '../../screens/library/library_screen.dart';
 import '../../screens/settings/settings_screen.dart';
+import '../../widgets/assistant/assistant_answer_receiver.dart';
 import '../../widgets/quick_actions/quick_action_host.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -54,9 +55,12 @@ class HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     // Home screen widget taps open the search tab, which runs the action.
-    return QuickActionHost(
-      onAction: (_) => setCurrentIndex(0),
-      child: _buildScaffold(),
+    // "Open in app" on the assistant overlay opens its answer here.
+    return AssistantAnswerReceiver(
+      child: QuickActionHost(
+        onAction: (_) => setCurrentIndex(0),
+        child: _buildScaffold(),
+      ),
     );
   }
 

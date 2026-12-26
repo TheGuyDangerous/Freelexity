@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -6,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../l10n/locale_provider.dart';
 import '../../models/voice_assistant_models.dart';
 import '../../services/search_history.dart';
+import '../../services/voice_assistant/assistant_handoff.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
 import '../../services/voice_assistant/assistant_settings.dart';
 import '../../services/voice_assistant/device_speech_input.dart';
@@ -92,6 +95,7 @@ class AssistantApp extends StatefulWidget {
     required this.controller,
     required this.bridge,
     this.settings = const AssistantSettings(),
+    this.handoff = const AssistantHandoff(),
     this.openUrl = _openExternally,
     this.threadBuilder = _threadFor,
   });
@@ -103,10 +107,14 @@ class AssistantApp extends StatefulWidget {
   /// The assistant page in Settings.
   final AssistantSettings settings;
 
+  /// Hands "Open in app" answers to the app.
+  final AssistantHandoff handoff;
+
   /// Opens a source link (in the browser by default).
   final Future<void> Function(String url) openUrl;
 
-  /// The full answer page "Open in app" shows (the thread screen by default).
+  /// The full answer page "Open in app" shows inside the overlay when the
+  /// app itself cannot be opened (the thread screen by default).
   final Widget Function(VoiceAnswer answer) threadBuilder;
 
   @override
@@ -139,8 +147,14 @@ class _AssistantAppState extends State<AssistantApp> {
     if (_listensOnOpen(launch)) await _controller.startListening();
   }
 
-  void _openAnswer(VoiceAnswer answer) {
-    _navigatorKey.currentState?.push(MaterialPageRoute<void>(
+  /// Shows the full thread in the app itself, with its tabs and history,
+  /// rather than in the overlay's window; the overlay closes.
+  Future<void> _openAnswer(VoiceAnswer answer) async {
+    await widget.handoff.save(answer);
+    if (await widget.bridge.tryOpenApp()) return;
+    // No app to hand over to (not started by AssistantActivity).
+    await widget.handoff.clear();
+    await _navigatorKey.currentState?.push(MaterialPageRoute<void>(
       builder: (context) => widget.threadBuilder(answer),
     ));
   }
@@ -155,7 +169,7 @@ class _AssistantAppState extends State<AssistantApp> {
         autoListen: _listensOnOpen(widget.launch),
         settings: widget.settings,
         onDismiss: widget.bridge.finish,
-        onOpenAnswer: _openAnswer,
+        onOpenAnswer: (answer) => unawaited(_openAnswer(answer)),
         onOpenSource: (source) => widget.openUrl(source.url),
         onOpenPermissionSettings: widget.bridge.openAppSettings,
         onOpenApp: widget.bridge.openApp,
