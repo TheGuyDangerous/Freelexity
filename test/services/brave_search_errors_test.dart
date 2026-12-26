@@ -53,15 +53,17 @@ void main() {
     ]);
   });
 
-  test('recovers when a retry succeeds', () async {
-    var calls = 0;
-    final provider = server.provider(
-      (_) async => calls++ == 0 ? jsonReply({}, 429) : jsonReply(webBody),
-    );
+  for (final status in [429, 500]) {
+    test('recovers when a retry after a $status succeeds', () async {
+      var calls = 0;
+      final provider = server.provider(
+        (_) async => calls++ == 0 ? jsonReply({}, status) : jsonReply(webBody),
+      );
 
-    expect(await provider.search('flutter'), hasLength(2));
-    expect(server.sleeps, [const Duration(seconds: 2)]);
-  });
+      expect(await provider.search('flutter'), hasLength(2));
+      expect(server.sleeps, [const Duration(seconds: 2)]);
+    });
+  }
 
   test('other errors, bad JSON and network failures are typed', () async {
     await expectLater(

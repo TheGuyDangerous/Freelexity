@@ -55,15 +55,17 @@ class BraveApi {
         continue;
       }
 
-      if (response.statusCode == 200) return _decode(response);
-      if (response.statusCode != 429) throw _errorFor(response);
-      if (attempt >= _maxRetries) throw const SearchRateLimitException(_brave);
+      final status = response.statusCode;
+      if (status == 200) return _decode(response);
+      final canRetry = status == 429 || status >= 500;
+      if (!canRetry || attempt >= _maxRetries) throw _errorFor(response);
       await sleep(retryDelay(attempt));
     }
   }
 
   SearchException _errorFor(http.Response response) {
     final status = response.statusCode;
+    if (status == 429) return const SearchRateLimitException(_brave);
     final badKey =
         status == 401 ||
         status == 403 ||

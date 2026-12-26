@@ -51,16 +51,16 @@ void main() {
     tester,
   ) async {
     final strings = useLocale('fr');
-    final internet = FakeInternet(braveStatus: 500);
+    final internet = FakeInternet(braveStatus: 404);
     final context = await openLoadingScreen(tester);
 
     final result = await internet.search(tester, context);
 
     expect(result, isNull);
     expect(toastTexts(toasts), [
-      strings.searchHttpError('Brave Search', '500'),
+      strings.searchHttpError('Brave Search', '404'),
     ]);
-    expect(toastTexts(toasts).single, contains('a renvoyé une erreur (500)'));
+    expect(toastTexts(toasts).single, contains('a renvoyé une erreur (404)'));
     expectBackHome();
   });
 }

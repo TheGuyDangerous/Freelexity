@@ -32,7 +32,7 @@ void main() {
 
     final search = service.performSearch(context, 'flutter');
     await tester.pumpWidget(const SizedBox());
-    reply.complete(http.Response('', 500));
+    reply.complete(http.Response('', 404));
 
     expect(await search, isNull);
     expect(setup.errors, isEmpty);
