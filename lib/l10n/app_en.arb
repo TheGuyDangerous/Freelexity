@@ -1932,5 +1932,31 @@
   "assistantSettingsSpeechRateFaster": "Faster",
   "@assistantSettingsSpeechRateFaster": {
     "description": "Voice assistant settings: label at the fast end of the speed slider."
+  },
+  "threadStageSearching": "Searching {provider}...",
+  "@threadStageSearching": {
+    "description": "Loading screen: the web search is running; provider is Brave or Google.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google"
+      }
+    }
+  },
+  "threadStageReading": "Reading the top pages...",
+  "@threadStageReading": {
+    "description": "Loading screen: the pages of the top results are being downloaded."
+  },
+  "threadStageSummarizing": "Writing the answer...",
+  "@threadStageSummarizing": {
+    "description": "Loading screen: the summary is being written by the language model."
+  },
+  "threadGoogleSlowHint": "Google results are read from its web page, which takes a little longer than Brave.",
+  "@threadGoogleSlowHint": {
+    "description": "Loading screen: note shown while Google is the search provider."
+  },
+  "threadTakingLong": "This is taking longer than usual. Slow pages, Google and on-device models can take a while.",
+  "@threadTakingLong": {
+    "description": "Loading screen: note shown when a search has been running for a while."
   }
 }

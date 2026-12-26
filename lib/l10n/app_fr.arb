@@ -355,5 +355,10 @@
   "assistantSettingsVoiceDefault": "Voix par défaut",
   "assistantSettingsSpeechRate": "Vitesse de lecture",
   "assistantSettingsSpeechRateSlower": "Plus lente",
-  "assistantSettingsSpeechRateFaster": "Plus rapide"
+  "assistantSettingsSpeechRateFaster": "Plus rapide",
+  "threadStageSearching": "Recherche sur {provider}...",
+  "threadStageReading": "Lecture des meilleures pages...",
+  "threadStageSummarizing": "Rédaction de la réponse...",
+  "threadGoogleSlowHint": "Les résultats de Google sont lus sur sa page web, ce qui prend un peu plus de temps qu'avec Brave.",
+  "threadTakingLong": "Cela prend plus de temps que d'habitude. Les pages lentes, Google et les modèles sur l'appareil peuvent demander un moment."
 }

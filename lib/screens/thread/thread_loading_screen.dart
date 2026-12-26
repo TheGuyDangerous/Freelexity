@@ -1,9 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../l10n/l10n.dart';
 import '../../custom_page_route.dart';
 import '../../widgets/thread/loading_shimmer.dart';
 import '../../services/saved_threads.dart';
+import '../../models/search_result.dart';
+import '../../services/search_provider_preference.dart';
 import '../../services/search_service.dart';
 import '../../services/determiner_agent_service.dart';
 import '../../services/disambiguation_agent_service.dart';
@@ -21,12 +26,16 @@ class ThreadLoadingScreen extends StatefulWidget {
   /// Only tests pass one.
   final SearchService? searchService;
 
+  /// How long a search runs before the screen says it is taking a while.
+  final Duration slowAfter;
+
   const ThreadLoadingScreen({
     super.key,
     required this.query,
     this.savedThreadPath,
     this.savedThreadData,
     this.searchService,
+    this.slowAfter = const Duration(seconds: 12),
   });
 
   @override
@@ -48,12 +57,44 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   List<DisambiguationOption> _disambiguationOptions = [];
   List<Map<String, dynamic>> _preliminarySearchResults = [];
 
+  /// What the search is doing, shown above the shimmer.
+  SearchStage _stage = SearchStage.searching;
+  SearchProviderType? _provider;
+  bool _isSlow = false;
+  Timer? _slowTimer;
+
+  bool get _isSearching =>
+      widget.savedThreadPath == null && widget.savedThreadData == null;
+
   @override
   void initState() {
     super.initState();
+    if (_isSearching) {
+      _loadProvider();
+      _slowTimer = Timer(widget.slowAfter, () {
+        if (mounted) setState(() => _isSlow = true);
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadThreadOrSearch();
     });
+  }
+
+  @override
+  void dispose() {
+    _slowTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadProvider() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (mounted) {
+      setState(() => _provider = SearchProviderPreference.read(prefs));
+    }
+  }
+
+  void _onStage(SearchStage stage) {
+    if (mounted && stage != _stage) setState(() => _stage = stage);
   }
 
   Future<void> _loadThreadOrSearch() async {
@@ -146,7 +187,8 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   }
 
   Future<void> _performSearch(String query) async {
-    final results = await _searchService.performSearch(context, query);
+    final results =
+        await _searchService.performSearch(context, query, onStage: _onStage);
     // _isOnTop checks mounted too, but the analyzer only sees this check.
     if (!mounted || !_isOnTop) return;
     if (results != null) {
@@ -179,6 +221,44 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
                 }
               : null,
         ),
+      ),
+    );
+  }
+
+  /// The current step, and why a search may take a while.
+  Widget _buildProgress(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final provider = _provider;
+    final stage = switch (_stage) {
+      SearchStage.searching => l10n.threadStageSearching(
+          (provider ?? SearchProviderType.brave).shortLabel),
+      SearchStage.reading => l10n.threadStageReading,
+      SearchStage.summarizing => l10n.threadStageSummarizing,
+    };
+    final note = theme.textTheme.bodySmall
+        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (provider != null)
+            Text(stage,
+                key: const Key('searchStage'),
+                style: theme.textTheme.titleSmall),
+          if (provider == SearchProviderType.google &&
+              _stage == SearchStage.searching) ...[
+            const SizedBox(height: 4),
+            Text(l10n.threadGoogleSlowHint,
+                key: const Key('googleSlowSearchHint'), style: note),
+          ],
+          if (_isSlow) ...[
+            const SizedBox(height: 4),
+            Text(l10n.threadTakingLong,
+                key: const Key('slowSearchHint'), style: note),
+          ],
+        ],
       ),
     );
   }
@@ -220,8 +300,14 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
               ),
             )
           : SingleChildScrollView(
-              child: LoadingShimmer(
-                  isDarkMode: theme.brightness == Brightness.dark),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_isSearching) _buildProgress(context),
+                  LoadingShimmer(
+                      isDarkMode: theme.brightness == Brightness.dark),
+                ],
+              ),
             ),
     );
   }

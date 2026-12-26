@@ -8,10 +8,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
+import 'package:freelexity/services/search_service.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/fake_search_service.dart';
 import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
 import '../../helpers/pump.dart';
@@ -87,6 +89,82 @@ void main() {
     expect(find.text('Ouverture du fil enregistré'), findsOneWidget);
     // Looking for the file is real I/O, which fake time never finishes.
     await tester.pumpWidget(const SizedBox());
+  });
+
+  group('progress', () {
+    late FakeSearchService service;
+
+    setUp(() => service = FakeSearchService());
+
+    Future<void> search(WidgetTester tester,
+        {Locale locale = const Locale('en')}) async {
+      await tester.pumpWidget(localizedApp(
+        locale: locale,
+        home: ThreadLoadingScreen(
+          query: 'jaguar',
+          searchService: service,
+          slowAfter: const Duration(seconds: 12),
+        ),
+      ));
+      // The ambiguity check runs first; it needs no network without a key.
+      await pumpUntil(tester, () => service.queries.isNotEmpty);
+      await tester.pump();
+    }
+
+    Text stage(WidgetTester tester) =>
+        tester.widget<Text>(find.byKey(const Key('searchStage')));
+
+    testWidgets('names each step of the search', (tester) async {
+      await search(tester);
+      expect(stage(tester).data, 'Searching Brave...');
+      expect(find.byKey(const Key('googleSlowSearchHint')), findsNothing);
+
+      service.onStage!(SearchStage.reading);
+      await tester.pump();
+      expect(stage(tester).data, 'Reading the top pages...');
+
+      service.onStage!(SearchStage.summarizing);
+      await tester.pump();
+      expect(stage(tester).data, 'Writing the answer...');
+
+      service.fail('jaguar');
+      await finish(tester);
+    });
+
+    testWidgets('says that Google takes a little longer', (tester) async {
+      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+      await search(tester, locale: const Locale('fr'));
+
+      expect(stage(tester).data, 'Recherche sur Google...');
+      expect(find.text(stringsFor('fr').threadGoogleSlowHint), findsOneWidget);
+
+      service.onStage!(SearchStage.reading);
+      await tester.pump();
+      expect(find.byKey(const Key('googleSlowSearchHint')), findsNothing,
+          reason: 'Google is done once the pages are read');
+
+      service.fail('jaguar');
+      await finish(tester);
+    });
+
+    testWidgets('says when a search takes a while', (tester) async {
+      await search(tester);
+      expect(find.byKey(const Key('slowSearchHint')), findsNothing);
+
+      await tester.pump(const Duration(seconds: 13));
+
+      expect(find.text(stringsFor('en').threadTakingLong), findsOneWidget);
+      service.fail('jaguar');
+      await finish(tester);
+    });
+
+    testWidgets('shows no search steps while a saved thread opens',
+        (tester) async {
+      await open(tester, const Locale('en'), savedThreadPath: '/missing.json');
+
+      expect(find.byKey(const Key('searchStage')), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   group('a saved thread', () {

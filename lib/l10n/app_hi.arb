@@ -355,5 +355,10 @@
   "assistantSettingsVoiceDefault": "डिफ़ॉल्ट आवाज़",
   "assistantSettingsSpeechRate": "बोलने की गति",
   "assistantSettingsSpeechRateSlower": "धीमी",
-  "assistantSettingsSpeechRateFaster": "तेज़"
+  "assistantSettingsSpeechRateFaster": "तेज़",
+  "threadStageSearching": "{provider} पर खोज रहे हैं...",
+  "threadStageReading": "सबसे ऊपर के पेज पढ़ रहे हैं...",
+  "threadStageSummarizing": "जवाब लिख रहे हैं...",
+  "threadGoogleSlowHint": "Google के नतीजे उसके वेब पेज से पढ़े जाते हैं, जिसमें Brave से थोड़ा ज़्यादा समय लगता है।",
+  "threadTakingLong": "इसमें सामान्य से ज़्यादा समय लग रहा है। धीमे पेज, Google और डिवाइस पर चलने वाले मॉडल में कुछ समय लग सकता है।"
 }
