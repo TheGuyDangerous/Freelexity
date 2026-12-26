@@ -4,8 +4,6 @@ typedef Clock = DateTime Function();
 
 typedef Sleep = Future<void> Function(Duration duration);
 
-Future<void> _realSleep(Duration duration) => Future<void>.delayed(duration);
-
 class RateLimiter {
   RateLimiter({
     required this.minInterval,
@@ -15,7 +13,7 @@ class RateLimiter {
     Sleep? sleep,
   }) : _clock = clock ?? DateTime.now,
        _random = random ?? Random(),
-       _sleep = sleep ?? _realSleep;
+       _sleep = sleep ?? Future<void>.delayed;
 
   final Duration minInterval;
   final Duration maxJitter;
