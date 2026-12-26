@@ -49,8 +49,9 @@ class GooglePage {
 
   bool get isFinished => state == 'complete' && hasSearchPage;
 
-  bool get hasUnknownLayout => results.isEmpty && links >= linksOfARealPage;
+  bool get hasUnknownLayout =>
+      state == 'complete' && results.isEmpty && links >= linksOfARealPage;
 
   bool hasEnough(int wanted) =>
-      results.length >= wanted || (results.isNotEmpty && state != 'loading');
+      results.length > wanted || (results.isNotEmpty && state != 'loading');
 }

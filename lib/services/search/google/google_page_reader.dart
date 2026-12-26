@@ -1,4 +1,4 @@
-import 'dart:async';
+import 'package:flutter/foundation.dart';
 
 import '../../../models/search_result.dart';
 import '../../../utils/rate_limiter.dart';
@@ -17,8 +17,9 @@ class GooglePageReader {
   final GoogleChecks _checks;
   final Clock _clock;
   final Sleep _sleep;
+  Future<void>? _closing;
 
-  const GooglePageReader(this._browser, this._checks, this._clock, this._sleep);
+  GooglePageReader(this._browser, this._checks, this._clock, this._sleep);
 
   Future<GooglePage> read(
     Uri address,
@@ -26,6 +27,7 @@ class GooglePageReader {
     required int wanted,
     required IsCancelled isCancelled,
   }) async {
+    await _closing;
     if (isCancelled()) throw const SearchCancelledException();
     try {
       await _browser.open(address);
@@ -35,7 +37,15 @@ class GooglePageReader {
     try {
       return await _waitForResults(address, scriptName, wanted, isCancelled);
     } finally {
-      unawaited(_browser.leave());
+      _closing = _close();
+    }
+  }
+
+  Future<void> _close() async {
+    try {
+      await _browser.leave();
+    } on Object catch (e) {
+      debugPrint('Could not close the Google page: $e');
     }
   }
 
@@ -50,12 +60,12 @@ class GooglePageReader {
 
     var end = _clock().add(timeLimit);
     var emptyLooks = 0;
-    var hasPage = false;
+    GooglePage? shown;
     while (_clock().isBefore(end)) {
       if (isCancelled()) throw const SearchCancelledException();
       final page = await look();
       if (page != null && !page.isLeft) {
-        hasPage = true;
+        shown = page;
         if (page.isCheck) {
           final opened = _clock();
           await _checks.solve(address, page, look);
@@ -68,8 +78,10 @@ class GooglePageReader {
       if (_browser.hasFailed) break;
       await _sleep(_pause);
     }
-    throw hasPage && !_browser.hasFailed
-        ? const SearchLayoutException(SearchProviderType.google)
-        : const SearchNetworkException(SearchProviderType.google);
+    if (shown != null && shown.results.isNotEmpty) return shown;
+    if (_browser.hasFailed || !(shown?.hasUnknownLayout ?? false)) {
+      throw const SearchNetworkException(SearchProviderType.google);
+    }
+    throw const SearchLayoutException(SearchProviderType.google);
   }
 }
