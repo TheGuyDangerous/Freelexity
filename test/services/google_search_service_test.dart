@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/google_browser.dart';
 import 'package:freelexity/services/google_search_service.dart';
 import 'package:freelexity/services/search_provider.dart';
+import 'package:freelexity/services/user_agent_rotator.dart';
 import 'package:freelexity/utils/timeouts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

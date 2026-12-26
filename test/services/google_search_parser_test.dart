@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/google_links.dart';
 import 'package:freelexity/services/google_search_parser.dart';
 import 'package:freelexity/services/search_provider.dart';
 
