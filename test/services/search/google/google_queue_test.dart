@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/search/search_exceptions.dart';
 
@@ -24,6 +26,20 @@ void main() {
       'two',
     ]);
     expect(browser.time.sleeps.last, const Duration(milliseconds: 1850));
+  });
+
+  test('opens the next page only once the last one is closed', () async {
+    browser.pages.add(resultsPage());
+    final closed = browser.closing = Completer<void>();
+    await browser.service.search('one');
+    browser.time.advance(const Duration(seconds: 5));
+
+    final second = browser.service.search('two');
+    await pumpEventQueue();
+    expect(browser.opened, hasLength(1));
+
+    closed.complete();
+    expect(await second, hasLength(5));
   });
 
   test('a failed search does not stop the next one', () async {
