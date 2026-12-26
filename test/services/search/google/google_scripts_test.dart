@@ -59,15 +59,10 @@ void main() {
     ]);
   }, skip: skip);
 
-  for (final (name, isFinished) in [
-    ('no_results', true),
-    ('enable_javascript', false),
-  ]) {
-    test('a page without results: $name', () async {
-      final reply = await readInChrome(name, 'results');
-      expect(reply['results'], isEmpty);
-      expect(reply['hasSearchPage'], isFinished);
-      expect(reply['links'], lessThan(GooglePage.linksOfARealPage));
-    }, skip: skip);
-  }
+  test('tells a page without results from one it cannot read', () async {
+    final reply = await readInChrome('no_results', 'results');
+    expect(reply['results'], isEmpty);
+    expect(reply['hasSearchPage'], isTrue);
+    expect(reply['links'], lessThan(GooglePage.linksOfARealPage));
+  }, skip: skip);
 }

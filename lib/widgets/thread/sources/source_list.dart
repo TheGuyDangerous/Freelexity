@@ -16,7 +16,7 @@ class SourceList extends StatelessWidget {
     final count = searchResults.length;
 
     return SizedBox(
-      height: 80,
+      height: 40 + MediaQuery.textScalerOf(context).scale(40),
       child: ScrollConfiguration(
         behavior: BouncyScrollBehavior(),
         child: ListView.separated(

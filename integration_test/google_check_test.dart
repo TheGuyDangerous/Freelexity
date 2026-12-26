@@ -38,6 +38,8 @@ void main() {
     await google.tickTheBox();
     await showStep(tester, 'grid');
 
+    await tester.ensureVisible(find.text('Cancel'));
+    await tester.pump();
     await tester.tap(find.text('Cancel'));
     await wait('Your question is safe');
     await showStep(tester, 'paused');

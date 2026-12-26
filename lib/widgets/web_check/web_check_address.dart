@@ -16,8 +16,9 @@ class WebCheckAddress extends StatelessWidget {
     final colors = theme.colorScheme;
     final address = check.address;
 
-    return SizedBox(
-      height: 48,
+    return Container(
+      constraints: const BoxConstraints(minHeight: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
