@@ -10,19 +10,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stands in for MainActivity's per-app language channel.
 class _AndroidSettings {
-  _AndroidSettings(this.tag) {
+  _AndroidSettings(this.tag, {this.hasSetting = true}) {
     messenger.setMockMethodCallHandler(channel, (call) async {
       switch (call.method) {
         case 'getApplicationLocale':
-          return tag;
+          return hasSetting ? tag : null;
         case 'setApplicationLocale':
           writes.add(call.arguments as String?);
-          tag = call.arguments as String?;
-          return null;
+          if (hasSetting) tag = call.arguments as String?;
+          return hasSetting;
       }
       return null;
     });
   }
+
+  final bool hasSetting;
 
   static const channel = MethodChannel(AndroidAppLocale.channelName);
   static final messenger =
@@ -53,7 +55,13 @@ void main() {
 
     test('knows nothing where there is no such setting', () async {
       expect(await AndroidAppLocale().read(), isNull);
-      await AndroidAppLocale().write('fr');
+      expect(await AndroidAppLocale().write('fr'), isFalse);
+
+      _AndroidSettings(null, hasSetting: false);
+      expect(await AndroidAppLocale().write('fr'), isFalse);
+
+      _AndroidSettings(null);
+      expect(await AndroidAppLocale().write('fr'), isTrue);
     });
   });
 
@@ -87,6 +95,34 @@ void main() {
 
       expect(provider.locale, const Locale('fr'));
       expect(android.writes, ['fr']);
+    });
+
+    test('follows the phone again when that is picked in Android\'s settings',
+        () async {
+      final android = _AndroidSettings(null);
+      await (await LocaleProvider.load(syncWithAndroid: true))
+          .setLocale(const Locale('es'));
+      android.tag = null;
+
+      final provider = await LocaleProvider.load(syncWithAndroid: true);
+
+      expect(provider.locale, isNull);
+      expect(await saved(), isNull);
+      expect(android.writes, ['es']);
+      expect((await LocaleProvider.load(syncWithAndroid: true)).locale, isNull);
+    });
+
+    test('keeps the language where Android has no per-app setting', () async {
+      final android = _AndroidSettings(null, hasSetting: false);
+      await (await LocaleProvider.load(syncWithAndroid: true))
+          .setLocale(const Locale('hi'));
+
+      for (var start = 0; start < 2; start++) {
+        final provider = await LocaleProvider.load(syncWithAndroid: true);
+        expect(provider.locale, const Locale('hi'));
+      }
+      expect(await saved(), 'hi');
+      expect(android.writes.toSet(), {'hi'});
     });
 
     test('ignores a language the app has no translation for', () async {

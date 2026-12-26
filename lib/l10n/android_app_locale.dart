@@ -34,13 +34,17 @@ class AndroidAppLocale {
 
   /// Sets the app's language in Android's settings to [languageCode], or to
   /// the phone's language when it is null.
-  Future<void> write(String? languageCode) async {
+  Future<bool> write(String? languageCode) async {
     try {
-      await _channel.invokeMethod<void>('setApplicationLocale', languageCode);
+      return await _channel.invokeMethod<bool>(
+              'setApplicationLocale', languageCode) ??
+          false;
     } on MissingPluginException {
       // No Android setting to keep in step.
+      return false;
     } on PlatformException catch (e) {
       debugPrint('Could not set the app language in Android: $e');
+      return false;
     }
   }
 }

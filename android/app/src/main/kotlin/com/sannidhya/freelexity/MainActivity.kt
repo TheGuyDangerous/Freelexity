@@ -30,10 +30,8 @@ class MainActivity : FlutterActivity() {
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getApplicationLocale" -> result.success(applicationLocale())
-                    "setApplicationLocale" -> {
-                        setApplicationLocale(call.arguments as String?)
-                        result.success(null)
-                    }
+                    "setApplicationLocale" ->
+                        result.success(setApplicationLocale(call.arguments as String?))
                     else -> result.notImplemented()
                 }
             }
@@ -48,15 +46,16 @@ class MainActivity : FlutterActivity() {
     }
 
     /** Sets the app's language in Android 13+ settings; null follows the phone again. */
-    private fun setApplicationLocale(languageTag: String?) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
-        val manager = getSystemService(LocaleManager::class.java) ?: return
+    private fun setApplicationLocale(languageTag: String?): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        val manager = getSystemService(LocaleManager::class.java) ?: return false
         manager.applicationLocales =
             if (languageTag.isNullOrEmpty()) {
                 LocaleList.getEmptyLocaleList()
             } else {
                 LocaleList.forLanguageTags(languageTag)
             }
+        return true
     }
 
     /** Whether the user picked Freelexity as the digital assistant app. */

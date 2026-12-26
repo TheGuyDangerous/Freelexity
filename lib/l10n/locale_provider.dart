@@ -20,6 +20,8 @@ class LocaleProvider extends ChangeNotifier {
   /// The SharedPreferences key; it holds a language code such as `es`.
   static const String prefsKey = 'appLocale';
 
+  static const String androidPrefsKey = 'appLocaleInAndroid';
+
   Locale? _locale;
 
   /// The chosen language, or null to show the app in the phone's language.
@@ -28,9 +30,10 @@ class LocaleProvider extends ChangeNotifier {
   /// Reads the saved choice. A saved language the app does not have (any
   /// more) counts as no choice.
   ///
-  /// When [syncWithAndroid] is set, a language picked for the app in
-  /// Android's settings since then wins over the saved one, and a saved
-  /// one Android does not know yet is handed to it.
+  /// When [syncWithAndroid] is set, a choice made for the app in Android's
+  /// settings since then wins over the saved one: a language, or the
+  /// phone's language. A saved one Android does not know yet is handed to
+  /// it.
   static Future<LocaleProvider> load({
     bool syncWithAndroid = false,
     AndroidAppLocale? android,
@@ -39,13 +42,26 @@ class LocaleProvider extends ChangeNotifier {
     final system = android ?? AndroidAppLocale();
     var saved = _supported(prefs.getString(prefsKey));
     if (syncWithAndroid) {
-      final picked = _supported(await system.read());
-      if (picked != null && picked != saved) {
-        // Changed in Android's settings while the app was closed.
-        saved = picked;
-        await prefs.setString(prefsKey, picked.languageCode);
-      } else if (picked == null && saved != null) {
-        await system.write(saved.languageCode);
+      final inAndroid = await system.read();
+      final picked = _supported(inAndroid);
+      final handed = prefs.getString(androidPrefsKey);
+      if (picked != null) {
+        if (picked != saved) {
+          // Changed in Android's settings while the app was closed.
+          saved = picked;
+          await prefs.setString(prefsKey, picked.languageCode);
+        }
+        if (handed != picked.languageCode) {
+          await prefs.setString(androidPrefsKey, picked.languageCode);
+        }
+      } else if (inAndroid == null && saved != null) {
+        if (handed == saved.languageCode) {
+          saved = null;
+          await prefs.remove(prefsKey);
+          await prefs.remove(androidPrefsKey);
+        } else if (await system.write(saved.languageCode)) {
+          await prefs.setString(androidPrefsKey, saved.languageCode);
+        }
       }
     }
     return LocaleProvider(saved, system);
@@ -68,7 +84,13 @@ class LocaleProvider extends ChangeNotifier {
     } else {
       await prefs.setString(prefsKey, supported.languageCode);
     }
-    await _android.write(supported?.languageCode);
+    if (await _android.write(supported?.languageCode)) {
+      if (supported == null) {
+        await prefs.remove(androidPrefsKey);
+      } else {
+        await prefs.setString(androidPrefsKey, supported.languageCode);
+      }
+    }
   }
 
   static Locale? _supported(String? languageCode) {
