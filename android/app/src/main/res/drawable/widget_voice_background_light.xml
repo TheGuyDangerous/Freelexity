@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- widget_voice_background with the light colors, for the theme picked in the app. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
     android:color="@color/widget_button_pressed_light">
     <item>

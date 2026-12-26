@@ -1,8 +1,5 @@
 name: CI
 
-# Every pull request must analyze, pass the tests and still build for Android and iOS before
-# it can be merged. Pushes to main/dev run the same, without the iOS build: the release
-# workflow builds the IPA there, and GitHub often has no second macOS machine free.
 on:
   pull_request:
     branches: [main, dev]
@@ -19,8 +16,6 @@ permissions:
 
 env:
   FLUTTER_VERSION: '3.50.4'
-  # One of the versions on the macos-26 image, see
-  # https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md
   XCODE_VERSION: '26.6'
 
 jobs:
@@ -30,12 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      # A broken workflow file fails silently on push ("workflow file issue"), so check them here.
       - name: actionlint
         run: |
           for attempt in 1 2 3; do
             bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12 || true
-            # A failed curl gives bash an empty script, which "succeeds", so look for the file.
             if [ -x ./actionlint ]; then break; fi
             echo "Download failed (attempt $attempt)"
             sleep 15
@@ -57,12 +50,9 @@ jobs:
       - name: Get dependencies
         run: flutter pub get
 
-      # Fails when a file is not formatted; run `dart format .` to fix it.
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed .
 
-      # Infos fail too: the lint rules of analysis_options.yaml report at info
-      # level, so --no-fatal-infos would let every one of them through.
       - name: Analyze
         run: flutter analyze --fatal-infos --fatal-warnings
 
@@ -134,7 +124,6 @@ jobs:
       - name: Build without code signing
         run: flutter build ios --release --no-codesign
 
-      # The same script packs the IPA of a release, so a pull request cannot break it unnoticed.
       - name: Pack the IPA
         run: |
           version=$(sed -n 's/^version: \([^+]*\).*/\1/p' pubspec.yaml)

@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Quick actions widget as a 2 x 2 grid, for narrow and tall sizes.
-     Uses the same view ids as widget_quick_actions. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_quick_actions"
     android:layout_width="match_parent"

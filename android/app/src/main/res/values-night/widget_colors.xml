@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The dark widget colors for a phone in dark mode; see values/widget_colors.xml. -->
 <resources>
     <color name="widget_surface">@color/widget_surface_dark</color>
     <color name="widget_button">@color/widget_button_dark</color>

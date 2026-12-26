@@ -9,13 +9,7 @@ import android.os.PowerManager
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
-/**
- * The phone's temperature and battery for on-device models
- * (lib/services/llm/on_device/device_conditions.dart). Both activities register it, since the
- * assistant overlay summarizes in its own Flutter engine.
- */
 object DeviceConditionsChannel {
-    /** Must match DeviceConditionsReader.channelName in Dart. */
     const val NAME = "com.sannidhya.freelexity/device"
 
     fun register(flutterEngine: FlutterEngine, context: Context) {
@@ -32,7 +26,6 @@ object DeviceConditionsChannel {
 
     private fun conditions(context: Context): Map<String, Any> {
         val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager?
-        // THERMAL_STATUS_NONE (0) to THERMAL_STATUS_SHUTDOWN (6), as the Dart enum.
         val thermal =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) power?.currentThermalStatus ?: 0
             else 0

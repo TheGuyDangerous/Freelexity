@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Window of the assistant overlay (AssistantActivity): translucent,
-         without a title or background, so the app below stays visible and
-         the Flutter overlay draws the dimmed backdrop itself. -->
     <style name="AssistantTheme" parent="@android:style/Theme.Translucent.NoTitleBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>

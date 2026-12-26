@@ -357,7 +357,6 @@
   "assistantSettingsVoiceEngine": "जवाब कौन पढ़े",
   "assistantSettingsVoiceSystem": "फ़ोन",
   "assistantSettingsElevenLabsKey": "ElevenLabs API कुंजी",
-  "assistantSettingsElevenLabsVoice": "ElevenLabs की आवाज़",
   "assistantSettingsElevenLabsLoad": "मेरी आवाज़ें लाएँ",
   "assistantSettingsElevenLabsPick": "अपनी आवाज़ें लाएँ, फिर एक चुनें",
   "assistantSettingsElevenLabsHint": "जवाब आपकी ElevenLabs आवाज़ पढ़ती है, और ElevenLabs न मिलने पर फ़ोन की आवाज़।",

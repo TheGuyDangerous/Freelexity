@@ -1945,10 +1945,6 @@
   "@assistantSettingsElevenLabsKey": {
     "description": "Voice assistant settings: label of the ElevenLabs API key field."
   },
-  "assistantSettingsElevenLabsVoice": "ElevenLabs voice",
-  "@assistantSettingsElevenLabsVoice": {
-    "description": "Voice assistant settings: title of the ElevenLabs voice picker."
-  },
   "assistantSettingsElevenLabsLoad": "Load my voices",
   "@assistantSettingsElevenLabsLoad": {
     "description": "Voice assistant settings: button that lists the voices of the user's ElevenLabs account."

@@ -9,11 +9,6 @@ import com.sannidhya.freelexity.R
 import es.antonborri.home_widget.HomeWidgetPlugin
 import es.antonborri.home_widget.HomeWidgetProvider
 
-/**
- * The quick actions widget: camera, gallery, voice and text buttons.
- *
- * It shows a row at one cell high and a 2 x 2 grid once the widget is resized taller.
- */
 class QuickActionsWidgetProvider : HomeWidgetProvider() {
     override fun onUpdate(
         context: Context,
@@ -48,7 +43,6 @@ class QuickActionsWidgetProvider : HomeWidgetProvider() {
         options: Bundle?,
         widgetData: SharedPreferences,
     ): RemoteViews {
-        // In portrait the widget is minWidth wide and maxHeight tall.
         val heightDp = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0
         val layout =
             if (heightDp >= GRID_MIN_HEIGHT_DP) {
@@ -61,7 +55,6 @@ class QuickActionsWidgetProvider : HomeWidgetProvider() {
             for ((viewId, uri) in ACTIONS) {
                 setOnClickPendingIntent(viewId, QuickActionUris.launch(context, uri))
             }
-            // The app's language and theme (see WidgetLook).
             look.background(
                 this,
                 R.id.widget_quick_actions,
@@ -83,7 +76,6 @@ class QuickActionsWidgetProvider : HomeWidgetProvider() {
     }
 
     private companion object {
-        /** About two launcher rows: from here on a grid fits better than one row. */
         const val GRID_MIN_HEIGHT_DP = 140
 
         val ACTIONS =
@@ -94,7 +86,6 @@ class QuickActionsWidgetProvider : HomeWidgetProvider() {
                 R.id.widget_action_text to QuickActionUris.SEARCH,
             )
 
-        /** What screen readers say for each button, in the app's language. */
         val LABELS =
             listOf(
                 R.id.widget_action_camera to
