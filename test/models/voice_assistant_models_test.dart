@@ -18,12 +18,14 @@ void main() {
       expect(source.title, 'Paris - Wikipedia');
       expect(source.snippet, 'Capital of France');
       expect(source.content, 'Paris is the capital...');
-      expect(source.host, 'wikipedia.org');
+      expect(source.site, 'wikipedia.org');
       expect(source.toSearchResult(), {
         'title': 'Paris - Wikipedia',
         'url': 'https://www.wikipedia.org/wiki/Paris',
+        'site': 'wikipedia.org',
         'description': 'Capital of France',
         'scrapedContent': 'Paris is the capital...',
+        'isLinkHidden': false,
       });
     });
 
@@ -32,7 +34,7 @@ void main() {
 
       expect(source.title, '');
       expect(source.snippet, '');
-      expect(source.host, '');
+      expect(source.site, '');
     });
   });
 

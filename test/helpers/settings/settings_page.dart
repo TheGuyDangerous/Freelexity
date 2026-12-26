@@ -7,8 +7,6 @@ import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
 
-final Finder braveKeyField = find.widgetWithText(TextField, 'Brave API Key');
-
 Future<void> pumpSettings(
   WidgetTester tester, {
   Locale? locale,
@@ -39,8 +37,8 @@ List<String?> snackBarTexts(WidgetTester tester) => tester
     .map((text) => text.data)
     .toList();
 
-Future<void> enableGoogleAndSave(WidgetTester tester) async {
-  await tester.tap(find.text('Google'));
+Future<void> changeAndSave(WidgetTester tester) async {
+  await tester.tap(find.text('Incognito Mode'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Save & Validate'));
   await tester.pumpAndSettle();

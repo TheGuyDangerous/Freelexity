@@ -26,7 +26,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(sources(results));
-    await openSource(tester, 'www.jaguar.com');
+    await openSource(tester, 'jaguar.com');
 
     await tester.tap(find.text('Visit Website'));
     await tester.pump();
@@ -38,7 +38,7 @@ void main() {
   testWidgets('does not try to open a URL no app can handle', (tester) async {
     launcher.canLaunchResult = false;
     await tester.pumpWidget(sources(results));
-    await openSource(tester, 'www.jaguar.com');
+    await openSource(tester, 'jaguar.com');
 
     await tester.tap(find.text('Visit Website'));
     await tester.pump();

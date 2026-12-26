@@ -214,97 +214,105 @@
   "@imageSourceUnknown": {
     "description": "Shown instead of the website name of an image whose site is not known."
   },
-  "searchMissingApiKey": "Add your {provider} API key in Settings, or choose Google as the search provider.",
-  "@searchMissingApiKey": {
-    "description": "Error when searching without a saved API key; provider is a product name (Brave Search). Google needs no key.",
-    "placeholders": {
-      "provider": {
-        "type": "String",
-        "example": "Brave Search"
-      }
-    }
-  },
-  "searchInvalidApiKey": "{provider} rejected your API key. Check it in Settings.",
-  "@searchInvalidApiKey": {
-    "description": "Error when the search provider does not accept the saved API key; provider is a product name (Brave Search).",
-    "placeholders": {
-      "provider": {
-        "type": "String",
-        "example": "Brave Search"
-      }
-    }
-  },
-  "searchGoogleRateLimited": "Google is limiting searches right now. Wait a minute and try again, or switch to Brave Search in Settings.",
-  "@searchGoogleRateLimited": {
-    "description": "Error when Google refuses more searches for now. Brave Search is the other search provider, a product name."
-  },
-  "searchBraveRateLimited": "Brave Search rate limit reached. Wait a moment and try again.",
-  "@searchBraveRateLimited": {
-    "description": "Error when Brave Search (a product name) refuses more searches for now."
-  },
-  "searchBlockedCaptcha": "Google wants to check that you are not a robot (CAPTCHA), which {appName} cannot do for you. Try again later or switch to Brave Search in Settings.",
-  "@searchBlockedCaptcha": {
-    "description": "Error when Google shows a CAPTCHA instead of results; appName is the app's name. Brave Search is a product name.",
-    "placeholders": {
-      "appName": {
-        "type": "String",
-        "example": "Freelexity"
-      }
-    }
-  },
-  "searchBlockedUnusualTraffic": "Google has paused searches from your network because of unusual traffic. Try again later or switch to Brave Search in Settings.",
-  "@searchBlockedUnusualTraffic": {
-    "description": "Error when Google blocks the user's network because of unusual traffic. Brave Search is a product name."
-  },
-  "searchBlockedConsent": "Google is asking for cookie consent, which {appName} cannot give for you. Switch to Brave Search in Settings to keep searching.",
-  "@searchBlockedConsent": {
-    "description": "Error when Google shows its cookie consent page instead of results; appName is the app's name. Brave Search is a product name.",
-    "placeholders": {
-      "appName": {
-        "type": "String",
-        "example": "Freelexity"
-      }
-    }
-  },
-  "searchBlockedUnsupportedClient": "Google only shows results to full web browsers right now. Switch to Brave Search in Settings to keep searching.",
-  "@searchBlockedUnsupportedClient": {
-    "description": "Error when Google only answers full web browsers, not apps. Brave Search is a product name."
-  },
-  "searchHttpError": "{provider} returned an error ({status}). Please try again.",
-  "@searchHttpError": {
-    "description": "Error when the search provider answered with an error; provider is a product name (Brave Search or Google Search), status an HTTP status code.",
-    "placeholders": {
-      "provider": {
-        "type": "String",
-        "example": "Google Search"
-      },
-      "status": {
-        "type": "String",
-        "example": "503"
-      }
-    }
-  },
   "searchUnreachable": "Could not reach {provider}. Check your internet connection and try again.",
   "@searchUnreachable": {
-    "description": "Error when the search provider could not be reached; provider is a product name (Brave Search or Google Search).",
+    "description": "Error when the search provider could not be reached; provider is a product name (Google).",
     "placeholders": {
       "provider": {
         "type": "String",
-        "example": "Brave Search"
+        "example": "Google"
       }
     }
   },
-  "searchUnreadable": "{provider} sent a response {appName} could not read. Please try again.",
-  "@searchUnreadable": {
-    "description": "Error when the search provider's answer made no sense; provider is a product name (Brave Search or Google Search), appName the app's name.",
+  "searchNoResults": "Google found nothing for this question. Try it in other words.",
+  "@searchNoResults": {
+    "description": "Error when a search worked but found nothing."
+  },
+  "searchLayoutChanged": "{provider} has changed how its results look, and {appName} cannot read them yet. Look for an app update.",
+  "@searchLayoutChanged": {
+    "description": "Error when the result page is there but the app cannot read it any more; provider is a product name (Google), appName the app's name.",
     "placeholders": {
       "provider": {
         "type": "String",
-        "example": "Brave Search"
+        "example": "Google"
       },
       "appName": {
         "type": "String",
         "example": "Freelexity"
+      }
+    }
+  },
+  "searchCheckNeeded": "{provider} wants a quick check first. Open {appName} and your question goes on there.",
+  "@searchCheckNeeded": {
+    "description": "Voice assistant: Google wants to check the user is a person, which only works in the full app; provider is a product name (Google), appName the app's name.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google"
+      },
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "searchCheckLeft": "Your question is safe. {provider} just wants its quick check before it shows the results.",
+  "@searchCheckLeft": {
+    "description": "Loading screen after the user closed Google's check, above a Try again button; provider is a product name (Google).",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google"
+      }
+    }
+  },
+  "googleCheckTitle": "Just a quick check",
+  "@googleCheckTitle": {
+    "description": "Title of the sheet that shows Google's own page asking whether the user is a robot or for cookie consent."
+  },
+  "googleCheckMessage": "Google wants a quick check. Your search continues right after.",
+  "@googleCheckMessage": {
+    "description": "Under googleCheckTitle."
+  },
+  "googleCheckAgain": "One more, sorry. Google likes to be sure, and your search is still waiting for you.",
+  "@googleCheckAgain": {
+    "description": "Under googleCheckTitle when Google asks once more right after a check."
+  },
+  "googleCheckSolvedTitle": "All set",
+  "@googleCheckSolvedTitle": {
+    "description": "Title of the sheet once Google accepted the check."
+  },
+  "googleCheckSolvedMessage": "Thank you. Your search goes on.",
+  "@googleCheckSolvedMessage": {
+    "description": "Under googleCheckSolvedTitle; the sheet closes by itself."
+  },
+  "googleCheckStoppedTitle": "Let's leave it for now",
+  "@googleCheckStoppedTitle": {
+    "description": "Title of the sheet after Google asked for a check too many times in a row."
+  },
+  "googleCheckStoppedMessage": "Google keeps asking. Your question is safe: open it in your browser, or try again in a few minutes.",
+  "@googleCheckStoppedMessage": {
+    "description": "Under googleCheckStoppedTitle, above the buttons googleCheckOpenInBrowser and googleCheckTryLater."
+  },
+  "googleCheckBack": "Back to the check",
+  "@googleCheckBack": {
+    "description": "Tooltip of the button that goes back to Google's check from a page the user opened inside it."
+  },
+  "googleCheckOpenInBrowser": "Open in browser",
+  "@googleCheckOpenInBrowser": {
+    "description": "Button: opens the same Google search in the phone's browser."
+  },
+  "googleCheckTryLater": "Try again later",
+  "@googleCheckTryLater": {
+    "description": "Button: closes the sheet and keeps the question."
+  },
+  "googleCheckSecureAddress": "Secure page: {address}",
+  "@googleCheckSecureAddress": {
+    "description": "Read aloud by a screen reader for the lock and the address of the page shown; address is a web address.",
+    "placeholders": {
+      "address": {
+        "type": "String",
+        "example": "www.google.com"
       }
     }
   },
@@ -420,10 +428,6 @@
   "@settingsApiKeysSection": {
     "description": "Settings section with the API key fields."
   },
-  "settingsBraveApiKey": "Brave API Key",
-  "@settingsBraveApiKey": {
-    "description": "Label of the field for the Brave Search API key."
-  },
   "settingsGroqApiKey": "Groq API Key",
   "@settingsGroqApiKey": {
     "description": "Label of the field for the Groq API key."
@@ -431,34 +435,6 @@
   "settingsSearchSection": "Search",
   "@settingsSearchSection": {
     "description": "Settings section about the search engine."
-  },
-  "settingsSearchProvider": "Search provider",
-  "@settingsSearchProvider": {
-    "description": "Title of the Brave / Google picker in the search settings."
-  },
-  "settingsBraveDescription": "Fast results from the Brave Search API. Needs a Brave API key (API Keys section above).",
-  "@settingsBraveDescription": {
-    "description": "Under the search provider picker while Brave is chosen. The key goes in the API Keys section (settingsApiKeysSection) further up the screen."
-  },
-  "settingsGoogleDescription": "Free, no API key needed. Results are scraped from Google Search.",
-  "@settingsGoogleDescription": {
-    "description": "Under the search provider picker while Google is chosen. Google Search is a product name."
-  },
-  "settingsGoogleSlowHint": "Google results are read from Google's own pages, so searches take a few seconds longer than with Brave. Google sometimes answers with a CAPTCHA or cookie consent page, or only serves full browsers; you will see a message when that happens and can switch back to Brave.",
-  "@settingsGoogleSlowHint": {
-    "description": "Hint in the search settings while Google is chosen. Google and Brave are the two search providers."
-  },
-  "settingsSwitchedToGoogle": "Switched to Google Search: no API key needed, but results load more slowly. Save to apply.",
-  "@settingsSwitchedToGoogle": {
-    "description": "Snack bar after choosing Google in the search provider picker; the choice counts once the settings are saved."
-  },
-  "settingsSwitchedToBrave": "Switched to Brave Search. Save to apply.",
-  "@settingsSwitchedToBrave": {
-    "description": "Snack bar after choosing Brave in the search provider picker with a Brave key entered; the choice counts once the settings are saved."
-  },
-  "settingsSwitchedToBraveNeedsKey": "Switched to Brave Search. Add your Brave API key above, then save.",
-  "@settingsSwitchedToBraveNeedsKey": {
-    "description": "Snack bar after choosing Brave in the search provider picker without a Brave key; the key field is further up the screen."
   },
   "settingsImageSearch": "Enable Image Search",
   "@settingsImageSearch": {
@@ -472,9 +448,25 @@
   "@settingsImageSearchDialogTitle": {
     "description": "Title of the dialog about image search."
   },
-  "settingsImageSearchDialogBody": "When enabled, relevant images from your search provider (Brave or Google) will be displayed in search results.\n\nDisabling this feature will prevent images from being fetched and displayed, which can reduce data usage and improve load times.",
+  "settingsImageSearchDialogBody": "When enabled, relevant images from Google will be displayed in search results.\n\nDisabling this feature will prevent images from being fetched and displayed, which can reduce data usage and improve load times.",
   "@settingsImageSearchDialogBody": {
-    "description": "Dialog text about image search. Brave and Google are the two search providers."
+    "description": "Dialog text about image search."
+  },
+  "settingsGoogleReset": "Reset Google data",
+  "@settingsGoogleReset": {
+    "description": "Setting that deletes what Google saved in the app."
+  },
+  "settingsGoogleResetDescription": "Deletes Google's cookies in this app. Google may ask for a quick check again.",
+  "@settingsGoogleResetDescription": {
+    "description": "Under settingsGoogleReset."
+  },
+  "settingsGoogleResetDone": "Google data was reset",
+  "@settingsGoogleResetDone": {
+    "description": "Snack bar after settingsGoogleReset."
+  },
+  "settingsGoogleResetFailed": "Could not reset the Google data",
+  "@settingsGoogleResetFailed": {
+    "description": "Snack bar when settingsGoogleReset did not work."
   },
   "settingsPrivacySection": "Privacy",
   "@settingsPrivacySection": {
@@ -569,10 +561,6 @@
   "settingsGroqKeyInvalid": "Groq API key is invalid",
   "@settingsGroqKeyInvalid": {
     "description": "Toast when Groq refused the API key."
-  },
-  "settingsApiKeysInvalid": "One or more API keys are invalid",
-  "@settingsApiKeysInvalid": {
-    "description": "Toast when Brave or Groq refused its API key."
   },
   "settingsValidationError": "Error validating API keys: {error}",
   "@settingsValidationError": {
@@ -1537,16 +1525,6 @@
   "@assistantSearchFailed": {
     "description": "Voice assistant error: no answer could be made."
   },
-  "assistantNeedsSearchKey": "Add a Brave Search API key or choose Google as the search provider in {appName} settings.",
-  "@assistantNeedsSearchKey": {
-    "description": "Voice assistant error: Brave is the search provider but there is no Brave Search key; appName is the app's name. Brave Search is a product name.",
-    "placeholders": {
-      "appName": {
-        "type": "String",
-        "example": "Freelexity"
-      }
-    }
-  },
   "assistantNeedsGroqKey": "Add a Groq API key in {appName} settings to get spoken answers.",
   "@assistantNeedsGroqKey": {
     "description": "Voice assistant error: no Groq key for spoken answers; appName is the app's name.",
@@ -1831,7 +1809,7 @@
   },
   "threadStageSearching": "Searching {provider}...",
   "@threadStageSearching": {
-    "description": "Loading screen: the web search is running; provider is Brave or Google.",
+    "description": "Loading screen: the web search is running; provider is a product name (Google).",
     "placeholders": {
       "provider": {
         "type": "String",
@@ -1846,10 +1824,6 @@
   "threadStageSummarizing": "Writing the answer...",
   "@threadStageSummarizing": {
     "description": "Loading screen: the summary is being written by the language model."
-  },
-  "threadGoogleSlowHint": "Google results are read from its web page, which takes a little longer than Brave.",
-  "@threadGoogleSlowHint": {
-    "description": "Loading screen: note shown while Google is the search provider."
   },
   "threadTakingLong": "This is taking longer than usual. Slow pages, Google and on-device models can take a while.",
   "@threadTakingLong": {

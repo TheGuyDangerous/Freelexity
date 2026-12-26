@@ -1,49 +1,34 @@
 enum SearchProviderType {
-  brave('Brave Search', 'Brave'),
-  google('Google Search', 'Google');
+  google('Google');
 
-  const SearchProviderType(this.label, this.shortLabel);
+  const SearchProviderType(this.label);
 
   final String label;
-
-  final String shortLabel;
-
-  bool get requiresApiKey => this == SearchProviderType.brave;
-
-  static SearchProviderType? tryParse(String? name) {
-    for (final type in values) {
-      if (type.name == name) return type;
-    }
-    return null;
-  }
 }
 
 class SearchResult {
   const SearchResult({
     required this.title,
     required this.url,
+    required this.site,
     required this.provider,
     this.description = '',
-    this.date,
+    this.isLinkHidden = false,
   });
 
   final String title;
   final String url;
+  final String site;
   final String description;
-
-  final String? date;
+  final bool isLinkHidden;
   final SearchProviderType provider;
-
-  String get domain => hostWithoutWww(url);
-
-  String get favicon => faviconFor(domain);
 
   Map<String, dynamic> toMap() => {
     'title': title,
     'url': url,
+    'site': site,
     'description': description,
-    'date': date,
-    'favicon': favicon,
+    'isLinkHidden': isLinkHidden,
     'provider': provider.name,
   };
 
@@ -76,3 +61,8 @@ String hostWithoutWww(String url) {
 
 String faviconFor(String domain) =>
     'https://www.google.com/s2/favicons?domain=$domain&sz=64';
+
+String siteOf(Map<String, dynamic> result) {
+  final site = result['site'] as String? ?? '';
+  return site.isEmpty ? hostWithoutWww(result['url'] as String? ?? '') : site;
+}

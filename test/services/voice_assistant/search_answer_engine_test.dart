@@ -10,25 +10,13 @@ void main() {
   setUpAnswerEngine();
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({
-      'braveApiKey': 'brave',
-      'groqApiKey': 'groq',
-    });
+    SharedPreferences.setMockInitialValues({'groqApiKey': 'groq'});
   });
 
   final failures = <String, SearchException>{
-    'Google blocked the request': const SearchBlockedException(
-      SearchProviderType.google,
-      SearchBlockReason.unsupportedClient,
-    ),
-    'Brave rejected the key': const SearchInvalidApiKeyException(
-      SearchProviderType.brave,
-    ),
-    'the provider rate-limited us': const SearchRateLimitException(
-      SearchProviderType.google,
-    ),
+    'the page changed': const SearchLayoutException(SearchProviderType.google),
     'the phone is offline': const SearchNetworkException(
-      SearchProviderType.brave,
+      SearchProviderType.google,
     ),
   };
 
@@ -46,6 +34,34 @@ void main() {
     expect(sources.first.snippet, 'Snippet 1');
     expect(sources.first.content, startsWith('Lots of text x'));
     expect(sources.first.content.length, 500);
+  });
+
+  test('never opens a hidden link', () async {
+    search.results = [
+      {...result(1), 'site': 'site1.example', 'isLinkHidden': true},
+    ];
+
+    final sources = await engine.search('q');
+
+    expect(scraper.scraped, isEmpty);
+    expect(sources.single.site, 'site1.example');
+    expect(sources.single.snippet, 'Snippet 1');
+  });
+
+  test('hands a check over to the app', () async {
+    const error = SearchCheckNeededException(SearchProviderType.google);
+    search.error = error;
+
+    await expectLater(
+      engine.search('q'),
+      throwsA(
+        isA<AnswerEngineCheckException>().having(
+          (e) => e.message,
+          'message',
+          error.userMessage,
+        ),
+      ),
+    );
   });
 
   test('skips results without a url', () async {

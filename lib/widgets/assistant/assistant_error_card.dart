@@ -9,6 +9,7 @@ class AssistantErrorCard extends StatelessWidget {
   final VoidCallback onRetry;
   final VoidCallback? onOpenPermissionSettings;
   final VoidCallback? onOpenApp;
+  final VoidCallback? onAskInApp;
 
   const AssistantErrorCard({
     super.key,
@@ -16,23 +17,26 @@ class AssistantErrorCard extends StatelessWidget {
     required this.onRetry,
     this.onOpenPermissionSettings,
     this.onOpenApp,
+    this.onAskInApp,
   });
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-    final (String label, VoidCallback? action) = switch (error.kind) {
+  (String, VoidCallback?) _action(AppLocalizations l10n) {
+    final openApp = l10n.assistantOpenApp(AppConstants.appName);
+    return switch (error.kind) {
       VoiceAssistantErrorKind.permissionDenied => (
         l10n.assistantOpenSettings,
         onOpenPermissionSettings,
       ),
-      VoiceAssistantErrorKind.notConfigured => (
-        l10n.assistantOpenApp(AppConstants.appName),
-        onOpenApp,
-      ),
+      VoiceAssistantErrorKind.notConfigured => (openApp, onOpenApp),
+      VoiceAssistantErrorKind.checkNeeded => (openApp, onAskInApp),
       _ => (l10n.assistantTryAgain, onRetry),
     };
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final (label, action) = _action(context.l10n);
 
     return Material(
       key: const ValueKey('assistant-error'),

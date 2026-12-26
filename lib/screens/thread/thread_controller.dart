@@ -77,10 +77,11 @@ class ThreadController with ChangeNotifier {
 
   Future<void> _loadImages(ThreadSection section) async {
     final prefs = await SharedPreferences.getInstance();
-    final isEnabled = prefs.getBool('enableImageSearch') ?? true;
-    final images = isEnabled
-        ? await _searchService.searchImages(section.query)
-        : <Map<String, String?>>[];
+    if (!(prefs.getBool('enableImageSearch') ?? true)) return;
+    final images = await _searchService.searchImages(
+      section.query,
+      isCancelled: () => _isClosed,
+    );
     _update(() => section.images = images);
   }
 

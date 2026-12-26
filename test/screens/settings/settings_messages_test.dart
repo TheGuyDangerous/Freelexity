@@ -12,6 +12,7 @@ void main() {
     await tester.tap(find.text('Settings'));
     await phone.settle();
     await phone.openKeyboard(find.byType(TextField).first);
+    await tester.enterText(find.byType(TextField).first, 'x');
     await tester.enterText(find.byType(TextField).first, '');
     await phone.settle();
 
@@ -23,12 +24,9 @@ void main() {
     await phone.settle();
 
     expect(phone.keyboardOpen, isTrue);
-    expect(
-      phone.isInView(find.text('One or more API keys are invalid')),
-      isTrue,
-    );
+    expect(phone.isInView(find.text('Groq API key is invalid')), isTrue);
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('One or more API keys are invalid'), findsOneWidget);
+    expect(find.text('Groq API key is invalid'), findsOneWidget);
     await phone.closeApp();
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

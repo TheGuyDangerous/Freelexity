@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import 'app/my_app.dart';
 import 'l10n/locale_provider.dart';
 import 'screens/assistant/run_assistant.dart';
+import 'services/search/remove_brave_settings.dart';
 import 'theme/theme_provider.dart';
 import 'utils/constants.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppConstants.initialize();
+  await removeBraveSettings();
   final localeProvider = await LocaleProvider.load(syncWithAndroid: true);
   runApp(
     MultiProvider(

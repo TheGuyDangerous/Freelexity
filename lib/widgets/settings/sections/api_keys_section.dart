@@ -19,13 +19,6 @@ class ApiKeysSection extends StatelessWidget {
       title: l10n.settingsApiKeysSection,
       icon: Iconsax.key,
       children: [
-        if (!controller.useGoogleSearch)
-          ApiKeyInput(
-            label: l10n.settingsBraveApiKey,
-            controller: controller.braveApiKey,
-            icon: Iconsax.search_normal,
-            onChanged: controller.markChanged,
-          ),
         ApiKeyInput(
           label: l10n.settingsGroqApiKey,
           controller: controller.groqApiKey,

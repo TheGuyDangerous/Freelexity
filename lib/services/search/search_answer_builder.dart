@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../../models/answer_source.dart';
 import '../llm/summarizer.dart';
+import 'answer_content.dart';
 import 'web_scraper_service.dart';
 
 enum SearchStage { searching, reading, summarizing }
@@ -16,26 +18,29 @@ class SearchAnswerBuilder {
     List<Map<String, dynamic>> searchResults, {
     ValueChanged<SearchStage>? onStage,
   }) async {
-    onStage?.call(SearchStage.reading);
-    final results = await Future.wait(searchResults.take(5).map(_readPage));
-    final content = results.map((r) => r['scrapedContent'] ?? '').join(' ');
+    final found = searchResults.map(AnswerSource.fromSearchResult).toList();
+    if (found.any((source) => !source.isLinkHidden)) {
+      onStage?.call(SearchStage.reading);
+    }
+    final sources = await Future.wait(found.map(_readPage));
 
     onStage?.call(SearchStage.summarizing);
-    final summary = await summarizer.summarize(content: content, query: query);
-    return {'query': query, 'searchResults': results, 'summary': summary};
+    final summary = await summarizer.summarize(
+      content: answerContent(sources),
+      query: query,
+    );
+    return {
+      'query': query,
+      'searchResults': [for (final source in sources) source.toSearchResult()],
+      'summary': summary,
+    };
   }
 
-  Future<Map<String, dynamic>> _readPage(Map<String, dynamic> result) async {
-    try {
-      final page = await scraper.scrapeContent(result['url'] as String);
-      final text = WebScraperService.isFailure(page)
-          ? '${result['description'] ?? ''}'
-          : page;
-      result['scrapedContent'] = _firstPart(text);
-    } catch (e) {
-      debugPrint('Error processing content for ${result['url']}: $e');
-    }
-    return result;
+  Future<AnswerSource> _readPage(AnswerSource source) async {
+    if (source.isLinkHidden) return source;
+    final page = await scraper.scrapeContent(source.url);
+    if (WebScraperService.isFailure(page)) return source;
+    return source.withContent(_firstPart(page));
   }
 
   String _firstPart(String content) {

@@ -1,37 +1,49 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../models/search_result.dart';
 import '../../services/search/search_answer_builder.dart';
-import '../../services/search/search_provider_preference.dart';
+import '../../services/search/search_exceptions.dart';
 import '../../services/search/search_service.dart';
 
 class ThreadSearchController with ChangeNotifier {
   final SearchService _searchService;
+  final Duration _slowAfter;
 
   SearchStage stage = SearchStage.searching;
-  SearchProviderType? provider;
   bool isSlow = false;
+  bool isPaused = false;
   Timer? _slowTimer;
   bool _isClosed = false;
 
-  ThreadSearchController({SearchService? searchService})
+  ThreadSearchController(this._slowAfter, {SearchService? searchService})
     : _searchService = searchService ?? SearchService();
 
-  Future<void> trackProgress(Duration slowAfter) async {
-    _slowTimer = Timer(slowAfter, () => _update(() => isSlow = true));
-    final prefs = await SharedPreferences.getInstance();
-    _update(() => provider = SearchProviderPreference.read(prefs));
+  Future<Map<String, dynamic>?> search(
+    BuildContext context,
+    String query,
+  ) async {
+    _update(() => isPaused = false);
+    try {
+      return await _searchService.performSearch(
+        context,
+        query,
+        onStage: _showStage,
+      );
+    } on SearchCheckLeftException {
+      _update(() => isPaused = true);
+      return null;
+    }
   }
 
-  Future<Map<String, dynamic>?> search(BuildContext context, String query) {
-    return _searchService.performSearch(
-      context,
-      query,
-      onStage: (newStage) => _update(() => stage = newStage),
-    );
+  void _showStage(SearchStage newStage) {
+    _slowTimer?.cancel();
+    if (_isClosed) return;
+    _slowTimer = Timer(_slowAfter, () => _update(() => isSlow = true));
+    _update(() {
+      stage = newStage;
+      isSlow = false;
+    });
   }
 
   void _update(VoidCallback change) {
