@@ -379,7 +379,7 @@ void main() {
 
       final search = service.performSearch(context, 'flutter');
       await tester.pumpWidget(const SizedBox());
-      reply.complete(http.Response('', 500));
+      reply.complete(http.Response('', 404));
 
       expect(await search, isNull);
       expect(errors, isEmpty);
@@ -828,14 +828,14 @@ void main() {
       tester,
     ) async {
       final strings = useLocale('fr');
-      final internet = _FakeInternet(braveStatus: 500);
+      final internet = _FakeInternet(braveStatus: 404);
       final context = await openLoadingScreen(tester);
 
       final result = await search(tester, context, internet);
 
       expect(result, isNull);
-      expect(toasts, [strings.searchHttpError('Brave Search', '500')]);
-      expect(toasts.single, contains('a renvoyé une erreur (500)'));
+      expect(toasts, [strings.searchHttpError('Brave Search', '404')]);
+      expect(toasts.single, contains('a renvoyé une erreur (404)'));
       expectBackHome();
     });
   });

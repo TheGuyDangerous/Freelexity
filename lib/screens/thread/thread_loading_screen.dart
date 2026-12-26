@@ -109,6 +109,7 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   }
 
   Future<void> _performSearch() async {
+    if (!mounted) return;
     final results = await _searchService.performSearch(
       context,
       widget.query,
