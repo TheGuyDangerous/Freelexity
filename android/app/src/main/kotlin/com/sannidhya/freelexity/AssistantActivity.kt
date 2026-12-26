@@ -2,7 +2,10 @@ package com.sannidhya.freelexity
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
+import android.os.SystemClock
 import android.provider.Settings
+import android.util.Log
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.FlutterActivityLaunchConfigs.BackgroundMode
 import io.flutter.embedding.engine.FlutterEngine
@@ -19,6 +22,26 @@ import io.flutter.plugin.common.MethodChannel
  */
 class AssistantActivity : FlutterActivity() {
     private var channel: MethodChannel? = null
+
+    /** When the system started the overlay, to measure how fast it appears. */
+    private var startedAt = 0L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        startedAt = SystemClock.elapsedRealtime()
+        super.onCreate(savedInstanceState)
+    }
+
+    /**
+     * The first frame of the overlay is on screen. The issue asks for the voice UI within
+     * 100 ms of the gesture: `adb logcat -s FreelexityAssistant` shows the time on a phone, and
+     * reportFullyDrawn gives it to `adb shell am start -W` and Perfetto as well.
+     */
+    override fun onFlutterUiDisplayed() {
+        super.onFlutterUiDisplayed()
+        val shownAfter = SystemClock.elapsedRealtime() - startedAt
+        Log.i(TAG, "Voice overlay drawn $shownAfter ms after it was started")
+        reportFullyDrawn()
+    }
 
     override fun getDartEntrypointFunctionName(): String = "assistantMain"
 
@@ -82,6 +105,8 @@ class AssistantActivity : FlutterActivity() {
     }
 
     companion object {
+        private const val TAG = "FreelexityAssistant"
+
         /** Must match AssistantPlatformBridge.channelName in Dart. */
         const val CHANNEL = "com.sannidhya.freelexity/assistant"
 
