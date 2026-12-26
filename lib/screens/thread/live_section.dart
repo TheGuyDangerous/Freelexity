@@ -50,9 +50,8 @@ class LiveSection {
         onStage: _showStage,
         onDraft: _showDraft,
       );
-      if (answer == null) return false;
-      _finish(answer);
-      return true;
+      answer == null ? update(() => section.fail(null)) : _finish(answer);
+      return answer != null;
     } catch (e) {
       update(() => section.fail(searchErrorMessage(e)));
       return false;

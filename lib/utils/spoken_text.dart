@@ -14,9 +14,9 @@ String toSpokenText(String markdown, {int maxChars = 450}) {
     (m) => m.group(1) ?? '',
   );
   text = text
-      .replaceAll(RegExp(r'^\s*\|[\s|:-]+$', multiLine: true), '')
-      .replaceAll(RegExp(r'^\s*\||\|\s*$', multiLine: true), '')
-      .replaceAll(RegExp(r'\s*\|\s*'), ', ');
+      .replaceAll(RegExp(r'^[ \t]*\|[ \t|:-]+$', multiLine: true), '')
+      .replaceAll(RegExp(r'^[ \t]*\||\|[ \t]*$', multiLine: true), '')
+      .replaceAll(RegExp(r'[ \t]*\|[ \t]*'), ', ');
   text = text.replaceAll('`', '').replaceAll('*', '');
 
   final lines = <String>[];
