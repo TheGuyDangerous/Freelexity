@@ -31,14 +31,19 @@ class ModelDownloadHandler extends LogicalTaskHandler {
     TaskStatusUpdate update,
   ) async {
     final parts = _parts(context);
-    if (update.status == TaskStatus.complete && parts.isComplete) {
-      return LogicalTaskResponse.complete(context.task);
+    final index = int.parse(update.task.filename);
+    if (update.status == TaskStatus.complete) {
+      final missing = parts.missing();
+      if (missing.isEmpty) return LogicalTaskResponse.complete(context.task);
+      if (missing.contains(index)) {
+        final error = TaskException('Part $index has a wrong size');
+        return LogicalTaskResponse.fail(context.task, error);
+      }
     }
     if (update.status == TaskStatus.paused) {
       return LogicalTaskResponse(taskIdsToResume: [update.task.taskId]);
     }
     if (update.status == TaskStatus.canceled) {
-      final index = int.parse(update.task.filename);
       return LogicalTaskResponse(
         tasksToEnqueue: [partRequest(context.task, parts, index)],
       );

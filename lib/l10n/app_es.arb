@@ -285,7 +285,7 @@
   "downloadSaveFailed": "No se pudo guardar el modelo ({reason}). Libera espacio y toca Descargar para reanudar la descarga.",
   "downloadIncomplete": "La descarga terminó antes de tiempo ({received} de {total} bytes). Toca Descargar para reanudarla.",
   "downloadCorrupt": "El archivo descargado estaba dañado y se ha eliminado. Descárgalo de nuevo.",
-  "downloadNoSpace": "No hay suficiente espacio. Este modelo necesita {size} libres.",
+  "downloadNoSpace": "No hay suficiente espacio. Se necesitan {size} libres.",
   "downloadPaused": "En pausa",
   "downloadDone": "Descargado. Abre Freelexity para usarlo.",
   "downloadFailed": "La descarga falló. Abre Freelexity para continuar donde se quedó.",

@@ -2,6 +2,7 @@ import 'package:background_downloader/background_downloader.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../catalog/curated_model.dart';
+import 'download_controls.dart';
 import 'download_state.dart';
 import 'model_download_errors.dart';
 import 'model_downloads.dart';

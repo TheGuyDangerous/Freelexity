@@ -46,8 +46,8 @@ class FakeModelDownloader extends ModelDownloader {
       calls.add('pause ${model.id}');
 
   @override
-  Future<bool> resume(CuratedModel model) async {
-    calls.add('resume ${model.id}');
+  Future<bool> resume(CuratedModel model, {required bool requiresWifi}) async {
+    calls.add('resume ${model.id}${requiresWifi ? ' on Wi-Fi' : ''}');
     return records.containsKey(model.id);
   }
 

@@ -1,5 +1,6 @@
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/llm/on_device/downloads/download_controls.dart';
 import 'package:freelexity/services/llm/on_device/downloads/model_downloads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

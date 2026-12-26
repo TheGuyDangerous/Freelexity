@@ -5,6 +5,8 @@ import 'package:freelexity/services/llm/on_device/catalog/curated_model.dart';
 import 'package:freelexity/services/llm/on_device/downloads/model_download_task.dart';
 import 'package:freelexity/services/llm/on_device/storage/model_parts.dart';
 
+import 'empty_part.dart';
+
 const CuratedModel hundredMegabytes = CuratedModel(
   id: 'hundred',
   name: 'Hundred',
@@ -43,7 +45,8 @@ class DownloadContext {
     baseDirectories: {BaseDirectory.applicationSupport: support.path},
   );
 
-  void writePart(int index) => parts.file(index).createSync(recursive: true);
+  void writePart(int index, {int? bytes}) =>
+      writeEmptyPart(parts, index, bytes: bytes);
 
   TaskStatusUpdate update(
     int index,

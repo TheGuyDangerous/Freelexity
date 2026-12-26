@@ -22,6 +22,12 @@ void main() {
     expect(parts.receivedBytes, 0);
   });
 
+  test('a part that was cut off is still missing', () async {
+    await folder.writePart('a.gguf', 0, [1, 2, 3]);
+
+    expect(parts.missing(), [0, 1, 2]);
+  });
+
   test('joins the parts in order and cleans up', () async {
     await folder.writePart('a.gguf', 2, [9, 10]);
     await folder.writePart('a.gguf', 0, [1, 2, 3, 4]);

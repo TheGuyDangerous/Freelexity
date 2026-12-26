@@ -1,5 +1,6 @@
 import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/llm/on_device/downloads/download_controls.dart';
 import 'package:freelexity/services/llm/on_device/downloads/model_downloads.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,15 +34,19 @@ void main() {
     expect(fakes.permission.requests, 1);
   });
 
-  test('says before the start that the storage is too small', () async {
-    fakes.device.freeBytes = 1000;
-
+  test('keeps to Wi-Fi after a pause', () async {
     await downloads.start(model, requiresWifi: true);
 
-    expect(fakes.downloader.calls, isEmpty);
-    expect(downloads.stateOf(model), isNull);
-    expect(downloads.takeMessage(), startsWith('Not enough storage.'));
-    expect(downloads.takeMessage(), isNull, reason: 'shown once');
+    await downloads.resume(model);
+    fakes.downloader.records.clear();
+    await downloads.resume(model);
+
+    expect(fakes.downloader.calls, [
+      'enqueue tiny on Wi-Fi',
+      'resume tiny on Wi-Fi',
+      'resume tiny on Wi-Fi',
+      'enqueue tiny on Wi-Fi',
+    ]);
   });
 
   test('explains a download the system does not take', () async {

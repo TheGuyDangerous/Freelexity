@@ -28,16 +28,18 @@ class ModelParts {
 
   int end(int index) => min(start(index) + partBytes, totalBytes);
 
+  int bytesOf(int index) => end(index) - start(index);
+
   List<int> missing() {
-    final joinedBytes = joined.existsSync() ? joined.lengthSync() : 0;
+    final joinedBytes = joined.statSync().size;
     return [
       for (var i = 0; i < count; i++)
-        if (joinedBytes < end(i) && !file(i).existsSync()) i,
+        if (joinedBytes < end(i) && file(i).statSync().size != bytesOf(i)) i,
     ];
   }
 
   int get receivedBytes =>
-      missing().fold(totalBytes, (sum, i) => sum - (end(i) - start(i)));
+      missing().fold(totalBytes, (sum, i) => sum - bytesOf(i));
 
   bool get isComplete => missing().isEmpty;
 
@@ -47,7 +49,6 @@ class ModelParts {
       for (var i = 0; i < count; i++) {
         final part = file(i);
         if (!await part.exists()) continue;
-        await target.truncate(start(i));
         await target.setPosition(start(i));
         await for (final bytes in part.openRead()) {
           await target.writeFrom(bytes);

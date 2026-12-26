@@ -285,7 +285,7 @@
   "downloadSaveFailed": "Impossible d'enregistrer le modèle ({reason}). Libérez de l'espace et touchez Télécharger pour reprendre.",
   "downloadIncomplete": "Le téléchargement s'est arrêté trop tôt ({received} octets sur {total}). Touchez Télécharger pour reprendre.",
   "downloadCorrupt": "Le fichier téléchargé était corrompu et a été supprimé. Téléchargez-le à nouveau.",
-  "downloadNoSpace": "Espace insuffisant. Ce modèle a besoin de {size} libres.",
+  "downloadNoSpace": "Espace insuffisant. Il faut {size} libres.",
   "downloadPaused": "En pause",
   "downloadDone": "Téléchargé. Ouvrez Freelexity pour l'utiliser.",
   "downloadFailed": "Échec du téléchargement. Ouvrez Freelexity pour reprendre là où il s'est arrêté.",

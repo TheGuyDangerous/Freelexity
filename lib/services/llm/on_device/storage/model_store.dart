@@ -54,8 +54,12 @@ class ModelStore {
   Future<int> usedBytes() async {
     final dir = await directory();
     var total = 0;
-    await for (final entity in dir.list(recursive: true)) {
-      if (entity is File) total += await entity.length();
+    final entities = dir
+        .list(recursive: true)
+        .handleError((_) {}, test: (e) => e is PathNotFoundException);
+    await for (final entity in entities) {
+      final stat = await entity.stat();
+      if (stat.type == FileSystemEntityType.file) total += stat.size;
     }
     return total;
   }

@@ -1529,9 +1529,9 @@
   "@downloadCorrupt": {
     "description": "Error: the downloaded file failed its checksum."
   },
-  "downloadNoSpace": "Not enough storage. This model needs {size} of free space.",
+  "downloadNoSpace": "Not enough storage. {size} of free space is needed.",
   "@downloadNoSpace": {
-    "description": "Error before a download starts: the phone has too little free storage; size is what is needed.",
+    "description": "Error before a download starts: the phone has too little free storage; size is what all running downloads need together.",
     "placeholders": {
       "size": {
         "type": "String"

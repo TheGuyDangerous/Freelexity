@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/pump.dart';
+import '../../../helpers/llm/empty_part.dart';
 import '../../../helpers/llm/model_manager_page.dart';
 import '../../../helpers/llm/model_manager_setup.dart';
 
@@ -49,7 +50,7 @@ void main() {
     expect(setup.fakes.downloader.calls, [
       'enqueue ${qwen.id} on Wi-Fi',
       'pause ${qwen.id}',
-      'resume ${qwen.id}',
+      'resume ${qwen.id} on Wi-Fi',
       'cancel ${qwen.id}',
     ]);
   });
@@ -60,7 +61,7 @@ void main() {
     await tester.runAsync(() async {
       final parts = await setup.store.partsOf(qwen);
       for (var i = 0; i < 8; i++) {
-        await parts.file(i).create(recursive: true);
+        writeEmptyPart(parts, i);
       }
       await setup.fakes.report(qwen, TaskStatus.failed);
     });

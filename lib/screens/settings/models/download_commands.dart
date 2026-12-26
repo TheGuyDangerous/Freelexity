@@ -1,4 +1,5 @@
 import '../../../services/llm/on_device/catalog/curated_model.dart';
+import '../../../services/llm/on_device/downloads/download_controls.dart';
 import '../../../services/llm/on_device/downloads/download_state.dart';
 import 'model_manager_controller.dart';
 

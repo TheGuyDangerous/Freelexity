@@ -45,7 +45,8 @@ class ModelDownloader {
 
   Future<void> pause(CuratedModel model) => _files.pause(_task(model));
 
-  Future<bool> resume(CuratedModel model) => _files.resume(_task(model));
+  Future<bool> resume(CuratedModel model, {required bool requiresWifi}) =>
+      _files.resume(_task(model, requiresWifi: requiresWifi));
 
   Future<void> cancel(CuratedModel model) => _files.cancelTaskWithId(model.id);
 

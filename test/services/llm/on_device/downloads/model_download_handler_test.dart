@@ -56,6 +56,18 @@ void main() {
     expect(response.statusUpdate!.status, TaskStatus.complete);
   });
 
+  test('does not take a part of another size', () async {
+    [0, 1, 2].forEach(download.writePart);
+    download.writePart(3, bytes: 100);
+
+    final response = await handler.onSubTaskStatusUpdate(
+      download.context,
+      download.update(3, TaskStatus.complete),
+    );
+
+    expect(response.statusUpdate!.status, TaskStatus.failed);
+  });
+
   test('goes on with parts that the system stopped', () async {
     final paused = await handler.onSubTaskStatusUpdate(
       download.context,

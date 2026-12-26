@@ -1,12 +1,9 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../../l10n/l10n.dart';
-import '../../../../utils/format/byte_format.dart';
 import '../catalog/curated_model.dart';
 import '../catalog/model_catalog.dart';
 import 'download_device.dart';
 import 'download_state.dart';
-import 'model_download_errors.dart';
 import 'model_downloader.dart';
 import 'model_installer.dart';
 import 'network_watch.dart';
@@ -57,43 +54,5 @@ class ModelDownloads extends ChangeNotifier {
     _states.remove(model.id);
     _message = message ?? _message;
     notifyListeners();
-  }
-
-  Future<void> start(CuratedModel model, {required bool requiresWifi}) async {
-    final parts = await installer.store.partsOf(model);
-    final needed = parts.totalBytes - parts.receivedBytes + parts.partBytes;
-    if (!await device.hasRoomFor(needed)) {
-      final size = formatBytes(needed, L10n.current);
-      return end(model, message: L10n.current.downloadNoSpace(size));
-    }
-
-    final state = DownloadState(
-      receivedBytes: parts.receivedBytes,
-      totalBytes: model.sizeBytes,
-      requiresWifi: requiresWifi,
-    );
-    setState(model, state);
-    if (!await downloader.enqueue(model, requiresWifi: requiresWifi)) {
-      return end(model, message: downloadErrorMessage(null));
-    }
-    await permission.askOnce();
-  }
-
-  Future<void> pause(CuratedModel model) => downloader.pause(model);
-
-  Future<void> resume(CuratedModel model) async {
-    if (await downloader.resume(model)) return;
-    await start(model, requiresWifi: stateOf(model)?.requiresWifi ?? true);
-  }
-
-  Future<void> cancel(CuratedModel model) async {
-    await downloader.cancel(model);
-    await discard(model);
-  }
-
-  Future<void> discard(CuratedModel model) async {
-    if (await downloader.activeRecord(model) != null) return;
-    await (await installer.store.partsOf(model)).delete();
-    end(model);
   }
 }

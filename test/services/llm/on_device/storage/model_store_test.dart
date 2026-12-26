@@ -1,7 +1,19 @@
+import 'dart:io';
+import 'dart:isolate';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/on_device/catalog/model_catalog.dart';
 
 import '../../../../helpers/llm/model_folder.dart';
+
+void deleteSlowly(String path) {
+  final folder = Directory(path);
+  for (final file in folder.listSync()) {
+    file.deleteSync();
+    sleep(const Duration(milliseconds: 1));
+  }
+  folder.deleteSync();
+}
 
 void main() {
   late ModelFolder folder;
@@ -53,6 +65,19 @@ void main() {
       expect(await folder.store.usedBytes(), 157);
     },
   );
+
+  test('counts the used space while parts are being joined', () async {
+    for (var i = 0; i < 300; i++) {
+      await folder.writePart('a.gguf', i, [1]);
+    }
+    final parts = folder.models.listSync().single;
+    final joining = Isolate.run(() => deleteSlowly(parts.path));
+
+    while (parts.existsSync()) {
+      expect(await folder.store.usedBytes(), lessThanOrEqualTo(300));
+    }
+    await joining;
+  });
 
   test('delete removes a model and its unfinished download', () async {
     await folder.store.directory();
