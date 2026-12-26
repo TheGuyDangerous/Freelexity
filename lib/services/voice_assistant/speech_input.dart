@@ -21,11 +21,8 @@ class SpeechInputCallbacks {
   });
 
   final void Function(String words) onWords;
-
   final void Function(double level) onLevel;
-
   final void Function() onEnd;
-
   final void Function(SpeechInputException error) onError;
 }
 

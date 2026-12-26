@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/voice_assistant/audio_clip_player.dart';
 import 'package:freelexity/services/voice_assistant/elevenlabs_speech_output.dart';
+import 'package:freelexity/services/voice_assistant/fallback_speech_output.dart';
 import 'package:freelexity/services/voice_assistant/speech_output.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';

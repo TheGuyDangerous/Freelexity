@@ -7,11 +7,8 @@ class SilenceDetector {
   });
 
   final double speechThreshold;
-
   final Duration silenceAfterSpeech;
-
   final Duration noSpeechTimeout;
-
   final Duration maxDuration;
 
   bool _heardSpeech = false;

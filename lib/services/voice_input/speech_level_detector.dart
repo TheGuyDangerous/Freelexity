@@ -2,11 +2,8 @@ import 'dart:math';
 
 class SpeechLevelDetector {
   static const double _noReading = -100;
-
   static const double _quietestSpeech = -42;
-
   static const double _aboveNoise = 10;
-
   static const double _noiseRise = 0.3;
 
   double? _noise;

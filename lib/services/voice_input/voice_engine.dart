@@ -11,11 +11,8 @@ class VoiceEngineEvents {
   });
 
   final void Function(String words) onWords;
-
   final void Function() onSpeech;
-
   final void Function() onStopped;
-
   final void Function(Object error) onError;
 }
 

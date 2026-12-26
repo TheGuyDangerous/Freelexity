@@ -6,7 +6,6 @@ class SystemVoice {
   const SystemVoice({required this.name, required this.locale});
 
   final String name;
-
   final String locale;
 
   @override

@@ -15,10 +15,8 @@ class TtsSpeechOutput implements SpeechOutput {
   }) : _tts = tts ?? FlutterTts();
 
   final FlutterTts _tts;
-
   final String? voiceName;
   final String? voiceLocale;
-
   final double? speechRate;
   bool _configured = false;
   Completer<void>? _speaking;

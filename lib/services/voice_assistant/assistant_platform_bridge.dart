@@ -50,6 +50,8 @@ class AssistantPlatformBridge {
   Future<void> _invoke(String method) async {
     try {
       await _channel.invokeMethod<void>(method);
-    } on MissingPluginException {}
+    } on MissingPluginException {
+      return;
+    }
   }
 }
