@@ -11,6 +11,8 @@ import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/l10n.dart';
+
 class _CountingProvider implements SummarizationProvider {
   _CountingProvider(this.id, {this.fail = false});
 
@@ -94,6 +96,19 @@ void main() {
       final summary = await summarizer().summarize(content: 'page', query: 'q');
 
       expect(summary, startsWith('device:test'));
+    });
+
+    test('a summary in another language is written again', () async {
+      SharedPreferences.setMockInitialValues(
+          {LlmSettingsStore.providerKey: 'localServer'});
+      await summarizer().summarize(content: 'page', query: 'q');
+
+      useLocale('es');
+      await summarizer().summarize(content: 'page', query: 'q');
+      await summarizer().summarize(content: 'page', query: 'q');
+
+      expect(providers[SummarizationProviderType.localServer]!.calls, 2,
+          reason: 'one in English, one in Spanish, then from the cache');
     });
 
     test('incognito mode neither reads nor writes the cache', () async {

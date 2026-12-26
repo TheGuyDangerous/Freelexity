@@ -1,3 +1,5 @@
+import '../../utils/search_language.dart';
+
 /// Turns the scraped text of the top search results into a short answer.
 ///
 /// Implementations: `GroqProvider` (cloud, needs a Groq key),
@@ -35,8 +37,30 @@ class SummarizationException implements Exception {
 class SummarizationPrompt {
   const SummarizationPrompt._();
 
-  static const String system =
+  static const String _instructions =
       'You are a helpful Search Summarizer Assistant. Summarize the following content concisely, focusing on the user query. Don\'t include the user query in the summary, or act like you are an AI.';
+
+  /// The system prompt, asking for the summary in the language the app is
+  /// shown in: pages are often in English while the user reads the app in
+  /// Spanish, French or Hindi.
+  static String get system => systemFor(SearchLanguage.code());
+
+  /// The system prompt asking for an answer in [languageCode].
+  static String systemFor(String languageCode) =>
+      '$_instructions ${languageInstruction(languageCode)}';
+
+  /// "Write your answer in Spanish.", for prompts of other features too.
+  static String languageInstruction(String languageCode) =>
+      'Write your answer in ${languageName(languageCode)}.';
+
+  /// The English name of [languageCode], as models understand it best.
+  static String languageName(String languageCode) =>
+      switch (languageCode.toLowerCase()) {
+        'es' => 'Spanish',
+        'fr' => 'French',
+        'hi' => 'Hindi',
+        _ => 'English',
+      };
 
   /// Builds the user message. Content longer than [maxContentChars] is cut,
   /// which keeps small local models inside their context window.

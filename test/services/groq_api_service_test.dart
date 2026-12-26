@@ -77,6 +77,25 @@ void main() {
           'Query: what is dart\nContent: Scraped page text');
     });
 
+    test('asks for the summary in the app language', () async {
+      useLocale('fr');
+      SharedPreferences.setMockInitialValues({'groqApiKey': 'test-key'});
+      late http.Request sent;
+      final service = GroqApiService(
+        client: MockClient((request) async {
+          sent = request;
+          return _completion('Un court résumé.');
+        }),
+      );
+
+      await service.summarizeContent('Scraped page text', 'what is dart');
+
+      final body = jsonDecode(sent.body) as Map<String, dynamic>;
+      final system = ((body['messages'] as List<dynamic>).first
+          as Map<String, dynamic>)['content'];
+      expect(system, endsWith('Write your answer in French.'));
+    });
+
     test('explains a rejected key', () async {
       SharedPreferences.setMockInitialValues({'groqApiKey': 'bad'});
       final service = GroqApiService(

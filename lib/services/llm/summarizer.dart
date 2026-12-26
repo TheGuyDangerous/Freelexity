@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../utils/search_language.dart';
 import 'groq_provider.dart';
 import 'llm_settings.dart';
 import 'local_server_provider.dart';
@@ -38,8 +39,12 @@ class Summarizer {
     final provider = await _createProvider(await _settings.load());
     final prefs = await SharedPreferences.getInstance();
     final useCache = !(prefs.getBool('incognitoMode') ?? false);
+    // Summaries are written in the app's language, so they are cached per
+    // language.
     final key = SummaryCache.keyFor(
-        providerId: provider.id, query: query, content: content);
+        providerId: '${provider.id}|${SearchLanguage.code()}',
+        query: query,
+        content: content);
 
     if (useCache) {
       final cached = await _cache.get(key);
