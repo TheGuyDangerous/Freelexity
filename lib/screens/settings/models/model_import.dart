@@ -7,8 +7,8 @@ extension ModelImport on ModelManagerController {
     if (isImporting) return;
     setImporting(true);
     final message = await _importPickedFile();
-    await refresh();
     setImporting(false);
+    await refresh();
     if (message != null) showMessage(message);
   }
 

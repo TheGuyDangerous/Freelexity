@@ -14,7 +14,7 @@ void main() {
       LlmSettingsStore.providerKey: 'claude',
     });
     await pumpSettings(tester);
-    expect(find.text('Claude API Key'), findsOneWidget);
+    expect(find.text('Claude API key or access token'), findsOneWidget);
     await changeAndSave(tester);
 
     expect(snackBarTexts(tester), [

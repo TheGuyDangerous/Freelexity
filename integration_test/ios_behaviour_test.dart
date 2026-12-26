@@ -34,10 +34,8 @@ void main() {
           .state<NavigatorState>(find.byType(Navigator).first)
           .push(
             MaterialPageRoute<void>(
-              builder: (_) => ThreadScreen(
-                query: 'jaguar',
-                searchService: InstantSearch(),
-              ),
+              builder: (_) =>
+                  ThreadScreen(query: 'jaguar', searchService: InstantSearch()),
             ),
           ),
     );

@@ -37,10 +37,10 @@ void main() {
     await tester.tap(find.byKey(const Key('set-up-claude')));
     await settle(tester);
 
-    await tester.enterText(find.byType(TextField).first, 'sk-ant-oat01-test');
+    await tester.enterText(find.byType(TextField).first, 'sk-ant-ort01-test');
     await settle(tester);
     await tapText(tester, 'Check key');
-    await show(tester, '3-token-of-another-app');
+    await show(tester, '3-refresh-token-rejected');
     await tester.enterText(find.byType(TextField).first, testClaudeKey);
     await settle(tester);
     await tapText(tester, 'Check key');
@@ -61,8 +61,7 @@ void main() {
     );
     final search = ClaudeSearch();
     final page = MaterialPageRoute<void>(
-      builder: (_) =>
-          ThreadScreen(query: 'jaguar', searchService: search),
+      builder: (_) => ThreadScreen(query: 'jaguar', searchService: search),
     );
     unawaited(navigator.push(page));
     await settle(tester);
