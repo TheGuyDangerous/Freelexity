@@ -27,7 +27,7 @@ void main() {
           await tester.pump();
           expectInSafeArea(tester, cancel, phone);
           final page = tester.getSize(find.byType(Placeholder));
-          expect(page.height, greaterThanOrEqualTo(318));
+          expect(page.height, greaterThanOrEqualTo(398));
           await sheet.close();
         }
         expect(tester.takeException(), isNull);
