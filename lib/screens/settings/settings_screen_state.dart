@@ -10,6 +10,7 @@ import 'assistant_settings_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/settings/api_key_input.dart';
 import '../../widgets/settings/search_provider_settings.dart';
+import '../../widgets/settings/settings_card.dart';
 import '../../models/search_result.dart';
 import '../../services/search_provider_preference.dart';
 import '../../widgets/settings/language_settings_tile.dart';
@@ -571,14 +572,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     VoidCallback? onInfoPressed,
   }) {
     final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
-        ),
-      ),
+    return SettingsCard(
       child: SwitchListTile(
         title: Text(
           title,
@@ -643,14 +637,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     VoidCallback onPressed,
   ) {
     final theme = Theme.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
-        ),
-      ),
+    return SettingsCard(
       child: ListTile(
         title: Text(
           title,
@@ -775,14 +762,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   Widget _buildColorPickerItem(BuildContext context) {
     final theme = Theme.of(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: theme.colorScheme.outline.withValues(alpha: 0.1),
-        ),
-      ),
+    return SettingsCard(
       child: ListTile(
         title: Text(
           context.l10n.settingsAccentColor,
