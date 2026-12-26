@@ -1,13 +1,13 @@
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../custom_page_route.dart';
+import '../../app/custom_page_route.dart';
 import '../../l10n/l10n.dart';
 import '../../services/quick_actions/quick_action_router.dart';
 import '../../utils/audio_helpers.dart';
 import '../../utils/constants.dart';
 import '../../utils/share_helper.dart';
-import '../../widgets/keyboard_dismisser.dart';
+import '../../widgets/common/keyboard_dismisser.dart';
 import '../../widgets/quick_actions/quick_action_host.dart';
 import '../../widgets/quick_actions/quick_action_listener.dart';
 import '../../widgets/search/search_app_bar.dart';
@@ -15,8 +15,8 @@ import '../../widgets/search/search_input.dart';
 import '../../widgets/search/search_layout.dart';
 import '../thread/thread_loading_screen.dart';
 import 'search_screen.dart';
-import 'voice_search.dart';
-import '../../services/picked_image.dart';
+import 'voice/voice_search.dart';
+import '../../services/photo/picked_image.dart';
 
 class SearchScreenState extends State<SearchScreen> with VoiceSearch {
   final FocusNode _searchFocusNode = FocusNode();

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
-import 'muted_style.dart';
+import 'common/muted_style.dart';
 
 class SettingsHeader extends StatelessWidget {
   const SettingsHeader({super.key});

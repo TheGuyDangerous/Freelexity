@@ -5,7 +5,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/settings_page.dart';
+import '../../helpers/settings/settings_page.dart';
 
 void main() {
   testWidgets('saves without a Groq key when a local provider is chosen', (

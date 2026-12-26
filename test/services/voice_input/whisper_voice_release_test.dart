@@ -1,8 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../helpers/plugin_mocks.dart';
-import '../../helpers/whisper_voice_setup.dart';
+import '../../helpers/app/plugin_mocks.dart';
+import '../../helpers/voice_input/whisper_voice_setup.dart';
 
 void main() {
   setUpWhisperVoice();

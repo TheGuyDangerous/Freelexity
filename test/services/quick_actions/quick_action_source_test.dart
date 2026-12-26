@@ -3,7 +3,7 @@ import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:freelexity/services/quick_actions/quick_action_source.dart';
 import 'package:home_widget/home_widget.dart';
 
-import '../../helpers/fake_home_widget_platform.dart';
+import '../../helpers/home_widget/fake_home_widget_platform.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

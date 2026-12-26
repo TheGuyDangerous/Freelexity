@@ -5,7 +5,7 @@ import 'package:freelexity/widgets/library/offline_label.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/l10n.dart';
+import '../../helpers/l10n/l10n.dart';
 
 Future<void> pumpLabel(WidgetTester tester, {required bool isDarkMode}) async {
   SharedPreferences.setMockInitialValues({'isDarkMode': isDarkMode});

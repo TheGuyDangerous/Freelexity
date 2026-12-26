@@ -1,11 +1,11 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utils/search_language.dart';
-import 'groq_provider.dart';
+import 'groq/groq_provider.dart';
 import 'llm_settings.dart';
-import 'local_server_provider.dart';
-import 'on_device/model_fingerprint.dart';
-import 'on_device/model_store.dart';
+import 'local_server/local_server_provider.dart';
+import 'on_device/storage/model_fingerprint.dart';
+import 'on_device/storage/model_store.dart';
 import 'on_device/on_device_provider.dart';
 import 'summarization_provider.dart';
 import 'summary_cache.dart';

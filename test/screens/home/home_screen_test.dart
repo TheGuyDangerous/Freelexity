@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/home_screen_page.dart';
+import '../../helpers/home/home_screen_page.dart';
 
 void main() {
   testWidgets('a launch from the search bar widget focuses the search field', (

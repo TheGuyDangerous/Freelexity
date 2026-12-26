@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/thread_section.dart';
-import '../../services/thread_saver.dart';
-import '../../widgets/thread/follow_up_bar.dart';
+import '../../services/history/thread_saver.dart';
+import '../../widgets/thread/questions/follow_up_bar.dart';
 import '../../widgets/thread/thread_app_bar.dart';
 import '../../widgets/thread/thread_section_list.dart';
 import 'answer_reader.dart';

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 
-import '../../helpers/l10n.dart';
+import '../../helpers/l10n/l10n.dart';
 
 void main() {
   group('SummarizationPrompt.user', () {

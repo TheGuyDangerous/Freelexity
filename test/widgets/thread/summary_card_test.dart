@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/thread/summary_card.dart';
 import 'package:iconsax/iconsax.dart';
 
-import '../../helpers/l10n.dart';
+import '../../helpers/l10n/l10n.dart';
 
 Widget card({required bool isSpeaking, void Function(String)? onSpeakPressed}) {
   return MaterialApp(

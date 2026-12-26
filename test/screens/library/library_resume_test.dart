@@ -3,7 +3,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
-import '../../helpers/library_page.dart';
+import '../../helpers/library/library_page.dart';
 
 void main() {
   setUp(fillLibrary);

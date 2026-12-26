@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../services/voice_assistant/assistant_settings.dart';
+import '../../services/voice_assistant/settings/assistant_settings.dart';
 
 class DraggablePanel extends StatefulWidget {
   final double position;

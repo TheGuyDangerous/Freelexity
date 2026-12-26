@@ -7,7 +7,7 @@ import 'package:freelexity/theme/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/l10n.dart';
+import '../../helpers/l10n/l10n.dart';
 
 void main() {
   testWidgets('Clear All History also forgets cached summaries', (

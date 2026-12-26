@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 
-import '../../utils/assistant_launch.dart';
+import 'assistant_launch.dart';
 
 class AssistantPlatformBridge {
   AssistantPlatformBridge({MethodChannel? channel})

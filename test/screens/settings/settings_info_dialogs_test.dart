@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/l10n.dart';
-import '../../helpers/settings_page.dart';
+import '../../helpers/l10n/l10n.dart';
+import '../../helpers/settings/settings_page.dart';
 
 void main() {
   testWidgets('explains Whisper in a Hindi dialog', (tester) async {

@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
-import 'package:freelexity/screens/settings/assistant_settings_screen.dart';
-import 'package:freelexity/widgets/settings/language_settings_tile.dart';
-import 'package:freelexity/widgets/settings/summarization_settings_tile.dart';
+import 'package:freelexity/screens/settings/assistant/assistant_settings_screen.dart';
+import 'package:freelexity/widgets/settings/language/language_settings_tile.dart';
+import 'package:freelexity/widgets/settings/summarization/summarization_settings_tile.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/settings_page.dart';
+import '../../helpers/settings/settings_page.dart';
 
 void main() {
   testWidgets('has a summarization section', (tester) async {

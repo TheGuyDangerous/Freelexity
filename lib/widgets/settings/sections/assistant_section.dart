@@ -2,10 +2,10 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../screens/settings/assistant_settings_screen.dart';
+import '../../../screens/settings/assistant/assistant_settings_screen.dart';
 import '../../../utils/constants.dart';
-import '../settings_link_tile.dart';
-import '../settings_section.dart';
+import '../common/settings_link_tile.dart';
+import '../common/settings_section.dart';
 
 class AssistantSection extends StatelessWidget {
   const AssistantSection({super.key});

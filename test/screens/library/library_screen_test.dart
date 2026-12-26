@@ -5,7 +5,7 @@ import 'package:freelexity/widgets/library/incognito_message.dart';
 import 'package:freelexity/widgets/library/offline_label.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/library_page.dart';
+import '../../helpers/library/library_page.dart';
 
 void main() {
   setUp(fillLibrary);

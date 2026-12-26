@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/android_sources.dart';
+import '../helpers/platform/android_sources.dart';
 
 void main() {
   test('bind every button of the quick actions widget to an action', () {

@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/utils/rate_limiter.dart';
 
-import '../helpers/fake_time.dart';
+import '../helpers/app/fake_time.dart';
 
 void main() {
   late FakeTime time;

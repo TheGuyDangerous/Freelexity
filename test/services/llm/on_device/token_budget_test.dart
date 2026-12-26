@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/on_device/device_conditions.dart';
 
-import '../../../helpers/failures.dart';
-import '../../../helpers/l10n.dart';
-import '../../../helpers/on_device_phone.dart';
+import '../../../helpers/app/failures.dart';
+import '../../../helpers/l10n/l10n.dart';
+import '../../../helpers/llm/on_device_phone.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

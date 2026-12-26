@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../theme/theme_provider.dart';
-import '../settings_section.dart';
-import '../settings_switch_tile.dart';
+import '../common/settings_section.dart';
+import '../common/settings_switch_tile.dart';
 import '../theme/accent_color_tile.dart';
 
 class ThemeSection extends StatelessWidget {

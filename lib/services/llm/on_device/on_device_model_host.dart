@@ -7,8 +7,8 @@ import '../summarization_provider.dart';
 import 'llamadart_runtime.dart';
 import 'local_llm_runtime.dart';
 import 'model_loader.dart';
-import 'model_speed_recorder.dart';
-import 'model_speed_store.dart';
+import 'speed/model_speed_recorder.dart';
+import 'speed/model_speed_store.dart';
 
 class OnDeviceModelHost extends ChangeNotifier {
   static const int defaultContextSize = 2048;

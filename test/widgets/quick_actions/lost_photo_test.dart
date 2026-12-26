@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 
-import '../../helpers/quick_action_page.dart';
-import '../../helpers/fake_image_search.dart';
-import '../../helpers/fake_photo_picker.dart';
+import '../../helpers/home_widget/quick_action_page.dart';
+import '../../helpers/photo/fake_image_search.dart';
+import '../../helpers/photo/fake_photo_picker.dart';
 
 void main() {
   setUpQuickActionPage();

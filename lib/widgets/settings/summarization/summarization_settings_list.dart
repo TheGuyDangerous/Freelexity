@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../screens/settings/local_server_form.dart';
-import '../../../screens/settings/summarization_settings_view_model.dart';
+import '../../../screens/settings/summarization/local_server_form.dart';
+import '../../../screens/settings/summarization/summarization_settings_view_model.dart';
 import '../../../services/llm/llm_settings.dart';
-import '../muted_style.dart';
-import 'local_server_panel.dart';
+import '../common/muted_style.dart';
+import 'local_server/local_server_panel.dart';
 import 'on_device_panel.dart';
 import 'on_device_unsupported.dart';
 import 'summarization_provider_option.dart';

@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/quick_actions/home_widget_look.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/home_widget_theme.dart';
-import '../../helpers/l10n.dart';
+import '../../helpers/home_widget/home_widget_theme.dart';
+import '../../helpers/l10n/l10n.dart';
 
 void main() {
   test('takes the app theme and the app language', () {

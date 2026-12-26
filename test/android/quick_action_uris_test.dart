@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 
-import '../helpers/android_sources.dart';
+import '../helpers/platform/android_sources.dart';
 
 void main() {
   final uris = kotlinConstants('$widgetSources/QuickActionUris.kt');

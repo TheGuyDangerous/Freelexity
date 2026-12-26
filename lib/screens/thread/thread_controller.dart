@@ -4,8 +4,8 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/thread_section.dart';
-import '../../services/related_questions_service.dart';
-import '../../services/search_service.dart';
+import '../../services/llm/related_questions_service.dart';
+import '../../services/search/search_service.dart';
 
 class ThreadController with ChangeNotifier {
   final SearchService _searchService;

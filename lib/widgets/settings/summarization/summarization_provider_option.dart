@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../services/llm/llm_settings.dart';
-import '../muted_style.dart';
-import '../settings_card.dart';
-import '../settings_icon.dart';
+import '../common/muted_style.dart';
+import '../common/settings_card.dart';
+import '../common/settings_icon.dart';
 import 'summarization_provider_labels.dart';
 
 class SummarizationProviderOption extends StatelessWidget {

@@ -3,8 +3,8 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/counting_provider.dart';
-import '../../helpers/counting_summarizer.dart';
+import '../../helpers/llm/counting_provider.dart';
+import '../../helpers/llm/counting_summarizer.dart';
 
 void main() {
   late CountingSummarizer summarizer;

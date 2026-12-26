@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
-import 'package:freelexity/services/voice_assistant/speech_input.dart';
+import 'package:freelexity/services/voice_assistant/listening/speech_input.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/assistant_app_page.dart';
-import '../../helpers/assistant_controller_setup.dart';
+import '../../helpers/assistant/assistant_app_page.dart';
+import '../../helpers/assistant/assistant_controller_setup.dart';
 
 void main() {
   setUpAssistantApp();

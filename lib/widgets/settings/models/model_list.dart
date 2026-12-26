@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../screens/settings/model_manager_view_model.dart';
-import '../../../services/llm/on_device/model_catalog.dart';
-import '../muted_style.dart';
+import '../../../screens/settings/models/model_manager_view_model.dart';
+import '../../../services/llm/on_device/catalog/model_catalog.dart';
+import '../common/muted_style.dart';
 import 'curated_model_card.dart';
-import 'import_model_button.dart';
+import 'actions/import_model_button.dart';
 import 'imported_model_card.dart';
-import 'model_status_card.dart';
+import 'status/model_status_card.dart';
 import 'models_heading.dart';
 
 class ModelList extends StatelessWidget {

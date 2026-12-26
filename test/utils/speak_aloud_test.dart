@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/utils/audio_helpers.dart';
 
-import '../helpers/fake_flutter_tts.dart';
+import '../helpers/speech/fake_flutter_tts.dart';
 
 void main() {
   tearDown(() => debugDefaultTargetPlatformOverride = null);

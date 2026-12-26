@@ -6,8 +6,8 @@ import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/answer_engine_setup.dart';
-import '../../helpers/counting_provider.dart';
+import '../../helpers/assistant/answer_engine_setup.dart';
+import '../../helpers/llm/counting_provider.dart';
 
 import 'package:freelexity/models/answer_source.dart';
 

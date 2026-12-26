@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/settings_controller.dart';
-import '../settings_section.dart';
-import '../settings_switch_tile.dart';
+import '../common/settings_section.dart';
+import '../common/settings_switch_tile.dart';
 
 class PrivacySection extends StatelessWidget {
   final SettingsController controller;

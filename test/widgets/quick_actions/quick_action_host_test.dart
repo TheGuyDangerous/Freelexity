@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/quick_action_home.dart';
-import '../../helpers/fake_quick_action_source.dart';
+import '../../helpers/home_widget/quick_action_home.dart';
+import '../../helpers/home_widget/fake_quick_action_source.dart';
 
 void main() {
   late FakeQuickActionSource source;

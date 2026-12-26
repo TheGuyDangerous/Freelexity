@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'bar/search_bar_buttons.dart';
 import 'bar/search_field.dart';
-import '../../services/picked_image.dart';
+import '../../services/photo/picked_image.dart';
 
 class CustomSearchBar extends StatelessWidget {
   final TextEditingController controller;

@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/utils/clipboard_helper.dart';
 
-import '../helpers/plugin_mocks.dart';
-import '../helpers/l10n.dart';
+import '../helpers/app/plugin_mocks.dart';
+import '../helpers/l10n/l10n.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

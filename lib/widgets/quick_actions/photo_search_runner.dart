@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
-import '../../services/image_picker_service.dart';
-import '../../services/image_query_errors.dart';
+import '../../services/photo/image_picker_service.dart';
+import '../../services/photo/query/image_query_errors.dart';
 
 class PhotoSearchRunner {
   bool _running = false;

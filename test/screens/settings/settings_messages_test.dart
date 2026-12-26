@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../helpers/fake_phone.dart';
+import '../../helpers/app/fake_phone.dart';
 
 void main() {
   testWidgets('the result of the key check is above the open keyboard', (

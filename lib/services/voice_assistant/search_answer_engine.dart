@@ -6,12 +6,12 @@ import '../../utils/constants.dart';
 import '../llm/llm_settings.dart';
 import '../llm/summarization_provider.dart';
 import '../llm/summarizer.dart';
-import '../search_provider_preference.dart';
-import '../search_service.dart';
-import '../web_scraper_service.dart';
+import '../search/search_provider_preference.dart';
+import '../search/search_service.dart';
+import '../search/web_scraper_service.dart';
 import 'answer_engine.dart';
 import 'page_excerpt.dart';
-import '../search_exceptions.dart';
+import '../search/search_exceptions.dart';
 
 class SearchAnswerEngine implements AnswerEngine {
   final SearchService _searchService;

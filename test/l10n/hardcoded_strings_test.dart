@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/hardcoded_strings.dart';
+import '../helpers/l10n/hardcoded_strings.dart';
 
 void main() {
   test('finds literal text, labels and toasts, but not localized ones', () {

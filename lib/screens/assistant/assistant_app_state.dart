@@ -8,7 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../l10n/locale_provider.dart';
 import '../../models/voice_answer.dart';
 import '../../theme/theme_provider.dart';
-import '../../utils/assistant_launch.dart';
+import '../../services/voice_assistant/assistant_launch.dart';
 import '../../utils/constants.dart';
 import 'assistant_app.dart';
 import 'assistant_screen.dart';

@@ -3,13 +3,13 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import '../../models/answer_source.dart';
 import '../../models/voice_answer.dart';
-import '../../screens/assistant/voice_assistant_controller.dart';
-import '../../services/voice_assistant/assistant_settings.dart';
+import '../../screens/assistant/controller/voice_assistant_controller.dart';
+import '../../services/voice_assistant/settings/assistant_settings.dart';
 import 'assistant_answer_card.dart';
 import 'assistant_error_card.dart';
 import 'assistant_status_text.dart';
-import 'voice_circle.dart';
-import 'voice_circle_mode.dart';
+import 'voice_circle/voice_circle.dart';
+import 'voice_circle/voice_circle_mode.dart';
 
 class AssistantPanel extends StatelessWidget {
   final VoiceAssistantController controller;

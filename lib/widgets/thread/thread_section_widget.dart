@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/thread_section.dart';
-import 'image_section.dart';
-import 'question_failed.dart';
-import 'related_questions.dart';
-import 'sources_section.dart';
+import 'images/image_section.dart';
+import 'questions/question_failed.dart';
+import 'questions/related_questions.dart';
+import 'sources/sources_section.dart';
 import 'summary_card.dart';
 
 class ThreadSectionWidget extends StatelessWidget {

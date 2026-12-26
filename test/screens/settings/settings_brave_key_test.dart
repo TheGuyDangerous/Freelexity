@@ -4,8 +4,8 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/fake_key_checks.dart';
-import '../../helpers/settings_page.dart';
+import '../../helpers/settings/fake_key_checks.dart';
+import '../../helpers/settings/settings_page.dart';
 
 void main() {
   late KeyChecker keys;

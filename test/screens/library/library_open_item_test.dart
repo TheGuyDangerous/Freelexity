@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 
-import '../../helpers/library_page.dart';
-import '../../helpers/plugin_mocks.dart';
-import '../../helpers/pump.dart';
-import '../../helpers/route_recorder.dart';
+import '../../helpers/library/library_page.dart';
+import '../../helpers/app/plugin_mocks.dart';
+import '../../helpers/app/pump.dart';
+import '../../helpers/app/route_recorder.dart';
 
 void main() {
   setUp(fillLibrary);

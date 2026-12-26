@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../services/library_store.dart';
+import '../../services/history/library_store.dart';
 import '../../services/llm/summary_cache.dart';
 
 class LibraryController with ChangeNotifier {

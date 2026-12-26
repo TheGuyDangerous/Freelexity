@@ -1,7 +1,7 @@
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../helpers/device_voice_setup.dart';
+import '../../helpers/voice_input/device_voice_setup.dart';
 
 void main() {
   setUpDeviceVoice();

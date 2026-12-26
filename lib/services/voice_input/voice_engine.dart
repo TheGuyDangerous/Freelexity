@@ -1,4 +1,4 @@
-import '../voice_assistant/speech_input.dart' show SpeechReadiness;
+import '../voice_assistant/listening/speech_input.dart' show SpeechReadiness;
 
 class VoiceEngineEvents {
   const VoiceEngineEvents({

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/non_directional_layout.dart';
+import '../helpers/l10n/non_directional_layout.dart';
 
 void main() {
   test('finds layout code that ignores the text direction', () {

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/fake_url_launcher.dart';
-import '../../helpers/voice_problem_page.dart';
+import '../../helpers/thread/fake_url_launcher.dart';
+import '../../helpers/voice_input/voice_problem_page.dart';
 
-import 'package:freelexity/screens/search/voice_input_status.dart';
+import 'package:freelexity/screens/search/voice/voice_input_status.dart';
 
 void main() {
   final settings = find.text('Open Settings');

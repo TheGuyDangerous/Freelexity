@@ -3,8 +3,8 @@ import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/answer_engine_setup.dart';
-import '../../helpers/l10n.dart';
+import '../../helpers/assistant/answer_engine_setup.dart';
+import '../../helpers/l10n/l10n.dart';
 
 void main() {
   setUpAnswerEngine();

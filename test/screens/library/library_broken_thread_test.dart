@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../helpers/l10n.dart';
-import '../../helpers/library_page.dart';
-import '../../helpers/pump.dart';
-import '../../helpers/route_recorder.dart';
-import '../../helpers/saved_thread_file.dart';
+import '../../helpers/l10n/l10n.dart';
+import '../../helpers/library/library_page.dart';
+import '../../helpers/app/pump.dart';
+import '../../helpers/app/route_recorder.dart';
+import '../../helpers/library/saved_thread_file.dart';
 
 void main() {
   setUp(fillLibrary);

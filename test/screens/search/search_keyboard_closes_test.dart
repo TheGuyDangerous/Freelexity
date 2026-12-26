@@ -4,8 +4,8 @@ import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/fake_phone.dart';
-import '../../helpers/keyboard_cases.dart';
+import '../../helpers/app/fake_phone.dart';
+import '../../helpers/home/keyboard_cases.dart';
 
 void main() {
   testWidgets('a suggestion can be tapped while the keyboard is open', (

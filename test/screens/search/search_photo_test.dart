@@ -8,14 +8,14 @@ import 'package:freelexity/widgets/quick_actions/quick_action_host.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/l10n.dart';
-import '../../helpers/plugin_mocks.dart';
-import '../../helpers/route_recorder.dart';
-import '../../helpers/fake_image_search.dart';
-import '../../helpers/fake_photo_picker.dart';
-import '../../helpers/fake_quick_action_source.dart';
+import '../../helpers/l10n/l10n.dart';
+import '../../helpers/app/plugin_mocks.dart';
+import '../../helpers/app/route_recorder.dart';
+import '../../helpers/photo/fake_image_search.dart';
+import '../../helpers/photo/fake_photo_picker.dart';
+import '../../helpers/home_widget/fake_quick_action_source.dart';
 
-import 'package:freelexity/services/picked_image.dart';
+import 'package:freelexity/services/photo/picked_image.dart';
 
 void main() {
   late FakePhotoPicker picker;

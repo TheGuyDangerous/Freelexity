@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../services/image_search_service.dart';
+import '../../services/photo/image_search_service.dart';
 import 'quick_action_dispatcher.dart';
 
 class QuickActionScope extends InheritedWidget {

@@ -3,7 +3,7 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/answer_engine_setup.dart';
+import '../../helpers/assistant/answer_engine_setup.dart';
 
 void main() {
   setUpAnswerEngine();

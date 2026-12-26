@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/app_icon_config.dart';
-import '../helpers/decoded_image.dart';
+import '../helpers/platform/app_icon_config.dart';
+import '../helpers/platform/decoded_image.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

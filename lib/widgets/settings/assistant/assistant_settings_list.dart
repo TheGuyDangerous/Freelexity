@@ -1,13 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../screens/settings/assistant_settings_controller.dart';
+import '../../../screens/settings/assistant/assistant_settings_controller.dart';
 import 'assistant_animation_card.dart';
 import 'assistant_haptics_card.dart';
 import 'assistant_listen_card.dart';
-import 'assistant_setup_card.dart';
-import 'assistant_voice_card.dart';
+import 'setup/assistant_setup_card.dart';
+import 'voice/assistant_voice_card.dart';
 import 'circle_size_card.dart';
-import 'voice_engine_card.dart';
+import 'voice/voice_engine_card.dart';
 
 class AssistantSettingsList extends StatelessWidget {
   final AssistantSettingsController controller;

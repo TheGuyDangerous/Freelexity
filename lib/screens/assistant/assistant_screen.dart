@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/answer_source.dart';
 import '../../models/voice_answer.dart';
-import '../../services/voice_assistant/assistant_settings.dart';
+import '../../services/voice_assistant/settings/assistant_settings.dart';
 import 'assistant_screen_state.dart';
-import 'voice_assistant_controller.dart';
+import 'controller/voice_assistant_controller.dart';
 
 class AssistantScreen extends StatefulWidget {
   final VoiceAssistantController controller;

@@ -5,7 +5,7 @@ import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/plugin_mocks.dart';
+import '../../helpers/app/plugin_mocks.dart';
 
 void main() {
   final iOS = TargetPlatformVariant.only(TargetPlatform.iOS);

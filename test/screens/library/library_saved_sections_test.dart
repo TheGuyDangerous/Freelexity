@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
 
-import '../../helpers/library_page.dart';
-import '../../helpers/plugin_mocks.dart';
-import '../../helpers/saved_thread_file.dart';
+import '../../helpers/library/library_page.dart';
+import '../../helpers/app/plugin_mocks.dart';
+import '../../helpers/library/saved_thread_file.dart';
 
 void main() {
   setUp(fillLibrary);

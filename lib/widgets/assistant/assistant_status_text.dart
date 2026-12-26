@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
-import '../../screens/assistant/voice_assistant_controller.dart';
+import '../../screens/assistant/controller/voice_assistant_controller.dart';
 
 class AssistantStatusText extends StatelessWidget {
   final VoiceAssistantController controller;

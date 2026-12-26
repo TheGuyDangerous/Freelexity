@@ -4,12 +4,12 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../models/voice_answer.dart';
 import '../../services/voice_assistant/assistant_handoff.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
-import '../../services/voice_assistant/assistant_settings.dart';
-import '../../utils/assistant_launch.dart';
+import '../../services/voice_assistant/settings/assistant_settings.dart';
+import '../../services/voice_assistant/assistant_launch.dart';
 import 'answer_thread.dart';
 import 'assistant_app_state.dart';
-import 'voice_assistant_controller.dart';
-import '../../services/voice_assistant/assistant_settings_store.dart';
+import 'controller/voice_assistant_controller.dart';
+import '../../services/voice_assistant/settings/assistant_settings_store.dart';
 
 class AssistantApp extends StatefulWidget {
   final AssistantLaunch launch;

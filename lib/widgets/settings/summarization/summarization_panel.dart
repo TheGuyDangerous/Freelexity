@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../settings_panel.dart';
+import '../common/settings_panel.dart';
 
 class SummarizationPanel extends StatelessWidget {
   final String title;

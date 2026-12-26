@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../utils/number_formatter.dart';
+import '../../../utils/format/number_formatter.dart';
 import 'library_stat_row.dart';
 
 class LibraryStatsSheet extends StatelessWidget {

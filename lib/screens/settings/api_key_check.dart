@@ -1,7 +1,7 @@
 import '../../l10n/l10n.dart';
-import '../../services/groq_api_service.dart';
+import '../../services/llm/groq/groq_api_service.dart';
 import '../../services/llm/llm_settings.dart';
-import '../../services/search_service.dart';
+import '../../services/search/search_service.dart';
 import 'settings_controller.dart';
 
 class ApiKeyCheck {

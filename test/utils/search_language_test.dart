@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/utils/search_language.dart';
 
-import '../helpers/l10n.dart';
+import '../helpers/l10n/l10n.dart';
 
 void main() {
   test('follows the language the app is shown in', () {

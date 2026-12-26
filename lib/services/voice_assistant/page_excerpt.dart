@@ -1,4 +1,4 @@
-import '../web_scraper_service.dart';
+import '../search/web_scraper_service.dart';
 
 class PageExcerpt {
   final WebScraperService _scraper;

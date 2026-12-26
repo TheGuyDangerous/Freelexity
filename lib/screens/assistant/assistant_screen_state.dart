@@ -4,9 +4,9 @@ import '../../models/voice_assistant_models.dart';
 import '../../widgets/assistant/assistant_panel.dart';
 import '../../widgets/assistant/assistant_scrim.dart';
 import '../../widgets/assistant/draggable_panel.dart';
-import 'assistant_haptics.dart';
+import 'controller/assistant_haptics.dart';
 import 'assistant_screen.dart';
-import 'voice_assistant_controller.dart';
+import 'controller/voice_assistant_controller.dart';
 import '../../models/voice_answer.dart';
 
 class AssistantScreenState extends State<AssistantScreen> {

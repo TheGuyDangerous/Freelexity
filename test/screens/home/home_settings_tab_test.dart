@@ -7,8 +7,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/fake_phone.dart';
-import '../../helpers/home_tabs_page.dart';
+import '../../helpers/app/fake_phone.dart';
+import '../../helpers/home/home_tabs_page.dart';
 
 void main() {
   testWidgets('settings are saved when the user leaves during the check', (

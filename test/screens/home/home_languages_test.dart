@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/home/home_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/home_screen_page.dart';
-import '../../helpers/l10n.dart';
+import '../../helpers/home/home_screen_page.dart';
+import '../../helpers/l10n/l10n.dart';
 
 void main() {
   for (final locale in translatedLocales) {

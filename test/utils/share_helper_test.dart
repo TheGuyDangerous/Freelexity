@@ -2,7 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/utils/share_helper.dart';
 
-import '../helpers/plugin_mocks.dart';
+import '../helpers/app/plugin_mocks.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

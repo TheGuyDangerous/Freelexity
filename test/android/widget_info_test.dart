@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/android_sources.dart';
+import '../helpers/platform/android_sources.dart';
 
 void main() {
   for (final name in ['widget_search_bar', 'widget_quick_actions']) {

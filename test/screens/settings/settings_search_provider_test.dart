@@ -3,7 +3,7 @@ import 'package:freelexity/models/search_result.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/settings_page.dart';
+import '../../helpers/settings/settings_page.dart';
 
 void main() {
   Set<SearchProviderType> selectedProvider(WidgetTester tester) => tester

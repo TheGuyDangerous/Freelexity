@@ -2,7 +2,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../settings_link_tile.dart';
+import '../common/settings_link_tile.dart';
 import 'accent_color_dialog.dart';
 import 'accent_color_dot.dart';
 

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/search_result.dart';
-import '../../services/search_provider_preference.dart';
+import '../../services/search/search_provider_preference.dart';
 import '../../utils/safe_change_notifier.dart';
 
 class SettingsController extends SafeChangeNotifier {

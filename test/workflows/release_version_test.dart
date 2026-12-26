@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/git_shell.dart';
-import '../helpers/release_repository.dart';
-import '../helpers/workflow_step.dart';
+import '../helpers/platform/git_shell.dart';
+import '../helpers/platform/release_repository.dart';
+import '../helpers/platform/workflow_step.dart';
 
 void main() {
   late ReleaseRepository repository;

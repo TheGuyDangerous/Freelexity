@@ -7,8 +7,8 @@ import 'package:freelexity/widgets/library/history_list.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/fake_phone.dart';
-import '../../helpers/keyboard_cases.dart';
+import '../../helpers/app/fake_phone.dart';
+import '../../helpers/home/keyboard_cases.dart';
 
 void main() {
   testWidgets('the API key fields let go of the keyboard', (tester) async {

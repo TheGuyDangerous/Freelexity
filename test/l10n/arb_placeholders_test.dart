@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import '../helpers/arb_files.dart';
-import '../helpers/icu_reader.dart';
+import '../helpers/l10n/arb_files.dart';
+import '../helpers/l10n/icu_reader.dart';
 
 void main() {
   final template = readArb(templateLocale);

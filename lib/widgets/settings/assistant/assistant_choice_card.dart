@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../settings_card.dart';
+import '../common/settings_card.dart';
 import 'assistant_choice_title.dart';
 
 class AssistantChoiceCard<T extends Object> extends StatelessWidget {

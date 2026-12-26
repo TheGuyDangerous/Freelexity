@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../custom_page_route.dart';
-import '../../widgets/thread/thread_loading_app_bar.dart';
-import '../../widgets/thread/thread_loading_body.dart';
+import '../../app/custom_page_route.dart';
+import '../../widgets/thread/loading/thread_loading_app_bar.dart';
+import '../../widgets/thread/loading/thread_loading_body.dart';
 import 'thread_loading_screen.dart';
 import 'thread_screen.dart';
 import 'thread_search_controller.dart';

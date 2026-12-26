@@ -1,11 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/assistant/assistant_answer_card.dart';
 import 'package:freelexity/widgets/search/search_bar.dart';
-import 'package:freelexity/widgets/thread/image_section.dart';
+import 'package:freelexity/widgets/thread/images/image_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../helpers/rtl.dart';
+import '../helpers/l10n/rtl.dart';
 
 import 'package:freelexity/models/voice_answer.dart';
 

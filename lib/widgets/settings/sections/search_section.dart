@@ -3,10 +3,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/settings_controller.dart';
-import '../search_provider_settings.dart';
-import '../settings_info_dialog.dart';
-import '../settings_section.dart';
-import '../settings_switch_tile.dart';
+import '../search/search_provider_settings.dart';
+import '../common/settings_info_dialog.dart';
+import '../common/settings_section.dart';
+import '../common/settings_switch_tile.dart';
 
 class SearchSection extends StatelessWidget {
   final SettingsController controller;

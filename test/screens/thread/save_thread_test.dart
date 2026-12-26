@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/plugin_mocks.dart';
-import '../../helpers/save_thread.dart';
+import '../../helpers/app/plugin_mocks.dart';
+import '../../helpers/thread/save_thread.dart';
 
 void main() {
   testWidgets('a saved thread is remembered by its file name', (tester) async {

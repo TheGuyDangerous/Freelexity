@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/assistant/assistant_answer_card.dart';
 
-import '../../helpers/l10n.dart';
+import '../../helpers/l10n/l10n.dart';
 
 import 'package:freelexity/models/answer_source.dart';
 import 'package:freelexity/models/voice_answer.dart';

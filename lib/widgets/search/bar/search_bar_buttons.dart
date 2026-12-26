@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 import 'photo_search_button.dart';
 import 'transcribing_indicator.dart';
-import '../../../services/picked_image.dart';
+import '../../../services/photo/picked_image.dart';
 
 class SearchBarButtons extends StatelessWidget {
   final bool hasText;

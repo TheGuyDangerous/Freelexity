@@ -2,7 +2,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../utils/date_formatter.dart';
+import '../../../utils/format/date_formatter.dart';
 import 'history_item_button.dart';
 
 class HistoryItemFooter extends StatelessWidget {

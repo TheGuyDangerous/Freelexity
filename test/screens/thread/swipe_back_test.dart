@@ -3,8 +3,8 @@ import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/fake_phone.dart';
-import '../../helpers/swipe_back.dart';
+import '../../helpers/app/fake_phone.dart';
+import '../../helpers/app/swipe_back.dart';
 
 void main() {
   testWidgets('a swipe from the edge leaves a search', (tester) async {

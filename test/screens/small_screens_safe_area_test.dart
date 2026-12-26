@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/license/license_screen.dart';
-import 'package:freelexity/screens/settings/summarization_settings_screen.dart';
+import 'package:freelexity/screens/settings/summarization/summarization_settings_screen.dart';
 import 'package:freelexity/widgets/search/search_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../helpers/fake_phone.dart';
-import '../helpers/small_phones.dart';
-import '../helpers/themed_app.dart';
+import '../helpers/app/fake_phone.dart';
+import '../helpers/app/small_phones.dart';
+import '../helpers/app/themed_app.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));

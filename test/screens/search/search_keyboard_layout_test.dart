@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/search/search_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/fake_phone.dart';
-import '../../helpers/keyboard_cases.dart';
+import '../../helpers/app/fake_phone.dart';
+import '../../helpers/home/keyboard_cases.dart';
 
 void main() {
   for (final (name, screen, keyboard) in [

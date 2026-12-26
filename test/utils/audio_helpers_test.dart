@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/utils/audio_helpers.dart';
 
-import '../helpers/fake_flutter_tts.dart';
-import '../helpers/l10n.dart';
+import '../helpers/speech/fake_flutter_tts.dart';
+import '../helpers/l10n/l10n.dart';
 
 void main() {
   test('sets US English at normal pitch and half speed', () async {

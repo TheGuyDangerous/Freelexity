@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 
-import '../helpers/arb_files.dart';
+import '../helpers/l10n/arb_files.dart';
 
 const _sameAsEnglish = <String, Set<String>>{
   'es': {'byteSize', 'licenseCopyright', 'assistantSettingsAnimationNormal'},

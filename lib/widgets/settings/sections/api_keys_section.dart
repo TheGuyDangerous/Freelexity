@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/settings_controller.dart';
-import '../api_key_input.dart';
-import '../settings_section.dart';
+import '../search/api_key_input.dart';
+import '../common/settings_section.dart';
 
 class ApiKeysSection extends StatelessWidget {
   final SettingsController controller;

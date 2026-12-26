@@ -3,18 +3,18 @@ import 'package:provider/provider.dart';
 
 import '../../l10n/locale_provider.dart';
 import '../../models/voice_answer.dart';
-import '../../services/search_history.dart';
+import '../../services/history/search_history.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
-import '../../services/voice_assistant/assistant_settings_store.dart';
-import '../../services/voice_assistant/device_speech_input.dart';
-import '../../services/voice_assistant/preferred_speech_input.dart';
+import '../../services/voice_assistant/settings/assistant_settings_store.dart';
+import '../../services/voice_assistant/listening/device_speech_input.dart';
+import '../../services/voice_assistant/listening/preferred_speech_input.dart';
 import '../../services/voice_assistant/search_answer_engine.dart';
-import '../../services/voice_assistant/whisper_speech_input.dart';
+import '../../services/voice_assistant/listening/whisper_speech_input.dart';
 import '../../theme/theme_provider.dart';
-import '../../utils/assistant_launch.dart';
+import '../../services/voice_assistant/assistant_launch.dart';
 import 'assistant_app.dart';
-import 'assistant_speech_output.dart';
-import 'voice_assistant_controller.dart';
+import 'controller/assistant_speech_output.dart';
+import 'controller/voice_assistant_controller.dart';
 
 Future<void> runAssistant() async {
   final binding = WidgetsFlutterBinding.ensureInitialized();

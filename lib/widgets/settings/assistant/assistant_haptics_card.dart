@@ -2,8 +2,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../screens/settings/assistant_settings_controller.dart';
-import '../settings_card.dart';
+import '../../../screens/settings/assistant/assistant_settings_controller.dart';
+import '../common/settings_card.dart';
 
 class AssistantHapticsCard extends StatelessWidget {
   final AssistantSettingsController controller;

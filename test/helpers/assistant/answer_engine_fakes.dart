@@ -1,0 +1,35 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/llm/summarizer.dart';
+import 'package:freelexity/services/search/search_service.dart';
+import 'package:freelexity/services/search/search_exceptions.dart';
+
+class FakeResultSearch extends Fake implements SearchService {
+  List<Map<String, dynamic>> results = [];
+  SearchException? error;
+  final List<String> queries = [];
+
+  @override
+  Future<List<Map<String, dynamic>>> search(
+    String query, {
+    int maxResults = SearchService.resultCount,
+  }) async {
+    queries.add(query);
+    if (error case final error?) throw error;
+    return results;
+  }
+}
+
+class FakeSummarizer extends Fake implements Summarizer {
+  String? content;
+  String? query;
+
+  @override
+  Future<String> summarize({
+    required String content,
+    required String query,
+  }) async {
+    this.content = content;
+    this.query = query;
+    return 'A short summary.';
+  }
+}

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xml/xml.dart';
 
-import '../helpers/app_icon_config.dart';
+import '../helpers/platform/app_icon_config.dart';
 
 void main() {
   test('pubspec.yaml generates an opaque iOS icon in the Android colour', () {

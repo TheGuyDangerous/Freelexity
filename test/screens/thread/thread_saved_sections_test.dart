@@ -3,8 +3,8 @@ import 'package:freelexity/widgets/thread/thread_section_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/plugin_mocks.dart';
-import '../../helpers/thread_page.dart';
+import '../../helpers/app/plugin_mocks.dart';
+import '../../helpers/thread/thread_page.dart';
 
 void main() {
   setUp(() {

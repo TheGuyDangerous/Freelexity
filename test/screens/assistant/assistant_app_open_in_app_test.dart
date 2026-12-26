@@ -5,8 +5,8 @@ import 'package:freelexity/screens/assistant/assistant_screen.dart';
 import 'package:freelexity/services/voice_assistant/assistant_handoff.dart';
 import 'package:freelexity/services/voice_assistant/assistant_platform_bridge.dart';
 
-import '../../helpers/assistant_app_page.dart';
-import '../../helpers/assistant_controller_setup.dart';
+import '../../helpers/assistant/assistant_app_page.dart';
+import '../../helpers/assistant/assistant_controller_setup.dart';
 
 void main() {
   setUpAssistantApp();

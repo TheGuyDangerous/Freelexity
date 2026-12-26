@@ -3,8 +3,8 @@ import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:freelexity/widgets/quick_actions/quick_action_listener.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/quick_action_page.dart';
-import '../../helpers/fake_image_search.dart';
+import '../../helpers/home_widget/quick_action_page.dart';
+import '../../helpers/photo/fake_image_search.dart';
 
 void main() {
   setUpQuickActionPage();

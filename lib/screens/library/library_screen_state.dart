@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
-import '../../services/saved_thread_reader.dart';
+import '../../services/history/saved_thread_reader.dart';
 import '../../widgets/library/library_content.dart';
 import '../../widgets/library/toolbar/library_toolbar.dart';
 import '../thread/thread_loading_screen.dart';

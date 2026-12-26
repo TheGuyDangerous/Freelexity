@@ -3,7 +3,7 @@ import 'package:freelexity/screens/library/library_screen.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/library_page.dart';
+import '../../helpers/library/library_page.dart';
 
 void main() {
   setUp(fillLibrary);

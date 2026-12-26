@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../helpers/android_settings.dart';
+import '../helpers/platform/android_settings.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
