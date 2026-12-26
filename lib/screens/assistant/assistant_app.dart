@@ -113,6 +113,7 @@ class AssistantApp extends StatefulWidget {
     required this.bridge,
     this.settings = const AssistantSettings(),
     this.handoff = const AssistantHandoff(),
+    this.settingsStore = const AssistantSettingsStore(),
     this.openUrl = _openExternally,
     this.threadBuilder = _threadFor,
   });
@@ -126,6 +127,9 @@ class AssistantApp extends StatefulWidget {
 
   /// Hands "Open in app" answers to the app.
   final AssistantHandoff handoff;
+
+  /// Where the circle's position is remembered.
+  final AssistantSettingsStore settingsStore;
 
   /// Opens a source link (in the browser by default).
   final Future<void> Function(String url) openUrl;
@@ -190,6 +194,9 @@ class _AssistantAppState extends State<AssistantApp> {
         onOpenSource: (source) => widget.openUrl(source.url),
         onOpenPermissionSettings: widget.bridge.openAppSettings,
         onOpenApp: widget.bridge.openApp,
+        // Position memory: the circle opens where it was left.
+        onPositionChanged: (position) =>
+            unawaited(widget.settingsStore.savePosition(position)),
       );
 
   @override

@@ -27,6 +27,7 @@ class AssistantScreen extends StatefulWidget {
     this.onOpenSource,
     this.onOpenPermissionSettings,
     this.onOpenApp,
+    this.onPositionChanged,
   });
 
   final VoiceAssistantController controller;
@@ -52,6 +53,10 @@ class AssistantScreen extends StatefulWidget {
   /// "Open Freelexity" when API keys still have to be set up.
   final VoidCallback? onOpenApp;
 
+  /// The user dragged the voice circle to a new place (an [Alignment.y]),
+  /// for the next time the overlay opens.
+  final ValueChanged<double>? onPositionChanged;
+
   static VoiceCircleMode circleModeFor(VoiceAssistantStatus status) {
     switch (status) {
       case VoiceAssistantStatus.idle:
@@ -73,6 +78,21 @@ class AssistantScreen extends StatefulWidget {
 class _AssistantScreenState extends State<AssistantScreen> {
   late final AppLifecycleListener _lifecycle;
   late VoiceAssistantStatus _status = _controller.status;
+
+  /// Where the panel sits, as an [Alignment.y]: dragging the circle moves it.
+  late double _position = widget.settings.position;
+  final _panelKey = GlobalKey();
+  double _areaHeight = 0;
+
+  /// Moves the panel with the finger: an [Alignment.y] step of 2 is the
+  /// room the panel has to move in.
+  void _drag(DragUpdateDetails details) {
+    final panel = _panelKey.currentContext?.size?.height ?? 0;
+    final room = _areaHeight - panel;
+    if (room <= 0) return;
+    setState(() => _position = (_position + 2 * details.delta.dy / room)
+        .clamp(AssistantSettings.top, AssistantSettings.bottom));
+  }
 
   VoiceAssistantController get _controller => widget.controller;
 
@@ -142,13 +162,18 @@ class _AssistantScreenState extends State<AssistantScreen> {
             ),
           ),
           SafeArea(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: ListenableBuilder(
-                listenable: _controller,
-                builder: (context, _) => _buildPanel(context),
-              ),
-            ),
+            child: LayoutBuilder(builder: (context, constraints) {
+              _areaHeight = constraints.maxHeight;
+              return Align(
+                key: const ValueKey('assistant-panel'),
+                alignment: Alignment(0, _position),
+                child: ListenableBuilder(
+                  key: _panelKey,
+                  listenable: _controller,
+                  builder: (context, _) => _buildPanel(context),
+                ),
+              );
+            }),
           ),
         ],
       ),
@@ -181,12 +206,18 @@ class _AssistantScreenState extends State<AssistantScreen> {
           const SizedBox(height: 20),
           _StatusText(controller: _controller),
           const SizedBox(height: 16),
-          VoiceCircle(
-            mode: AssistantScreen.circleModeFor(status),
-            level: _controller.level,
-            size: widget.settings.circleSize.diameter,
-            intensity: widget.settings.animation.intensity,
-            onTap: _controller.toggle,
+          // Dragging the circle up or down moves the whole panel there.
+          GestureDetector(
+            key: const ValueKey('assistant-drag'),
+            onVerticalDragUpdate: _drag,
+            onVerticalDragEnd: (_) => widget.onPositionChanged?.call(_position),
+            child: VoiceCircle(
+              mode: AssistantScreen.circleModeFor(status),
+              level: _controller.level,
+              size: widget.settings.circleSize.diameter,
+              intensity: widget.settings.animation.intensity,
+              onTap: _controller.toggle,
+            ),
           ),
           const SizedBox(height: 8),
           IconButton(

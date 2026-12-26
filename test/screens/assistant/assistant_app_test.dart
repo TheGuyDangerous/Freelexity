@@ -157,6 +157,17 @@ void main() {
     expect(eleven.fallback, isA<TtsSpeechOutput>());
   });
 
+  testWidgets('remembers where the circle was dragged', (tester) async {
+    await showApp(tester, assist);
+
+    await tester.drag(
+        find.byKey(const ValueKey('assistant-drag')), const Offset(0, -150));
+    await tester.pump();
+
+    final position = await const AssistantSettingsStore().load();
+    expect(position.position, lessThan(AssistantSettings.bottom));
+  });
+
   testWidgets('closing the overlay finishes the activity', (tester) async {
     await showApp(tester, assist);
 

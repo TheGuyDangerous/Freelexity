@@ -381,5 +381,7 @@
   "assistantSettingsElevenLabsLoad": "Charger mes voix",
   "assistantSettingsElevenLabsPick": "Chargez vos voix, puis choisissez-en une",
   "assistantSettingsElevenLabsHint": "Les réponses sont lues par votre voix ElevenLabs, et par la voix du téléphone quand ElevenLabs est injoignable.",
-  "onDeviceTooHot": "Votre téléphone est trop chaud pour exécuter le modèle sur l'appareil maintenant. Laissez-le refroidir, ou utilisez Groq ou un serveur local pour les résumés."
+  "onDeviceTooHot": "Votre téléphone est trop chaud pour exécuter le modèle sur l'appareil maintenant. Laissez-le refroidir, ou utilisez Groq ou un serveur local pour les résumés.",
+  "assistantSettingsPositionHint": "Faites glisser le cercle vers le haut ou le bas pour déplacer l'assistant. Il s'ouvre là où vous l'avez laissé.",
+  "assistantSettingsPositionReset": "Remettre en bas"
 }

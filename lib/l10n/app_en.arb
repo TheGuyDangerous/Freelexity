@@ -2060,5 +2060,13 @@
   "onDeviceTooHot": "Your phone is too warm to run the on-device model now. Let it cool down, or use Groq or a local server for summaries.",
   "@onDeviceTooHot": {
     "description": "Message when Android reports severe thermal throttling and the on-device model is not run."
+  },
+  "assistantSettingsPositionHint": "Drag the circle up or down to move the assistant. It opens where you left it.",
+  "@assistantSettingsPositionHint": {
+    "description": "Voice assistant settings: explains that the voice circle can be moved and remembers its place."
+  },
+  "assistantSettingsPositionReset": "Back to the bottom",
+  "@assistantSettingsPositionReset": {
+    "description": "Voice assistant settings: button that puts the voice circle back at the bottom of the screen."
   }
 }

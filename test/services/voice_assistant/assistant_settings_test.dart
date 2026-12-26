@@ -99,4 +99,15 @@ void main() {
         isFalse,
         reason: 'no voice picked yet');
   });
+
+  test('remembers where the circle was dragged', () async {
+    SharedPreferences.setMockInitialValues({});
+    expect((await store.load()).position, AssistantSettings.bottom);
+
+    await store.savePosition(-0.4);
+    expect((await store.load()).position, -0.4);
+
+    await store.savePosition(-7);
+    expect((await store.load()).position, AssistantSettings.top);
+  });
 }

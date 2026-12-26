@@ -73,7 +73,14 @@ class AssistantSettings {
     this.elevenLabsApiKey = '',
     this.elevenLabsVoiceId,
     this.elevenLabsVoiceName,
+    this.position = bottom,
   });
+
+  /// [position] at the bottom of the screen, where the overlay starts.
+  static const double bottom = 1;
+
+  /// [position] at the top of the screen.
+  static const double top = -1;
 
   /// The rate the app's text-to-speech uses everywhere else.
   static const double defaultSpeechRate = 0.5;
@@ -108,6 +115,10 @@ class AssistantSettings {
   final String? elevenLabsVoiceId;
   final String? elevenLabsVoiceName;
 
+  /// Where the user last dragged the voice circle: from [top] (-1) to
+  /// [bottom] (1), as an [Alignment.y].
+  final double position;
+
   /// Whether answers are read by ElevenLabs: it is picked, with a key and a
   /// voice.
   bool get usesElevenLabs =>
@@ -128,6 +139,7 @@ class AssistantSettings {
     String? elevenLabsApiKey,
     String? elevenLabsVoiceId,
     String? elevenLabsVoiceName,
+    double? position,
   }) {
     return AssistantSettings(
       listenOnOpen: listenOnOpen ?? this.listenOnOpen,
@@ -141,6 +153,7 @@ class AssistantSettings {
       elevenLabsApiKey: elevenLabsApiKey ?? this.elevenLabsApiKey,
       elevenLabsVoiceId: elevenLabsVoiceId ?? this.elevenLabsVoiceId,
       elevenLabsVoiceName: elevenLabsVoiceName ?? this.elevenLabsVoiceName,
+      position: position ?? this.position,
     );
   }
 }
@@ -160,6 +173,7 @@ class AssistantSettingsStore {
   static const String elevenLabsApiKeyKey = 'elevenLabsApiKey';
   static const String elevenLabsVoiceIdKey = 'elevenLabsVoiceId';
   static const String elevenLabsVoiceNameKey = 'elevenLabsVoiceName';
+  static const String positionKey = 'assistantPosition';
 
   Future<AssistantSettings> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -184,7 +198,16 @@ class AssistantSettingsStore {
       elevenLabsApiKey: prefs.getString(elevenLabsApiKeyKey) ?? '',
       elevenLabsVoiceId: prefs.getString(elevenLabsVoiceIdKey),
       elevenLabsVoiceName: prefs.getString(elevenLabsVoiceNameKey),
+      position: (prefs.getDouble(positionKey) ?? AssistantSettings.bottom)
+          .clamp(AssistantSettings.top, AssistantSettings.bottom),
     );
+  }
+
+  /// Remembers where the voice circle was dragged, keeping the rest.
+  Future<void> savePosition(double position) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setDouble(positionKey,
+        position.clamp(AssistantSettings.top, AssistantSettings.bottom));
   }
 
   Future<void> save(AssistantSettings settings) async {
@@ -203,6 +226,7 @@ class AssistantSettingsStore {
       await prefs.setString(voiceLocaleKey, locale);
     }
     await prefs.setDouble(speechRateKey, settings.speechRate);
+    await prefs.setDouble(positionKey, settings.position);
     await prefs.setString(voiceEngineKey, settings.voiceEngine.storageValue);
     await prefs.setString(elevenLabsApiKeyKey, settings.elevenLabsApiKey);
     final elevenVoice = settings.elevenLabsVoiceId;

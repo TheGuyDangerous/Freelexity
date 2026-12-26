@@ -199,6 +199,21 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                     },
                     onChanged: (size) =>
                         _update((s) => s.copyWith(circleSize: size)),
+                    footer: Row(
+                      children: [
+                        Expanded(
+                          child: Text(l10n.assistantSettingsPositionHint,
+                              style: Theme.of(context).textTheme.bodySmall),
+                        ),
+                        if (settings.position != AssistantSettings.bottom)
+                          TextButton(
+                            key: const Key('assistant-position-reset'),
+                            onPressed: () => _update((s) =>
+                                s.copyWith(position: AssistantSettings.bottom)),
+                            child: Text(l10n.assistantSettingsPositionReset),
+                          ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 12),
                   _picker<AssistantAnimation>(
@@ -476,6 +491,7 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
     required T selected,
     required Map<T, String> options,
     required ValueChanged<T> onChanged,
+    Widget? footer,
   }) {
     final theme = Theme.of(context);
     return _card(
@@ -512,6 +528,10 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                 onSelectionChanged: (values) => onChanged(values.single),
               ),
             ),
+            if (footer != null) ...[
+              const SizedBox(height: 8),
+              footer,
+            ],
           ],
         ),
       ),

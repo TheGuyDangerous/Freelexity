@@ -120,6 +120,42 @@ void main() {
       expect(haptics, isEmpty);
     });
 
+    testWidgets('moves where the circle is dragged and reports it',
+        (tester) async {
+      final positions = <double>[];
+      await tester.pumpWidget(MaterialApp(
+        home: AssistantScreen(
+          controller: controller,
+          autoListen: false,
+          onDismiss: () => dismissed++,
+          onPositionChanged: positions.add,
+        ),
+      ));
+      await tester.pump();
+      final before = tester.getCenter(find.byType(VoiceCircle));
+
+      await tester.drag(
+          find.byKey(const ValueKey('assistant-drag')), const Offset(0, -200));
+      await tester.pump();
+
+      final after = tester.getCenter(find.byType(VoiceCircle));
+      // The circle follows the finger (less the drag's start slop).
+      expect(after.dy, closeTo(before.dy - 200, 25));
+      expect(positions.single, lessThan(AssistantSettings.bottom));
+      expect(controller.status, VoiceAssistantStatus.idle,
+          reason: 'a drag is no tap');
+    });
+
+    testWidgets('opens where the circle was left', (tester) async {
+      await showScreen(tester,
+          autoListen: false,
+          settings: const AssistantSettings(position: AssistantSettings.top));
+
+      final panel =
+          tester.widget<Align>(find.byKey(const ValueKey('assistant-panel')));
+      expect(panel.alignment, Alignment.topCenter);
+    });
+
     testWidgets('draws the circle in the size and motion picked',
         (tester) async {
       await showScreen(tester,

@@ -230,6 +230,17 @@ void main() {
     expect(find.text(stringsFor('es').elevenLabsKeyRejected), findsOneWidget);
   });
 
+  testWidgets('puts a moved circle back at the bottom', (tester) async {
+    await const AssistantSettingsStore().savePosition(-0.5);
+    await showScreen(tester);
+
+    await tester.tap(find.byKey(const Key('assistant-position-reset')));
+    await tester.pumpAndSettle();
+
+    expect((await saved()).position, AssistantSettings.bottom);
+    expect(find.byKey(const Key('assistant-position-reset')), findsNothing);
+  });
+
   testWidgets('shows what was saved before', (tester) async {
     await const AssistantSettingsStore().save(const AssistantSettings(
       listenOnOpen: false,
