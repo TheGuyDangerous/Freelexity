@@ -31,19 +31,11 @@ void main() {
   });
 
   test('tells the app about downloads, not the voice overlay', () {
-    final activity = readSource(
-      '$androidMain/kotlin/com/sannidhya/freelexity/MainActivity.kt',
+    final overlay = readSource(
+      '$androidMain/kotlin/com/sannidhya/freelexity/AssistantActivity.kt',
     );
 
-    expect(
-      activity,
-      matches(
-        RegExp(
-          r'BDPlugin\.firstBackgroundChannel = null\s*'
-          r'super\.configureFlutterEngine',
-        ),
-      ),
-    );
+    expect(overlay, contains('plugins.remove(BDPlugin::class.java)'));
   });
 
   test('names the notification buttons in every language', () {
