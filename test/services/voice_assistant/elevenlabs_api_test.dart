@@ -1,11 +1,13 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/voice_assistant/elevenlabs_speech_output.dart';
 import 'package:http/http.dart' as http;
 
 import '../../helpers/elevenlabs_api_setup.dart';
 import '../../helpers/l10n.dart';
+
+import 'package:freelexity/services/voice_assistant/elevenlabs_exception.dart';
+import 'package:freelexity/services/voice_assistant/elevenlabs_voice.dart';
 
 void main() {
   setUp(requests.clear);

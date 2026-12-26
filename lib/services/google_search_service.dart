@@ -15,6 +15,8 @@ import 'google_result_pages.dart';
 import 'google_search_parser.dart';
 import 'search_provider.dart';
 import 'user_agent_rotator.dart';
+import '../models/search_result.dart';
+import 'search_exceptions.dart';
 
 class GoogleSearchService implements SearchProvider {
   final GooglePageLoader _loader;

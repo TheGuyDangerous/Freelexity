@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search_provider.dart';
 
 import '../helpers/l10n.dart';
 import '../helpers/search_failures.dart';
+
+import 'package:freelexity/models/search_result.dart';
+import 'package:freelexity/services/search_exceptions.dart';
 
 void main() {
   test('every message is in the app language', () {

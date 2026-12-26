@@ -5,6 +5,8 @@ import 'package:freelexity/services/image_picker_service.dart';
 import '../helpers/fake_image_picker.dart';
 import '../helpers/l10n.dart';
 
+import 'package:freelexity/services/picked_image.dart';
+
 Future<String> messageFor(String code, ImagePickSource source) async {
   final picker = FakeImagePicker(error: PlatformException(code: code));
   try {

@@ -1,5 +1,5 @@
 import '../../../l10n/l10n.dart';
-import '../../../services/llm/on_device/model_catalog.dart';
+import '../../../services/llm/on_device/curated_model.dart';
 
 extension ModelDescriptions on CuratedModel {
   String localizedDescription(AppLocalizations l10n) => switch (id) {

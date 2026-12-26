@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../screens/search/voice_input_controller.dart';
-import '../../services/image_picker_service.dart';
 import '../quick_actions/quick_action_host.dart';
 import 'search_bar.dart';
 import 'voice_problem_message.dart';
+import '../../services/picked_image.dart';
 
 class SearchInput extends StatelessWidget {
   final TextEditingController controller;

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/app_strings_sync.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/locale_provider.dart';
 import '../../models/voice_answer.dart';
@@ -74,7 +75,7 @@ class AssistantAppState extends State<AssistantApp> {
         locale: localeProvider.locale,
         localizationsDelegates: L10n.delegates,
         supportedLocales: L10n.supportedLocales,
-        builder: L10n.sync,
+        builder: (context, child) => AppStringsSync(child: child!),
         onGenerateInitialRoutes: (_) => [
           _assistantRoute(
             const RouteSettings(name: Navigator.defaultRouteName),

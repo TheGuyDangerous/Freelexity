@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/search/search_screen.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
-import 'package:freelexity/services/image_picker_service.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/widgets/quick_actions/quick_action_host.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +12,8 @@ import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
 import '../../helpers/route_recorder.dart';
 import '../../widgets/quick_actions/fakes.dart';
+
+import 'package:freelexity/services/picked_image.dart';
 
 void main() {
   late FakeImagePicker picker;

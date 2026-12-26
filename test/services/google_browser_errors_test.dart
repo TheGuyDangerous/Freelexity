@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search_provider.dart';
 
 import '../helpers/failures.dart';
 import '../helpers/fake_google.dart';
 import '../helpers/google_fixture.dart';
+
+import 'package:freelexity/services/search_exceptions.dart';
 
 void main() {
   late FakeGoogle fake;

@@ -2,9 +2,9 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../services/llm/on_device/model_catalog.dart';
 import '../../../utils/byte_format.dart';
 import '../../../utils/number_formatter.dart';
+import '../../../services/llm/on_device/curated_model.dart';
 
 class ModelDownloadButton extends StatelessWidget {
   final CuratedModel model;

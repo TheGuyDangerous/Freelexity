@@ -11,6 +11,8 @@ import '../../helpers/assistant_controller_setup.dart';
 import '../../helpers/assistant_overlay.dart';
 import '../../helpers/l10n.dart';
 
+import 'package:freelexity/models/answer_source.dart';
+
 void main() {
   setUpAssistantOverlay();
 

@@ -5,6 +5,8 @@ import 'package:image_picker/image_picker.dart';
 
 import '../helpers/fake_image_picker.dart';
 
+import 'package:freelexity/services/picked_image.dart';
+
 void main() {
   final bytes = Uint8List.fromList([1, 2, 3, 4]);
 

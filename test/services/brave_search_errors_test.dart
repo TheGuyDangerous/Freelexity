@@ -1,9 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search_provider.dart';
 import 'package:http/http.dart' as http;
 
 import '../helpers/brave_replies.dart';
 import '../helpers/json_replies.dart';
+
+import 'package:freelexity/services/search_exceptions.dart';
 
 void main() {
   late FakeBrave server;

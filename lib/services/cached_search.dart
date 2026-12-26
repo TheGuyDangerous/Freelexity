@@ -7,6 +7,7 @@ import 'brave_search_provider.dart';
 import 'google_search_service.dart';
 import 'search_provider.dart';
 import 'search_provider_preference.dart';
+import '../models/search_result.dart';
 
 class CachedSearch {
   final http.Client httpClient;

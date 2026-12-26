@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/image_picker_service.dart';
 import 'package:freelexity/services/image_query_service.dart';
 import 'package:freelexity/services/image_search_service.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
@@ -9,6 +8,9 @@ import 'package:http/testing.dart';
 
 import '../helpers/image_search_fakes.dart';
 import '../helpers/image_query.dart';
+
+import 'package:freelexity/services/picked_image.dart';
+import 'package:freelexity/services/image_query_errors.dart';
 
 void main() {
   test('picks a photo from the source and asks Groq for a query', () async {

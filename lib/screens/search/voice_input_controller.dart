@@ -7,8 +7,6 @@ import 'voice_input_progress.dart';
 import 'voice_input_status.dart';
 import 'voice_session.dart';
 
-export 'voice_input_status.dart';
-
 class VoiceInputController extends VoiceInputProgress {
   final VoiceEngine deviceEngine;
   final VoiceEngine whisperEngine;

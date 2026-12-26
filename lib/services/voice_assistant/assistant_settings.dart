@@ -1,8 +1,5 @@
 import 'assistant_choices.dart';
 
-export 'assistant_choices.dart';
-export 'assistant_settings_store.dart';
-
 class AssistantSettings {
   static const double bottom = 1;
   static const double top = -1;

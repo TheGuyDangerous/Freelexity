@@ -5,6 +5,8 @@ import '../../services/llm/on_device/model_speed_store.dart';
 import '../../services/llm/on_device/model_store.dart';
 import '../../utils/safe_change_notifier.dart';
 import 'ram_fit.dart';
+import '../../services/llm/on_device/curated_model.dart';
+import '../../services/llm/on_device/stored_model.dart';
 
 class ModelLibrary extends SafeChangeNotifier {
   final ModelStore store;

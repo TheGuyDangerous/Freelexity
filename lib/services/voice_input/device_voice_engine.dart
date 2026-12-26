@@ -7,6 +7,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 import 'device_voice_events.dart';
 import 'phone_speech_language.dart';
 import 'voice_engine.dart';
+import '../voice_assistant/speech_input.dart';
 
 class DeviceVoiceEngine implements VoiceEngine {
   final SpeechToText _speech;

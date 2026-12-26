@@ -2,13 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/image_picker_service.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:http/http.dart' as http;
 
 import '../../helpers/l10n.dart';
 import '../../helpers/quick_action_page.dart';
 import 'fakes.dart';
+
+import 'package:freelexity/services/picked_image.dart';
 
 final _en = stringsFor('en');
 

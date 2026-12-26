@@ -4,7 +4,8 @@ import 'google_block_page.dart';
 import 'google_image_results.dart';
 import 'google_pages.dart';
 import 'google_web_results.dart';
-import 'search_provider.dart';
+import '../models/search_result.dart';
+import 'search_exceptions.dart';
 
 GoogleWebPage parseGoogleWebPage(String html, {int maxResults = 10}) {
   final document = html_parser.parse(html);

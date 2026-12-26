@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/settings/model_manager_view_model.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/on_device/gguf_file_picker.dart';
-import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -13,6 +12,8 @@ import '../../helpers/model_manager_fakes.dart';
 import '../../helpers/model_manager_page.dart';
 import '../../helpers/model_manager_setup.dart';
 import '../../helpers/pump.dart';
+
+import 'package:freelexity/services/llm/on_device/model_loader.dart';
 
 void main() {
   late ModelManagerSetup setup;

@@ -4,7 +4,7 @@ import '../utils/search_language.dart';
 import 'google_browser.dart';
 import 'google_cooldown.dart';
 import 'google_pages.dart';
-import 'search_provider.dart';
+import 'search_exceptions.dart';
 
 class GoogleBrowserLoader {
   static const Duration _timeout = Duration(seconds: 10);

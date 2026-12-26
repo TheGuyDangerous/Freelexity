@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'l10n.dart';
 import 'pump.dart';
 
+import 'package:freelexity/services/llm/on_device/curated_model.dart';
+
 CuratedModel catalogModel(String idPrefix) =>
     curatedModels.firstWhere((model) => model.id.startsWith(idPrefix));
 

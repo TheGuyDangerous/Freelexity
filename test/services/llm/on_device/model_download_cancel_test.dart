@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/llm/on_device/model_downloader.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../helpers/download_setup.dart';
+
+import 'package:freelexity/services/llm/on_device/download_cancel_token.dart';
+import 'package:freelexity/services/llm/on_device/model_download_errors.dart';
 
 void main() {
   late DownloadSetup setup;

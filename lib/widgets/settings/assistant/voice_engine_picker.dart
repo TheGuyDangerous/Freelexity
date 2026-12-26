@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../services/voice_assistant/assistant_settings.dart';
+import '../../../services/voice_assistant/assistant_choices.dart';
 
 class VoiceEnginePicker extends StatelessWidget {
   final AssistantVoiceEngine selected;

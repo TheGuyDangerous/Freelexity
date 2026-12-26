@@ -2,9 +2,9 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../services/llm/on_device/model_store.dart';
 import '../../../utils/number_formatter.dart';
 import '../muted_style.dart';
+import '../../../services/llm/on_device/stored_model.dart';
 
 class ModelSpeedLabel extends StatelessWidget {
   final StoredModel model;

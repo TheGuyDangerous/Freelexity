@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../helpers/assistant_app_page.dart';
 import '../../helpers/assistant_controller_setup.dart';
 
+import 'package:freelexity/services/voice_assistant/assistant_settings_store.dart';
+
 void main() {
   setUpAssistantApp();
 

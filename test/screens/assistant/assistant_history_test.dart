@@ -5,6 +5,8 @@ import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 
 import '../../helpers/assistant_controller_setup.dart';
 
+import 'package:freelexity/models/voice_answer.dart';
+
 void main() {
   setUpAssistantController();
 

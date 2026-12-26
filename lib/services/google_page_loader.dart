@@ -7,8 +7,9 @@ import 'google_browser_loader.dart';
 import 'google_cooldown.dart';
 import 'google_headers.dart';
 import 'google_pages.dart';
-import 'search_provider.dart';
 import 'user_agent_rotator.dart';
+import '../models/search_result.dart';
+import 'search_exceptions.dart';
 
 class GooglePageLoader {
   static const SearchProviderType _google = SearchProviderType.google;

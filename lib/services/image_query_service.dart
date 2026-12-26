@@ -11,9 +11,6 @@ import 'image_query_text.dart';
 import 'llm/llm_settings.dart';
 import 'vision_target.dart';
 
-export 'image_query_errors.dart'
-    show ImageQueryException, MissingGroqApiKeyException;
-
 class ImageQueryService {
   static const String defaultModel = 'qwen/qwen3.8-27b';
   static final Uri endpoint = Uri.parse(

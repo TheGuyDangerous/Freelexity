@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/search/voice_input_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import '../../helpers/voice_problem_page.dart';
+
+import 'package:freelexity/screens/search/voice_input_status.dart';
 
 class FakeUrlLauncher extends Fake
     with MockPlatformInterfaceMixin

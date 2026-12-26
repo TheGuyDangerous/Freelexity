@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/model_manager_view_model.dart';
-import '../../../services/llm/on_device/on_device_model_host.dart';
 import '../../../utils/byte_format.dart';
 import 'model_status_row.dart';
+import '../../../services/llm/on_device/model_loader.dart';
 
 class ModelStatusRows extends StatelessWidget {
   final ModelManagerViewModel viewModel;

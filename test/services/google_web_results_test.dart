@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/google_search_parser.dart';
-import 'package:freelexity/services/search_provider.dart';
 
 import '../helpers/google_fixture.dart';
+
+import 'package:freelexity/models/search_result.dart';
 
 void main() {
   test('reads organic results from the desktop layout', () {

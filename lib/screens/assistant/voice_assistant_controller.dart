@@ -10,6 +10,7 @@ import 'answer_speaker.dart';
 import 'assistant_progress.dart';
 import 'question_answerer.dart';
 import 'question_listener.dart';
+import '../../models/voice_answer.dart';
 
 class VoiceAssistantController extends AssistantProgress {
   final Future<void> Function(VoiceAnswer answer)? _saveAnswer;

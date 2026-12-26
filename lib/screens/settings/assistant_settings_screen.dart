@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../services/voice_assistant/assistant_settings.dart';
 import '../../services/voice_assistant/assistant_setup.dart';
-import '../../services/voice_assistant/elevenlabs_speech_output.dart';
 import '../../services/voice_assistant/system_voices.dart';
 import 'assistant_settings_screen_state.dart';
+import '../../services/voice_assistant/assistant_settings_store.dart';
+import '../../services/voice_assistant/elevenlabs_api.dart';
 
 class AssistantSettingsScreen extends StatefulWidget {
   final AssistantSettingsStore store;

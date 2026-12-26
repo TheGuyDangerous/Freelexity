@@ -1,8 +1,5 @@
 import '../models/search_result.dart';
 
-export '../models/search_result.dart';
-export 'search_exceptions.dart';
-
 abstract interface class SearchProvider {
   SearchProviderType get type;
 

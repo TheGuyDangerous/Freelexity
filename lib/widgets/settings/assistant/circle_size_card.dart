@@ -6,6 +6,7 @@ import '../../../screens/settings/assistant_settings_controller.dart';
 import '../../../services/voice_assistant/assistant_settings.dart';
 import 'assistant_choice_card.dart';
 import 'circle_position_hint.dart';
+import '../../../services/voice_assistant/assistant_choices.dart';
 
 class CircleSizeCard extends StatelessWidget {
   final AssistantSettingsController controller;

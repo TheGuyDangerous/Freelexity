@@ -9,9 +9,9 @@ import './screens/onboarding_screen.dart';
 import './screens/home/home_screen.dart';
 import 'theme/theme_provider.dart';
 import './utils/constants.dart';
-import './screens/assistant/assistant_app.dart';
 import './widgets/keyboard_dismisser.dart';
 import './widgets/quick_actions/home_widget_syncer.dart';
+import 'screens/assistant/run_assistant.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

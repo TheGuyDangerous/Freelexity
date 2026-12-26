@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:freelexity/screens/home/home_screen.dart';
+import 'package:freelexity/screens/home/home_screen_state.dart';
 
 class FakeHomeScreen extends HomeScreen {
   const FakeHomeScreen({super.key, required this.child});

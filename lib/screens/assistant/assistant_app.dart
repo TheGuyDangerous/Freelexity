@@ -9,8 +9,7 @@ import '../../utils/assistant_launch.dart';
 import 'answer_thread.dart';
 import 'assistant_app_state.dart';
 import 'voice_assistant_controller.dart';
-
-export 'run_assistant.dart';
+import '../../services/voice_assistant/assistant_settings_store.dart';
 
 class AssistantApp extends StatefulWidget {
   final AssistantLaunch launch;

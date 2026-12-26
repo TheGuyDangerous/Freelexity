@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/image_query_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:freelexity/services/image_query_errors.dart';
 
 final photoBytes = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3]);
 

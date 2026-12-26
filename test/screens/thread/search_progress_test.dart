@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
-import 'package:freelexity/services/search_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -8,6 +7,8 @@ import '../../helpers/fake_search_service.dart';
 import '../../helpers/l10n.dart';
 import '../../helpers/loading_screen_page.dart';
 import '../../helpers/pump.dart';
+
+import 'package:freelexity/services/search_answer_builder.dart';
 
 void main() {
   late FakeSearchService service;

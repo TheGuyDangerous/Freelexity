@@ -8,6 +8,7 @@ import '../../models/search_result.dart';
 import '../../services/saved_threads.dart';
 import '../../services/search_provider_preference.dart';
 import '../../services/search_service.dart';
+import '../../services/search_answer_builder.dart';
 
 class ThreadSearchController with ChangeNotifier {
   final SearchService _searchService;

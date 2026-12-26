@@ -1,5 +1,6 @@
 import '../utils/rate_limiter.dart';
-import 'search_provider.dart';
+import '../models/search_result.dart';
+import 'search_exceptions.dart';
 
 class GoogleCooldown {
   static const Duration _afterBlock = Duration(minutes: 5);

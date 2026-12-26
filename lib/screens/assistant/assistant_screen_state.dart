@@ -7,6 +7,7 @@ import '../../widgets/assistant/draggable_panel.dart';
 import 'assistant_haptics.dart';
 import 'assistant_screen.dart';
 import 'voice_assistant_controller.dart';
+import '../../models/voice_answer.dart';
 
 class AssistantScreenState extends State<AssistantScreen> {
   late final AppLifecycleListener _lifecycle;

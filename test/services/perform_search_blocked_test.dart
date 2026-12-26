@@ -1,10 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/google_fixture.dart';
 import '../helpers/loading_screen.dart';
 import '../helpers/search_service_setup.dart';
+
+import 'package:freelexity/models/search_result.dart';
+import 'package:freelexity/services/search_exceptions.dart';
 
 void main() {
   late SearchServiceSetup setup;

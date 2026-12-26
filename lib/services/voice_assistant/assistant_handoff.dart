@@ -3,7 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../models/voice_assistant_models.dart';
+import '../../models/answer_source.dart';
+import '../../models/voice_answer.dart';
 
 class AssistantHandoff {
   const AssistantHandoff({

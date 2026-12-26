@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/screens/assistant/assistant_screen.dart';
 import 'package:freelexity/services/voice_assistant/assistant_settings.dart';
 import 'package:freelexity/widgets/assistant/voice_circle.dart';
@@ -7,6 +6,9 @@ import 'package:freelexity/widgets/assistant/voice_circle_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'assistant_controller_setup.dart';
+
+import 'package:freelexity/models/answer_source.dart';
+import 'package:freelexity/models/voice_answer.dart';
 
 late int dismissed;
 late List<VoiceAnswer> opened;

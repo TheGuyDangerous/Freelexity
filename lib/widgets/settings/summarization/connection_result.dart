@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../services/llm/local_server_provider.dart';
+import '../../../services/llm/connection_test_result.dart';
 
 class ConnectionResult extends StatelessWidget {
   final ConnectionTestResult result;

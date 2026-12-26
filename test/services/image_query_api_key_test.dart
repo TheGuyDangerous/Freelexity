@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/image_query.dart';
 
+import 'package:freelexity/services/image_query_errors.dart';
+
 void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({'groqApiKey': 'test-key'});

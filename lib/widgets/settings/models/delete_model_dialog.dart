@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../services/llm/on_device/model_store.dart';
 import '../../../utils/byte_format.dart';
+import '../../../services/llm/on_device/stored_model.dart';
 
 class DeleteModelDialog extends StatelessWidget {
   final StoredModel model;

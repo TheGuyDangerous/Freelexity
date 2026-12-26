@@ -6,8 +6,6 @@ import 'image_mime_type.dart';
 import 'image_pick_messages.dart';
 import 'picked_image.dart';
 
-export 'picked_image.dart';
-
 class ImagePickException implements Exception {
   final String message;
 

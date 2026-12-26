@@ -10,8 +10,6 @@ import 'model_loader.dart';
 import 'model_speed_recorder.dart';
 import 'model_speed_store.dart';
 
-export 'model_loader.dart' show ModelLoadState;
-
 class OnDeviceModelHost extends ChangeNotifier {
   static const int defaultContextSize = 2048;
 

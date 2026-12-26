@@ -1,4 +1,5 @@
-import 'package:freelexity/services/search_provider.dart';
+import 'package:freelexity/models/search_result.dart';
+import 'package:freelexity/services/search_exceptions.dart';
 
 const searchFailures = <SearchException>[
   SearchMissingApiKeyException(SearchProviderType.brave),

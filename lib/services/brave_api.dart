@@ -5,7 +5,8 @@ import 'package:http/http.dart' as http;
 
 import '../utils/rate_limiter.dart';
 import '../utils/timeouts.dart';
-import 'search_provider.dart';
+import '../models/search_result.dart';
+import 'search_exceptions.dart';
 
 class BraveApi {
   static const String _host = 'api.search.brave.com';

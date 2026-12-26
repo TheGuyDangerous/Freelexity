@@ -8,6 +8,8 @@ import 'package:freelexity/widgets/assistant/voice_circle.dart';
 import '../../helpers/assistant_controller_setup.dart';
 import '../../helpers/assistant_overlay.dart';
 
+import 'package:freelexity/services/voice_assistant/assistant_choices.dart';
+
 void main() {
   setUpAssistantOverlay();
 

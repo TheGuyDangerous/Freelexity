@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/search_result.dart';
-import '../../services/search_service.dart';
+import '../../services/search_answer_builder.dart';
 
 class SearchProgress extends StatelessWidget {
   final SearchStage stage;

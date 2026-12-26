@@ -8,8 +8,6 @@ import 'local_server_models.dart';
 import 'local_server_reply.dart';
 import 'summarization_provider.dart';
 
-export 'connection_test_result.dart';
-
 class LocalServerProvider implements SummarizationProvider {
   final String endpoint;
   final String model;

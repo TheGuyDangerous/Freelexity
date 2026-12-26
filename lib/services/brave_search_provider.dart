@@ -5,6 +5,8 @@ import '../utils/search_language.dart';
 import 'brave_api.dart';
 import 'brave_results.dart';
 import 'search_provider.dart';
+import '../models/search_result.dart';
+import 'search_exceptions.dart';
 
 class BraveSearchProvider implements SearchProvider {
   final BraveApi _api;

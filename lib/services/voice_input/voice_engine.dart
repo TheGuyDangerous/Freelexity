@@ -1,7 +1,5 @@
 import '../voice_assistant/speech_input.dart' show SpeechReadiness;
 
-export '../voice_assistant/speech_input.dart' show SpeechReadiness;
-
 class VoiceEngineEvents {
   const VoiceEngineEvents({
     required this.onWords,

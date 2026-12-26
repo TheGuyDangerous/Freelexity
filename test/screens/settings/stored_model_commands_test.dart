@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/settings/model_manager_view_model.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
-import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/model_manager_fakes.dart';
 import '../../helpers/model_manager_setup.dart';
+
+import 'package:freelexity/services/llm/on_device/model_loader.dart';
+import 'package:freelexity/screens/settings/stored_model_commands.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

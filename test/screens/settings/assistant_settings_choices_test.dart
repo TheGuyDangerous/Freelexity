@@ -5,6 +5,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/assistant_settings_page.dart';
 
+import 'package:freelexity/services/voice_assistant/assistant_choices.dart';
+import 'package:freelexity/services/voice_assistant/assistant_settings_store.dart';
+
 void main() {
   late AssistantSettingsPage page;
 

@@ -4,6 +4,7 @@ import 'package:freelexity/services/voice_assistant/assistant_settings.dart';
 import 'package:freelexity/services/voice_assistant/elevenlabs_speech_output.dart';
 import 'package:freelexity/services/voice_assistant/fallback_speech_output.dart';
 import 'package:freelexity/services/voice_assistant/tts_speech_output.dart';
+import 'package:freelexity/services/voice_assistant/assistant_choices.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

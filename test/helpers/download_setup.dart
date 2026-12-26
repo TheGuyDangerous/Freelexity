@@ -1,13 +1,13 @@
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:freelexity/services/llm/on_device/model_catalog.dart';
 import 'package:freelexity/services/llm/on_device/model_downloader.dart';
 import 'package:freelexity/services/llm/on_device/model_store.dart';
 import 'package:freelexity/services/llm/on_device/model_transfer.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
+import 'package:freelexity/services/llm/on_device/curated_model.dart';
 
 final List<int> payload = [
   0x47,

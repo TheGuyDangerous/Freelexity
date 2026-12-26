@@ -1,16 +1,13 @@
 import 'package:path/path.dart' as p;
 
 import '../../services/llm/on_device/gguf_file_picker.dart';
-import '../../services/llm/on_device/model_catalog.dart';
 import '../../services/llm/on_device/model_downloads.dart';
-import '../../services/llm/on_device/model_store.dart';
 import '../../services/llm/on_device/on_device_model_host.dart';
 import 'model_library.dart';
-
-export '../../services/llm/on_device/model_downloads.dart' show DownloadState;
-export 'model_import.dart';
-export 'ram_fit.dart';
-export 'stored_model_commands.dart';
+import '../../services/llm/on_device/model_loader.dart';
+import '../../services/llm/on_device/download_state.dart';
+import '../../services/llm/on_device/curated_model.dart';
+import '../../services/llm/on_device/stored_model.dart';
 
 class ModelManagerViewModel extends ModelLibrary {
   final OnDeviceModelHost host;

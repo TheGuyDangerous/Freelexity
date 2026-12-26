@@ -1,7 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/search/voice_input_controller.dart';
 
 import '../../helpers/voice_input_setup.dart';
+
+import 'package:freelexity/screens/search/voice_input_status.dart';
 
 void main() {
   setUpVoiceInput();

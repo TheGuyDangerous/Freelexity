@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../services/image_picker_service.dart';
 import '../../services/image_search_service.dart';
 import '../../services/quick_actions/quick_action_router.dart';
 import 'photo_search_runner.dart';
 import 'quick_action_host.dart';
 import 'quick_action_listener.dart';
 import 'quick_action_scope.dart';
+import '../../services/picked_image.dart';
 
 class QuickActionListenerState extends State<QuickActionListener> {
   final _photoSearch = PhotoSearchRunner();

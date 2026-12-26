@@ -8,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/model_manager_fakes.dart';
 import '../../helpers/model_manager_setup.dart';
 
+import 'package:freelexity/services/llm/on_device/download_state.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

@@ -3,13 +3,15 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/settings/assistant_settings_screen.dart';
 import 'package:freelexity/services/voice_assistant/assistant_settings.dart';
-import 'package:freelexity/services/voice_assistant/elevenlabs_speech_output.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'fake_assistant_phone.dart';
 import 'l10n.dart';
+
+import 'package:freelexity/services/voice_assistant/assistant_settings_store.dart';
+import 'package:freelexity/services/voice_assistant/elevenlabs_api.dart';
 
 Future<AssistantSettings> savedAssistantSettings() =>
     const AssistantSettingsStore().load();

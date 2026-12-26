@@ -1,8 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/image_picker_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/search_bar_page.dart';
+
+import 'package:freelexity/services/picked_image.dart';
 
 void main() {
   final photo = find.byKey(const Key('photo-search'));

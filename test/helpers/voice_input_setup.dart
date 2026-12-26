@@ -4,6 +4,8 @@ import 'package:freelexity/screens/search/voice_input_controller.dart';
 
 import 'fake_voice_engine.dart';
 
+import 'package:freelexity/screens/search/voice_input_status.dart';
+
 late FakeVoiceEngine device;
 late FakeVoiceEngine whisper;
 late VoiceInputController voice;

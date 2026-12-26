@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/model_manager_view_model.dart';
+import '../../../screens/settings/model_import.dart';
 
 class ImportModelButton extends StatelessWidget {
   final ModelManagerViewModel viewModel;

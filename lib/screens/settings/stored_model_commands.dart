@@ -1,7 +1,7 @@
 import '../../l10n/l10n.dart';
-import '../../services/llm/on_device/model_store.dart';
 import '../../services/llm/summarization_provider.dart';
 import 'model_manager_view_model.dart';
+import '../../services/llm/on_device/stored_model.dart';
 
 extension StoredModelCommands on ModelManagerViewModel {
   Future<void> select(StoredModel model) async {

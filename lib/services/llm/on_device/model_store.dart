@@ -7,8 +7,6 @@ import 'gguf_import.dart';
 import 'model_catalog.dart';
 import 'stored_model.dart';
 
-export 'stored_model.dart';
-
 class ModelStore {
   final Future<Directory> Function() _directory;
 

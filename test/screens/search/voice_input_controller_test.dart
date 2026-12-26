@@ -1,10 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/search/voice_input_controller.dart';
-import 'package:freelexity/services/voice_input/voice_engine.dart';
 
 import '../../helpers/voice_input_setup.dart';
+
+import 'package:freelexity/services/voice_assistant/speech_input.dart';
+import 'package:freelexity/screens/search/voice_input_status.dart';
 
 void main() {
   setUpVoiceInput();

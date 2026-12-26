@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'model_catalog.dart';
+import 'curated_model.dart';
 
 const String partSuffix = '.part';
 

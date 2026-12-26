@@ -1,13 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/image_picker_service.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/quick_action_page.dart';
 import 'fakes.dart';
+
+import 'package:freelexity/services/picked_image.dart';
 
 void main() {
   setUpQuickActionPage();

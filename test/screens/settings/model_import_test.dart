@@ -9,6 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/model_manager_fakes.dart';
 import '../../helpers/model_manager_setup.dart';
 
+import 'package:freelexity/screens/settings/model_import.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

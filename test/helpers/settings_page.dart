@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:freelexity/screens/settings/settings_screen.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
+import 'l10n.dart';
 
 final Finder braveKeyField = find.widgetWithText(TextField, 'Brave API Key');
 
@@ -23,13 +24,8 @@ Future<void> pumpSettings(
         ChangeNotifierProvider(create: (_) => LocaleProvider(locale)),
       ],
       child: Consumer<LocaleProvider>(
-        builder: (context, locales, _) => MaterialApp(
-          locale: locales.locale,
-          localizationsDelegates: L10n.delegates,
-          supportedLocales: L10n.supportedLocales,
-          builder: L10n.sync,
-          home: screen,
-        ),
+        builder: (context, locales, _) =>
+            localizedApp(locale: locales.locale, home: screen),
       ),
     ),
   );

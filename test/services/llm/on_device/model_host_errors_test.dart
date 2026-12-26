@@ -4,6 +4,8 @@ import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
 import '../../../helpers/failures.dart';
 import '../../../helpers/fake_local_llm_runtime.dart';
 
+import 'package:freelexity/services/llm/on_device/model_loader.dart';
+
 void main() {
   late FakeLocalLlmRuntime runtime;
   late OnDeviceModelHost host;

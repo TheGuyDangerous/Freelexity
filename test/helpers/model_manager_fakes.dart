@@ -4,9 +4,9 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:freelexity/services/llm/on_device/device_memory.dart';
 import 'package:freelexity/services/llm/on_device/gguf_file_picker.dart';
-import 'package:freelexity/services/llm/on_device/model_catalog.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:freelexity/services/llm/on_device/curated_model.dart';
 
 final List<int> fakeGgufBytes = [
   0x47,

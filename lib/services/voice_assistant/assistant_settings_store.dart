@@ -1,6 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'assistant_settings.dart';
+import 'assistant_choices.dart';
 
 class AssistantSettingsStore {
   const AssistantSettingsStore();

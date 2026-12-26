@@ -5,28 +5,24 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/fake_phone.dart';
 import '../../helpers/home_tabs_page.dart';
-import '../../helpers/pump.dart';
 
 void main() {
-  testWidgets(
-    'typed API keys and questions are still there',
-    (tester) => ignoringListTileInk(() async {
-      final phone = FakePhone(tester);
-      await phone.openApp(screen: allSettingsScreen);
-      await tester.enterText(find.byType(TextField), 'half a quest');
-      await openTab(phone, 'Settings');
-      await tester.enterText(groqKey, 'gsk_new');
-      await tester.pump();
+  testWidgets('typed API keys and questions are still there', (tester) async {
+    final phone = FakePhone(tester);
+    await phone.openApp(screen: allSettingsScreen);
+    await tester.enterText(find.byType(TextField), 'half a quest');
+    await openTab(phone, 'Settings');
+    await tester.enterText(groqKey, 'gsk_new');
+    await tester.pump();
 
-      await openTab(phone, 'Search');
-      expect(find.text('half a quest'), findsOneWidget);
+    await openTab(phone, 'Search');
+    expect(find.text('half a quest'), findsOneWidget);
 
-      await openTab(phone, 'Settings');
-      expect(find.text('gsk_new'), findsOneWidget);
-      expect(find.text('Save & Validate'), findsOneWidget);
-      await phone.closeApp();
-    }),
-  );
+    await openTab(phone, 'Settings');
+    expect(find.text('gsk_new'), findsOneWidget);
+    expect(find.text('Save & Validate'), findsOneWidget);
+    await phone.closeApp();
+  });
 
   testWidgets('the library shows the latest searches every time', (
     tester,

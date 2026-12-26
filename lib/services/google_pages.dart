@@ -1,4 +1,5 @@
-import 'search_provider.dart';
+import '../models/search_result.dart';
+import 'search_exceptions.dart';
 
 abstract class GooglePage {
   final SearchBlockReason? blockReason;

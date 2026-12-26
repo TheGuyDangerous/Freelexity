@@ -4,6 +4,7 @@ import '../../services/voice_input/voice_engine.dart';
 import 'voice_input_status.dart';
 import 'voice_microphone.dart';
 import 'voice_timers.dart';
+import '../../services/voice_assistant/speech_input.dart';
 
 class VoiceSession {
   final VoiceEngine engine;

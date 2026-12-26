@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/model_manager_view_model.dart';
-import '../../../services/llm/on_device/model_store.dart';
 import '../../../utils/byte_format.dart';
 import '../muted_style.dart';
 import '../settings_panel.dart';
 import 'ram_warning.dart';
 import 'stored_model_actions.dart';
+import '../../../services/llm/on_device/stored_model.dart';
 
 class ImportedModelCard extends StatelessWidget {
   final StoredModel model;

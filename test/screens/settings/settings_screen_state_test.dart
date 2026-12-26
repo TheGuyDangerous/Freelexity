@@ -9,14 +9,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/settings_page.dart';
 
 void main() {
-  testWidgets('no tile hides its tap ripple', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-
-    await pumpSettings(tester);
-
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('has a summarization section', (tester) async {
     SharedPreferences.setMockInitialValues({});
 

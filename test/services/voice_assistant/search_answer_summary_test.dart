@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
@@ -9,6 +8,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/answer_engine_setup.dart';
 import '../../helpers/counting_provider.dart';
+
+import 'package:freelexity/models/answer_source.dart';
 
 void main() {
   setUpAnswerEngine();

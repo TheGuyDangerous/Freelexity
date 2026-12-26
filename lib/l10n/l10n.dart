@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_localizations.dart';
-import 'app_strings_sync.dart';
 
 export 'app_localizations.dart';
 
@@ -21,10 +20,6 @@ abstract final class L10n {
       AppLocalizations.supportedLocales;
 
   static AppLocalizations current = fallback;
-
-  static TransitionBuilder get sync =>
-      (context, child) =>
-          AppStringsSync(child: child ?? const SizedBox.shrink());
 }
 
 extension L10nContext on BuildContext {

@@ -10,6 +10,7 @@ import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:freelexity/services/quick_actions/quick_action_source.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:freelexity/services/picked_image.dart';
 
 class FakeQuickActionSource implements QuickActionSource {
   final controller = StreamController<QuickAction>();

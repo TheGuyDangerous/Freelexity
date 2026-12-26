@@ -9,6 +9,8 @@ import 'package:http/testing.dart';
 
 import 'image_query.dart';
 
+import 'package:freelexity/services/picked_image.dart';
+
 final testPhoto = PickedImage(
   bytes: Uint8List.fromList([9, 8, 7]),
   mimeType: 'image/png',

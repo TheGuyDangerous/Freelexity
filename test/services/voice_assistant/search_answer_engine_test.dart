@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search_provider.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/answer_engine_setup.dart';
+
+import 'package:freelexity/models/search_result.dart';
+import 'package:freelexity/services/search_exceptions.dart';
 
 void main() {
   setUpAnswerEngine();

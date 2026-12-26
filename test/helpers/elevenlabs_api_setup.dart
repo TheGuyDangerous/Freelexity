@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/voice_assistant/elevenlabs_speech_output.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:freelexity/services/voice_assistant/elevenlabs_api.dart';
 
 final mp3 = Uint8List.fromList([0x49, 0x44, 0x33, 4, 0]);
 final requests = <http.Request>[];

@@ -8,11 +8,9 @@ import 'google_search_service.dart';
 import 'llm/summarizer.dart';
 import 'search_answer_builder.dart';
 import 'search_error.dart';
-import 'search_provider.dart';
 import 'shared_search_state.dart';
 import 'web_scraper_service.dart';
-
-export 'search_answer_builder.dart' show SearchStage;
+import '../models/search_result.dart';
 
 class SearchService {
   static const int resultCount = 5;

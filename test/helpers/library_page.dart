@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/widgets/library/history_list.dart';
@@ -9,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'l10n.dart';
 import 'route_recorder.dart';
 
 const savedTimestamp = '2024-12-10T10:00:00.000';
@@ -44,13 +44,10 @@ Future<void> pumpLibrary(
   await tester.pumpWidget(
     ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
-      child: MaterialApp(
+      child: localizedApp(
         locale: locale,
-        localizationsDelegates: L10n.delegates,
-        supportedLocales: L10n.supportedLocales,
-        builder: L10n.sync,
         home: const LibraryScreen(),
-        navigatorObservers: [?routes],
+        observers: [?routes],
       ),
     ),
   );

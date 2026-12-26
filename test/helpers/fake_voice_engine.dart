@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_input/voice_engine.dart';
+import 'package:freelexity/services/voice_assistant/speech_input.dart';
 
 class FakeVoiceEngine implements VoiceEngine {
   SpeechReadiness availability = SpeechReadiness.ready;

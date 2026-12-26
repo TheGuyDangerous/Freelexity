@@ -3,9 +3,10 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_input/device_voice_engine.dart';
-import 'package:freelexity/services/voice_input/voice_engine.dart';
 
 import '../../helpers/device_voice_setup.dart';
+
+import 'package:freelexity/services/voice_assistant/speech_input.dart';
 
 void main() {
   setUpDeviceVoice();

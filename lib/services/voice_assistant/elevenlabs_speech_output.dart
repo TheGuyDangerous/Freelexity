@@ -2,10 +2,6 @@ import 'audio_clip_player.dart';
 import 'elevenlabs_api.dart';
 import 'speech_output.dart';
 
-export 'elevenlabs_api.dart';
-export 'elevenlabs_exception.dart';
-export 'elevenlabs_voice.dart';
-
 class ElevenLabsSpeechOutput implements SpeechOutput {
   final ElevenLabsApi _api;
   final String voiceId;

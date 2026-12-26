@@ -8,6 +8,7 @@ import '../audio_session.dart';
 import '../whisper_service.dart';
 import 'speech_level_detector.dart';
 import 'voice_engine.dart';
+import '../voice_assistant/speech_input.dart';
 
 class WhisperVoiceEngine implements VoiceEngine {
   WhisperVoiceEngine({

@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/voice_assistant_error.dart';
 import '../../models/voice_assistant_models.dart';
+import '../../models/voice_answer.dart';
 
 class AssistantProgress extends ChangeNotifier {
   VoiceAssistantStatus _status = VoiceAssistantStatus.idle;

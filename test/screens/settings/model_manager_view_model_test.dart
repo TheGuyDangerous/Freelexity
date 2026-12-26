@@ -12,6 +12,9 @@ import '../../helpers/l10n.dart';
 import '../../helpers/model_manager_fakes.dart';
 import '../../helpers/model_manager_setup.dart';
 
+import 'package:freelexity/screens/settings/ram_fit.dart';
+import 'package:freelexity/screens/settings/stored_model_commands.dart';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 

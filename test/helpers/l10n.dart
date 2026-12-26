@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/app_strings_sync.dart';
 import 'package:freelexity/l10n/l10n.dart';
 
 const translatedLocales = [Locale('es'), Locale('fr'), Locale('hi')];
@@ -9,15 +10,17 @@ AppLocalizations stringsFor(String languageCode) =>
 
 Widget localizedApp({
   required Widget home,
-  Locale locale = L10n.fallbackLocale,
+  Locale? locale = L10n.fallbackLocale,
   ThemeData? theme,
+  List<NavigatorObserver> observers = const [],
 }) {
   return MaterialApp(
     locale: locale,
     theme: theme,
     localizationsDelegates: L10n.delegates,
     supportedLocales: L10n.supportedLocales,
-    builder: L10n.sync,
+    builder: (context, child) => AppStringsSync(child: child!),
+    navigatorObservers: observers,
     home: home,
   );
 }
