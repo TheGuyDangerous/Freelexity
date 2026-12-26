@@ -54,7 +54,7 @@ class _ModelButtonState extends State<ModelButton> {
         foregroundColor: model == null
             ? theme.colorScheme.primary
             : theme.colorScheme.onSurfaceVariant,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
+        padding: const EdgeInsetsDirectional.only(end: 8),
       ),
       onPressed: () => ModelSheet.show(context),
       icon: const Icon(Iconsax.arrow_down_1, size: 16),
