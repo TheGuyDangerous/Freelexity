@@ -11,8 +11,8 @@ void main() {
     await phone.openApp();
     await tester.tap(find.text('Settings'));
     await phone.settle();
-    await phone.openKeyboard(find.byType(TextField).first);
-    await tester.enterText(find.byType(TextField).first, '');
+    await phone.openKeyboard(find.widgetWithText(TextField, 'Brave API Key'));
+    await tester.enterText(find.widgetWithText(TextField, 'Brave API Key'), '');
     await phone.settle();
 
     tester

@@ -437,6 +437,42 @@
   "@settingsGroqApiKey": {
     "description": "Label of the field for the Groq API key."
   },
+  "claudeKeyLabel": "Claude API Key",
+  "@claudeKeyLabel": {
+    "description": "Label of the field for the Claude API key."
+  },
+  "claudeKeySaved": "Saved in this phone's secure storage",
+  "@claudeKeySaved": {
+    "description": "Under the label when a Claude key is saved."
+  },
+  "claudeKeyCheck": "Check key",
+  "@claudeKeyCheck": {
+    "description": "Button: ask Claude whether the key works, and save it."
+  },
+  "claudeKeyRemove": "Remove",
+  "@claudeKeyRemove": {
+    "description": "Button: delete the saved Claude key."
+  },
+  "claudeKeyGet": "Get a key",
+  "@claudeKeyGet": {
+    "description": "Button that opens the web page where a Claude key is made."
+  },
+  "claudeKeyWorks": "This key works. Claude is ready.",
+  "@claudeKeyWorks": {
+    "description": "Message after a check: the key is good and saved."
+  },
+  "claudeKeyAppToken": "This token only works in Anthropic's own apps, so please make an API key with \"Get a key\" and paste that one.",
+  "@claudeKeyAppToken": {
+    "description": "Message when someone pastes a sign-in token of Claude Code or claude.ai; the button Get a key is next to it."
+  },
+  "claudeKeyUnknown": "This is not a Claude API key. Those start with sk-ant-api.",
+  "@claudeKeyUnknown": {
+    "description": "Message when the pasted text is not a Claude API key; sk-ant-api stays as it is."
+  },
+  "claudeKeyNotSaved": "The key works, but this phone could not save it.",
+  "@claudeKeyNotSaved": {
+    "description": "Message when the phone's secure storage failed."
+  },
   "settingsSearchSection": "Search",
   "@settingsSearchSection": {
     "description": "Settings section about the search engine."
@@ -607,13 +643,13 @@
   "@onboardingWelcomeBody": {
     "description": "Under the first onboarding title."
   },
-  "onboardingKeysTitle": "Setup your API keys",
+  "onboardingKeysTitle": "Choose who answers",
   "@onboardingKeysTitle": {
-    "description": "Second onboarding page: the user has to add API keys first."
+    "description": "Second onboarding page: the user picks the AI that writes the answers."
   },
-  "onboardingKeysBody": "In the settings page, and start searching",
+  "onboardingKeysBody": "Add a Claude API key in Settings, or use a model on your phone",
   "@onboardingKeysBody": {
-    "description": "Under the second onboarding title: where to add the keys."
+    "description": "Under the second onboarding title: how to get a model."
   },
   "onboardingAiTitle": "Powered by AI",
   "@onboardingAiTitle": {
@@ -741,7 +777,7 @@
   "@summarizationProviderGroqDescription": {
     "description": "Under the Groq option."
   },
-  "summarizationProviderLocalServerDescription": "Ollama, LM Studio or a llama.cpp server on your network. No Groq key needed.",
+  "summarizationProviderLocalServerDescription": "Ollama, LM Studio or a llama.cpp server on your network. No API key needed.",
   "@summarizationProviderLocalServerDescription": {
     "description": "Under the local server option. Ollama, LM Studio and llama.cpp are product names."
   },
@@ -1631,6 +1667,15 @@
       }
     }
   },
+  "assistantNeedsClaudeKey": "Add a Claude API key in {appName} settings to get spoken answers.",
+  "@assistantNeedsClaudeKey": {
+    "description": "Voice assistant error: Claude is chosen but has no key; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String"
+      }
+    }
+  },
   "assistantHintIdle": "Tap the circle and ask anything",
   "@assistantHintIdle": {
     "description": "Voice assistant: hint above the circle before the first question."
@@ -1929,7 +1974,7 @@
   "@threadTakingLong": {
     "description": "Loading screen: note shown when a search has been running for a while."
   },
-  "onDeviceUnsupportedCpu": "This phone runs 32-bit apps, which cannot run on-device models. Use Groq or a local server for summaries.",
+  "onDeviceUnsupportedCpu": "This phone runs 32-bit apps, which cannot run on-device models. Use Claude or a local server for summaries.",
   "@onDeviceUnsupportedCpu": {
     "description": "Message when on-device models are chosen on a phone whose CPU (32-bit ARM or x86) has no llama.cpp build."
   },
@@ -1967,11 +2012,11 @@
   "@searchTypeQuestion": {
     "description": "Home screen widget action that opens search with the keyboard."
   },
-  "photoSearchNeedsKeyOrServer": "To search with a photo, add your Groq API key in Settings, or choose a local server with a model that understands images for summaries.",
+  "photoSearchNeedsKeyOrServer": "To search with a photo, add a Claude or Groq API key in Settings, or choose a local server with a model that understands images for summaries.",
   "@photoSearchNeedsKeyOrServer": {
-    "description": "Snack bar when a photo search has no Groq key and no local server to read the photo."
+    "description": "Snack bar when a photo search has no Claude or Groq key and no local server to read the photo."
   },
-  "photoSearchLocalFailed": "Your local server could not read the photo with {model}. Pick a model that understands images, such as llava or qwen2.5vl, or add a Groq API key.",
+  "photoSearchLocalFailed": "Your local server could not read the photo with {model}. Pick a model that understands images, such as llava or qwen2.5vl, or add a Claude API key.",
   "@photoSearchLocalFailed": {
     "description": "Snack bar when the local server fails to describe a photo; model is the server model name.",
     "placeholders": {
@@ -2027,7 +2072,7 @@
   "@assistantSettingsElevenLabsHint": {
     "description": "Voice assistant settings: explains the ElevenLabs voice and its fallback."
   },
-  "onDeviceTooHot": "Your phone is too warm to run the on-device model now. Let it cool down, or use Groq or a local server for summaries.",
+  "onDeviceTooHot": "Your phone is too warm to run the on-device model now. Let it cool down, or use Claude or a local server for summaries.",
   "@onDeviceTooHot": {
     "description": "Message when Android reports severe thermal throttling and the on-device model is not run."
   },

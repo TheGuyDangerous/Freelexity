@@ -52,11 +52,12 @@ class ClaudeApi {
     final client = _client ?? http.Client();
     try {
       final response = await client.send(request).timeout(timeout);
-      final text = response.stream.timeout(timeout).transform(utf8.decoder);
+      final text = response.stream.transform(utf8.decoder);
       if (response.statusCode != 200) {
         throw claudeErrorReply(response.statusCode, await text.join());
       }
-      return await read(text.transform(const LineSplitter()));
+      final lines = text.transform(const LineSplitter());
+      return await read(lines).timeout(timeout * 2);
     } on TimeoutException {
       throw ClaudeException(ClaudeProblem.timeout);
     } on IOException {

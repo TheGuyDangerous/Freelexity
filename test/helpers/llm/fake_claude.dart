@@ -27,7 +27,8 @@ class FakeClaude {
         ..body = body,
     );
     if (failure != null) throw failure!;
-    return http.StreamedResponse(_reply(request.url.path), status);
+    final reply = Stream.fromIterable(_reply(request.url.path));
+    return http.StreamedResponse(reply.map(utf8.encode), status);
   });
 
   late final ClaudeApi api = ClaudeApi(client: client);
@@ -35,15 +36,12 @@ class FakeClaude {
   Map<String, dynamic> get sent =>
       jsonDecode(requests.last.body) as Map<String, dynamic>;
 
-  Stream<List<int>> _reply(String path) async* {
-    if (status != 200 || path.endsWith('/models')) {
-      yield utf8.encode(jsonEncode(body));
-      return;
-    }
-    for (final event in events) {
-      final text = 'event: ${event['type']}\ndata: ${jsonEncode(event)}\n\n';
-      yield utf8.encode(text);
-    }
+  List<String> _reply(String path) {
+    if (status != 200 || path.endsWith('/models')) return [jsonEncode(body)];
+    return [
+      for (final event in events)
+        'event: ${event['type']}\ndata: ${jsonEncode(event)}\n\n',
+    ];
   }
 }
 

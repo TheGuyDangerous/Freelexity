@@ -21,7 +21,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Setup your API keys', skipOffstage: false),
+      find.text('Choose who answers', skipOffstage: false),
       findsOneWidget,
     );
   });
@@ -44,7 +44,7 @@ void main() {
         );
       }
       expect(
-        find.text('Setup your API keys', skipOffstage: false),
+        find.text('Choose who answers', skipOffstage: false),
         findsNothing,
       );
 
