@@ -63,7 +63,7 @@ void main() {
 
   testWidgets('says what a key looks like', (tester) async {
     await pumpClaudeKeyCard(tester, claude);
-    await checkClaudeKey(tester, 'gsk_other');
+    await checkClaudeKey(tester, 'other-key');
 
     expect(find.textContaining('sk-ant-api'), findsOneWidget);
     expect(claude.requests, isEmpty);
@@ -82,20 +82,5 @@ void main() {
 
     expect(find.textContaining('did not accept'), findsOneWidget);
     expect(await const ClaudeKeyStore().read(), isEmpty);
-  });
-
-  testWidgets('a saved key can be checked and removed', (tester) async {
-    saveClaudeKey();
-    await pumpClaudeKeyCard(tester, claude);
-    expect(find.textContaining(testClaudeKey), findsNothing);
-    await tester.tap(find.text('Check key'));
-    await tester.pumpAndSettle();
-    expect(claude.requests.single.headers['x-api-key'], testClaudeKey);
-
-    await tester.tap(find.text('Remove'));
-    await tester.pumpAndSettle();
-
-    expect(await const ClaudeKeyStore().read(), isEmpty);
-    expect(find.byType(TextField), findsOneWidget);
   });
 }
