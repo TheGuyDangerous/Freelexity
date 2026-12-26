@@ -23,15 +23,21 @@ class WebCheckPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTyping = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final isShort = MediaQuery.heightOf(context) < 700;
 
     return CustomScrollView(
       physics: const ClampingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
-          child: WebCheckHeader(check: check, texts: texts),
-        ),
-        SliverToBoxAdapter(
-          child: WebCheckAddress(check: check, texts: texts),
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: isShort ? 1.6 : double.infinity,
+            child: Column(
+              children: [
+                WebCheckHeader(check: check, texts: texts),
+                WebCheckAddress(check: check, texts: texts),
+              ],
+            ),
+          ),
         ),
         SliverFillRemaining(
           hasScrollBody: false,
@@ -43,7 +49,7 @@ class WebCheckPage extends StatelessWidget {
                 Expanded(
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
-                      minHeight: isTyping ? 160 : 320,
+                      minHeight: isTyping ? 160 : 400,
                     ),
                     child: WebCheckFrame(isSolved: check.isSolved, child: page),
                   ),
