@@ -36,13 +36,16 @@ void main() {
     expect(browser.timesLeft, 1);
   });
 
-  test('a page it does not know is not called a network problem', () async {
-    browser.pages.add(waitingPage);
-    await expectLater(
-      browser.service.search('jaguar'),
-      throwsA(isA<SearchLayoutException>()),
-    );
-  });
+  test(
+    'a full page it does not know is not called a network problem',
+    () async {
+      browser.pages.add(googlePage(hasSearchPage: false, links: 12));
+      await expectLater(
+        browser.service.search('jaguar'),
+        throwsA(isA<SearchLayoutException>()),
+      );
+    },
+  );
 
   test('an unreachable page ends the wait at once', () async {
     browser.hasFailed = true;

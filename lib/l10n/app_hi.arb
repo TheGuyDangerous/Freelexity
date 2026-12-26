@@ -148,6 +148,8 @@
   "onboardingClaudeHint": "सबसे अच्छे जवाब, API कुंजी चाहिए",
   "onboardingAiTitle": "AI की ताक़त के साथ",
   "onboardingAiBody": "जो चाहें, खोजें",
+  "onboardingNext": "आगे",
+  "onboardingStart": "खोजना शुरू करें",
   "licenseTitle": "लाइसेंस",
   "licenseHeading": "{appName} लाइसेंस",
   "licenseCopyright": "कॉपीराइट (c) {year} {holder}",
