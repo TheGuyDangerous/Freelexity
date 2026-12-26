@@ -65,7 +65,7 @@ class FakeGgufFilePicker implements GgufFilePicker {
   int calls = 0;
 
   @override
-  Future<PickedFile?> pick({void Function(bool copying)? onCopying}) async {
+  Future<PickedFile?> pick() async {
     calls++;
     return next;
   }
