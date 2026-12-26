@@ -27,6 +27,20 @@ void main() {
     expect(search.queries, ['q']);
   });
 
+  test('needs a Claude key when Claude writes the summary', () async {
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'claude',
+    });
+    forgetClaudeKey();
+    await expectLater(
+      engine.search('q'),
+      throwsA(isA<AnswerEngineNotConfiguredException>()),
+    );
+
+    saveClaudeKey();
+    expect(await engine.search('q'), isEmpty);
+  });
+
   test('asks for a missing Groq key in the app language', () async {
     useLocale('fr');
     SharedPreferences.setMockInitialValues({});
