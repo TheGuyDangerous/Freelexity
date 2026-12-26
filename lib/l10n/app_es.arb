@@ -151,6 +151,8 @@
   "onboardingKeysBody": "Añade una clave de API de Claude en Ajustes o usa un modelo en tu teléfono",
   "onboardingAiTitle": "Con la potencia de la IA",
   "onboardingAiBody": "Busca lo que quieras",
+  "onboardingNext": "Siguiente",
+  "onboardingStart": "Empezar a buscar",
   "licenseTitle": "Licencia",
   "licenseHeading": "Licencia de {appName}",
   "licenseCopyright": "Copyright (c) {year} {holder}",

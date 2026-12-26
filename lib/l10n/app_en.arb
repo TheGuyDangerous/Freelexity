@@ -708,6 +708,14 @@
   "@onboardingAiBody": {
     "description": "Under the third onboarding title."
   },
+  "onboardingNext": "Next",
+  "@onboardingNext": {
+    "description": "Button that shows the next onboarding page."
+  },
+  "onboardingStart": "Start searching",
+  "@onboardingStart": {
+    "description": "Button on the last onboarding page that opens the search."
+  },
   "licenseTitle": "License",
   "@licenseTitle": {
     "description": "Title of the license page."

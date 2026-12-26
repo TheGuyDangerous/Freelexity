@@ -151,6 +151,8 @@
   "onboardingKeysBody": "Ajoutez une clé d'API Claude dans les paramètres, ou utilisez un modèle sur votre téléphone",
   "onboardingAiTitle": "Propulsé par l'IA",
   "onboardingAiBody": "Cherchez tout ce que vous voulez",
+  "onboardingNext": "Suivant",
+  "onboardingStart": "Commencer à chercher",
   "licenseTitle": "Licence",
   "licenseHeading": "Licence de {appName}",
   "licenseCopyright": "Copyright (c) {year} {holder}",

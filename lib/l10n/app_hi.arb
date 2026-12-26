@@ -151,6 +151,8 @@
   "onboardingKeysBody": "सेटिंग्स में Claude API कुंजी जोड़ें, या अपने फ़ोन पर चलने वाला मॉडल इस्तेमाल करें",
   "onboardingAiTitle": "AI की ताक़त के साथ",
   "onboardingAiBody": "जो चाहें, खोजें",
+  "onboardingNext": "आगे",
+  "onboardingStart": "खोजना शुरू करें",
   "licenseTitle": "लाइसेंस",
   "licenseHeading": "{appName} लाइसेंस",
   "licenseCopyright": "कॉपीराइट (c) {year} {holder}",
