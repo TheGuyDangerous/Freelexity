@@ -28,7 +28,7 @@ class AssistantSourceChips extends StatelessWidget {
               key: ValueKey('assistant-source-$index'),
               avatar: const Icon(Icons.public, size: 16),
               label: Text(
-                source.host.isNotEmpty ? source.host : source.title,
+                source.site.isNotEmpty ? source.site : source.title,
                 overflow: TextOverflow.ellipsis,
               ),
               tooltip: source.title,

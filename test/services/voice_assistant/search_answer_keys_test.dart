@@ -1,7 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
-import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/assistant/answer_engine_setup.dart';
@@ -11,40 +10,26 @@ import '../../helpers/llm/fake_claude.dart';
 void main() {
   setUpAnswerEngine();
 
-  test('needs a Brave key unless Google search is on', () async {
+  for (final provider in ['localServer', 'onDevice']) {
+    test('needs no key at all with the $provider summarizer', () async {
+      SharedPreferences.setMockInitialValues({
+        LlmSettingsStore.providerKey: provider,
+      });
+
+      expect(await engine.search('q'), isEmpty);
+      expect(search.queries, ['q']);
+    });
+  }
+
+  test('a Groq key is enough', () async {
     SharedPreferences.setMockInitialValues({'groqApiKey': 'groq'});
 
-    await expectLater(
-      engine.search('q'),
-      throwsA(
-        isA<AnswerEngineNotConfiguredException>().having(
-          (e) => e.message,
-          'message',
-          SearchAnswerEngine.missingSearchKeyMessage,
-        ),
-      ),
-    );
-    expect(search.queries, isEmpty);
-  });
-
-  test('needs a Groq key when Groq writes the summary', () async {
-    SharedPreferences.setMockInitialValues({'braveApiKey': 'brave'});
-
-    await expectLater(
-      engine.search('q'),
-      throwsA(
-        isA<AnswerEngineNotConfiguredException>().having(
-          (e) => e.message,
-          'message',
-          stringsFor('en').assistantNeedsGroqKey('Freelexity'),
-        ),
-      ),
-    );
+    expect(await engine.search('q'), isEmpty);
+    expect(search.queries, ['q']);
   });
 
   test('needs a Claude key when Claude writes the summary', () async {
     SharedPreferences.setMockInitialValues({
-      'searchProvider': 'google',
       LlmSettingsStore.providerKey: 'claude',
     });
     forgetClaudeKey();
@@ -57,23 +42,10 @@ void main() {
     expect(await engine.search('q'), isEmpty);
   });
 
-  test('asks for the missing keys in the app language', () async {
+  test('asks for a missing Groq key in the app language', () async {
     useLocale('fr');
-    SharedPreferences.setMockInitialValues({'groqApiKey': 'groq'});
+    SharedPreferences.setMockInitialValues({});
 
-    await expectLater(
-      engine.search('q'),
-      throwsA(
-        isA<AnswerEngineNotConfiguredException>().having(
-          (e) => e.message,
-          'message',
-          "Ajoutez une clé d'API Brave Search ou choisissez Google comme "
-              'moteur de recherche dans les paramètres de Freelexity.',
-        ),
-      ),
-    );
-
-    SharedPreferences.setMockInitialValues({'braveApiKey': 'brave'});
     await expectLater(
       engine.search('q'),
       throwsA(
@@ -84,5 +56,6 @@ void main() {
         ),
       ),
     );
+    expect(search.queries, isEmpty);
   });
 }
