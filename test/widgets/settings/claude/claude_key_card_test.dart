@@ -57,6 +57,10 @@ void main() {
       expect(find.text('Get a key'), findsOneWidget);
       expect(claude.requests, isEmpty);
       expect(await const ClaudeKeyStore().read(), isEmpty);
+
+      await checkClaudeKey(tester, testClaudeKey);
+      expect(find.textContaining("Anthropic's own apps"), findsNothing);
+      expect(await const ClaudeKeyStore().read(), testClaudeKey);
     });
   }
 

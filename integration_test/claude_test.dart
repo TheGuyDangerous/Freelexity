@@ -14,12 +14,21 @@ import 'helpers/claude_search.dart';
 import 'helpers/simulator.dart';
 import 'helpers/slow_claude.dart';
 
-void main() {
+void main() => http.runWithClient(_walkThrough, () => slowClaude);
+
+void _walkThrough() {
   prepareSimulator();
 
   Future<void> tapText(WidgetTester tester, String text) async {
     await tester.tap(find.text(text).last);
     await settle(tester);
+  }
+
+  Future<void> checkKey(WidgetTester tester, String key) async {
+    final field = tester.widget<TextField>(find.byType(TextField).first);
+    field.controller!.text = key;
+    await settle(tester);
+    await tapText(tester, 'Check key');
   }
 
   Future<void> useClaude(WidgetTester tester) async {
@@ -37,15 +46,11 @@ void main() {
     await tester.tap(find.byKey(const Key('set-up-claude')));
     await settle(tester);
 
-    await tester.enterText(find.byType(TextField).first, 'sk-ant-oat01-test');
-    await settle(tester);
-    await tapText(tester, 'Check key');
+    await checkKey(tester, 'sk-ant-oat01-test');
     await show(tester, '3-token-of-another-app');
-    await tester.enterText(find.byType(TextField).first, testClaudeKey);
-    await settle(tester);
-    await tapText(tester, 'Check key');
-    expect(await const ClaudeKeyStore().read(), testClaudeKey);
+    await checkKey(tester, testClaudeKey);
     await show(tester, '4-key-saved');
+    expect(await const ClaudeKeyStore().read(), testClaudeKey);
 
     await tester.tap(find.byType(BackButton));
     await settle(tester);
@@ -78,6 +83,6 @@ void main() {
 
   testWidgets(
     'adds a key, picks a model and gets an answer from Claude',
-    (tester) => http.runWithClient(() => useClaude(tester), () => slowClaude),
+    useClaude,
   );
 }

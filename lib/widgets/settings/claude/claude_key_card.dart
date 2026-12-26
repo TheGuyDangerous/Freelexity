@@ -51,7 +51,7 @@ class _ClaudeKeyCardState extends State<ClaudeKeyCard> {
               controller: _controller.field,
               icon: Iconsax.magic_star,
               isHidden: true,
-              onChanged: () {},
+              onChanged: _controller.clearMessage,
             ),
           ClaudeKeyButtons(controller: _controller),
           if (_controller.message != null)
