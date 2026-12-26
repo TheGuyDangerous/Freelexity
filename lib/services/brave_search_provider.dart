@@ -42,7 +42,7 @@ class BraveSearchProvider implements SearchProvider {
     if (results is! List) return [];
 
     return results
-        .whereType<Map>()
+        .whereType<Map<dynamic, dynamic>>()
         .where((r) => r['url'] is String && (r['url'] as String).isNotEmpty)
         .take(maxResults)
         .map((r) => SearchResult(
@@ -68,7 +68,7 @@ class BraveSearchProvider implements SearchProvider {
     if (results is! List) return [];
 
     final images = <ImageResult>[];
-    for (final result in results.whereType<Map>()) {
+    for (final result in results.whereType<Map<dynamic, dynamic>>()) {
       final thumbnail = result['thumbnail'];
       final url = thumbnail is Map ? thumbnail['src'] : null;
       if (url is! String || url.isEmpty) continue;

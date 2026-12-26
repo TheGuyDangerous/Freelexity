@@ -512,7 +512,8 @@ void main() {
 
       expect(result!['query'], 'flutter framework');
       expect(result['summary'], 'A short answer.');
-      final searchResults = result['searchResults'] as List;
+      final searchResults =
+          result['searchResults'] as List<Map<String, dynamic>>;
       expect(searchResults, hasLength(5));
       expect(searchResults.first['scrapedContent'],
           'Content of https://flutter.dev/');
@@ -667,8 +668,11 @@ void main() {
       expect(result['query'], 'what is dart');
       expect(internet.requests.where((r) => r.url.host == 'api.groq.com'),
           isEmpty);
-      final prompt = jsonDecode(internet.chatRequests.single.body)['messages']
-          .last['content'] as String;
+      final body =
+          jsonDecode(internet.chatRequests.single.body) as Map<String, dynamic>;
+      final messages = body['messages'] as List<dynamic>;
+      final prompt =
+          (messages.last as Map<String, dynamic>)['content'] as String;
       expect(prompt, contains('Query: what is dart'));
       expect(prompt, contains('Text of one.example'));
       expect(prompt, contains('Text of two.example'));
@@ -682,7 +686,8 @@ void main() {
 
       final result = await search(tester, context, internet);
 
-      expect(result!['searchResults'][0]['scrapedContent'], 'About one.');
+      final results = result!['searchResults'] as List<Map<String, dynamic>>;
+      expect(results.first['scrapedContent'], 'About one.');
       expect(internet.chatRequests.single.body, contains('About one.'));
       expect(internet.chatRequests.single.body, isNot(contains('503')));
     });

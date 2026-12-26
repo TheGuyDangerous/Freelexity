@@ -211,11 +211,13 @@ void main() {
     });
 
     test('a result that quotes the CAPTCHA page is not a block', () {
-      const page = '<div id="search"><div id="rso"><div class="g">'
-          '<a href="https://example.com/why"><h3>Why Google says "unusual '
-          'traffic from your computer network"</h3></a>'
-          '<div class="VwiC3b">Explains the g-recaptcha challenge.</div>'
-          '</div></div></div>';
+      final page = [
+        '<div id="search"><div id="rso"><div class="g">',
+        '<a href="https://example.com/why"><h3>Why Google says "unusual ',
+        'traffic from your computer network"</h3></a>',
+        '<div class="VwiC3b">Explains the g-recaptcha challenge.</div>',
+        '</div></div></div>',
+      ].join();
       expect(detectGoogleBlockPage(page), isNull);
       expect(parseGoogleWebResults(page).single.url, 'https://example.com/why');
     });
