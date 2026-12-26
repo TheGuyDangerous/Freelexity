@@ -6,6 +6,7 @@ import '../../../services/llm/llm_settings.dart';
 
 extension SummarizationProviderLabels on SummarizationProviderType {
   String label(AppLocalizations l10n) => switch (this) {
+    SummarizationProviderType.claude => l10n.summarizationProviderClaude,
     SummarizationProviderType.groq => l10n.summarizationProviderGroq,
     SummarizationProviderType.localServer =>
       l10n.summarizationProviderLocalServer,
@@ -13,6 +14,8 @@ extension SummarizationProviderLabels on SummarizationProviderType {
   };
 
   String description(AppLocalizations l10n) => switch (this) {
+    SummarizationProviderType.claude =>
+      l10n.summarizationProviderClaudeDescription,
     SummarizationProviderType.groq => l10n.summarizationProviderGroqDescription,
     SummarizationProviderType.localServer =>
       l10n.summarizationProviderLocalServerDescription,
@@ -21,6 +24,7 @@ extension SummarizationProviderLabels on SummarizationProviderType {
   };
 
   IconData get icon => switch (this) {
+    SummarizationProviderType.claude => Iconsax.magic_star,
     SummarizationProviderType.groq => Iconsax.cloud,
     SummarizationProviderType.localServer => Iconsax.monitor,
     SummarizationProviderType.onDevice => Iconsax.mobile,

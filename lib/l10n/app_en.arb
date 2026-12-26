@@ -720,6 +720,14 @@
   "@summarizationProviderOnDevice": {
     "description": "Summary provider option: a model that runs on the phone."
   },
+  "summarizationProviderClaude": "Claude (cloud)",
+  "@summarizationProviderClaude": {
+    "description": "Claude as the writer of answers; a product name."
+  },
+  "summarizationProviderClaudeDescription": "Careful, well-written answers from Anthropic's models. Needs a Claude API key and an internet connection.",
+  "@summarizationProviderClaudeDescription": {
+    "description": "Explains Claude in the list of summary providers."
+  },
   "summarizationProviderGroqDescription": "Fast and accurate. Needs a Groq API key and an internet connection.",
   "@summarizationProviderGroqDescription": {
     "description": "Under the Groq option."
@@ -1322,6 +1330,63 @@
   "groqUnreadable": "Groq sent a response the app could not read.",
   "@groqUnreadable": {
     "description": "Error: Groq's answer could not be read."
+  },
+  "claudeNoKey": "Add your Claude API key in Settings to use Claude.",
+  "@claudeNoKey": {
+    "description": "Error: Claude is chosen but no Claude API key is saved."
+  },
+  "claudeWrongKey": "Claude did not accept this API key. Check it in Settings or make a new one.",
+  "@claudeWrongKey": {
+    "description": "Error: Claude refused the API key."
+  },
+  "claudeNoCredit": "Your Claude account has no credit left or has reached its spending limit. Check billing in the Claude Console.",
+  "@claudeNoCredit": {
+    "description": "Error: the Claude account has no credit or reached its spending limit."
+  },
+  "claudeModelMissing": "Your Claude account cannot use this model. Choose another one.",
+  "@claudeModelMissing": {
+    "description": "Error: the chosen Claude model does not exist for this account."
+  },
+  "claudeTooLarge": "That was too much for Claude to read at once.",
+  "@claudeTooLarge": {
+    "description": "Error: the text or photo sent to Claude was too big."
+  },
+  "claudeRateLimited": "Too many questions for Claude at once. Wait a moment and try again.",
+  "@claudeRateLimited": {
+    "description": "Error: too many requests to Claude."
+  },
+  "claudeBusy": "Claude is very busy right now. Try again in a moment or choose another model.",
+  "@claudeBusy": {
+    "description": "Error: Claude's service is overloaded or has a problem."
+  },
+  "claudeOffline": "Could not reach Claude. Check your internet connection.",
+  "@claudeOffline": {
+    "description": "Error: Claude could not be reached or the connection was lost."
+  },
+  "claudeTimeout": "Claude took too long to answer. Please try again.",
+  "@claudeTimeout": {
+    "description": "Error: Claude did not answer in time."
+  },
+  "claudeRefused": "Claude declined to answer this. Ask it in another way or choose another model.",
+  "@claudeRefused": {
+    "description": "Error: Claude's safety rules made it decline the question."
+  },
+  "claudeEmpty": "Claude wrote no answer. Please try again.",
+  "@claudeEmpty": {
+    "description": "Error: Claude wrote nothing."
+  },
+  "claudeFailed": "Claude could not answer: {details}",
+  "@claudeFailed": {
+    "description": "Error: any other failure; details is the reason Claude gave.",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "claudeCutOff": "(The answer got too long and was cut off here.)",
+  "@claudeCutOff": {
+    "description": "Added at the end of an answer that stopped at the length limit."
   },
   "onDeviceNoModel": "No on-device model is selected. Download or import one in Settings > Summarization.",
   "@onDeviceNoModel": {

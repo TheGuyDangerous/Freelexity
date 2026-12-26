@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 
 class CountingProvider implements SummarizationProvider {
@@ -15,6 +16,7 @@ class CountingProvider implements SummarizationProvider {
   Future<String> summarize({
     required String content,
     required String query,
+    ValueChanged<String>? onText,
   }) async {
     calls++;
     if (fail) throw const SummarizationException('model offline');
