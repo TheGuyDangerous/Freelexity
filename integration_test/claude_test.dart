@@ -32,7 +32,10 @@ void _walkThrough() {
   }
 
   Future<void> useClaude(WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({'first_launch': false});
+    SharedPreferences.setMockInitialValues({
+      'first_launch': false,
+      'enableImageSearch': false,
+    });
     await const ClaudeKeyStore().remove();
     app.main();
     final button = find.byType(ModelButton);
