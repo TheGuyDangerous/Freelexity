@@ -60,26 +60,27 @@ class GooglePageReader {
 
     var end = _clock().add(timeLimit);
     var emptyLooks = 0;
-    var hasPage = false;
+    GooglePage? shown;
     while (_clock().isBefore(end)) {
       if (request.isCancelled()) throw const SearchCancelledException();
       final page = await look();
       if (page != null && !page.isLeft) {
-        hasPage = true;
+        shown = page;
         if (page.isCheck) {
           final opened = _clock();
           await _checks.solve(request.address, page, look);
           end = end.add(_clock().difference(opened));
           continue;
         }
-        if (page.hasEnough(request.wanted)) return page;
+        if (request.isAnsweredBy(page)) return page;
         if (page.results.isNotEmpty) request.onPage?.call(page);
         if (page.isFinished && ++emptyLooks == _looksAtAnEmptyPage) return page;
       }
       if (_browser.hasFailed) break;
       await _sleep(_pause);
     }
-    throw hasPage && !_browser.hasFailed
+    if (shown != null && shown.results.isNotEmpty) return shown;
+    throw shown != null && !_browser.hasFailed
         ? const SearchLayoutException(SearchProviderType.google)
         : const SearchNetworkException(SearchProviderType.google);
   }
