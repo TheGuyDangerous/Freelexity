@@ -3,7 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
 import '../../utils/constants.dart';
-import '../groq_api_service.dart';
+import '../llm/llm_settings.dart';
+import '../llm/summarizer.dart';
 import '../search_provider_preference.dart';
 import '../search_service.dart';
 import '../web_scraper_service.dart';
@@ -11,23 +12,29 @@ import 'answer_engine.dart';
 
 /// [AnswerEngine] built on the app's own search pipeline: Brave or Google
 /// results from [SearchService], page text from [WebScraperService] and the
-/// summary from [GroqApiService]. Unlike `SearchService.performSearch` it
-/// needs no `BuildContext` and shows no toasts, so it works in the overlay.
+/// summary from the [Summarizer], so the overlay uses the summarization
+/// provider picked in Settings (Groq, a local server or an on-device model)
+/// and its cache, like a search in the app. Unlike
+/// `SearchService.performSearch` it needs no `BuildContext` and shows no
+/// toasts, so it works in the overlay.
 class SearchAnswerEngine implements AnswerEngine {
   SearchAnswerEngine({
     SearchService? searchService,
     WebScraperService? scraper,
-    GroqApiService? summarizer,
+    Summarizer? summarizer,
+    LlmSettingsStore? llmSettings,
     this.maxSources = 5,
     this.maxContentLength = 500,
     this.pageTimeout = const Duration(seconds: 6),
   })  : _searchService = searchService ?? SearchService(),
         _scraper = scraper ?? WebScraperService(),
-        _summarizer = summarizer ?? GroqApiService();
+        _summarizer = summarizer ?? Summarizer(),
+        _llmSettings = llmSettings ?? LlmSettingsStore();
 
   final SearchService _searchService;
   final WebScraperService _scraper;
-  final GroqApiService _summarizer;
+  final Summarizer _summarizer;
+  final LlmSettingsStore _llmSettings;
 
   /// How many results are read and summarised (same as the app).
   final int maxSources;
@@ -45,7 +52,8 @@ class SearchAnswerEngine implements AnswerEngine {
   static String get missingSearchKeyMessage =>
       L10n.current.assistantNeedsSearchKey(AppConstants.appName);
 
-  /// What the assistant says when there is no Groq key for the summary.
+  /// What the assistant says when Groq writes the summary and there is no
+  /// Groq key.
   static String get missingGroqKeyMessage =>
       L10n.current.assistantNeedsGroqKey(AppConstants.appName);
 
@@ -58,7 +66,8 @@ class SearchAnswerEngine implements AnswerEngine {
     if (provider.requiresApiKey && braveApiKey.isEmpty) {
       throw AnswerEngineNotConfiguredException(missingSearchKeyMessage);
     }
-    if (groqApiKey.isEmpty) {
+    // A local server or on-device model summarizes without a Groq key.
+    if (groqApiKey.isEmpty && (await _llmSettings.load()).requiresGroqKey) {
       throw AnswerEngineNotConfiguredException(missingGroqKeyMessage);
     }
 
@@ -84,7 +93,7 @@ class SearchAnswerEngine implements AnswerEngine {
             source.content.isNotEmpty ? source.content : source.snippet)
         .where((text) => text.isNotEmpty)
         .join(' ');
-    return _summarizer.summarizeContent(content, query);
+    return _summarizer.summarize(content: content, query: query);
   }
 
   Future<String> _readPage(String url) async {

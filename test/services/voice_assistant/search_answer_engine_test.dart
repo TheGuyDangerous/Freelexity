@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
-import 'package:freelexity/services/groq_api_service.dart';
+import 'package:freelexity/services/llm/llm_settings.dart';
+import 'package:freelexity/services/llm/summarization_provider.dart';
+import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:freelexity/services/search_service.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
@@ -37,15 +39,38 @@ class FakeScraper extends Fake implements WebScraperService {
   }
 }
 
-class FakeSummarizer extends Fake implements GroqApiService {
+class FakeSummarizer extends Fake implements Summarizer {
   String? content;
   String? query;
 
   @override
-  Future<String> summarizeContent(String content, String userQuery) async {
+  Future<String> summarize({
+    required String content,
+    required String query,
+  }) async {
     this.content = content;
-    query = userQuery;
+    this.query = query;
     return 'A short summary.';
+  }
+}
+
+/// Stands in for a local server or on-device model.
+class CountingProvider implements SummarizationProvider {
+  int calls = 0;
+
+  @override
+  String get id => 'server:http://192.168.1.10:11434:llama3.2';
+
+  @override
+  String get displayName => 'Local server';
+
+  @override
+  Future<String> summarize({
+    required String content,
+    required String query,
+  }) async {
+    calls++;
+    return 'Local summary of "$query".';
   }
 }
 
@@ -86,7 +111,7 @@ void main() {
       expect(search.queries, isEmpty);
     });
 
-    test('needs a Groq key for the summary', () async {
+    test('needs a Groq key when Groq writes the summary', () async {
       SharedPreferences.setMockInitialValues({'braveApiKey': 'brave'});
 
       await expectLater(
@@ -97,6 +122,18 @@ void main() {
             SearchAnswerEngine.missingGroqKeyMessage)),
       );
     });
+
+    for (final provider in ['localServer', 'onDevice']) {
+      test('needs no Groq key with the $provider summarizer', () async {
+        SharedPreferences.setMockInitialValues({
+          'searchProvider': 'google',
+          LlmSettingsStore.providerKey: provider,
+        });
+
+        expect(await engine.search('q'), isEmpty);
+        expect(search.queries, ['q']);
+      });
+    }
 
     test('Google search plus a Groq key is enough', () async {
       SharedPreferences.setMockInitialValues(
@@ -199,6 +236,35 @@ void main() {
     expect(summary, 'A short summary.');
     expect(summarizer.query, 'jaguar speed');
     expect(summarizer.content, 'page one s2');
+  });
+
+  test('summarizes with the provider chosen in settings, through the cache',
+      () async {
+    SharedPreferences.setMockInitialValues({
+      'searchProvider': 'google',
+      LlmSettingsStore.providerKey: 'localServer',
+      LlmSettingsStore.serverEndpointKey: 'http://192.168.1.10:11434',
+      LlmSettingsStore.serverModelKey: 'llama3.2',
+    });
+    final provider = CountingProvider();
+    final seen = <LlmSettings>[];
+    engine = SearchAnswerEngine(
+      searchService: search,
+      scraper: scraper,
+      summarizer: Summarizer(createProvider: (settings) async {
+        seen.add(settings);
+        return provider;
+      }),
+    );
+    const sources = [AnswerSource(title: 'a', url: 'u1', content: 'page')];
+
+    final first = await engine.summarize('jaguar speed', sources);
+    final second = await engine.summarize('jaguar speed', sources);
+
+    expect(first, 'Local summary of "jaguar speed".');
+    expect(second, first);
+    expect(seen.first.provider, SummarizationProviderType.localServer);
+    expect(provider.calls, 1, reason: 'the repeat comes from the cache');
   });
 
   test('asks for the missing keys in the app language', () async {
