@@ -59,6 +59,7 @@ dev_dependencies:
   url_launcher_platform_interface: ^2.3.2
   plugin_platform_interface: ^2.1.8
   xml: ^7.0.1
+  shared_preferences_platform_interface: ^2.4.2
 
 # llamadart's build hook downloads prebuilt llama.cpp libraries. Ship only the
 # GGUF runtime (no LiteRT-LM) and only the CPU backend on Android to keep the

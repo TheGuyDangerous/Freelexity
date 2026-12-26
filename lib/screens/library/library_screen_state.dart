@@ -42,6 +42,9 @@ class LibraryScreenState extends State<LibraryScreen> {
 
   Future<void> _loadSearchHistory() async {
     final prefs = await SharedPreferences.getInstance();
+    // Answers of the voice assistant are written by its own Flutter engine.
+    await prefs.reload();
+    if (!mounted) return;
     _isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
     if (!_isIncognitoMode) {
       final savedThreads = prefs.getStringList('saved_threads') ?? [];

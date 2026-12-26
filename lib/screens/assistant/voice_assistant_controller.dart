@@ -25,13 +25,18 @@ class VoiceAssistantController extends ChangeNotifier {
     required SpeechInput speechInput,
     required AnswerEngine answerEngine,
     required SpeechOutput speechOutput,
+    Future<void> Function(VoiceAnswer answer)? saveAnswer,
   })  : _speechInput = speechInput,
         _answerEngine = answerEngine,
-        _speechOutput = speechOutput;
+        _speechOutput = speechOutput,
+        _saveAnswer = saveAnswer;
 
   final SpeechInput _speechInput;
   final AnswerEngine _answerEngine;
   final SpeechOutput _speechOutput;
+
+  /// Keeps every answer, for the Library's history.
+  final Future<void> Function(VoiceAnswer answer)? _saveAnswer;
 
   VoiceAssistantStatus _status = VoiceAssistantStatus.idle;
   ProcessingStep? _processingStep;
@@ -264,6 +269,8 @@ class VoiceAssistantController extends ChangeNotifier {
     _status = VoiceAssistantStatus.responding;
     _processingStep = null;
     _notify();
+    // Saved before it is read out, so closing the overlay does not lose it.
+    unawaited(_save(answer));
 
     try {
       await _speechOutput.speak(answer.spokenText);
@@ -274,6 +281,16 @@ class VoiceAssistantController extends ChangeNotifier {
     if (!_isCurrent(session)) return;
     _status = VoiceAssistantStatus.idle;
     _notify();
+  }
+
+  Future<void> _save(VoiceAnswer answer) async {
+    final save = _saveAnswer;
+    if (save == null) return;
+    try {
+      await save(answer);
+    } catch (e) {
+      debugPrint('Voice assistant could not save the answer: $e');
+    }
   }
 
   void _onWords(int session, String words) {

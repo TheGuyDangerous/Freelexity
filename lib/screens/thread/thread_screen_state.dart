@@ -15,6 +15,7 @@ import '../../widgets/thread/follow_up_input.dart';
 import '../../widgets/thread/disambiguation_info_widget.dart';
 import '../../services/audio_session.dart';
 import '../../services/saved_threads.dart';
+import '../../services/search_history.dart';
 import '../../services/search_service.dart';
 import '../../services/llm/chat_completion.dart';
 import '../../utils/audio_helpers.dart';
@@ -115,15 +116,8 @@ class ThreadScreenState extends State<ThreadScreen>
   }
 
   Future<void> _saveToHistory() async {
-    final prefs = await SharedPreferences.getInstance();
-    final history = prefs.getStringList('search_history') ?? [];
-    final threadData = json.encode({
-      'query': widget.query,
-      'summary': widget.summary,
-      'timestamp': DateTime.now().toIso8601String(),
-    });
-    history.insert(0, threadData);
-    await prefs.setStringList('search_history', history);
+    await const SearchHistory()
+        .add(query: widget.query, summary: widget.summary);
   }
 
   Future<void> _loadData(ThreadSection section) async {

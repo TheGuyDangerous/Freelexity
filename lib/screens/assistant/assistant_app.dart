@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/l10n.dart';
 import '../../l10n/locale_provider.dart';
 import '../../models/voice_assistant_models.dart';
+import '../../services/search_history.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
 import '../../services/voice_assistant/device_speech_input.dart';
 import '../../services/voice_assistant/preferred_speech_input.dart';
@@ -44,10 +45,17 @@ Future<void> runAssistant() async {
           ),
           answerEngine: SearchAnswerEngine(),
           speechOutput: TtsSpeechOutput(),
+          // The Library lists the assistant's answers with the app's searches
+          // (unless incognito mode is on).
+          saveAnswer: _saveToHistory,
         ),
       ),
     ),
   );
+}
+
+Future<void> _saveToHistory(VoiceAnswer answer) async {
+  await const SearchHistory().add(query: answer.query, summary: answer.summary);
 }
 
 Future<void> _openExternally(String url) async {
