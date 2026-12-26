@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
-import 'package:freelexity/screens/thread/thread_screen_state.dart';
+import 'package:freelexity/widgets/thread/thread_section_widget.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:freelexity/services/related_questions_service.dart';
