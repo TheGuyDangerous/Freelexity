@@ -20,8 +20,6 @@ class SettingsSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    // A Material rather than a coloured Container: the tile paints its ink
-    // splash on the nearest Material, which a Container's colour would hide.
     return Material(
       color: theme.colorScheme.surfaceContainerHighest,
       borderRadius: BorderRadius.circular(12),
