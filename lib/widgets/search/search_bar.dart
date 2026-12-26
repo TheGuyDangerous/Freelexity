@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import '../../l10n/l10n.dart';
+import '../../services/image_picker_service.dart';
 
 class CustomSearchBar extends StatefulWidget {
   final TextEditingController controller;
@@ -18,6 +19,10 @@ class CustomSearchBar extends StatefulWidget {
   /// Called when the user types, not when the text is set from code.
   final ValueChanged<String>? onChanged;
 
+  /// Search with a photo from the camera or the gallery. Without it there
+  /// is no photo button.
+  final ValueChanged<ImagePickSource>? onPhotoSearch;
+
   const CustomSearchBar({
     super.key,
     required this.controller,
@@ -28,6 +33,7 @@ class CustomSearchBar extends StatefulWidget {
     this.focusNode,
     this.isProcessingVoice = false,
     this.onChanged,
+    this.onPhotoSearch,
   });
 
   @override
@@ -94,6 +100,35 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
               onSubmitted: widget.onSubmitted,
             ),
           ),
+          // Photo search, for an empty field like the microphone.
+          if (widget.onPhotoSearch case final onPhotoSearch?
+              when !_hasText &&
+                  !widget.isListening &&
+                  !widget.isProcessingVoice)
+            PopupMenuButton<ImagePickSource>(
+              key: const Key('photo-search'),
+              tooltip: context.l10n.photoSearchGallery,
+              icon: Icon(Iconsax.camera, color: theme.colorScheme.onSurface),
+              onSelected: onPhotoSearch,
+              itemBuilder: (context) => [
+                PopupMenuItem(
+                  key: const Key('photo-search-camera'),
+                  value: ImagePickSource.camera,
+                  child: ListTile(
+                    leading: const Icon(Iconsax.camera),
+                    title: Text(context.l10n.photoSearchCamera),
+                  ),
+                ),
+                PopupMenuItem(
+                  key: const Key('photo-search-gallery'),
+                  value: ImagePickSource.gallery,
+                  child: ListTile(
+                    leading: const Icon(Iconsax.gallery),
+                    title: Text(context.l10n.photoSearchGallery),
+                  ),
+                ),
+              ],
+            ),
           if (widget.isListening)
             IconButton(
               tooltip: context.l10n.searchStopListening,

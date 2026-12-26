@@ -13,6 +13,9 @@ import '../../widgets/keyboard_dismisser.dart';
 import '../../widgets/search/search_app_bar.dart';
 import '../../widgets/search/search_initial_view.dart';
 import '../../widgets/search/search_bar.dart';
+import '../../services/image_picker_service.dart';
+import '../../services/quick_actions/quick_action_router.dart';
+import '../../widgets/quick_actions/quick_action_host.dart';
 import '../../widgets/quick_actions/quick_action_listener.dart';
 import '../../widgets/search/voice_problem_message.dart';
 import 'search_screen.dart';
@@ -47,6 +50,17 @@ class SearchScreenState extends State<SearchScreen>
       await _loadSettings();
     } catch (_) {}
     if (mounted && widget.isShown) await _voice.start();
+  }
+
+  /// The photo button of the search bar runs the same photo search as the
+  /// camera and gallery buttons of the home screen widget.
+  void _searchWithPhoto(ImagePickSource source) {
+    _voice.cancel();
+    dismissKeyboard();
+    QuickActionHost.maybeOf(context)?.dispatcher.dispatch(switch (source) {
+          ImagePickSource.camera => QuickAction.camera,
+          ImagePickSource.gallery => QuickAction.gallery,
+        });
   }
 
   void _searchFromQuickAction(String query) {
@@ -195,6 +209,10 @@ class SearchScreenState extends State<SearchScreen>
               onChanged: _onTyped,
               onSubmitted: (_) => _performSearch(),
               onListenPressed: _toggleListening,
+              // Photos are turned into queries on the home screen's host.
+              onPhotoSearch: QuickActionHost.maybeOf(context) == null
+                  ? null
+                  : _searchWithPhoto,
             ),
           ),
         ],
