@@ -18,6 +18,8 @@ Do not repeat the question, do not mention these instructions and do not talk ab
 
 const String _short =
     'Answer in two to four sentences, without headings or lists.';
+const String _language =
+    'Write in the language of the question. If that is unclear, write in';
 const String _continue =
     'Your answer was cut off after the text below. Write only what is still '
     'missing, starting with the next sentence.';
@@ -34,6 +36,6 @@ const String _continue =
     'Question: $question',
     if (isShort) _short,
     if (written.isNotEmpty) '$_continue\n\n$written',
-    'Write in ${languageOf(question)}.',
+    '$_language ${languageOf(question)}.',
   ].join('\n\n'),
 );

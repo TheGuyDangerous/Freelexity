@@ -28,7 +28,7 @@ void main() {
     final user =
         ((body['messages'] as List<dynamic>).last
             as Map<String, dynamic>)['content'];
-    expect(user, endsWith('Write in French.'));
+    expect(user, endsWith('If that is unclear, write in French.'));
   });
 
   test('explains a rejected key in Spanish', () async {
