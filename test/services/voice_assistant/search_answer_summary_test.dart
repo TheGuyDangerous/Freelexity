@@ -1,0 +1,86 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/models/voice_assistant_models.dart';
+import 'package:freelexity/services/llm/llm_settings.dart';
+import 'package:freelexity/services/llm/summarization_provider.dart';
+import 'package:freelexity/services/llm/summarizer.dart';
+import 'package:freelexity/services/voice_assistant/answer_engine.dart';
+import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../helpers/answer_engine_setup.dart';
+import '../../helpers/counting_provider.dart';
+
+void main() {
+  setUpAnswerEngine();
+
+  test('summarize uses page text, falling back to the snippet', () async {
+    final summary = await engine.summarize('jaguar speed', const [
+      AnswerSource(title: 'a', url: 'u1', snippet: 's1', content: 'page one'),
+      AnswerSource(title: 'b', url: 'u2', snippet: 's2'),
+      AnswerSource(title: 'c', url: 'u3'),
+    ]);
+
+    expect(summary, 'A short summary.');
+    expect(summarizer.query, 'jaguar speed');
+    expect(summarizer.content, 'page one s2');
+  });
+
+  test('passes on why the summary failed', () async {
+    SharedPreferences.setMockInitialValues({
+      LlmSettingsStore.providerKey: 'localServer',
+    });
+    engine = SearchAnswerEngine(
+      searchService: search,
+      scraper: scraper,
+      summarizer: Summarizer(
+        createProvider: (_) async => throw const SummarizationException(
+          'Could not reach the server at http://192.168.1.10:11434.',
+        ),
+      ),
+    );
+
+    await expectLater(
+      engine.summarize('q', const [AnswerSource(title: 't', url: 'u')]),
+      throwsA(
+        isA<AnswerEngineException>().having(
+          (e) => e.message,
+          'message',
+          contains('Could not reach the server'),
+        ),
+      ),
+    );
+  });
+
+  test(
+    'summarizes with the provider chosen in settings, through the cache',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'searchProvider': 'google',
+        LlmSettingsStore.providerKey: 'localServer',
+        LlmSettingsStore.serverEndpointKey: 'http://192.168.1.10:11434',
+        LlmSettingsStore.serverModelKey: 'llama3.2',
+      });
+      final provider = CountingProvider();
+      final seen = <LlmSettings>[];
+      engine = SearchAnswerEngine(
+        searchService: search,
+        scraper: scraper,
+        summarizer: Summarizer(
+          createProvider: (settings) async {
+            seen.add(settings);
+            return provider;
+          },
+        ),
+      );
+      const sources = [AnswerSource(title: 'a', url: 'u1', content: 'page')];
+
+      final first = await engine.summarize('jaguar speed', sources);
+      final second = await engine.summarize('jaguar speed', sources);
+
+      expect(first, 'Local summary of "jaguar speed".');
+      expect(second, first);
+      expect(seen.first.provider, SummarizationProviderType.localServer);
+      expect(provider.calls, 1, reason: 'the repeat comes from the cache');
+    },
+  );
+}
