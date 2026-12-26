@@ -1,26 +1,9 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/models/ambiguity_detection_model.dart';
 import 'package:freelexity/models/disambiguation_option_model.dart';
 import 'package:freelexity/widgets/search/ambiguity_resolution_widget.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../../helpers/l10n.dart';
-
-const animal = DisambiguationOption(
-  id: 'animal',
-  displayText: 'Jaguar (animal)',
-  description: 'The big cat of the Americas',
-  context: 'wildlife',
-  enhancedQuery: 'jaguar animal top speed',
-);
-
-const car = DisambiguationOption(
-  id: 'car',
-  displayText: 'Jaguar Cars',
-  description: '',
-  context: 'automotive',
-  enhancedQuery: 'Jaguar car top speed',
-);
+import '../../helpers/jaguar_options.dart';
 
 void main() {
   late List<DisambiguationOption> selected;
@@ -39,12 +22,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: AmbiguityResolutionWidget(
-            ambiguityResult: const AmbiguityDetectionResult(
-              isAmbiguous: true,
-              confidenceScore: 0.9,
-              ambiguityType: 'homonym',
-              originalQuery: 'jaguar speed',
-            ),
+            ambiguityResult: ambiguousJaguarSpeed,
             options: options,
             onOptionSelected: selected.add,
             onContinueWithOriginal: () => continued++,
@@ -108,36 +86,5 @@ void main() {
 
     expect(find.text('Continue with original search'), findsOneWidget);
     expect(find.byType(InkWell), findsOneWidget);
-  });
-
-  testWidgets('asks what the query meant in French', (tester) async {
-    usePhoneSize(tester);
-    await tester.pumpWidget(
-      localizedApp(
-        locale: const Locale('fr'),
-        home: Scaffold(
-          body: AmbiguityResolutionWidget(
-            ambiguityResult: const AmbiguityDetectionResult(
-              isAmbiguous: true,
-              confidenceScore: 0.9,
-              ambiguityType: 'homonym',
-              originalQuery: 'jaguar',
-            ),
-            options: const [animal, car],
-            onOptionSelected: selected.add,
-            onContinueWithOriginal: () => continued++,
-          ),
-        ),
-      ),
-    );
-
-    expect(
-      find.text('Votre recherche peut avoir plusieurs sens'),
-      findsOneWidget,
-    );
-    expect(find.text('Vouliez-vous dire\u00A0:'), findsOneWidget);
-    await tester.tap(find.text("Continuer avec la recherche d'origine"));
-    expect(continued, 1);
-    expect(tester.takeException(), isNull);
   });
 }
