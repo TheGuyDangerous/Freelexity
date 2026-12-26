@@ -1,6 +1,6 @@
 # Freelexity
 
-Freelexity is an open-source answer engine built with Flutter. It searches Google through the phone's own web view and uses the Groq API to provide users with comprehensive answers to their queries.
+Freelexity is an open-source answer engine built with Flutter. It searches Google through the phone's own web view and uses Claude or Groq to provide users with comprehensive answers to their queries.
 
 <div align="center">
 
@@ -32,7 +32,7 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 - Dark-themed UI for comfortable viewing
 - Voice search capability
 - Web scraping for comprehensive answers
-- AI-powered summarization of search results
+- AI-powered summarization of search results with Claude, Groq, a local server or a model on the phone, picked right at the question field
 - Related questions suggestion
 - Search history with local storage
 - Image search results
@@ -86,7 +86,15 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 ## API Keys
 
-Searching needs no key. To have Groq write the answers, get a key for it:
+Searching needs no key. To write the answers, get a key for either Claude or Groq:
+
+### Claude API Key
+
+1. Go to [https://platform.claude.com/keys/api-keys](https://platform.claude.com/keys/api-keys)
+2. Make a key; it starts with `sk-ant-api` (sign-in tokens of claude.ai or Claude Code do not work here)
+3. Paste it in the app's Settings and tap "Check key"
+
+The key stays in the phone's secure storage. With Claude no Groq key is needed.
 
 ### Groq API Key
 
@@ -105,7 +113,7 @@ Freelexity combines web search, content scraping, and AI-powered summarization t
 2. The app opens Google's result page in a hidden web view and reads the top results
 3. Google hides most addresses now, so the answer is written from the titles and snippets; a hidden link only opens when you tap its source
 4. Where Google shows the real address, the app also reads the page
-5. That text is sent to the Groq API for summarization
+5. That text is sent to the chosen model for summarization
 6. The summary and search results are displayed to the user
 7. Related questions are generated based on the query and summary
 8. The search query and results are saved in the user's local history
@@ -124,7 +132,7 @@ lib/
 ├── screens/<feature>/    a screen, its state and its controllers
 ├── services/
 │   ├── history/          searches and saved threads
-│   ├── llm/              Groq, a local server and models on the phone
+│   ├── llm/              Claude, Groq, a local server and models on the phone
 │   ├── photo/            photo search
 │   ├── quick_actions/    home screen widgets
 │   ├── search/           Google and reading web pages

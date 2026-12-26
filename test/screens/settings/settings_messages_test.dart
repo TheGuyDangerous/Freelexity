@@ -11,9 +11,10 @@ void main() {
     await phone.openApp();
     await tester.tap(find.text('Settings'));
     await phone.settle();
-    await phone.openKeyboard(find.byType(TextField).first);
-    await tester.enterText(find.byType(TextField).first, 'x');
-    await tester.enterText(find.byType(TextField).first, '');
+    final field = find.widgetWithText(TextField, 'Groq API Key');
+    await phone.openKeyboard(field);
+    await tester.enterText(field, 'x');
+    await tester.enterText(field, '');
     await phone.settle();
 
     tester

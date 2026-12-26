@@ -1,9 +1,11 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../l10n/l10n.dart';
 import '../summarization_provider.dart';
+import 'catalog/model_catalog.dart';
 import 'device_conditions.dart';
 import 'on_device_model_host.dart';
 import 'on_device_support.dart';
@@ -39,7 +41,7 @@ class OnDeviceProvider implements SummarizationProvider {
   }
 
   @override
-  String get displayName => 'On-device model';
+  String get displayName => modelFileName(p.basename(modelPath ?? ''));
 
   @override
   Future<String> complete({
@@ -62,6 +64,7 @@ class OnDeviceProvider implements SummarizationProvider {
   Future<String> summarize({
     required String content,
     required String query,
+    ValueChanged<String>? onText,
   }) async {
     final summary = await complete(
       system: SummarizationPrompt.system,

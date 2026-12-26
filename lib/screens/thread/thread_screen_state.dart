@@ -39,6 +39,7 @@ class ThreadScreenState extends State<ThreadScreen>
         ThreadSection(
           query: widget.query,
           summary: widget.summary,
+          model: widget.model,
           searchResults: widget.searchResults,
         ),
       );

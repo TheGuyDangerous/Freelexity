@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../../models/thread_section.dart';
 import '../../services/search/search_answer_builder.dart';
 import '../../services/search/search_exceptions.dart';
 import '../../services/search/search_service.dart';
@@ -14,6 +15,7 @@ class ThreadSearchController extends SafeChangeNotifier {
   SearchStage stage = SearchStage.searching;
   bool isSlow = false;
   bool isPaused = false;
+  ThreadSection? draft;
   Timer? _slowTimer;
 
   ThreadSearchController(this._slowAfter, {SearchService? searchService})
@@ -29,6 +31,9 @@ class ThreadSearchController extends SafeChangeNotifier {
         context,
         query,
         onStage: _showStage,
+        onDraft: (answer) => _update(
+          () => draft = ThreadSection(query: query)..showAnswer(answer),
+        ),
       );
     } on SearchCheckLeftException {
       _update(() => isPaused = true);

@@ -17,6 +17,7 @@ class SearchAnswerBuilder {
     String query,
     List<Map<String, dynamic>> searchResults, {
     ValueChanged<SearchStage>? onStage,
+    ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     final found = searchResults.map(AnswerSource.fromSearchResult).toList();
     if (found.any((source) => !source.isLinkHidden)) {
@@ -25,15 +26,17 @@ class SearchAnswerBuilder {
     final sources = await Future.wait(found.map(_readPage));
 
     onStage?.call(SearchStage.summarizing);
-    final summary = await summarizer.summarize(
-      content: answerContent(sources),
-      query: query,
-    );
-    return {
+    final answer = <String, dynamic>{
       'query': query,
       'searchResults': [for (final source in sources) source.toSearchResult()],
-      'summary': summary,
     };
+    answer['summary'] = await summarizer.summarize(
+      content: answerContent(sources),
+      query: query,
+      onModel: (model) => answer['model'] = model,
+      onText: (text) => onDraft?.call({...answer, 'summary': text}),
+    );
+    return answer;
   }
 
   Future<AnswerSource> _readPage(AnswerSource source) async {

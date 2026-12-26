@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../services/llm/llm_changes.dart';
 import '../../utils/safe_change_notifier.dart';
 
 class SettingsController extends SafeChangeNotifier {
@@ -11,6 +12,14 @@ class SettingsController extends SafeChangeNotifier {
   bool _hasUnsavedChanges = false;
 
   bool get hasUnsavedChanges => _hasUnsavedChanges;
+
+  SettingsController() {
+    llmChanges.addListener(_reload);
+  }
+
+  void _reload() {
+    if (!_hasUnsavedChanges) load();
+  }
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -29,6 +38,7 @@ class SettingsController extends SafeChangeNotifier {
     await prefs.setBool('useWhisperModel', useWhisperModel);
     await prefs.setBool('enableImageSearch', enableImageSearch);
     _hasUnsavedChanges = false;
+    llmChanges.value++;
     notifyListeners();
   }
 
@@ -49,6 +59,7 @@ class SettingsController extends SafeChangeNotifier {
 
   @override
   void dispose() {
+    llmChanges.removeListener(_reload);
     groqApiKey.dispose();
     super.dispose();
   }

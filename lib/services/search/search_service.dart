@@ -64,6 +64,7 @@ class SearchService {
     BuildContext context,
     String query, {
     ValueChanged<SearchStage>? onStage,
+    ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     if (query.trim().isEmpty) return null;
 
@@ -75,7 +76,12 @@ class SearchService {
         _showError(L10n.current.searchNoResults);
         return null;
       }
-      return await _answerBuilder.build(query, results, onStage: onStage);
+      return await _answerBuilder.build(
+        query,
+        results,
+        onStage: onStage,
+        onDraft: onDraft,
+      );
     } on SearchCheckLeftException {
       rethrow;
     } catch (e) {
