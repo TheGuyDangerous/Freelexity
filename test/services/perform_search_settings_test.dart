@@ -1,0 +1,66 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fake_internet.dart';
+import '../helpers/json_replies.dart';
+import '../helpers/loading_screen.dart';
+import '../helpers/plugin_mocks.dart';
+import '../helpers/toast_texts.dart';
+
+void main() {
+  late List<MethodCall> toasts;
+
+  setUp(() {
+    chooseLocalModel();
+    toasts = mockToastChannel();
+  });
+
+  testWidgets('summarizes with the local server and no Groq key', (
+    tester,
+  ) async {
+    final internet = FakeInternet();
+    final context = await openLoadingScreen(tester);
+
+    final result = await internet.search(tester, context);
+
+    expect(result, isNotNull);
+    expect(result!['summary'], 'Summary from the local model.');
+    expect(result['query'], 'what is dart');
+    expect(
+      internet.requests.where((r) => r.url.host == 'api.groq.com'),
+      isEmpty,
+    );
+    final body = sentJson(internet.chatRequests.single);
+    final messages = body['messages'] as List<dynamic>;
+    final prompt = (messages.last as Map<String, dynamic>)['content'] as String;
+    expect(prompt, contains('Query: what is dart'));
+    expect(prompt, contains('Text of one.example'));
+    expect(prompt, contains('Text of two.example'));
+    expect(toastTexts(toasts), isEmpty);
+  });
+
+  testWidgets('a page that does not load is replaced by its description', (
+    tester,
+  ) async {
+    final internet = FakeInternet(pageStatus: 503);
+    final context = await openLoadingScreen(tester);
+
+    final result = await internet.search(tester, context);
+
+    final results = result!['searchResults'] as List<Map<String, dynamic>>;
+    expect(results.first['scrapedContent'], 'About one.');
+    expect(internet.chatRequests.single.body, contains('About one.'));
+    expect(internet.chatRequests.single.body, isNot(contains('503')));
+  });
+
+  testWidgets('a repeated search reuses the cached summary', (tester) async {
+    final internet = FakeInternet();
+    final context = await openLoadingScreen(tester);
+
+    await internet.search(tester, context);
+    final again = await internet.search(tester, context);
+
+    expect(again!['summary'], 'Summary from the local model.');
+    expect(internet.chatRequests, hasLength(1));
+  });
+}
