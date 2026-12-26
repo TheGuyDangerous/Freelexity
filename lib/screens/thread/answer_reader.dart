@@ -21,10 +21,7 @@ class AnswerReader extends SafeChangeNotifier {
     if (_isSpeaking) return stop();
     _setSpeaking(true);
     _flutterTts.setCompletionHandler(() => _setSpeaking(false));
-    await speakAloud(
-      _flutterTts,
-      toSpokenText(text, maxChars: text.length + 1),
-    );
+    await speakAloud(_flutterTts, toSpokenText(text, maxChars: 4000));
   }
 
   Future<void> stop() async {

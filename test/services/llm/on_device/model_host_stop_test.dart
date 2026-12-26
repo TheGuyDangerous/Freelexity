@@ -56,5 +56,9 @@ void main() {
     expect(runtime.events, ['load /models/a.gguf', 'generate']);
     expect(runtime.lastSystem, 'fixed');
     expect(runtime.lastMaxTokens, 1);
+
+    await write();
+    await host.warmUp('/models/a.gguf', system: 'fixed');
+    expect(runtime.lastSystem, 'fixed', reason: 'another prompt was read');
   });
 }

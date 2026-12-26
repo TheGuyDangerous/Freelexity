@@ -23,7 +23,7 @@ void main() {
       'one',
       'two',
     ]);
-    expect(browser.time.sleeps.last, const Duration(milliseconds: 1850));
+    expect(browser.time.sleeps.last, const Duration(milliseconds: 1950));
   });
 
   test('a failed search does not stop the next one', () async {

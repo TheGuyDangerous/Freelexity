@@ -26,6 +26,7 @@ class OnDeviceModelHost extends ChangeNotifier {
   );
   late final ModelWriter _writer = ModelWriter(_speed, notifyListeners);
   final OneAtATime _queue = OneAtATime();
+  String? _lastSystem;
 
   OnDeviceModelHost({
     this._createRuntime = LlamadartRuntime.new,
@@ -54,8 +55,9 @@ class OnDeviceModelHost extends ChangeNotifier {
 
   Future<void> warmUp(String modelPath, {required String system}) {
     return _queue.run(() async {
-      if (_loader.isLoaded(modelPath)) return;
+      if (_loader.isLoaded(modelPath) && _lastSystem == system) return;
       final runtime = await _loader.load(modelPath);
+      _lastSystem = system;
       await runtime.generate(
         system: system,
         user: '',
@@ -77,6 +79,7 @@ class OnDeviceModelHost extends ChangeNotifier {
     return _queue.run(() async {
       _writer.checkTurn(turn);
       final runtime = await _loader.load(modelPath);
+      _lastSystem = system;
       return _writer.write(
         runtime,
         turn,

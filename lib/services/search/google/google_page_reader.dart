@@ -13,8 +13,8 @@ import 'google_page.dart';
 
 class GooglePageReader {
   static const Duration timeLimit = Duration(seconds: 12);
-  static const Duration _pause = Duration(milliseconds: 150);
-  static const int _looksAtAnEmptyPage = 10;
+  static const Duration _pause = Duration(milliseconds: 50);
+  static const int _looksAtAnEmptyPage = 30;
 
   final GoogleBrowser _browser;
   final GoogleChecks _checks;
