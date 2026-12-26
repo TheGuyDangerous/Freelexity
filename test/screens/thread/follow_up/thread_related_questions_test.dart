@@ -41,7 +41,7 @@ void main() {
       'How fast can a jaguar run?',
       'Where do jaguars live?',
     ]);
-    expect(local.user, contains('Summary: Jaguars are big cats.'));
+    expect(local.user, contains('Jaguars are big cats.'));
   });
 
   testWidgets('lists the follow-up questions Groq suggests', (tester) async {

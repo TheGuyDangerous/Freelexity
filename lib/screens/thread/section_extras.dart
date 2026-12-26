@@ -32,6 +32,7 @@ class SectionExtras {
         final questions = await relatedQuestions.generate(
           query: section.query,
           summary: section.summary ?? '',
+          found: section.relatedQuestions ?? const [],
           onFound: (questions) => update(() {
             final shown = section.relatedQuestions ?? const [];
             if (questions.length > shown.length) {

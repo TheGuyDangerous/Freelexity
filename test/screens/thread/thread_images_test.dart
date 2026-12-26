@@ -29,7 +29,11 @@ void main() {
   ) async {
     final provider = FakeSearchProvider()
       ..failure = const SearchLayoutException(SearchProviderType.google);
-    await pumpThreadWithKeys(tester, fakeApis(), provider);
+    await pumpThreadWithKeys(
+      tester,
+      fakeApis(groq: groqReply({'content': 'How fast?'})),
+      provider,
+    );
 
     expect(provider.imageQueries, ['jaguar']);
     expect(shownImages(tester), isNull);

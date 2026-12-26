@@ -5,9 +5,11 @@ import 'package:flutter/widgets.dart';
 import '../../models/thread_part.dart';
 import '../../models/thread_section.dart';
 import '../../services/llm/related_questions_service.dart';
+import '../../services/llm/summarizer.dart';
 import '../../services/search/direct/needs_no_search.dart';
 import '../../services/search/search_service.dart';
 import '../../utils/safe_change_notifier.dart';
+import 'continued_answer.dart';
 import 'live_section.dart';
 import 'section_extras.dart';
 
@@ -15,16 +17,19 @@ class ThreadController extends SafeChangeNotifier {
   final Duration slowAfter;
   final VoidCallback? onFirstAnswer;
   final SearchService _searchService;
+  final Summarizer _summarizer;
   final List<ThreadSection> sections = [];
   late final SectionExtras extras;
   LiveSection? _live;
 
   ThreadController({
     SearchService? searchService,
+    Summarizer? summarizer,
     RelatedQuestionsService? relatedQuestions,
     this.slowAfter = const Duration(seconds: 12),
     this.onFirstAnswer,
-  }) : _searchService = searchService ?? SearchService() {
+  }) : _searchService = searchService ?? SearchService(),
+       _summarizer = summarizer ?? Summarizer() {
     extras = SectionExtras(
       searchService: _searchService,
       relatedQuestions: relatedQuestions ?? RelatedQuestionsService(),
@@ -76,6 +81,9 @@ class ThreadController extends SafeChangeNotifier {
       await extras.loadRelated(section);
     }
   }
+
+  Future<void> continueWriting(ThreadSection section) =>
+      continueAnswer(section, summarizer: _summarizer, update: _update);
 
   void _update(VoidCallback change) {
     if (isDisposed) return;

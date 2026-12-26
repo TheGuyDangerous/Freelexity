@@ -44,6 +44,7 @@ class ThreadSectionWidget extends StatelessWidget {
           SummaryCard(
             section: section,
             onRetry: retry,
+            onContinue: () => controller.continueWriting(section),
             onSpeakPressed: onSpeakPressed,
             isSpeaking: isSpeaking,
           ),

@@ -19,6 +19,7 @@ Widget card({
         section: ThreadSection(query: 'jaguar', summary: summary),
         isSpeaking: isSpeaking,
         onRetry: () {},
+        onContinue: () {},
         onSpeakPressed: onSpeakPressed ?? (_) {},
       ),
     ),
