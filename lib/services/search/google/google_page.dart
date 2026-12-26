@@ -40,6 +40,8 @@ class GooglePage {
 
   bool get isCheck => isGoogleCheck(address);
 
+  bool get isRobotCheck => isCheck && address.path.startsWith('/sorry');
+
   bool get isLeft => address.scheme == 'about';
 
   bool get isOutsideSearch =>
