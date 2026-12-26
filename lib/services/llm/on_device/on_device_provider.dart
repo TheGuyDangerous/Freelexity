@@ -37,11 +37,9 @@ class OnDeviceProvider implements SummarizationProvider {
   @override
   String get displayName => 'On-device model';
 
-  @override
-  Future<String> summarize({
-    required String content,
-    required String query,
-  }) async {
+  /// The selected model file, or a [SummarizationException] saying why
+  /// there is none.
+  Future<String> _modelFile() async {
     final path = modelPath;
     if (path == null || path.isEmpty) {
       throw SummarizationException(L10n.current.onDeviceNoModel);
@@ -50,6 +48,33 @@ class OnDeviceProvider implements SummarizationProvider {
       throw SummarizationException(
           L10n.current.onDeviceModelMissing(p.basename(path)));
     }
+    return path;
+  }
+
+  @override
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 350,
+    double temperature = 0.7,
+  }) async {
+    final path = await _modelFile();
+    final reply = await _host.generate(
+      modelPath: path,
+      system: system,
+      user: user,
+      maxTokens: maxTokens,
+      temperature: temperature,
+    );
+    return SummarizationPrompt.cleanReply(reply);
+  }
+
+  @override
+  Future<String> summarize({
+    required String content,
+    required String query,
+  }) async {
+    final path = await _modelFile();
 
     final reply = await _host.generate(
       modelPath: path,

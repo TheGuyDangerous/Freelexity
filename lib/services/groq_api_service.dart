@@ -39,7 +39,23 @@ class GroqApiService {
     return request.timeout(timeout);
   }
 
-  Future<String> summarizeContent(String content, String userQuery) async {
+  Future<String> summarizeContent(String content, String userQuery) => chat(
+        system: SummarizationPrompt.system,
+        user: SummarizationPrompt.user(query: userQuery, content: content),
+        maxTokens: 1000,
+        temperature: 0.2,
+      );
+
+  /// One chat turn with the saved Groq key: the reply to [user] under the
+  /// instructions in [system].
+  ///
+  /// Throws a [SummarizationException] with a message for the user.
+  Future<String> chat({
+    required String system,
+    required String user,
+    required int maxTokens,
+    required double temperature,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final groqApiKey = prefs.getString('groqApiKey') ?? '';
 
@@ -52,15 +68,11 @@ class GroqApiService {
       response = await _post(groqApiKey, {
         'model': model,
         'messages': [
-          {'role': 'system', 'content': SummarizationPrompt.system},
-          {
-            'role': 'user',
-            'content':
-                SummarizationPrompt.user(query: userQuery, content: content),
-          },
+          {'role': 'system', 'content': system},
+          {'role': 'user', 'content': user},
         ],
-        'max_tokens': 1000,
-        'temperature': 0.2,
+        'max_tokens': maxTokens,
+        'temperature': temperature,
       });
     } on TimeoutException {
       throw SummarizationException(L10n.current

@@ -305,6 +305,30 @@ void main() {
       expect(messages.last['content'], 'Query: q\nContent: page');
     });
 
+    test('complete sends any prompt with its own limits', () async {
+      late http.Request sent;
+      final provider = LocalServerProvider(
+        endpoint: 'http://192.168.1.5:11434',
+        model: 'llama3.2:1b',
+        client: MockClient((request) async {
+          sent = request;
+          return _completion('<think>hm</think>1. Why?\n2. How?');
+        }),
+      );
+
+      final reply = await provider.complete(
+          system: 'Suggest questions.', user: 'Query: q', maxTokens: 120);
+
+      expect(reply, '1. Why?\n2. How?');
+      final body = jsonDecode(sent.body) as Map<String, dynamic>;
+      expect(body['max_tokens'], 120);
+      expect(body['temperature'], 0.7);
+      expect(body['messages'], [
+        {'role': 'system', 'content': 'Suggest questions.'},
+        {'role': 'user', 'content': 'Query: q'},
+      ]);
+    });
+
     test('drops <think> reasoning from the reply', () async {
       final provider = LocalServerProvider(
         endpoint: 'http://host:1234',

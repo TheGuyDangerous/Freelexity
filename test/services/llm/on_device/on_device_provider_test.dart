@@ -40,6 +40,26 @@ void main() {
     expect(runtime.lastMaxTokens, 512);
   });
 
+  test('complete runs any prompt on the selected model', () async {
+    runtime.reply = '<think>hmm</think> 1. Why?';
+    final provider = OnDeviceProvider(modelPath: modelPath, host: host);
+
+    final reply = await provider.complete(
+        system: 'Suggest questions.', user: 'Query: q', maxTokens: 160);
+
+    expect(reply, '1. Why?');
+    expect(runtime.lastSystem, 'Suggest questions.');
+    expect(runtime.lastUser, 'Query: q');
+    expect(runtime.lastMaxTokens, 160);
+  });
+
+  test('complete needs a selected model too', () async {
+    final provider = OnDeviceProvider(modelPath: null, host: host);
+
+    await expectLater(provider.complete(system: 's', user: 'u'),
+        throwsA(isA<SummarizationException>()));
+  });
+
   test('cuts long page text to fit the context window', () async {
     final provider =
         OnDeviceProvider(modelPath: modelPath, host: host, maxContentChars: 10);

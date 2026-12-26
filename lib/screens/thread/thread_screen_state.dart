@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../../l10n/l10n.dart';
@@ -16,10 +15,9 @@ import '../../widgets/thread/disambiguation_info_widget.dart';
 import '../../services/audio_session.dart';
 import '../../services/saved_threads.dart';
 import '../../services/search_history.dart';
+import '../../services/related_questions_service.dart';
 import '../../services/search_service.dart';
-import '../../services/llm/chat_completion.dart';
 import '../../utils/audio_helpers.dart';
-import '../../utils/timeouts.dart';
 import 'thread_screen.dart';
 
 class ThreadSection {
@@ -54,6 +52,8 @@ class ThreadScreenState extends State<ThreadScreen>
   bool _isLoading = false;
   late final SearchService _searchService =
       widget.searchService ?? SearchService();
+  late final RelatedQuestionsService _relatedQuestions =
+      widget.relatedQuestionsService ?? RelatedQuestionsService();
 
   @override
   void initState() {
@@ -130,63 +130,12 @@ class ThreadScreenState extends State<ThreadScreen>
   // Requests can overlap, so each one writes to the section it was made for.
 
   Future<void> _fetchRelatedQuestions(ThreadSection section) async {
-    final prefs = await SharedPreferences.getInstance();
-    final groqApiKey = prefs.getString('groqApiKey') ?? '';
-
-    if (groqApiKey.isEmpty) {
-      debugPrint('Groq API key is not set');
-      return;
-    }
-
-    final url = Uri.parse('https://api.groq.com/openai/v1/chat/completions');
-
-    try {
-      final response = await http
-          .post(
-            url,
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': 'Bearer $groqApiKey',
-            },
-            body: jsonEncode({
-              'model': 'llama-3.3-70b-versatile',
-              'messages': [
-                {
-                  'role': 'system',
-                  'content':
-                      'Generate 4 thoughtful and engaging follow-up questions based on the given query and summary.ONLY PROVIDE THE QUESTIONS, NO OTHER TEXT. Each question should:\n\n1. Be specific and detailed enough to provide clear context (10-15 words)\n2. Explore a different aspect of the topic to encourage deeper exploration\n3. Use natural, conversational language as if continuing a discussion\n4. Be phrased to elicit informative responses rather than just yes/no answers\n\nMake sure the questions feel like natural extensions of the original topic and would be interesting for the user to explore further.'
-                },
-                {
-                  'role': 'user',
-                  'content':
-                      'Query: ${section.query}\n\nSummary: ${section.summary}\n\nGenerate 4 thoughtful, diverse follow-up questions that would naturally continue this conversation:'
-                },
-              ],
-              'max_tokens': 350,
-              'temperature': 0.7,
-            }),
-          )
-          .timeout(groqTimeout);
-
-      if (response.statusCode == 200) {
-        final content = chatCompletionContent(jsonDecode(response.body));
-        if (content is! String) {
-          throw const FormatException('The reply has no text');
-        }
-        final questions =
-            content.split('\n').where((q) => q.trim().isNotEmpty).toList();
-        if (!mounted) return;
-        setState(() {
-          section.relatedQuestions = questions
-              .map((q) => q.replaceAll(RegExp(r'^\d+\.\s*'), ''))
-              .toList();
-        });
-      } else {
-        debugPrint('Failed to fetch related questions: ${response.statusCode}');
-      }
-    } catch (e) {
-      debugPrint('Error fetching related questions: $e');
-    }
+    // From the summarization provider picked in Settings, so a user without
+    // a Groq key gets them from a local server or on-device model.
+    final questions = await _relatedQuestions.generate(
+        query: section.query, summary: section.summary ?? '');
+    if (!mounted || questions.isEmpty) return;
+    setState(() => section.relatedQuestions = questions);
   }
 
   Future<void> _fetchImages(ThreadSection section) async {

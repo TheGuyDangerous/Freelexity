@@ -20,6 +20,17 @@ abstract interface class SummarizationProvider {
   /// Throws a [SummarizationException] with a message that can be shown to
   /// the user when the summary cannot be produced.
   Future<String> summarize({required String content, required String query});
+
+  /// The model's reply to [user] under the instructions in [system], for
+  /// the app's other uses of the model, such as the follow-up questions.
+  ///
+  /// Throws a [SummarizationException] like [summarize].
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 350,
+    double temperature = 0.7,
+  });
 }
 
 /// A summarization failure whose [message] is written for the user.

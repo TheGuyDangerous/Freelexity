@@ -31,6 +31,15 @@ class _CountingProvider implements SummarizationProvider {
     if (fail) throw const SummarizationException('model offline');
     return '$id summary #$calls of "$query"';
   }
+
+  @override
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 350,
+    double temperature = 0.7,
+  }) =>
+      throw UnimplementedError();
 }
 
 void main() {

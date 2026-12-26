@@ -77,6 +77,31 @@ void main() {
           'Query: what is dart\nContent: Scraped page text');
     });
 
+    test('chat sends any prompt with its own limits', () async {
+      SharedPreferences.setMockInitialValues({'groqApiKey': 'test-key'});
+      late http.Request sent;
+      final service = GroqApiService(
+        client: MockClient((request) async {
+          sent = request;
+          return _completion('1. Why?');
+        }),
+      );
+
+      final reply = await service.chat(
+          system: 'Suggest questions.',
+          user: 'Query: q',
+          maxTokens: 350,
+          temperature: 0.7);
+
+      expect(reply, '1. Why?');
+      final body = jsonDecode(sent.body) as Map<String, dynamic>;
+      expect(body['model'], GroqApiService.model);
+      expect(body['max_tokens'], 350);
+      expect(body['temperature'], 0.7);
+      expect((body['messages'] as List<dynamic>).first,
+          {'role': 'system', 'content': 'Suggest questions.'});
+    });
+
     test('asks for the summary in the app language', () async {
       useLocale('fr');
       SharedPreferences.setMockInitialValues({'groqApiKey': 'test-key'});

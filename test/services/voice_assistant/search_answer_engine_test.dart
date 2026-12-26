@@ -78,6 +78,15 @@ class CountingProvider implements SummarizationProvider {
     calls++;
     return 'Local summary of "$query".';
   }
+
+  @override
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 350,
+    double temperature = 0.7,
+  }) =>
+      throw UnimplementedError();
 }
 
 Map<String, dynamic> result(int i) => {
