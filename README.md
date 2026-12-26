@@ -47,7 +47,7 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 
 Before you begin, ensure you have met the following requirements:
 
-- Flutter SDK (version 3.5.3 or later)
+- Flutter SDK (version 3.50.0 or later)
 - Dart SDK (version 3.5.3 or later)
 - Android Studio / VS Code with Flutter extensions
 - An active internet connection
