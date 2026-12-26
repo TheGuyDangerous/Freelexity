@@ -65,10 +65,6 @@ class LibraryScreenState extends State<LibraryScreen> {
     if (!_isIncognitoMode) {
       final savedThreads = prefs.getStringList('saved_threads') ?? [];
       final searchHistory = prefs.getStringList('search_history') ?? [];
-      debugPrint('Loaded saved_threads from SharedPreferences: $savedThreads');
-      debugPrint(
-        'Loaded search_history from SharedPreferences: $searchHistory',
-      );
 
       setState(() {
         _searchHistory = [
@@ -76,10 +72,8 @@ class LibraryScreenState extends State<LibraryScreen> {
             try {
               final data = json.decode(item) as Map<String, dynamic>;
               data['isSaved'] = true;
-              debugPrint('Loaded saved thread: $data');
               return data;
-            } catch (e) {
-              debugPrint('Error decoding saved thread: $e');
+            } catch (_) {
               return null;
             }
           }).whereType<Map<String, dynamic>>(),
@@ -87,10 +81,8 @@ class LibraryScreenState extends State<LibraryScreen> {
             try {
               final data = json.decode(item) as Map<String, dynamic>;
               data['isSaved'] = false;
-              debugPrint('Loaded search history item: $data');
               return data;
-            } catch (e) {
-              debugPrint('Error decoding search history item: $e');
+            } catch (_) {
               return null;
             }
           }).whereType<Map<String, dynamic>>(),
@@ -362,7 +354,6 @@ class LibraryScreenState extends State<LibraryScreen> {
   Future<void> _handleItemTap(Map<String, dynamic> item) async {
     final savedThreadPath = item['path'] as String?;
     if (savedThreadPath == null) {
-      debugPrint('No saved thread path found');
       _performNewSearch(item['query'] as String);
       return;
     }
@@ -371,14 +362,12 @@ class LibraryScreenState extends State<LibraryScreen> {
     try {
       final file = await const SavedThreads().find(savedThreadPath);
       if (file == null) {
-        debugPrint('Saved thread file does not exist: $savedThreadPath');
         _offerNewSearch(item['query'] as String);
         return;
       }
       final threadData = json.decode(await file.readAsString());
       thread = _savedThread(threadData as Map<String, dynamic>);
-    } catch (e) {
-      debugPrint('Error loading saved thread: $e');
+    } catch (_) {
       _offerNewSearch(item['query'] as String);
       return;
     }
