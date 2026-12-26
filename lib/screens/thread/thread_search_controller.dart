@@ -52,7 +52,6 @@ class ThreadSearchController extends SafeChangeNotifier {
   }
 
   void _update(VoidCallback change) {
-    if (isDisposed) return;
     change();
     notifyListeners();
   }

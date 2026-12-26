@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../l10n/l10n.dart';
 import '../../../utils/format/short_text.dart';
+import '../chat_completion.dart';
 import '../summarization_provider.dart';
 
 String readGroqReply(http.Response response) {
@@ -27,11 +28,7 @@ String readGroqReply(http.Response response) {
 String _readText(String body) {
   final String? text;
   try {
-    final data = jsonDecode(body) as Map<String, dynamic>;
-    final choices = data['choices'] as List<dynamic>;
-    final choice = choices.first as Map<String, dynamic>;
-    final message = choice['message'] as Map<String, dynamic>;
-    text = message['content'] as String?;
+    text = chatCompletionContent(jsonDecode(body)) as String?;
   } catch (_) {
     throw SummarizationException(L10n.current.groqUnreadable);
   }

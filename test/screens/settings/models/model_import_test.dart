@@ -67,4 +67,15 @@ void main() {
     expect(controller.importedModels, isEmpty);
     expect(controller.takeMessage(), contains('not a GGUF model file'));
   });
+
+  test('can import again after the list could not be read', () async {
+    File(setup.modelsDir.path).writeAsStringSync('in the way');
+
+    await expectLater(
+      controller.importModel(),
+      throwsA(isA<FileSystemException>()),
+    );
+
+    expect(controller.isImporting, isFalse);
+  });
 }

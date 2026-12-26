@@ -490,9 +490,9 @@
   "@settingsGroqApiKey": {
     "description": "Label of the field for the Groq API key."
   },
-  "claudeKeyLabel": "Claude API Key",
+  "claudeKeyLabel": "Claude API key or access token",
   "@claudeKeyLabel": {
-    "description": "Label of the field for the Claude API key."
+    "description": "Label for a Claude API key or access token."
   },
   "claudeKeySaved": "Saved in this phone's secure storage",
   "@claudeKeySaved": {
@@ -514,13 +514,13 @@
   "@claudeKeyWorks": {
     "description": "Message after a check: the key is good and saved."
   },
-  "claudeKeyAppToken": "This token only works in Anthropic's own apps, so please make an API key with \"Get a key\" and paste that one.",
+  "claudeKeyAppToken": "Enter a valid access token. Refresh tokens are not supported.",
   "@claudeKeyAppToken": {
-    "description": "Message when someone pastes a sign-in token of Claude Code or claude.ai; the button Get a key is next to it."
+    "description": "Shown for a malformed access token or a refresh token."
   },
-  "claudeKeyUnknown": "This is not a Claude API key. Those start with sk-ant-api.",
+  "claudeKeyUnknown": "Enter a Claude API key (sk-ant-api) or access token (sk-ant-oat).",
   "@claudeKeyUnknown": {
-    "description": "Message when the pasted text is not a Claude API key; sk-ant-api stays as it is."
+    "description": "Keep the credential prefixes sk-ant-api and sk-ant-oat unchanged."
   },
   "claudeKeyNotSaved": "The key works, but this phone could not save it.",
   "@claudeKeyNotSaved": {

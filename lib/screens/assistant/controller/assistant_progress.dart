@@ -1,10 +1,9 @@
-import 'package:flutter/foundation.dart';
-
 import '../../../models/voice_answer.dart';
 import '../../../models/voice_assistant_error.dart';
 import '../../../models/voice_assistant_models.dart';
+import '../../../utils/safe_change_notifier.dart';
 
-class AssistantProgress extends ChangeNotifier {
+class AssistantProgress extends SafeChangeNotifier {
   VoiceAssistantStatus _status = VoiceAssistantStatus.idle;
   ProcessingStep? _processingStep;
   VoiceAssistantError? _error;
@@ -14,7 +13,6 @@ class AssistantProgress extends ChangeNotifier {
 
   int _session = 0;
   bool _starting = false;
-  bool _disposed = false;
 
   VoiceAssistantStatus get status => _status;
   ProcessingStep? get processingStep => _processingStep;
@@ -25,9 +23,8 @@ class AssistantProgress extends ChangeNotifier {
 
   int get session => _session;
   bool get isStarting => _starting;
-  bool get isDisposed => _disposed;
 
-  bool isCurrent(int session) => !_disposed && session == _session;
+  bool isCurrent(int session) => !isDisposed && session == _session;
 
   bool isListening(int session) =>
       isCurrent(session) && _status == VoiceAssistantStatus.listening;
@@ -46,7 +43,7 @@ class AssistantProgress extends ChangeNotifier {
     _transcript = transcript ?? _transcript;
     _level = 0;
     _starting = false;
-    _notify();
+    notifyListeners();
   }
 
   void showStarting() {
@@ -55,20 +52,20 @@ class AssistantProgress extends ChangeNotifier {
     _answer = null;
     _transcript = '';
     _starting = true;
-    _notify();
+    notifyListeners();
   }
 
   void showWords(String words) {
     if (words == _transcript) return;
     _transcript = words;
-    _notify();
+    notifyListeners();
   }
 
   void showLevel(double level) {
     final clamped = level.isNaN ? 0.0 : level.clamp(0.0, 1.0);
     if (clamped == _level) return;
     _level = clamped;
-    _notify();
+    notifyListeners();
   }
 
   void showAnswer(VoiceAnswer answer) {
@@ -79,15 +76,5 @@ class AssistantProgress extends ChangeNotifier {
   void showError(VoiceAssistantErrorKind kind, [String? message]) {
     final text = message ?? VoiceAssistantError.defaultMessage(kind);
     show(VoiceAssistantStatus.error, error: VoiceAssistantError(kind, text));
-  }
-
-  void _notify() {
-    if (!_disposed) notifyListeners();
-  }
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
   }
 }
