@@ -25,7 +25,7 @@ void main() {
     final body = sentJson(internet.chatRequests.single);
     final messages = body['messages'] as List<dynamic>;
     final prompt = (messages.last as Map<String, dynamic>)['content'] as String;
-    expect(prompt, contains('Query: what is dart'));
+    expect(prompt, contains('Question: what is dart'));
     expect(prompt, contains('Text of one.example'));
     expect(prompt, contains('Text of two.example'));
   });
@@ -40,8 +40,11 @@ void main() {
 
     final results = result!['searchResults'] as List<Map<String, dynamic>>;
     expect(results.first['scrapedContent'], isEmpty);
-    expect(results.first['description'], 'About one.');
-    expect(internet.chatRequests.single.body, contains('About one.'));
+    expect(results.first['description'], 'About one and what it is good for.');
+    expect(
+      internet.chatRequests.single.body,
+      contains('About one and what it is good for.'),
+    );
     expect(internet.chatRequests.single.body, isNot(contains('503')));
   });
 

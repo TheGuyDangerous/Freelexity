@@ -11,6 +11,7 @@ class GooglePage {
   final int links;
   final bool hasSearchPage;
   final List<Map<String, dynamic>> results;
+  final List<String> questions;
 
   const GooglePage({
     required this.address,
@@ -19,6 +20,7 @@ class GooglePage {
     required this.links,
     required this.hasSearchPage,
     required this.results,
+    this.questions = const [],
   });
 
   static GooglePage? tryParse(String? reply) {
@@ -32,6 +34,7 @@ class GooglePage {
         links: page['links'] as int,
         hasSearchPage: page['hasSearchPage'] as bool,
         results: (page['results'] as List).cast<Map<String, dynamic>>(),
+        questions: (page['questions'] as List? ?? const []).cast<String>(),
       );
     } on Object {
       return null;

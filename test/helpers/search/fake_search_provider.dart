@@ -8,12 +8,13 @@ class FakeSearchProvider implements SearchProvider {
   final List<String> queries = [];
   final List<String> imageQueries = [];
   List<SearchResult> results = [
-    resultFrom('one.example', 'One', 'About one.'),
+    resultFrom('one.example', 'One', 'About one and what it is good for.'),
     resultFrom('two.example', 'Two', ''),
   ];
   List<ImageResult> images = const [
     ImageResult(url: 'https://img.example/jaguar.jpg', websiteName: 'img'),
   ];
+  List<String> questions = [];
   Object? failure;
   Completer<void>? gate;
   IsCancelled isCancelled = neverCancelled;
@@ -36,6 +37,9 @@ class FakeSearchProvider implements SearchProvider {
     if (failure != null) throw failure!;
     return results;
   }
+
+  @override
+  List<String> questionsAbout(String query) => questions;
 
   @override
   Future<List<ImageResult>> searchImages(

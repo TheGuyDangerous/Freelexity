@@ -17,7 +17,7 @@ import 'shared_search_state.dart';
 import 'web_scraper_service.dart';
 
 class SearchService {
-  static const int resultCount = 5;
+  static const int resultCount = 10;
 
   final CachedSearch _search;
   final SearchAnswerBuilder _answerBuilder;
@@ -40,7 +40,6 @@ class SearchService {
 
   Future<List<Map<String, dynamic>>> search(
     String query, {
-    int maxResults = resultCount,
     IsCancelled isCancelled = neverCancelled,
     ValueChanged<List<Map<String, dynamic>>>? onFound,
   }) async {
@@ -49,13 +48,13 @@ class SearchService {
 
     void showFound(List<SearchResult> found) => onFound?.call(rows(found));
     return rows(
-      await _search.results(query, maxResults, isCancelled, showFound),
+      await _search.results(query, resultCount, isCancelled, showFound),
     );
   }
 
   Future<List<Map<String, String?>>> searchImages(
     String query, {
-    int maxResults = resultCount,
+    int maxResults = 5,
     IsCancelled isCancelled = neverCancelled,
   }) async {
     if (query.trim().isEmpty) return [];
@@ -88,6 +87,7 @@ class SearchService {
       return await _answerBuilder.build(
         query,
         results,
+        questions: _search.questionsAbout(query),
         onStage: onStage,
         onDraft: onDraft,
       );

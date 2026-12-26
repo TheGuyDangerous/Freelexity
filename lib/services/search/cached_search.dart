@@ -48,6 +48,9 @@ class CachedSearch {
     });
   }
 
+  List<String> questionsAbout(String query) =>
+      provider.questionsAbout(query.trim());
+
   Future<List<ImageResult>> images(
     String query,
     int count,

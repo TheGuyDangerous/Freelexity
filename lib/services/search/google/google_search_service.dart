@@ -6,12 +6,14 @@ import 'package:flutter/foundation.dart';
 import '../../../models/search_result.dart';
 import '../../../utils/one_at_a_time.dart';
 import '../../../utils/rate_limiter.dart';
+import '../../../utils/ttl_cache.dart';
 import '../search_exceptions.dart';
 import '../search_provider.dart';
 import 'google_browser.dart';
 import 'google_checks.dart';
 import 'google_page.dart';
 import 'google_page_reader.dart';
+import 'google_rate_limiter.dart';
 import 'google_request.dart';
 import 'google_result.dart';
 import 'web_view_google_browser.dart';
@@ -22,6 +24,9 @@ class GoogleSearchService implements SearchProvider {
   late final GooglePageReader _reader;
   final RateLimiter _rateLimiter;
   final OneAtATime _queue = OneAtATime();
+  final TtlCache<String, List<String>> _peopleAsk = TtlCache(
+    ttl: const Duration(minutes: 10),
+  );
   int _questions = 0;
 
   GoogleSearchService({
@@ -30,13 +35,7 @@ class GoogleSearchService implements SearchProvider {
     Random? random,
     Sleep sleep = Future<void>.delayed,
   }) : browser = browser ?? WebViewGoogleBrowser(),
-       _rateLimiter = RateLimiter(
-         minInterval: const Duration(seconds: 2),
-         maxJitter: const Duration(milliseconds: 1500),
-         clock: clock,
-         random: random,
-         sleep: sleep,
-       ) {
+       _rateLimiter = googleRateLimiter(clock, random, sleep) {
     _reader = GooglePageReader(this.browser, checks, clock, sleep);
   }
 
@@ -61,8 +60,13 @@ class GoogleSearchService implements SearchProvider {
         onPage: (page) => onFound?.call(googleSearchResults(page, maxResults)),
       ),
     );
+    _peopleAsk.set(query, page.questions);
     return googleSearchResults(page, maxResults);
   }
+
+  @override
+  List<String> questionsAbout(String query) =>
+      _peopleAsk.get(query) ?? const [];
 
   @override
   Future<List<ImageResult>> searchImages(

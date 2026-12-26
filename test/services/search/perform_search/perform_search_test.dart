@@ -57,14 +57,22 @@ void main() {
     tester,
   ) async {
     setup.provider.results = [
-      resultFrom('one.example', 'One', 'About one.', isLinkHidden: true),
+      resultFrom(
+        'one.example',
+        'One',
+        'About one and what it is good for.',
+        isLinkHidden: true,
+      ),
       resultFrom('two.example', 'Two', '', isLinkHidden: true),
     ];
 
     await ask(tester);
 
     expect(setup.scraper.scraped, isEmpty);
-    expect(setup.groq.content, '[1] One (one.example): About one.');
+    expect(
+      setup.groq.content,
+      '[1] One (one.example): About one and what it is good for.',
+    );
     expect(stages, [SearchStage.searching, SearchStage.summarizing]);
   });
 }

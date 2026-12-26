@@ -16,6 +16,8 @@ abstract interface class SearchProvider {
     ValueChanged<List<SearchResult>>? onFound,
   });
 
+  List<String> questionsAbout(String query);
+
   Future<List<ImageResult>> searchImages(
     String query, {
     int maxResults = 5,

@@ -52,7 +52,7 @@ class FakeInternet {
       return jsonReply({'error': 'model "llama3.2:1b" not found'}, chatStatus);
     }
     return http.Response(
-      '<html><body><main><p>Text of $host</p></main></body></html>',
+      '<html><body><main><p>Text of $host and all it says.</p></main></body></html>',
       pageStatus,
     );
   }
