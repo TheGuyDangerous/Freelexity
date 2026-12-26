@@ -34,7 +34,9 @@ void main() {
       isNotEmpty,
     );
     expect(
-      hardcodedStrings('throw SummarizationException(L10n.current.groqNoKey);'),
+      hardcodedStrings(
+        'throw SummarizationException(L10n.current.claudeNoKey);',
+      ),
       isEmpty,
     );
     expect(

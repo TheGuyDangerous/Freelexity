@@ -9,6 +9,7 @@ class OnboardingPage extends StatelessWidget {
   final String title;
   final String text;
   final Color backgroundColor;
+  final Widget? choices;
   final IconData buttonIcon;
   final String buttonLabel;
   final VoidCallback onPressed;
@@ -18,6 +19,7 @@ class OnboardingPage extends StatelessWidget {
     required this.title,
     required this.text,
     required this.backgroundColor,
+    this.choices,
     this.buttonIcon = Iconsax.arrow_right_1,
     required this.buttonLabel,
     required this.onPressed,
@@ -49,8 +51,12 @@ class OnboardingPage extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    flex: 2,
-                    child: OnboardingText(title: title, text: text),
+                    flex: choices == null ? 2 : 4,
+                    child: OnboardingText(
+                      title: title,
+                      text: text,
+                      choices: choices,
+                    ),
                   ),
                 ],
               ),

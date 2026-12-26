@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../models/search_result.dart';
 import 'site_favicon.dart';
 
 class FaviconStack extends StatelessWidget {
@@ -17,7 +18,7 @@ class FaviconStack extends StatelessWidget {
           for (var i = 0; i < searchResults.length && i < 2; i++)
             PositionedDirectional(
               start: i * 15.0,
-              child: SiteFavicon(url: searchResults[i]['url'] as String? ?? ''),
+              child: SiteFavicon(site: siteOf(searchResults[i])),
             ),
         ],
       ),

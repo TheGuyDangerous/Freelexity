@@ -6,6 +6,7 @@ class ThreadSection {
   List<String>? relatedQuestions;
   List<Map<String, String?>>? images;
   bool failed;
+  String? problem;
 
   ThreadSection({
     required this.query,
@@ -15,6 +16,7 @@ class ThreadSection {
     this.relatedQuestions,
     this.images,
     this.failed = false,
+    this.problem,
   });
 
   void showAnswer(Map<String, dynamic>? answer) {

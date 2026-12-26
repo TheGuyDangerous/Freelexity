@@ -6,6 +6,7 @@ import 'package:freelexity/widgets/model_picker/model_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/llm/chosen_model.dart';
 import '../../helpers/llm/fake_claude.dart';
 import '../../helpers/llm/model_picker_page.dart';
 
@@ -19,7 +20,8 @@ void main() {
     expect(find.text('Choose a model'), findsOneWidget);
     await openModelSheet(tester);
 
-    expect(find.text('Add key'), findsNWidgets(2));
+    expect(find.textContaining('Please choose one first'), findsOneWidget);
+    expect(find.text('Add key'), findsOneWidget);
     expect(find.text('Set up'), findsNWidgets(2));
     expect(find.byKey(const Key('model-claude-opus-5-5')), findsNothing);
 
@@ -45,18 +47,18 @@ void main() {
     expect((await LlmSettingsStore().load()).claudeModel, 'claude-haiku-5-5');
   });
 
-  testWidgets('switches to Groq when that has a key', (tester) async {
+  testWidgets('switches to a local server', (tester) async {
     saveClaudeKey();
     SharedPreferences.setMockInitialValues({
+      ...chosenModel,
       LlmSettingsStore.providerKey: 'claude',
-      'groqApiKey': 'gsk',
     });
     await pumpModelButton(tester);
     await openModelSheet(tester);
     expect(find.text('Add key'), findsNothing);
-    await chooseModel(tester, 'llama-3.3-70b-versatile');
+    await chooseModel(tester, 'llava:7b');
 
-    expect(find.text('Llama 3.3 70B'), findsOneWidget);
+    expect(find.text('llava:7b'), findsOneWidget);
   });
 
   testWidgets('keeps older Claude models out of the way', (tester) async {

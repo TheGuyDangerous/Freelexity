@@ -1,6 +1,6 @@
 # Freelexity
 
-Freelexity is an open-source answer engine built with Flutter. It leverages the power of Brave Search API and Claude or Groq to provide users with comprehensive answers to their queries.
+Freelexity is an open-source answer engine built with Flutter. It searches Google through the phone's own web view and has a model on your phone, Claude or your own server write the answer.
 
 <div align="center">
 
@@ -30,9 +30,9 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 ## Features
 
 - Dark-themed UI for comfortable viewing
-- Voice search capability
+- Voice search with the phone's own speech recognition
 - Web scraping for comprehensive answers
-- AI-powered summarization of search results with Claude, Groq, a local server or a model on the phone, picked right at the question field
+- AI-powered summarization of search results with a model on the phone, Claude or a local server, picked right at the question field
 - Related questions suggestion
 - Search history with local storage
 - Image search results
@@ -40,7 +40,7 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 - Android home screen widgets: a search bar and quick actions for camera, gallery, voice and text
 - Photo search: take or pick a photo and search for what it shows
 - Freelexity as Android's default digital assistant, with a voice overlay over any app
-- Brave or Google as the search provider
+- Google search in the phone's own web view, without an API key. When Google wants to check that you are a person, its page opens in a sheet and your search goes on after it
 - Local LLM summarization through an OpenAI-compatible server (Ollama, LM Studio, llama.cpp) or on-device GGUF models with a model manager
 
 ## Prerequisites
@@ -86,14 +86,7 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 ## API Keys
 
-To use Freelexity, you need to obtain API keys for Brave Search and for either Claude or Groq. Here's how:
-
-### Brave Search API Key
-
-1. Visit [https://api.search.brave.com/app/keys](https://api.search.brave.com/app/keys)
-2. Sign up or log in to your Brave account
-3. Create a new API key for the Brave Search API
-4. Copy the API key
+Searching and answering need no key: download a model in the app and it writes the answers on your phone, free and private. Only Claude needs one:
 
 ### Claude API Key
 
@@ -101,26 +94,17 @@ To use Freelexity, you need to obtain API keys for Brave Search and for either C
 2. Make a key; it starts with `sk-ant-api` (sign-in tokens of claude.ai or Claude Code do not work here)
 3. Paste it in the app's Settings and tap "Check key"
 
-The key stays in the phone's secure storage. With Claude no Groq key is needed.
-
-### Groq API Key
-
-1. Go to [https://console.groq.com/keys](https://console.groq.com/keys)
-2. Sign up or log in to your Groq account
-3. Generate a new API key
-4. Copy the API key
-
-Once you have both API keys, enter them in the app's Settings screen.
+The key stays in the phone's secure storage.
 
 ## How It Works
 
 Freelexity combines web search, content scraping, and AI-powered summarization to provide comprehensive answers to user queries. Here's a brief overview of the process:
 
 1. User inputs a query through text or voice
-2. The app sends the query to the Brave Search API
-3. Top search results are retrieved
-4. The app scrapes content from the top results
-5. Scraped content is sent to the chosen model for summarization
+2. The app opens Google's result page in a hidden web view and reads the top results
+3. Google hides most addresses now, so the answer is written from the titles and snippets; a hidden link only opens when you tap its source
+4. Where Google shows the real address, the app also reads the page
+5. That text is sent to the chosen model for summarization
 6. The summary and search results are displayed to the user
 7. Related questions are generated based on the query and summary
 8. The search query and results are saved in the user's local history
@@ -139,10 +123,10 @@ lib/
 ├── screens/<feature>/    a screen, its state and its controllers
 ├── services/
 │   ├── history/          searches and saved threads
-│   ├── llm/              Claude, Groq, a local server and models on the phone
+│   ├── llm/              models on the phone, Claude and a local server
 │   ├── photo/            photo search
 │   ├── quick_actions/    home screen widgets
-│   ├── search/           Brave, Google and reading web pages
+│   ├── search/           Google and reading web pages
 │   ├── voice_assistant/  the assistant overlay on Android
 │   └── voice_input/      speaking a search
 ├── theme/
@@ -162,7 +146,7 @@ lib/
 2. **Thread Loading Screen**: Displays a loading animation while processing the search.
 3. **Thread Screen**: Shows the search results, summary, and related questions.
 4. **Library Screen**: Displays the user's search history.
-5. **Settings Screen**: Allows users to input API keys and view app information.
+5. **Settings Screen**: Allows users to choose who writes the answers and view app information.
 
 - The main entry point (`main.dart`)
 - Custom route transition (`app/custom_page_route.dart`)

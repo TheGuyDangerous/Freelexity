@@ -15,9 +15,7 @@ void main() {
     toasts = mockToastChannel();
   });
 
-  testWidgets('summarizes with the local server and no Groq key', (
-    tester,
-  ) async {
+  testWidgets('summarizes with the local server', (tester) async {
     final internet = FakeInternet();
     final context = await openSearchCaller(tester);
 
@@ -26,10 +24,6 @@ void main() {
     expect(result, isNotNull);
     expect(result!['summary'], 'Summary from the local model.');
     expect(result['query'], 'what is dart');
-    expect(
-      internet.requests.where((r) => r.url.host == 'api.groq.com'),
-      isEmpty,
-    );
     final body = sentJson(internet.chatRequests.single);
     final messages = body['messages'] as List<dynamic>;
     final prompt = (messages.last as Map<String, dynamic>)['content'] as String;
@@ -48,7 +42,8 @@ void main() {
     final result = await internet.search(tester, context);
 
     final results = result!['searchResults'] as List<Map<String, dynamic>>;
-    expect(results.first['scrapedContent'], 'About one.');
+    expect(results.first['scrapedContent'], isEmpty);
+    expect(results.first['description'], 'About one.');
     expect(internet.chatRequests.single.body, contains('About one.'));
     expect(internet.chatRequests.single.body, isNot(contains('503')));
   });

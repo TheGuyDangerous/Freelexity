@@ -32,16 +32,16 @@ void main() {
     expect(engine.searched, isEmpty);
   });
 
-  test('asks for API keys when search is not configured', () async {
+  test('asks for a model when none is chosen', () async {
     engine.searchError = const AnswerEngineNotConfiguredException(
-      'Add a Brave API key.',
+      'Choose a model.',
     );
 
     await askAndWaitForAnswer('news today');
 
     expect(controller.status, VoiceAssistantStatus.error);
     expect(controller.error!.kind, VoiceAssistantErrorKind.notConfigured);
-    expect(controller.error!.message, 'Add a Brave API key.');
+    expect(controller.error!.message, 'Choose a model.');
     expect(output.spoken, isEmpty);
   });
 
@@ -66,17 +66,14 @@ void main() {
 
   test('shows why the search failed', () async {
     engine.searchError = const AnswerEngineException(
-      'Google wants a full browser. Try again later or use Brave.',
+      'Google has changed its page.',
     );
 
     await askAndWaitForAnswer('news today');
 
     expect(controller.status, VoiceAssistantStatus.error);
     expect(controller.error!.kind, VoiceAssistantErrorKind.searchFailed);
-    expect(
-      controller.error!.message,
-      'Google wants a full browser. Try again later or use Brave.',
-    );
+    expect(controller.error!.message, 'Google has changed its page.');
     expect(engine.summarized, isEmpty);
   });
 }

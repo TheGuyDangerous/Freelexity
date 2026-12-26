@@ -5,13 +5,11 @@ class VisionTarget {
   final Uri url;
   final String model;
   final String apiKey;
-  final bool isLocal;
 
   const VisionTarget({
     required this.url,
     required this.model,
     required this.apiKey,
-    required this.isLocal,
   });
 
   static VisionTarget? localServer(LlmSettings settings) {
@@ -23,7 +21,6 @@ class VisionTarget {
       url: base.replace(path: '${base.path}/v1/chat/completions'),
       model: model,
       apiKey: settings.serverApiKey.trim(),
-      isLocal: true,
     );
   }
 

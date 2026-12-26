@@ -5,13 +5,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/route_recorder.dart';
 import '../l10n/l10n.dart';
+import '../llm/chosen_model.dart';
 
 Future<void> pumpSearchStart(
   WidgetTester tester, {
   Locale? locale,
   RouteRecorder? routes,
 }) {
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues(chosenModel);
   return tester.pumpWidget(
     localizedApp(
       locale: locale,

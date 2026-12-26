@@ -16,7 +16,7 @@ class ImageSearchService {
     void Function()? onPicked,
   }) async {
     if (!await _describer.canDescribe()) {
-      throw const MissingGroqApiKeyException();
+      throw const NoPhotoModelException();
     }
     final image = await _picker.pick(source);
     if (image == null) return null;
@@ -28,7 +28,7 @@ class ImageSearchService {
     final image = await _picker.retrieveLost();
     if (image == null) return null;
     if (!await _describer.canDescribe()) {
-      throw const MissingGroqApiKeyException();
+      throw const NoPhotoModelException();
     }
     onPicked?.call();
     return _describer.describe(image.bytes, mimeType: image.mimeType);

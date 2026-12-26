@@ -19,7 +19,6 @@ void setUpDeviceVoice() {
 
 VoiceEngineEvents record([String session = '']) => VoiceEngineEvents(
   onWords: (words) => events.add('${session}words $words'),
-  onSpeech: () => events.add('${session}speech'),
   onStopped: () => events.add('${session}stopped'),
   onError: (error) => events.add('${session}error $error'),
 );

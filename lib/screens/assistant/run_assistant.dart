@@ -4,11 +4,11 @@ import 'package:provider/provider.dart';
 import '../../l10n/locale_provider.dart';
 import '../../models/voice_answer.dart';
 import '../../services/history/search_history.dart';
+import '../../services/llm/clean_up_old_settings.dart';
+import '../../services/search/remove_brave_settings.dart';
 import '../../services/voice_assistant/assistant_launch.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
 import '../../services/voice_assistant/listening/device_speech_input.dart';
-import '../../services/voice_assistant/listening/preferred_speech_input.dart';
-import '../../services/voice_assistant/listening/whisper_speech_input.dart';
 import '../../services/voice_assistant/search_answer_engine.dart';
 import '../../services/voice_assistant/settings/assistant_settings_store.dart';
 import '../../theme/theme_provider.dart';
@@ -21,6 +21,8 @@ Future<void> runAssistant() async {
   final launch = AssistantLaunch.fromRoute(
     binding.platformDispatcher.defaultRouteName,
   );
+  await cleanUpOldSettings();
+  await removeBraveSettings();
   final localeProvider = await LocaleProvider.load();
   final settings = await const AssistantSettingsStore().load();
   runApp(
@@ -34,11 +36,8 @@ Future<void> runAssistant() async {
         settings: settings,
         bridge: AssistantPlatformBridge(),
         controller: VoiceAssistantController(
-          speechInput: PreferredSpeechInput(
-            device: DeviceSpeechInput(
-              appLanguage: () => localeProvider.locale?.languageCode,
-            ),
-            whisper: WhisperSpeechInput(),
+          speechInput: DeviceSpeechInput(
+            appLanguage: () => localeProvider.locale?.languageCode,
           ),
           answerEngine: SearchAnswerEngine(),
           speechOutput: speechOutputFor(settings),

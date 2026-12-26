@@ -7,7 +7,8 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
-import '../../../helpers/settings/fake_apis.dart';
+import '../../../helpers/llm/chosen_model.dart';
+import '../../../helpers/photo/image_query.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 import '../../../helpers/thread/follow_up_thread.dart';
 
@@ -15,7 +16,10 @@ void main() {
   late FakeSearchService service;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({'enableImageSearch': false});
+    SharedPreferences.setMockInitialValues({
+      ...chosenModel,
+      'enableImageSearch': false,
+    });
     service = FakeSearchService();
     mockTtsChannel();
   });
@@ -41,10 +45,6 @@ void main() {
   testWidgets('late related questions stay with the question they are for', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({
-      'enableImageSearch': false,
-      'groqApiKey': 'key',
-    });
     final replies = <Completer<http.Response>>[];
     final client = MockClient((_) {
       replies.add(Completer());
@@ -56,8 +56,8 @@ void main() {
       for (final query in ['first', 'second']) {
         await tapAndAnswer(tester, service, query);
       }
-      replies[0].complete(groqReply({'content': 'more about first'}));
-      replies[1].complete(groqReply({'content': 'more about second'}));
+      replies[0].complete(modelAnswer('more about first'));
+      replies[1].complete(modelAnswer('more about second'));
       await tester.pumpAndSettle();
     }, () => client);
 
@@ -69,7 +69,7 @@ void main() {
   testWidgets('late images stay with the question they are for', (
     tester,
   ) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(chosenModel);
     await pumpFollowUpThread(tester, service, related: ['first', 'second']);
     for (final query in ['first', 'second']) {
       await tapAndAnswer(tester, service, query);

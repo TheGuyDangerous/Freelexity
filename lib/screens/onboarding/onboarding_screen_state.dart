@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../utils/constants.dart';
+import '../../widgets/onboarding/onboarding_choices.dart';
 import '../../widgets/onboarding/onboarding_page.dart';
 import 'onboarding_screen.dart';
 
@@ -33,6 +34,7 @@ class OnboardingScreenState extends State<OnboardingScreen> {
             title: l10n.onboardingKeysTitle,
             text: l10n.onboardingKeysBody,
             backgroundColor: const Color.fromRGBO(26, 17, 18, 1),
+            choices: const OnboardingChoices(),
             buttonLabel: l10n.onboardingNext,
             onPressed: () => _show(2),
           ),

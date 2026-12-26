@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../models/search_result.dart';
 import '../../../services/search/web_scraper_service.dart';
 import 'source_title.dart';
 
@@ -9,8 +10,6 @@ class SourceDetails extends StatelessWidget {
   final Map<String, dynamic> source;
 
   const SourceDetails({super.key, required this.source});
-
-  String get _url => source['url'] as String? ?? '';
 
   String _text(String key) {
     return (source[key] as String? ?? '')
@@ -20,7 +19,7 @@ class SourceDetails extends StatelessWidget {
   }
 
   Future<void> _visitWebsite() async {
-    final url = Uri.parse(_url);
+    final url = Uri.parse(source['url'] as String? ?? '');
     if (await canLaunchUrl(url)) await launchUrl(url);
   }
 
@@ -29,9 +28,10 @@ class SourceDetails extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final title = _text('title');
-    final content = _text('scrapedContent');
-    final isUnreadable =
-        content.isEmpty || WebScraperService.isFailure(content);
+    final page = _text('scrapedContent');
+    final content = page.isEmpty || WebScraperService.isFailure(page)
+        ? _text('description')
+        : page;
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -39,19 +39,19 @@ class SourceDetails extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SourceTitle(
-            url: _url,
+            site: siteOf(source),
             title: title.isEmpty ? l10n.sourceNoTitle : title,
           ),
           const SizedBox(height: 8),
           Text(
-            Uri.parse(_url).host,
+            siteOf(source),
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
           const SizedBox(height: 16),
           Text(
-            isUnreadable ? l10n.sourceContentUnavailable : content,
+            content.isEmpty ? l10n.sourceContentUnavailable : content,
             style: theme.textTheme.bodyMedium,
             maxLines: 5,
             overflow: TextOverflow.ellipsis,

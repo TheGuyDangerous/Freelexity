@@ -4,6 +4,7 @@ import 'package:freelexity/services/llm/claude/claude_key_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/app/failures.dart';
 import '../../../helpers/llm/fake_claude.dart';
 import '../../../helpers/settings/claude_key_page.dart';
 
@@ -56,5 +57,17 @@ void main() {
     await checkClaudeKey(tester, token);
     expect(claude.requests, hasLength(1));
     expect(await store.read(), isEmpty);
+  });
+
+  testWidgets('a limited token points to an API key', (tester) async {
+    claude
+      ..status = 429
+      ..body = claudeError('rate_limit_error');
+    Future<void> ask() => claude.api.ask(model: 'claude-opus-5-5', content: '');
+
+    saveClaudeKey(token);
+    await expectLater(ask(), failsWith(contains('use a Claude API key')));
+    saveClaudeKey();
+    await expectLater(ask(), failsWith(startsWith('Too many questions')));
   });
 }

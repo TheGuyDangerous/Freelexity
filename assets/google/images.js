@@ -1,0 +1,32 @@
+(() => {
+  const scripts = [...document.scripts].map((script) => script.textContent).join('\n');
+  const picture = /\["(https?:[^"\s]+?)",\s*\d+,\s*\d+\]/g;
+
+  const fullSize = (id) => {
+    const start = scripts.indexOf(`"${id}",["http`);
+    if (start < 0) return null;
+    for (const match of scripts.slice(start, start + 4000).matchAll(picture)) {
+      const url = JSON.parse(`"${match[1]}"`);
+      if (!/(^|\.)gstatic\.com$/.test(new URL(url).hostname)) return url;
+    }
+    return null;
+  };
+
+  const results = [];
+  for (const tile of document.querySelectorAll('[data-lpage]')) {
+    const url = fullSize(tile.getAttribute('data-docid'));
+    if (url) results.push({ url, page: tile.getAttribute('data-lpage') });
+  }
+
+  const root = document.querySelector('#rso');
+  const isNew = !window.freelexitySeen;
+  window.freelexitySeen = true;
+  return JSON.stringify({
+    address: window.freelexityLeft ? 'about:blank' : location.href,
+    state: document.readyState,
+    isNew,
+    links: root ? root.querySelectorAll('a[href]').length : 0,
+    hasSearchPage: !!document.querySelector('#rso, #search, #topstuff, #botstuff'),
+    results: results.slice(0, 20),
+  });
+})()
