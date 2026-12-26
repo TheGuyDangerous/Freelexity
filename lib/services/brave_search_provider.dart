@@ -6,6 +6,7 @@ import 'package:html/parser.dart' as html_parser;
 import 'package:http/http.dart' as http;
 
 import '../utils/rate_limiter.dart';
+import '../utils/search_language.dart';
 import '../utils/timeouts.dart';
 import 'search_provider.dart';
 
@@ -15,15 +16,20 @@ class BraveSearchProvider implements SearchProvider {
     required this.apiKey,
     http.Client? client,
     Sleep? sleep,
+    String Function()? language,
     this.maxRetries = 3,
   })  : _client = client ?? http.Client(),
-        _sleep = sleep ?? _realSleep;
+        _sleep = sleep ?? _realSleep,
+        _language = language ?? SearchLanguage.code;
 
   static const _host = 'api.search.brave.com';
 
   final String apiKey;
   final http.Client _client;
   final Sleep _sleep;
+
+  /// Brave's `search_lang`: results in the app's language are preferred.
+  final String Function() _language;
 
   /// Attempts before giving up on 429 or network errors.
   final int maxRetries;
@@ -36,6 +42,7 @@ class BraveSearchProvider implements SearchProvider {
     final data = await _getJson('/res/v1/web/search', {
       'q': query,
       'count': '$maxResults',
+      'search_lang': _language(),
     });
     final web = data['web'];
     final results = web is Map ? web['results'] : null;
@@ -63,6 +70,7 @@ class BraveSearchProvider implements SearchProvider {
     final data = await _getJson('/res/v1/images/search', {
       'q': query,
       'count': '$maxResults',
+      'search_lang': _language(),
     });
     final results = data['results'];
     if (results is! List) return [];

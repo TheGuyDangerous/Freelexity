@@ -6,6 +6,8 @@ import 'package:freelexity/services/search_provider.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../helpers/l10n.dart';
+
 http.Response jsonResponse(Object body, [int status = 200]) => http.Response(
       jsonEncode(body),
       status,
@@ -90,8 +92,8 @@ void main() {
       final request = requests.single;
       expect(request.url.host, 'api.search.brave.com');
       expect(request.url.path, '/res/v1/web/search');
-      expect(
-          request.url.queryParameters, {'q': 'flutter & dart?', 'count': '5'});
+      expect(request.url.queryParameters,
+          {'q': 'flutter & dart?', 'count': '5', 'search_lang': 'en'});
       expect(request.headers['X-Subscription-Token'], 'test-key');
 
       expect(results.map((r) => r.toMap()).first, {
@@ -105,6 +107,17 @@ void main() {
       });
       expect(results.map((r) => r.url),
           ['https://flutter.dev/', 'https://dart.dev/']);
+    });
+
+    test('asks for results in the app language', () async {
+      useLocale('hi');
+      final provider = brave((_) async => jsonResponse(webBody));
+
+      await provider.search('ताज महल');
+      await provider.searchImages('ताज महल');
+
+      expect(requests.map((r) => r.url.queryParameters['search_lang']),
+          ['hi', 'hi']);
     });
 
     test('a response without web results is an empty list', () async {

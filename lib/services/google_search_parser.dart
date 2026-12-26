@@ -222,8 +222,10 @@ SearchBlockReason? _blockReason(Document document, String html) {
       null) {
     return SearchBlockReason.captcha;
   }
+  // The help links are the same in every language Google answers in.
   if (text.contains('unusual traffic from your computer network') ||
-      text.contains('sending automated queries')) {
+      text.contains('sending automated queries') ||
+      document.querySelector('a[href*="/websearch/answer/86640"]') != null) {
     return SearchBlockReason.unusualTraffic;
   }
   if (document.querySelector('form[action*="consent.google."]') != null ||
@@ -232,7 +234,8 @@ SearchBlockReason? _blockReason(Document document, String html) {
   }
   if (html.contains('/httpservice/retry/enablejs') ||
       text.contains('your browser is not supported anymore') ||
-      text.contains('your client does not have permission')) {
+      text.contains('your client does not have permission') ||
+      document.querySelector('a[href*="/websearch/answer/16515119"]') != null) {
     return SearchBlockReason.unsupportedClient;
   }
   return null;

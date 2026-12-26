@@ -6,6 +6,7 @@ import '../services/web_scraper_service.dart';
 import '../services/llm/summarization_provider.dart';
 import '../services/llm/summarizer.dart';
 import '../services/google_search_service.dart';
+import '../utils/search_language.dart';
 import '../utils/ttl_cache.dart';
 import 'brave_search_provider.dart';
 import 'search_provider.dart';
@@ -234,6 +235,7 @@ class SearchService {
   static String _cacheKey(SearchProvider provider, String query, int count) {
     final normalized =
         query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-    return '${provider.type.name}|$count|$normalized';
+    // Results lean towards the app's language, so they are kept per language.
+    return '${provider.type.name}|${SearchLanguage.code()}|$count|$normalized';
   }
 }

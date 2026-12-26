@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../utils/rate_limiter.dart';
 import '../utils/timeouts.dart';
+import '../utils/search_language.dart';
 import 'google_search_parser.dart';
 import 'search_provider.dart';
 
@@ -63,6 +64,8 @@ class GoogleSearchService implements SearchProvider {
     Sleep? sleep,
     RateLimiter? rateLimiter,
     UserAgentRotator? userAgents,
+    String Function()? language,
+    String Function()? acceptLanguage,
     this.maxRetries = 3,
     this.maxPages = 2,
     this.blockCooldown = const Duration(minutes: 5),
@@ -78,7 +81,9 @@ class GoogleSearchService implements SearchProvider {
               random: random,
               sleep: sleep,
             ),
-        _userAgents = userAgents ?? UserAgentRotator(random: random);
+        _userAgents = userAgents ?? UserAgentRotator(random: random),
+        _language = language ?? SearchLanguage.code,
+        _acceptLanguage = acceptLanguage ?? SearchLanguage.acceptLanguage;
 
   static const _host = 'www.google.com';
 
@@ -87,6 +92,12 @@ class GoogleSearchService implements SearchProvider {
   final Sleep _sleep;
   final RateLimiter _rateLimiter;
   final UserAgentRotator _userAgents;
+
+  /// Google's `hl` and the `Accept-Language` header: the app's language, so
+  /// results lean towards it. Interstitial pages are recognised by their
+  /// forms and help links too, which do not depend on the language.
+  final String Function() _language;
+  final String Function() _acceptLanguage;
 
   /// Attempts per page before giving up on 429, 5xx or network errors.
   final int maxRetries;
@@ -130,7 +141,7 @@ class GoogleSearchService implements SearchProvider {
         webPage = await _load(
           Uri.https(_host, '/search', {
             'q': query,
-            'hl': 'en',
+            'hl': _language(),
             if (page > 0) 'start': '${page * 10}',
           }),
           (html) => compute(_parseWebPage, html),
@@ -160,7 +171,8 @@ class GoogleSearchService implements SearchProvider {
       final imagePage = await withTimeLimit(
         searchTimeout,
         (isOver) => _load(
-          Uri.https(_host, '/search', {'q': query, 'hl': 'en', 'udm': '2'}),
+          Uri.https(
+              _host, '/search', {'q': query, 'hl': _language(), 'udm': '2'}),
           (html) => compute(_parseImagePage, html),
           (parsed) => parsed.blockReason,
           isOver,
@@ -224,7 +236,7 @@ class GoogleSearchService implements SearchProvider {
         'User-Agent': _userAgents.next(),
         'Accept':
             'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8',
-        'Accept-Language': 'en-US,en;q=0.9',
+        'Accept-Language': _acceptLanguage(),
         'DNT': '1',
         'Upgrade-Insecure-Requests': '1',
         'Sec-Fetch-Dest': 'document',

@@ -9,6 +9,8 @@ import 'package:freelexity/utils/timeouts.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import '../helpers/l10n.dart';
+
 String fixture(String name) =>
     File('test/fixtures/google/$name').readAsStringSync();
 
@@ -176,6 +178,23 @@ void main() {
         UserAgentRotator.defaultUserAgents[2],
       ]);
       expect(requests.first.headers['Accept-Language'], startsWith('en-US'));
+    });
+
+    test('asks for results in the app language', () async {
+      useLocale('es');
+      final google = GoogleSearchService(
+        client: MockClient((request) async {
+          requests.add(request);
+          return html(fixture('web_results.html'));
+        }),
+        sleep: (_) async {},
+      );
+
+      await google.search('velocidad del jaguar', maxResults: 1);
+
+      expect(requests.single.url.queryParameters['hl'], 'es');
+      expect(requests.single.headers['Accept-Language'],
+          'es-ES,es;q=0.9,en;q=0.8');
     });
   });
 

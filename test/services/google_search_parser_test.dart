@@ -197,6 +197,27 @@ void main() {
           SearchBlockReason.unsupportedClient);
     });
 
+    test('recognises the pages in the app language too', () {
+      // With hl=es Google writes these pages in Spanish; their help links
+      // stay the same.
+      final unusual = fixture('unusual_traffic.html')
+          .replaceAll("We're sorry...", 'Lo sentimos...')
+          .replaceAll(
+              'your computer or network may be sending automated queries',
+              'es posible que tu ordenador o tu red estén enviando consultas '
+                  'automatizadas');
+      final unsupported = fixture('unsupported_browser.html')
+          .replaceAll('Your browser is not supported anymore.',
+              'Tu navegador ya no es compatible.')
+          .replaceAll('Update your browser', 'Actualiza tu navegador');
+
+      expect(unusual, isNot(contains('automated queries')));
+      expect(unsupported, isNot(contains('not supported anymore')));
+      expect(detectGoogleBlockPage(unusual), SearchBlockReason.unusualTraffic);
+      expect(detectGoogleBlockPage(unsupported),
+          SearchBlockReason.unsupportedClient);
+    });
+
     test('leaves real result pages alone', () {
       for (final page in [
         'web_results.html',
