@@ -360,5 +360,6 @@
   "threadStageReading": "Leyendo las mejores páginas...",
   "threadStageSummarizing": "Escribiendo la respuesta...",
   "threadGoogleSlowHint": "Los resultados de Google se leen de su página web, lo que tarda un poco más que Brave.",
-  "threadTakingLong": "Esto está tardando más de lo habitual. Las páginas lentas, Google y los modelos en el dispositivo pueden tardar un poco."
+  "threadTakingLong": "Esto está tardando más de lo habitual. Las páginas lentas, Google y los modelos en el dispositivo pueden tardar un poco.",
+  "onDeviceUnsupportedCpu": "Este teléfono ejecuta apps de 32 bits, que no pueden usar modelos en el dispositivo. Usa Groq o un servidor local para los resúmenes."
 }

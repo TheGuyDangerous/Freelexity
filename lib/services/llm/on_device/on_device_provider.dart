@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 import '../../../l10n/l10n.dart';
 import '../summarization_provider.dart';
 import 'on_device_model_host.dart';
+import 'on_device_support.dart';
 
 /// Summarizes with a GGUF model running on the phone: no network and no
 /// API key needed.
@@ -15,7 +16,9 @@ class OnDeviceProvider implements SummarizationProvider {
     OnDeviceModelHost? host,
     this.maxTokens = 512,
     this.maxContentChars = 4000,
-  }) : _host = host ?? OnDeviceModelHost.instance;
+    bool? supported,
+  })  : _host = host ?? OnDeviceModelHost.instance,
+        _supported = supported ?? onDeviceInferenceSupported();
 
   /// The selected GGUF file, or null when none is selected.
   final String? modelPath;
@@ -32,6 +35,9 @@ class OnDeviceProvider implements SummarizationProvider {
   final int maxContentChars;
 
   final OnDeviceModelHost _host;
+
+  /// False on a CPU the app has no llama.cpp for (32-bit phones).
+  final bool _supported;
 
   @override
   String get id {
@@ -61,6 +67,9 @@ class OnDeviceProvider implements SummarizationProvider {
   /// The selected model file, or a [SummarizationException] saying why
   /// there is none.
   Future<String> _modelFile() async {
+    if (!_supported) {
+      throw SummarizationException(L10n.current.onDeviceUnsupportedCpu);
+    }
     final path = modelPath;
     if (path == null || path.isEmpty) {
       throw SummarizationException(L10n.current.onDeviceNoModel);

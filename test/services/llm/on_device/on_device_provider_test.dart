@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
 import 'package:freelexity/services/llm/on_device/on_device_provider.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
@@ -58,6 +59,20 @@ void main() {
 
     await expectLater(provider.complete(system: 's', user: 'u'),
         throwsA(isA<SummarizationException>()));
+  });
+
+  test('says a 32-bit phone cannot run models, without loading one', () async {
+    final provider =
+        OnDeviceProvider(modelPath: modelPath, host: host, supported: false);
+
+    await expectLater(
+      provider.summarize(content: 'c', query: 'q'),
+      throwsA(isA<SummarizationException>().having(
+          (e) => e.message, 'message', L10n.current.onDeviceUnsupportedCpu)),
+    );
+    await expectLater(provider.complete(system: 's', user: 'u'),
+        throwsA(isA<SummarizationException>()));
+    expect(runtime.loadedPath, isNull);
   });
 
   test('cuts long page text to fit the context window', () async {

@@ -1958,5 +1958,9 @@
   "threadTakingLong": "This is taking longer than usual. Slow pages, Google and on-device models can take a while.",
   "@threadTakingLong": {
     "description": "Loading screen: note shown when a search has been running for a while."
+  },
+  "onDeviceUnsupportedCpu": "This phone runs 32-bit apps, which cannot run on-device models. Use Groq or a local server for summaries.",
+  "@onDeviceUnsupportedCpu": {
+    "description": "Message when on-device models are chosen on a phone whose CPU (32-bit ARM or x86) has no llama.cpp build."
   }
 }

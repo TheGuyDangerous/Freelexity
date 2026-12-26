@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../services/llm/llm_settings.dart';
 import '../../services/llm/local_server_provider.dart';
 import '../../services/llm/on_device/model_store.dart';
+import '../../services/llm/on_device/on_device_support.dart';
 
 /// Builds the server provider used for connection tests.
 typedef ServerProviderFactory = LocalServerProvider Function(
@@ -15,13 +16,18 @@ class SummarizationSettingsViewModel extends ChangeNotifier {
     LlmSettingsStore? store,
     ModelStore? modelStore,
     ServerProviderFactory? createServer,
+    bool? onDeviceSupported,
   })  : _store = store ?? LlmSettingsStore(),
         _modelStore = modelStore ?? ModelStore(),
-        _createServer = createServer ?? _defaultServer;
+        _createServer = createServer ?? _defaultServer,
+        onDeviceSupported = onDeviceSupported ?? onDeviceInferenceSupported();
 
   final LlmSettingsStore _store;
   final ModelStore _modelStore;
   final ServerProviderFactory _createServer;
+
+  /// False on a 32-bit phone, which has no llama.cpp in its APK.
+  final bool onDeviceSupported;
 
   static LocalServerProvider _defaultServer(LlmSettings settings) =>
       LocalServerProvider(
