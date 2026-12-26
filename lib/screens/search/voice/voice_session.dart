@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../services/voice_assistant/listening/speech_input.dart';
 import '../../../services/voice_input/voice_engine.dart';
 import 'voice_input_status.dart';
 import 'voice_microphone.dart';
@@ -28,11 +27,7 @@ class VoiceSession {
 
   Future<void> prepare() async {
     try {
-      problem = switch (await engine.prepare()) {
-        SpeechReadiness.ready => null,
-        SpeechReadiness.permissionDenied => VoiceInputProblem.permissionDenied,
-        SpeechReadiness.unavailable => VoiceInputProblem.unavailable,
-      };
+      problem = problemFor(await engine.prepare());
     } catch (error) {
       debugPrint('Voice input is unavailable: $error');
       problem = VoiceInputProblem.unavailable;

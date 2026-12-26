@@ -1,11 +1,11 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/quick_actions/home_widget_colors.dart';
 import 'package:freelexity/services/quick_actions/home_widget_look.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/platform/android_sources.dart';
+import '../helpers/platform/widget_color_roles.dart';
 
 void main() {
   Map<String, String> colors(String folder) => {

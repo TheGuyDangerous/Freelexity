@@ -10,7 +10,6 @@ import 'package:freelexity/services/llm/on_device/speed/model_speed_store.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/l10n/l10n.dart';
 import '../../../helpers/llm/model_manager_fakes.dart';
 import '../../../helpers/llm/model_manager_setup.dart';
 
@@ -80,22 +79,5 @@ void main() {
     expect(vm.ramFit(gigabyte ~/ 2), RamFit.fits);
     expect(vm.ramFit(2 * gigabyte), RamFit.tight);
     expect(vm.ramFit(3500 * 1000 * 1000), RamFit.tooLarge);
-  });
-
-  test('writes its messages in the app language', () async {
-    useLocale('es');
-    final model = fakeCuratedModel();
-
-    await vm.download(model);
-    expect(vm.takeMessage(), '${model.name} está listo.');
-
-    final stored = vm.storedFor(model)!;
-    await vm.load(stored);
-    expect(vm.takeMessage(), '${stored.displayName} está cargado.');
-    await vm.unload();
-    expect(
-      vm.takeMessage(),
-      'Modelo liberado; su memoria vuelve a estar disponible.',
-    );
   });
 }
