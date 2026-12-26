@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:freelexity/models/search_result.dart';
+import 'package:freelexity/screens/settings/assistant_settings_screen.dart';
 import 'package:freelexity/screens/settings/settings_screen.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/theme/theme_provider.dart';
@@ -92,6 +93,27 @@ void main() {
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(LocaleProvider.prefsKey), 'fr');
   });
+
+  testWidgets('leads to the voice assistant page on Android', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await ignoringListTileInk(() async {
+      await pumpSettings(tester);
+
+      expect(find.text('Voice assistant'), findsOneWidget);
+      await tester.tap(find.text('Freelexity as your assistant'));
+      await tester.pumpAndSettle();
+    });
+
+    expect(find.byType(AssistantSettingsScreen), findsOneWidget);
+    expect(find.text('Set as digital assistant'), findsOneWidget);
+  });
+
+  testWidgets('has no voice assistant section on iOS', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await ignoringListTileInk(() => pumpSettings(tester));
+
+    expect(find.text('Freelexity as your assistant'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
   testWidgets('saves without a Groq key when a local provider is chosen',
       (tester) async {

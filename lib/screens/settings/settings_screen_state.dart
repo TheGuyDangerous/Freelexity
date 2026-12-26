@@ -1,9 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
 import '../license/license_screen.dart';
+import 'assistant_settings_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/settings/api_key_input.dart';
 import '../../widgets/settings/search_provider_settings.dart';
@@ -361,6 +363,29 @@ class SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ],
               ),
+              // The system assistant overlay only exists on Android.
+              if (defaultTargetPlatform == TargetPlatform.android) ...[
+                const SizedBox(height: 32),
+                _buildSection(
+                  context,
+                  l10n.settingsAssistantSection,
+                  const Icon(Iconsax.voice_cricle, size: 20),
+                  [
+                    _buildInfoButton(
+                      context,
+                      l10n.settingsAssistantTile(AppConstants.appName),
+                      l10n.settingsAssistantTileDescription,
+                      Iconsax.magic_star,
+                      () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                            builder: (context) =>
+                                const AssistantSettingsScreen()),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
               const SizedBox(height: 32),
               _buildSection(
                 context,

@@ -1778,5 +1778,159 @@
   "messageDismiss": "Dismiss",
   "@messageDismiss": {
     "description": "Tooltip of the button that hides a voice search message."
+  },
+  "settingsAssistantSection": "Voice assistant",
+  "@settingsAssistantSection": {
+    "description": "Settings: title of the section about the system voice assistant."
+  },
+  "settingsAssistantTile": "{appName} as your assistant",
+  "@settingsAssistantTile": {
+    "description": "Settings: row that opens the voice assistant page; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "settingsAssistantTileDescription": "Ask by voice over any app, and choose how the assistant looks and sounds",
+  "@settingsAssistantTileDescription": {
+    "description": "Settings: subtitle of the row that opens the voice assistant page."
+  },
+  "assistantSettingsTitle": "Voice assistant",
+  "@assistantSettingsTitle": {
+    "description": "Title of the voice assistant settings page."
+  },
+  "assistantSettingsIntro": "{appName} can be your phone's digital assistant. Then holding the home button, swiping up from a bottom corner or holding the power button opens a voice circle over any app: ask a question and hear the answer.",
+  "@assistantSettingsIntro": {
+    "description": "Voice assistant settings: explains what the assistant does and how it is opened; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantSettingsIsDefault": "{appName} is your digital assistant.",
+  "@assistantSettingsIsDefault": {
+    "description": "Voice assistant settings: shown when the app is the phone's default assistant; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantSettingsNotDefault": "{appName} is not your digital assistant yet.",
+  "@assistantSettingsNotDefault": {
+    "description": "Voice assistant settings: shown when another app (or none) is the phone's default assistant; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantSettingsSetDefault": "Set as digital assistant",
+  "@assistantSettingsSetDefault": {
+    "description": "Voice assistant settings: button that opens Android's settings to pick the default digital assistant app."
+  },
+  "assistantSettingsChangeDefault": "Open Android settings",
+  "@assistantSettingsChangeDefault": {
+    "description": "Voice assistant settings: button that opens Android's digital assistant settings when the app already is the assistant."
+  },
+  "assistantSettingsSetDefaultHint": "In the screen that opens, choose {appName} as the Digital assistant app.",
+  "@assistantSettingsSetDefaultHint": {
+    "description": "Voice assistant settings: hint under the button that opens Android's assistant settings; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "assistantSettingsOpenFailed": "Android's assistant settings could not be opened. Look for Default apps > Digital assistant app in the Settings app.",
+  "@assistantSettingsOpenFailed": {
+    "description": "Voice assistant settings: message when Android's assistant settings screen cannot be opened."
+  },
+  "assistantSettingsLanguageNote": "The assistant listens and answers in the language chosen under Language in Settings.",
+  "@assistantSettingsLanguageNote": {
+    "description": "Voice assistant settings: note that the assistant uses the app's language."
+  },
+  "assistantSettingsListenOnOpen": "Listen right away",
+  "@assistantSettingsListenOnOpen": {
+    "description": "Voice assistant settings: switch title; on, the microphone opens as soon as the assistant appears."
+  },
+  "assistantSettingsListenOnOpenDescription": "Open the microphone as soon as the assistant appears. Off, it waits for a tap on the circle",
+  "@assistantSettingsListenOnOpenDescription": {
+    "description": "Voice assistant settings: subtitle of the listen right away switch."
+  },
+  "assistantSettingsHaptics": "Haptic feedback",
+  "@assistantSettingsHaptics": {
+    "description": "Voice assistant settings: switch title for vibrations."
+  },
+  "assistantSettingsHapticsDescription": "Vibrate briefly when the assistant listens, answers or runs into a problem",
+  "@assistantSettingsHapticsDescription": {
+    "description": "Voice assistant settings: subtitle of the haptic feedback switch."
+  },
+  "assistantSettingsCircleSize": "Circle size",
+  "@assistantSettingsCircleSize": {
+    "description": "Voice assistant settings: title of the voice circle size picker."
+  },
+  "assistantSettingsCircleSmall": "Small",
+  "@assistantSettingsCircleSmall": {
+    "description": "Voice assistant settings: small voice circle."
+  },
+  "assistantSettingsCircleMedium": "Medium",
+  "@assistantSettingsCircleMedium": {
+    "description": "Voice assistant settings: medium voice circle."
+  },
+  "assistantSettingsCircleLarge": "Large",
+  "@assistantSettingsCircleLarge": {
+    "description": "Voice assistant settings: large voice circle."
+  },
+  "assistantSettingsAnimation": "Animation",
+  "@assistantSettingsAnimation": {
+    "description": "Voice assistant settings: title of the picker for how much the voice circle moves."
+  },
+  "assistantSettingsAnimationOff": "Off",
+  "@assistantSettingsAnimationOff": {
+    "description": "Voice assistant settings: the voice circle does not move."
+  },
+  "assistantSettingsAnimationCalm": "Calm",
+  "@assistantSettingsAnimationCalm": {
+    "description": "Voice assistant settings: the voice circle moves a little."
+  },
+  "assistantSettingsAnimationNormal": "Normal",
+  "@assistantSettingsAnimationNormal": {
+    "description": "Voice assistant settings: the voice circle moves as designed."
+  },
+  "assistantSettingsAnimationLively": "Lively",
+  "@assistantSettingsAnimationLively": {
+    "description": "Voice assistant settings: the voice circle moves more."
+  },
+  "assistantSettingsVoice": "Voice",
+  "@assistantSettingsVoice": {
+    "description": "Voice assistant settings: title of the text-to-speech voice picker."
+  },
+  "assistantSettingsVoiceDescription": "The system voice that reads answers out loud",
+  "@assistantSettingsVoiceDescription": {
+    "description": "Voice assistant settings: subtitle of the text-to-speech voice picker."
+  },
+  "assistantSettingsVoiceDefault": "Default voice",
+  "@assistantSettingsVoiceDefault": {
+    "description": "Voice assistant settings: choice that keeps the phone's default voice for the app's language."
+  },
+  "assistantSettingsSpeechRate": "Speaking speed",
+  "@assistantSettingsSpeechRate": {
+    "description": "Voice assistant settings: title of the text-to-speech speed slider."
+  },
+  "assistantSettingsSpeechRateSlower": "Slower",
+  "@assistantSettingsSpeechRateSlower": {
+    "description": "Voice assistant settings: label at the slow end of the speed slider."
+  },
+  "assistantSettingsSpeechRateFaster": "Faster",
+  "@assistantSettingsSpeechRateFaster": {
+    "description": "Voice assistant settings: label at the fast end of the speed slider."
   }
 }
