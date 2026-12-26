@@ -75,6 +75,12 @@ class ClaudeKeyController extends SafeChangeNotifier {
     llmChanges.value++;
   }
 
+  void clearMessage() {
+    if (message == null) return;
+    message = null;
+    notifyListeners();
+  }
+
   Future<void> remove() async {
     await _store.remove();
     message = null;
