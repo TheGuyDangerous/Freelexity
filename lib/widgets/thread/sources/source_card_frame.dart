@@ -21,7 +21,7 @@ class SourceCardFrame extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      width: 240,
+      width: 264,
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,

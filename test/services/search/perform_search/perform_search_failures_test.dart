@@ -41,7 +41,7 @@ void main() {
       throwsA(same(needsKey)),
     );
     expect(drafts.first['searchResults'], hasLength(2));
-    expect(drafts.first['summary'], isNull);
+    expect(drafts.first['summary'], isEmpty);
   });
 
   testWidgets('finding nothing is a failure too', (tester) async {
