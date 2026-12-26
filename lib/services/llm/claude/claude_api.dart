@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import 'claude_error_reply.dart';
 import 'claude_exception.dart';
+import 'claude_key.dart';
 import 'claude_key_store.dart';
 import 'claude_models.dart';
 import 'claude_reply.dart';
@@ -37,7 +38,16 @@ class ClaudeApi {
       content: content,
       system: system,
     );
-    return _send(request, (lines) => readClaudeStream(lines, onText: onText));
+    try {
+      return await _send(
+        request,
+        (lines) => readClaudeStream(lines, onText: onText),
+      );
+    } on ClaudeException catch (e) {
+      final isLimited = e.problem == ClaudeProblem.rateLimited;
+      if (!isLimited || !isClaudeAccessToken(key)) rethrow;
+      throw ClaudeException(ClaudeProblem.tokenLimited);
+    }
   }
 
   Future<List<String>> listModels(String key) => _send(
