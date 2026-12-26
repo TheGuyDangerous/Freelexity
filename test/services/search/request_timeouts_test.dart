@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/search/web_scraper_service.dart';
-import 'package:freelexity/services/voice_input/whisper_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,11 +13,10 @@ final _cases = <(String, int, Future<void> Function())>[
     8,
     () => WebScraperService().scrapeContent('https://example.com'),
   ),
-  ('transcribing a recording', 30, () => WhisperService().transcribeAudio([1])),
 ];
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues({'groqApiKey': 'key'}));
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final (name, seconds, request) in _cases) {
     test('$name ends after $seconds seconds without an answer', () {

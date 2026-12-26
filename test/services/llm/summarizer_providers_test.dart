@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/llm/groq/groq_provider.dart';
+import 'package:freelexity/services/llm/claude/claude_provider.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/local_server/local_server_provider.dart';
 import 'package:freelexity/services/llm/on_device/on_device_provider.dart';
@@ -10,10 +10,12 @@ import 'package:freelexity/services/llm/provider_for.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
-  test('builds the Groq provider', () async {
-    final provider = await providerFor(const LlmSettings());
+  test('builds the Claude provider', () async {
+    final provider = await providerFor(
+      const LlmSettings(provider: SummarizationProviderType.claude),
+    );
 
-    expect(provider, isA<GroqProvider>());
+    expect(provider, isA<ClaudeProvider>());
   });
 
   test('builds a local server provider from the server fields', () async {

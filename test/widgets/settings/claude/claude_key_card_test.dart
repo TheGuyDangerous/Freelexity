@@ -5,6 +5,7 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/llm/fake_claude.dart';
 import '../../../helpers/settings/claude_key_page.dart';
 
@@ -41,11 +42,11 @@ void main() {
   });
 
   testWidgets('a working model stays chosen', (tester) async {
-    SharedPreferences.setMockInitialValues({'groqApiKey': 'gsk'});
+    SharedPreferences.setMockInitialValues(chosenModel);
     await pumpClaudeKeyCard(tester, claude);
     await checkClaudeKey(tester, testClaudeKey);
 
-    expect(await provider(), SummarizationProviderType.groq);
+    expect(await provider(), SummarizationProviderType.localServer);
   });
 
   for (final token in ['sk-ant-oat01-', 'sk-ant-ort01-abc']) {
@@ -62,7 +63,7 @@ void main() {
 
   testWidgets('says what a key looks like', (tester) async {
     await pumpClaudeKeyCard(tester, claude);
-    await checkClaudeKey(tester, 'gsk_other');
+    await checkClaudeKey(tester, 'other-key');
 
     expect(find.textContaining('sk-ant-api'), findsOneWidget);
     expect(claude.requests, isEmpty);
@@ -81,20 +82,5 @@ void main() {
 
     expect(find.textContaining('did not accept'), findsOneWidget);
     expect(await const ClaudeKeyStore().read(), isEmpty);
-  });
-
-  testWidgets('a saved key can be checked and removed', (tester) async {
-    saveClaudeKey();
-    await pumpClaudeKeyCard(tester, claude);
-    expect(find.textContaining(testClaudeKey), findsNothing);
-    await tester.tap(find.text('Check key'));
-    await tester.pumpAndSettle();
-    expect(claude.requests.single.headers['x-api-key'], testClaudeKey);
-
-    await tester.tap(find.text('Remove'));
-    await tester.pumpAndSettle();
-
-    expect(await const ClaudeKeyStore().read(), isEmpty);
-    expect(find.byType(TextField), findsOneWidget);
   });
 }

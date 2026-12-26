@@ -37,9 +37,6 @@ class VoiceSession {
   Future<void> open() async {
     final events = VoiceEngineEvents(
       onWords: _hearWords,
-      onSpeech: () {
-        if (!isOver) timers.hearSpeech();
-      },
       onStopped: _stop,
       onError: _fail,
     );
@@ -81,15 +78,8 @@ class VoiceSession {
   }
 
   Future<String> result({required bool automatic}) async {
-    final silent = automatic && !timers.heardSpeech;
-    try {
-      final words = await engine.result(silent: silent);
-      if (words.trim().isNotEmpty) return words;
-    } catch (error) {
-      debugPrint('Could not transcribe the voice input: $error');
-      problem = VoiceInputProblem.transcriptionFailed;
-      return '';
-    }
+    final words = await engine.result();
+    if (words.trim().isNotEmpty) return words;
     if (_words.isEmpty && automatic) problem = VoiceInputProblem.nothingHeard;
     return _words;
   }

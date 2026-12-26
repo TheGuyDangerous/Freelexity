@@ -89,6 +89,10 @@
   "@modelSheetHint": {
     "description": "Under the title of the model sheet."
   },
+  "modelSheetFirstHint": "Please choose one first. A model on this phone is free and needs no key.",
+  "@modelSheetFirstHint": {
+    "description": "Under the title of the model sheet while no model is chosen."
+  },
   "modelAddKey": "Add key",
   "@modelAddKey": {
     "description": "Button next to a provider that needs an API key."
@@ -490,10 +494,6 @@
   "@settingsApiKeysSection": {
     "description": "Settings section with the API key fields."
   },
-  "settingsGroqApiKey": "Groq API Key",
-  "@settingsGroqApiKey": {
-    "description": "Label of the field for the Groq API key."
-  },
   "claudeKeyLabel": "Claude API key or access token",
   "@claudeKeyLabel": {
     "description": "Label for a Claude API key or access token."
@@ -590,26 +590,6 @@
   "@settingsWriteLiveDescription": {
     "description": "Settings: explains the switch for writing the answer live."
   },
-  "settingsSpeechSection": "Speech Recognition",
-  "@settingsSpeechSection": {
-    "description": "Settings section about speech recognition."
-  },
-  "settingsWhisper": "Use OpenAI Whisper Model",
-  "@settingsWhisper": {
-    "description": "Switch: recognize speech with OpenAI's Whisper model instead of the phone's recognizer."
-  },
-  "settingsWhisperDescription": "For improved speech recognition",
-  "@settingsWhisperDescription": {
-    "description": "Under the Whisper switch."
-  },
-  "settingsWhisperDialogTitle": "OpenAI Whisper Model",
-  "@settingsWhisperDialogTitle": {
-    "description": "Title of the dialog about the Whisper model."
-  },
-  "settingsWhisperDialogBody": "The OpenAI Whisper model is a more advanced speech recognition system that can provide better accuracy, especially for non-English languages and accented speech. However, it requires an internet connection and may be slower than the device's built-in speech recognition.\n\nWhen enabled, the app will use the Whisper model through the Groq API for speech-to-text conversion instead of the device's built-in system.",
-  "@settingsWhisperDialogBody": {
-    "description": "Dialog text about the Whisper model."
-  },
   "settingsThemeSection": "Theme",
   "@settingsThemeSection": {
     "description": "Settings section about the look of the app."
@@ -656,27 +636,13 @@
   "@settingsUnsavedChanges": {
     "description": "Bar at the bottom of settings while changes are not saved."
   },
-  "settingsSaveAndValidate": "Save & Validate",
-  "@settingsSaveAndValidate": {
-    "description": "Button that checks the API keys and saves the settings."
+  "settingsSave": "Save",
+  "@settingsSave": {
+    "description": "Button that saves the changed settings."
   },
-  "settingsSaved": "Settings validated and saved successfully",
+  "settingsSaved": "Settings saved",
   "@settingsSaved": {
-    "description": "Toast after the API keys were checked and the settings saved."
-  },
-  "settingsGroqKeyInvalid": "Groq API key is invalid",
-  "@settingsGroqKeyInvalid": {
-    "description": "Toast when Groq refused the API key."
-  },
-  "settingsValidationError": "Error validating API keys: {error}",
-  "@settingsValidationError": {
-    "description": "Toast when checking the API keys failed; error is the technical reason.",
-    "placeholders": {
-      "error": {
-        "type": "String",
-        "example": "SocketException"
-      }
-    }
+    "description": "Toast after the settings were saved."
   },
   "onboardingWelcomeTitle": "Welcome to {appName}",
   "@onboardingWelcomeTitle": {
@@ -696,9 +662,25 @@
   "@onboardingKeysTitle": {
     "description": "Second onboarding page: the user picks the AI that writes the answers."
   },
-  "onboardingKeysBody": "Add a Claude API key in Settings, or use a model on your phone",
+  "onboardingKeysBody": "No key is needed to start",
   "@onboardingKeysBody": {
     "description": "Under the second onboarding title: how to get a model."
+  },
+  "onboardingOnPhone": "On this phone",
+  "@onboardingOnPhone": {
+    "description": "Onboarding: first choice, a model that runs on the phone."
+  },
+  "onboardingOnPhoneHint": "Free and private",
+  "@onboardingOnPhoneHint": {
+    "description": "Under the onboarding choice of a model on the phone."
+  },
+  "onboardingClaude": "Claude",
+  "@onboardingClaude": {
+    "description": "Onboarding: second choice, Anthropic's Claude."
+  },
+  "onboardingClaudeHint": "Best answers, needs an API key",
+  "@onboardingClaudeHint": {
+    "description": "Under the onboarding choice of Claude."
   },
   "onboardingAiTitle": "Powered by AI",
   "@onboardingAiTitle": {
@@ -802,10 +784,6 @@
   "@summarizationIntro": {
     "description": "Explanation at the top of the summarization screen."
   },
-  "summarizationProviderGroq": "Groq (cloud)",
-  "@summarizationProviderGroq": {
-    "description": "Summary provider option: Groq's cloud service."
-  },
   "summarizationProviderLocalServer": "Local server",
   "@summarizationProviderLocalServer": {
     "description": "Summary provider option: a model server on the user's own network."
@@ -821,10 +799,6 @@
   "summarizationProviderClaudeDescription": "Careful, well-written answers from Anthropic's models. Needs a Claude API key and an internet connection.",
   "@summarizationProviderClaudeDescription": {
     "description": "Explains Claude in the list of summary providers."
-  },
-  "summarizationProviderGroqDescription": "Fast and accurate. Needs a Groq API key and an internet connection.",
-  "@summarizationProviderGroqDescription": {
-    "description": "Under the Groq option."
   },
   "summarizationProviderLocalServerDescription": "Ollama, LM Studio or a llama.cpp server on your network. No API key needed.",
   "@summarizationProviderLocalServerDescription": {
@@ -1380,51 +1354,6 @@
   "@localServerNoDetails": {
     "description": "Stands in for a server error message that was empty."
   },
-  "groqNoKey": "Groq API key is not set. Please add it in the settings.",
-  "@groqNoKey": {
-    "description": "Error: no Groq API key is saved."
-  },
-  "groqTimeout": "Groq did not answer within {duration}. Please try again.",
-  "@groqTimeout": {
-    "description": "Error: Groq did not answer in time; duration is a length of time such as 60 seconds.",
-    "placeholders": {
-      "duration": {
-        "type": "String"
-      }
-    }
-  },
-  "groqUnreachable": "Could not reach Groq. Please check your internet connection.",
-  "@groqUnreachable": {
-    "description": "Error: Groq could not be reached."
-  },
-  "groqInvalidKey": "Invalid API key. Please check your Groq API key in the settings.",
-  "@groqInvalidKey": {
-    "description": "Error: Groq refused the API key."
-  },
-  "groqRateLimited": "Rate limit exceeded. Please try again later.",
-  "@groqRateLimited": {
-    "description": "Error: too many requests to Groq."
-  },
-  "groqFailed": "Failed to summarize content: {status} - {body}",
-  "@groqFailed": {
-    "description": "Error: Groq failed; status is an HTTP status code, body Groq's answer.",
-    "placeholders": {
-      "status": {
-        "type": "String"
-      },
-      "body": {
-        "type": "String"
-      }
-    }
-  },
-  "groqEmptySummary": "Groq returned an empty summary.",
-  "@groqEmptySummary": {
-    "description": "Error: Groq wrote nothing."
-  },
-  "groqUnreadable": "Groq sent a response the app could not read.",
-  "@groqUnreadable": {
-    "description": "Error: Groq's answer could not be read."
-  },
   "claudeNoKey": "Add your Claude API key in Settings to use Claude.",
   "@claudeNoKey": {
     "description": "Error: Claude is chosen but no Claude API key is saved."
@@ -1584,39 +1513,17 @@
   "@photoSearchReading": {
     "description": "Snack bar while a photo taken from the home screen widget is turned into a search."
   },
+  "photoSearchNeedsModel": "The model you use now cannot see photos, but Claude can.",
+  "@photoSearchNeedsModel": {
+    "description": "Snack bar when a photo search is started with a model that cannot read photos."
+  },
   "photoSearchFailed": "Could not search with that photo. Please try again.",
   "@photoSearchFailed": {
     "description": "Snack bar: searching with a photo failed for an unexpected reason."
   },
-  "photoSearchTimeout": "Groq took too long to answer. Try again in a moment.",
+  "photoSearchTimeout": "Your local server took too long to answer. Try again in a moment.",
   "@photoSearchTimeout": {
-    "description": "Error: Groq was too slow to describe the photo."
-  },
-  "photoSearchUnreachable": "Could not reach Groq. Check your connection and try again.",
-  "@photoSearchUnreachable": {
-    "description": "Error: Groq could not be reached for a photo search."
-  },
-  "photoSearchKeyRejected": "Groq rejected your API key. Check it in Settings.",
-  "@photoSearchKeyRejected": {
-    "description": "Error: Groq refused the API key during a photo search."
-  },
-  "photoSearchTooLarge": "That image is too large. Try a smaller one.",
-  "@photoSearchTooLarge": {
-    "description": "Error: the photo is too big to send."
-  },
-  "photoSearchRateLimited": "Groq is rate limiting requests. Try again in a moment.",
-  "@photoSearchRateLimited": {
-    "description": "Error: too many photo searches in a short time."
-  },
-  "photoSearchUnreadable": "Groq could not read the image (error {status}).",
-  "@photoSearchUnreadable": {
-    "description": "Error: Groq could not read the photo; status is an HTTP status code.",
-    "placeholders": {
-      "status": {
-        "type": "String",
-        "example": "500"
-      }
-    }
+    "description": "Error: the local server was too slow to describe the photo."
   },
   "photoSearchNothingFound": "Could not find anything to search for in that image.",
   "@photoSearchNothingFound": {
@@ -1682,16 +1589,6 @@
   "@assistantSpeechFailed": {
     "description": "Voice assistant error: listening failed."
   },
-  "assistantNotConfigured": "Add your API keys in {appName} settings first.",
-  "@assistantNotConfigured": {
-    "description": "Voice assistant error: the API keys are not set up; appName is the app's name.",
-    "placeholders": {
-      "appName": {
-        "type": "String",
-        "example": "Freelexity"
-      }
-    }
-  },
   "assistantNoResults": "I couldn't find anything for that.",
   "@assistantNoResults": {
     "description": "Voice assistant error: the search found nothing."
@@ -1700,22 +1597,13 @@
   "@assistantSearchFailed": {
     "description": "Voice assistant error: no answer could be made."
   },
-  "assistantNeedsGroqKey": "Add a Groq API key in {appName} settings to get spoken answers.",
-  "@assistantNeedsGroqKey": {
-    "description": "Voice assistant error: no Groq key for spoken answers; appName is the app's name.",
+  "assistantNeedsModel": "Open {appName} and choose who writes the answers to get spoken answers.",
+  "@assistantNeedsModel": {
+    "description": "Voice assistant error: no model is chosen for spoken answers; appName is the app's name.",
     "placeholders": {
       "appName": {
         "type": "String",
         "example": "Freelexity"
-      }
-    }
-  },
-  "assistantNeedsClaudeKey": "Add a Claude API key in {appName} settings to get spoken answers.",
-  "@assistantNeedsClaudeKey": {
-    "description": "Voice assistant error: Claude is chosen but has no key; appName is the app's name.",
-    "placeholders": {
-      "appName": {
-        "type": "String"
       }
     }
   },
@@ -1745,7 +1633,7 @@
   },
   "assistantOpenApp": "Open {appName}",
   "@assistantOpenApp": {
-    "description": "Voice assistant: button that opens the app to set up API keys; appName is the app's name.",
+    "description": "Voice assistant: button that opens the app to choose a model; appName is the app's name.",
     "placeholders": {
       "appName": {
         "type": "String",
@@ -1828,10 +1716,6 @@
   "voiceProblemFailed": "Voice input stopped working. Try again.",
   "@voiceProblemFailed": {
     "description": "Under the search bar when voice input failed."
-  },
-  "voiceProblemTranscription": "Could not turn the recording into text. Check your internet connection and Groq API key.",
-  "@voiceProblemTranscription": {
-    "description": "Under the search bar when Whisper could not transcribe the recording."
   },
   "messageDismiss": "Dismiss",
   "@messageDismiss": {
@@ -2050,10 +1934,6 @@
   "searchTypeQuestion": "Type a question",
   "@searchTypeQuestion": {
     "description": "Home screen widget action that opens search with the keyboard."
-  },
-  "photoSearchNeedsKeyOrServer": "To search with a photo, add a Claude or Groq API key in Settings, or choose a local server with a model that understands images for summaries.",
-  "@photoSearchNeedsKeyOrServer": {
-    "description": "Snack bar when a photo search has no Claude or Groq key and no local server to read the photo."
   },
   "photoSearchLocalFailed": "Your local server could not read the photo with {model}. Pick a model that understands images, such as llava or qwen2.5vl, or add a Claude API key.",
   "@photoSearchLocalFailed": {

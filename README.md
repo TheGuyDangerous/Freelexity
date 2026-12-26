@@ -1,6 +1,6 @@
 # Freelexity
 
-Freelexity is an open-source answer engine built with Flutter. It searches Google through the phone's own web view and uses Claude or Groq to provide users with comprehensive answers to their queries.
+Freelexity is an open-source answer engine built with Flutter. It searches Google through the phone's own web view and has a model on your phone, Claude or your own server write the answer.
 
 <div align="center">
 
@@ -30,9 +30,9 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 ## Features
 
 - Dark-themed UI for comfortable viewing
-- Voice search capability
+- Voice search with the phone's own speech recognition
 - Web scraping for comprehensive answers
-- AI-powered summarization of search results with Claude, Groq, a local server or a model on the phone, picked right at the question field
+- AI-powered summarization of search results with a model on the phone, Claude or a local server, picked right at the question field
 - Related questions suggestion
 - Search history with local storage
 - Image search results
@@ -86,7 +86,7 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 ## API Keys
 
-Searching needs no key. To write the answers, get a key for either Claude or Groq:
+Searching and answering need no key: download a model in the app and it writes the answers on your phone, free and private. Only Claude needs one:
 
 ### Claude API Key
 
@@ -94,16 +94,7 @@ Searching needs no key. To write the answers, get a key for either Claude or Gro
 2. Make a key; it starts with `sk-ant-api` (sign-in tokens of claude.ai or Claude Code do not work here)
 3. Paste it in the app's Settings and tap "Check key"
 
-The key stays in the phone's secure storage. With Claude no Groq key is needed.
-
-### Groq API Key
-
-1. Go to [https://console.groq.com/keys](https://console.groq.com/keys)
-2. Sign up or log in to your Groq account
-3. Generate a new API key
-4. Copy the API key
-
-Then enter it in the app's Settings screen.
+The key stays in the phone's secure storage.
 
 ## How It Works
 
@@ -134,7 +125,7 @@ lib/
 ├── screens/<feature>/    a screen, its state and its controllers
 ├── services/
 │   ├── history/          searches and saved threads
-│   ├── llm/              Claude, Groq, a local server and models on the phone
+│   ├── llm/              models on the phone, Claude and a local server
 │   ├── photo/            photo search
 │   ├── quick_actions/    home screen widgets
 │   ├── search/           Google and reading web pages
@@ -156,7 +147,7 @@ lib/
 1. **Search Screen**: The main interface where users input their queries.
 2. **Thread Screen**: Opens at once and fills in the sources, images, answer, and related questions as they arrive.
 3. **Library Screen**: Displays the user's search history.
-4. **Settings Screen**: Allows users to input API keys and view app information.
+4. **Settings Screen**: Allows users to choose who writes the answers and view app information.
 
 - The main entry point (`main.dart`)
 - Custom route transition (`app/custom_page_route.dart`)

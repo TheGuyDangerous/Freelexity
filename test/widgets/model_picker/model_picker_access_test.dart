@@ -40,10 +40,9 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpModelButton(tester, locale: locale);
       await openModelSheet(tester);
-      expect(find.text('Haiku 5.5'), findsOneWidget);
-      await tester.drag(find.byType(ListView), const Offset(0, -600));
-      await tester.pumpAndSettle();
+      await chooseModel(tester, 'claude-haiku-5-5');
 
+      expect(find.text('Haiku 5.5'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }

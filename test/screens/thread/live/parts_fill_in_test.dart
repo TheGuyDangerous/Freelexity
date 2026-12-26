@@ -8,6 +8,7 @@ import 'package:freelexity/widgets/thread/sources/source_card_skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 import '../../../helpers/thread/live_thread.dart';
 import '../../../helpers/thread/slow_related_questions.dart';
@@ -17,7 +18,7 @@ void main() {
   late SlowRelatedQuestions related;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(chosenModel);
     mockTtsChannel();
     service = FakeSearchService();
     related = SlowRelatedQuestions();

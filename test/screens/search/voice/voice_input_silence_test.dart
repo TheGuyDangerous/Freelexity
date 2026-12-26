@@ -39,7 +39,7 @@ void main() {
       expect(voice.status, VoiceInputStatus.idle);
       expect(voice.problem, VoiceInputProblem.nothingHeard);
       expect(finished, isEmpty);
-      expect(device.calls.last, 'result (silent)');
+      expect(device.calls.last, 'result');
     });
   });
 

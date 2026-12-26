@@ -45,9 +45,18 @@ class ThreadController extends SafeChangeNotifier {
     sections.addAll(saved.map(ThreadSection.fromJson));
   }
 
-  void showAnswer(ThreadSection section) {
+  void showAnswer(
+    String query,
+    String summary,
+    List<Map<String, dynamic>>? searchResults,
+  ) {
+    final section = ThreadSection(
+      query: query,
+      summary: summary,
+      searchResults: searchResults,
+    );
     sections.add(section);
-    if (needsNoSearch(section.query)) return;
+    if (needsNoSearch(query)) return;
     extras.loadRelated(section);
     extras.loadImages(section);
   }
