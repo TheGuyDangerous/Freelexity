@@ -27,6 +27,7 @@ void main() {
   });
 
   test('is as tall as a standard toolbar', () {
-    expect(SearchAppBar(onSharePressed: (_) {}).preferredSize, const Size.fromHeight(kToolbarHeight));
+    expect(SearchAppBar(onSharePressed: (_) {}).preferredSize,
+        const Size.fromHeight(kToolbarHeight));
   });
 }

@@ -36,14 +36,14 @@ class WhisperService {
       request.fields['model'] = 'whisper-large-v3';
       request.fields['response_format'] = 'json';
 
-      final response = await (_client?.send(request) ?? request.send())
-          .timeout(groqTimeout);
+      final response =
+          await (_client?.send(request) ?? request.send()).timeout(groqTimeout);
       final responseBody =
           await response.stream.bytesToString().timeout(groqTimeout);
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(responseBody);
-        return data['text'] ?? '';
+        final data = jsonDecode(responseBody) as Map<String, dynamic>;
+        return data['text'] as String? ?? '';
       } else {
         throw Exception(
             'Failed to transcribe audio: ${response.statusCode} - $responseBody');

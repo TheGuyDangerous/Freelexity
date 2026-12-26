@@ -3,7 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/settings/settings_switch.dart';
 
 void main() {
-  Future<List<bool>> pumpSwitch(WidgetTester tester, {required bool value, Widget? trailing}) async {
+  Future<List<bool>> pumpSwitch(WidgetTester tester,
+      {required bool value, Widget? trailing}) async {
     final changes = <bool>[];
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -24,10 +25,12 @@ void main() {
 
     expect(find.text('Incognito Mode'), findsOneWidget);
     expect(find.text('Do not save search history'), findsOneWidget);
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
+    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value,
+        isTrue);
   });
 
-  testWidgets('asks to turn on when off and to turn off when on', (tester) async {
+  testWidgets('asks to turn on when off and to turn off when on',
+      (tester) async {
     final turnOn = await pumpSwitch(tester, value: false);
     await tester.tap(find.byType(Switch));
     expect(turnOn, [true]);
@@ -37,13 +40,15 @@ void main() {
     expect(turnOff, [false]);
   });
 
-  testWidgets('sits on its own rounded Material so the tap ripple shows', (tester) async {
+  testWidgets('sits on its own rounded Material so the tap ripple shows',
+      (tester) async {
     await pumpSwitch(tester, value: false);
 
     // ListTile reports an error when a coloured box between it and the
     // nearest Material would hide its ink.
     final material = tester.widget<Material>(find
-        .ancestor(of: find.byType(SwitchListTile), matching: find.byType(Material))
+        .ancestor(
+            of: find.byType(SwitchListTile), matching: find.byType(Material))
         .first);
     final theme = Theme.of(tester.element(find.byType(SwitchListTile)));
     expect(material.color, theme.colorScheme.surfaceContainerHighest);
@@ -54,6 +59,7 @@ void main() {
     await pumpSwitch(tester, value: false, trailing: const Icon(Icons.lock));
 
     expect(find.byIcon(Icons.lock), findsOneWidget);
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).secondary, isA<Icon>());
+    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).secondary,
+        isA<Icon>());
   });
 }

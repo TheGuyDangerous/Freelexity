@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
@@ -86,9 +88,9 @@ class LibraryScreenState extends State<LibraryScreen> {
         });
 
         // Sort the combined list by timestamp
-        _searchHistory.sort((a, b) => DateTime.parse(b['timestamp'])
-            .compareTo(DateTime.parse(a['timestamp'])));
-        
+        _searchHistory.sort((a, b) => DateTime.parse(b['timestamp'] as String)
+            .compareTo(DateTime.parse(a['timestamp'] as String)));
+
         _filteredHistory = List.from(_searchHistory);
       });
     } else {
@@ -109,18 +111,20 @@ class LibraryScreenState extends State<LibraryScreen> {
 
     setState(() {
       _filteredHistory = _searchHistory
-          .where((item) => 
-              item['query'].toString().toLowerCase().contains(query.toLowerCase()))
+          .where((item) => item['query']
+              .toString()
+              .toLowerCase()
+              .contains(query.toLowerCase()))
           .toList();
     });
   }
 
   Future<void> _onDeleteItem(int index) async {
     final item = _filteredHistory[index];
-    final originalIndex = _searchHistory.indexWhere((original) => 
-        original['query'] == item['query'] && 
+    final originalIndex = _searchHistory.indexWhere((original) =>
+        original['query'] == item['query'] &&
         original['timestamp'] == item['timestamp']);
-    
+
     if (originalIndex != -1) {
       setState(() {
         _searchHistory.removeAt(originalIndex);
@@ -156,7 +160,7 @@ class LibraryScreenState extends State<LibraryScreen> {
         searchHistory.map((item) => json.encode(item)).toList());
   }
 
-  void _onRefresh() async {
+  Future<void> _onRefresh() async {
     await _loadSearchHistory();
     _refreshController.refreshCompleted();
   }
@@ -178,10 +182,11 @@ class LibraryScreenState extends State<LibraryScreen> {
   void _showStats() {
     // Placeholder for stats functionality
     final l10n = context.l10n;
-    final totalSaved = _searchHistory.where((item) => item['isSaved'] == true).length;
+    final totalSaved =
+        _searchHistory.where((item) => item['isSaved'] == true).length;
     final totalHistory = _searchHistory.length - totalSaved;
-    
-    showModalBottomSheet(
+
+    showModalBottomSheet<void>(
       context: context,
       builder: (context) => Container(
         padding: const EdgeInsets.all(20),
@@ -318,7 +323,7 @@ class LibraryScreenState extends State<LibraryScreen> {
     final savedThreadPath = item['path'] as String?;
     if (savedThreadPath == null) {
       debugPrint('No saved thread path found');
-      _performNewSearch(item['query']);
+      _performNewSearch(item['query'] as String);
       return;
     }
 
@@ -327,26 +332,19 @@ class LibraryScreenState extends State<LibraryScreen> {
       final file = await const SavedThreads().find(savedThreadPath);
       if (file == null) {
         debugPrint('Saved thread file does not exist: $savedThreadPath');
-        _offerNewSearch(item['query']);
+        _offerNewSearch(item['query'] as String);
         return;
       }
       final threadData = json.decode(await file.readAsString());
-      thread = ThreadScreen(
-        query: threadData['query'],
-        searchResults:
-            List<Map<String, dynamic>>.from(threadData['searchResults']),
-        summary: threadData['summary'],
-        savedSections: threadData['sections'] != null
-            ? List<Map<String, dynamic>>.from(threadData['sections'])
-            : null,
-      );
+      thread = _savedThread(threadData as Map<String, dynamic>);
     } catch (e) {
       debugPrint('Error loading saved thread: $e');
-      _offerNewSearch(item['query']);
+      _offerNewSearch(item['query'] as String);
       return;
     }
     if (!mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => thread));
+    unawaited(Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => thread)));
   }
 
   /// A new search gives another answer and needs the network, so the user
@@ -366,12 +364,24 @@ class LibraryScreenState extends State<LibraryScreen> {
       ));
   }
 
+  /// The thread saved in a file, from the file's decoded JSON.
+  static ThreadScreen _savedThread(Map<String, dynamic> threadData) {
+    final sections = threadData['sections'] as List<dynamic>?;
+    return ThreadScreen(
+      query: threadData['query'] as String,
+      searchResults: List<Map<String, dynamic>>.from(
+          threadData['searchResults'] as List<dynamic>),
+      summary: threadData['summary'] as String,
+      savedSections:
+          sections != null ? List<Map<String, dynamic>>.from(sections) : null,
+    );
+  }
+
   void _performNewSearch(String query) {
     Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) => ThreadLoadingScreen(query: query),
       ),
     );
   }
 }
-

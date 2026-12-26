@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
@@ -245,7 +247,8 @@ void main() {
     final navigator = tester.state<NavigatorState>(find.byType(Navigator));
 
     dismissKeyboard();
-    navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold()));
+    unawaited(navigator
+        .push(MaterialPageRoute<void>(builder: (_) => const Scaffold())));
     await tester.pumpAndSettle();
     navigator.pop();
     await tester.pumpAndSettle();

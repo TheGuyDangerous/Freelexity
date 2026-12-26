@@ -50,11 +50,14 @@ void main() {
       expect(sent.headers['Authorization'], 'Bearer test-key');
       final body = jsonDecode(sent.body) as Map<String, dynamic>;
       expect(body['model'], ImageQueryService.defaultModel);
-      final content = body['messages'][0]['content'] as List<dynamic>;
+      final messages =
+          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
+      final content = (messages[0]['content'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
       expect(content[0]['type'], 'text');
       expect(content[1]['type'], 'image_url');
-      expect(content[1]['image_url']['url'],
-          'data:image/png;base64,${base64Encode(image)}');
+      expect(content[1]['image_url'],
+          {'url': 'data:image/png;base64,${base64Encode(image)}'});
     });
 
     test('throws MissingGroqApiKeyException without calling Groq', () async {
@@ -135,8 +138,8 @@ void main() {
 
       await expectLater(
         service.describe(image),
-        throwsA(isA<ImageQueryException>().having(
-            (e) => e.message, 'message', contains('took too long'))),
+        throwsA(isA<ImageQueryException>()
+            .having((e) => e.message, 'message', contains('took too long'))),
       );
     });
 
@@ -148,7 +151,23 @@ void main() {
       for (final response in [
         _groqAnswer('   '),
         http.Response('not json', 200),
-        http.Response(jsonEncode({'choices': []}), 200),
+        http.Response(jsonEncode({'choices': <dynamic>[]}), 200),
+        http.Response(
+            jsonEncode({
+              'choices': [
+                {'message': <String, dynamic>{}},
+              ],
+            }),
+            200),
+        http.Response(
+            jsonEncode({
+              'choices': [
+                {
+                  'message': {'content': 42},
+                },
+              ],
+            }),
+            200),
       ]) {
         final service =
             ImageQueryService(client: MockClient((_) async => response));
@@ -198,7 +217,11 @@ void main() {
     for (final (language, status, message) in [
       ('es', 413, 'La imagen es demasiado grande. Prueba con una más pequeña.'),
       ('fr', 500, "Groq n'a pas pu lire l'image (erreur 500)."),
-      ('hi', 429, 'Groq अभी अनुरोध सीमित कर रहा है। थोड़ी देर बाद फिर से कोशिश करें।'),
+      (
+        'hi',
+        429,
+        'Groq अभी अनुरोध सीमित कर रहा है। थोड़ी देर बाद फिर से कोशिश करें।'
+      ),
     ]) {
       test('turns HTTP $status into a $language message', () async {
         useLocale(language);

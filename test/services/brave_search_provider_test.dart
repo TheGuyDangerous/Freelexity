@@ -90,7 +90,8 @@ void main() {
       final request = requests.single;
       expect(request.url.host, 'api.search.brave.com');
       expect(request.url.path, '/res/v1/web/search');
-      expect(request.url.queryParameters, {'q': 'flutter & dart?', 'count': '5'});
+      expect(
+          request.url.queryParameters, {'q': 'flutter & dart?', 'count': '5'});
       expect(request.headers['X-Subscription-Token'], 'test-key');
 
       expect(results.map((r) => r.toMap()).first, {
@@ -98,10 +99,12 @@ void main() {
         'url': 'https://flutter.dev/',
         'description': 'Flutter transforms the app development process & more.',
         'date': 'November 12, 2026',
-        'favicon': 'https://www.google.com/s2/favicons?domain=flutter.dev&sz=64',
+        'favicon':
+            'https://www.google.com/s2/favicons?domain=flutter.dev&sz=64',
         'provider': 'brave',
       });
-      expect(results.map((r) => r.url), ['https://flutter.dev/', 'https://dart.dev/']);
+      expect(results.map((r) => r.url),
+          ['https://flutter.dev/', 'https://dart.dev/']);
     });
 
     test('a response without web results is an empty list', () async {
@@ -200,8 +203,7 @@ void main() {
     test('true only when Brave answers 200', () async {
       expect(await brave((_) async => jsonResponse(webBody)).validateApiKey(),
           isTrue);
-      expect(
-          await brave((_) async => jsonResponse({}, 401)).validateApiKey(),
+      expect(await brave((_) async => jsonResponse({}, 401)).validateApiKey(),
           isFalse);
       expect(
           await brave((_) async => jsonResponse(webBody), apiKey: '')

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/custom_page_route.dart';
@@ -16,7 +18,8 @@ void main() {
       home: const Text('First page'),
     ));
 
-    navigatorKey.currentState!.push(CustomPageRoute(child: const Text('Next page')));
+    unawaited(navigatorKey.currentState!
+        .push(CustomPageRoute(child: const Text('Next page'))));
     await tester.pump();
 
     double opacity() {
@@ -44,15 +47,18 @@ void main() {
       navigatorKey: navigatorKey,
       home: const Text('First page'),
     ));
-    navigatorKey.currentState!.push(CustomPageRoute(child: const Text('Next page')));
+    unawaited(navigatorKey.currentState!
+        .push(CustomPageRoute(child: const Text('Next page'))));
     await tester.pumpAndSettle();
 
     navigatorKey.currentState!.pop();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 150));
 
-    final fade = find.ancestor(of: find.text('Next page'), matching: find.byType(FadeTransition));
-    expect(tester.widget<FadeTransition>(fade.first).opacity.value, closeTo(0.5, 0.01));
+    final fade = find.ancestor(
+        of: find.text('Next page'), matching: find.byType(FadeTransition));
+    expect(tester.widget<FadeTransition>(fade.first).opacity.value,
+        closeTo(0.5, 0.01));
 
     await tester.pumpAndSettle();
     expect(find.text('Next page'), findsNothing);

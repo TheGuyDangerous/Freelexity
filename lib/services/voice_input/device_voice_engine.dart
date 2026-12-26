@@ -17,8 +17,7 @@ class DeviceVoiceEngine implements VoiceEngine {
     List<Locale> Function()? languages,
   })  : _speech = speech ?? SpeechToText(),
         _askForMicrophone = askForMicrophone ?? _askWithRecorder,
-        _languages =
-            languages ?? (() => PlatformDispatcher.instance.locales);
+        _languages = languages ?? (() => PlatformDispatcher.instance.locales);
 
   final SpeechToText _speech;
 

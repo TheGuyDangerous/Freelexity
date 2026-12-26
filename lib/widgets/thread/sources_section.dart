@@ -28,9 +28,9 @@ class SourcesSectionState extends State<SourcesSection> {
         });
       },
       child: AnimatedContainer(
-        duration: Duration(milliseconds: 300),
+        duration: const Duration(milliseconds: 300),
         height: _isExpanded ? null : 80,
-        margin: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+        margin: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerHigh,
           borderRadius: BorderRadius.circular(12),
@@ -39,7 +39,7 @@ class SourcesSectionState extends State<SourcesSection> {
           children: [
             Container(
               height: 80,
-              padding: EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -49,7 +49,7 @@ class SourcesSectionState extends State<SourcesSection> {
                         Iconsax.document,
                         color: theme.colorScheme.primary,
                       ),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Text(
                         context.l10n.threadSources,
                         style: theme.textTheme.titleMedium?.copyWith(
@@ -61,7 +61,7 @@ class SourcesSectionState extends State<SourcesSection> {
                   Row(
                     children: [
                       _buildFaviconStack(theme),
-                      SizedBox(width: 8),
+                      const SizedBox(width: 8),
                       Icon(
                         _isExpanded
                             ? Icons.arrow_drop_up
@@ -94,22 +94,22 @@ class SourcesSectionState extends State<SourcesSection> {
                             right: isLastItem ? 10 : 2,
                             bottom: 16,
                           ),
-                          padding: EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
                             children: [
-                              _buildFavicon(result['url'], theme),
-                              SizedBox(width: 8),
+                              _buildFavicon(result['url'] as String?, theme),
+                              const SizedBox(width: 8),
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     Text(
-                                      result['title'] ?? '',
+                                      result['title'] as String? ?? '',
                                       style:
                                           theme.textTheme.bodyMedium?.copyWith(
                                         fontWeight: FontWeight.bold,
@@ -117,13 +117,14 @@ class SourcesSectionState extends State<SourcesSection> {
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
-                                    SizedBox(height: 4),
+                                    const SizedBox(height: 4),
                                     Text(
-                                      Uri.parse(result['url'] ?? '').host,
+                                      Uri.parse(result['url'] as String? ?? '')
+                                          .host,
                                       style:
                                           theme.textTheme.bodySmall?.copyWith(
                                         color: theme.colorScheme.onSurface
-                                            .withOpacity(0.7),
+                                            .withValues(alpha: 0.7),
                                       ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
@@ -173,7 +174,7 @@ class SourcesSectionState extends State<SourcesSection> {
   }
 
   Widget _buildFaviconStack(ThemeData theme) {
-    List<Widget> favicons = [];
+    final List<Widget> favicons = [];
     for (int i = 0; i < widget.searchResults.length && i < 2; i++) {
       favicons.add(
         Positioned(
@@ -191,7 +192,7 @@ class SourcesSectionState extends State<SourcesSection> {
             ),
             child: ClipOval(
               child: Image.network(
-                'https://www.google.com/s2/favicons?domain=${Uri.parse(widget.searchResults[i]['url'] ?? '').host}&sz=64',
+                'https://www.google.com/s2/favicons?domain=${Uri.parse(widget.searchResults[i]['url'] as String? ?? '').host}&sz=64',
                 width: 16,
                 height: 16,
                 fit: BoxFit.cover,
@@ -214,7 +215,7 @@ class SourcesSectionState extends State<SourcesSection> {
 
   void _showSourceDetails(BuildContext context, Map<String, dynamic> result) {
     final theme = Theme.of(context);
-    showModalBottomSheet(
+    showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       // As high as it needs to be, and scrolling when that is too much.
@@ -222,10 +223,10 @@ class SourcesSectionState extends State<SourcesSection> {
       useSafeArea: true,
       constraints:
           BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
-      builder: (context) => Container(
+      builder: (context) => DecoratedBox(
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainer,
-          borderRadius: BorderRadius.only(
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(24.0),
             topRight: Radius.circular(24.0),
           ),
@@ -240,28 +241,30 @@ class SourcesSectionState extends State<SourcesSection> {
 
   Widget _buildPanel(BuildContext context, Map<String, dynamic> result) {
     final theme = Theme.of(context);
-    final title = _cleanText(result['title'] ?? '');
-    String cleanTitle = title.isEmpty ? context.l10n.sourceNoTitle : title;
-    final content = _cleanText(result['scrapedContent'] ?? '');
+    final title = _cleanText(result['title'] as String? ?? '');
+    final String cleanTitle =
+        title.isEmpty ? context.l10n.sourceNoTitle : title;
+    final content = _cleanText(result['scrapedContent'] as String? ?? '');
     // Empty when the page could not be read and the search provider had no
     // description either. Older saved threads have the scraper's own note,
     // which is in English.
-    String cleanContent = content.isEmpty || WebScraperService.isFailure(content)
-        ? context.l10n.sourceContentUnavailable
-        : content;
+    final String cleanContent =
+        content.isEmpty || WebScraperService.isFailure(content)
+            ? context.l10n.sourceContentUnavailable
+            : content;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  _buildFavicon(result['url'], theme),
-                  SizedBox(width: 8),
+                  _buildFavicon(result['url'] as String?, theme),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       cleanTitle,
@@ -274,24 +277,24 @@ class SourcesSectionState extends State<SourcesSection> {
                   ),
                 ],
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text(
-                Uri.parse(result['url'] ?? '').host,
+                Uri.parse(result['url'] as String? ?? '').host,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.7),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Text(
                 cleanContent,
                 style: theme.textTheme.bodyMedium,
                 maxLines: 5,
                 overflow: TextOverflow.ellipsis,
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               FilledButton.tonal(
                 onPressed: () async {
-                  final url = Uri.parse(result['url'] ?? '');
+                  final url = Uri.parse(result['url'] as String? ?? '');
                   if (await canLaunchUrl(url)) {
                     await launchUrl(url);
                   }
@@ -319,6 +322,6 @@ class SourcesSectionState extends State<SourcesSection> {
 class BouncyScrollBehavior extends ScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
-    return BouncingScrollPhysics();
+    return const BouncingScrollPhysics();
   }
 }

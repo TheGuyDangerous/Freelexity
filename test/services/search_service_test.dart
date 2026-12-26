@@ -220,12 +220,14 @@ void main() {
 
       expect(braveRequests, hasLength(1));
       expect(googleRequests, isEmpty);
-      expect(results.map((r) => r['url']), ['https://flutter.dev/', 'https://dart.dev/']);
+      expect(results.map((r) => r['url']),
+          ['https://flutter.dev/', 'https://dart.dev/']);
       expect(results.first['description'], 'Build apps.');
       expect(results.first['provider'], 'brave');
     });
 
-    test('existing useGoogleSearch users get Google and are migrated', () async {
+    test('existing useGoogleSearch users get Google and are migrated',
+        () async {
       SharedPreferences.setMockInitialValues({'useGoogleSearch': true});
 
       final results = await buildService().search('flutter framework');
@@ -366,8 +368,8 @@ void main() {
             {'searchProvider': provider.name, 'braveApiKey': 'brave-key'});
         final context = await openLoadingScreen(tester);
         final pages = <String>[];
-        final resultCache =
-            TtlCache<String, List<SearchResult>>(ttl: const Duration(minutes: 10));
+        final resultCache = TtlCache<String, List<SearchResult>>(
+            ttl: const Duration(minutes: 10));
 
         // All in real time, as Google pages are parsed in an isolate.
         final result = await tester.runAsync(() async {
@@ -510,7 +512,8 @@ void main() {
 
       expect(result!['query'], 'flutter framework');
       expect(result['summary'], 'A short answer.');
-      final searchResults = result['searchResults'] as List;
+      final searchResults =
+          result['searchResults'] as List<Map<String, dynamic>>;
       expect(searchResults, hasLength(5));
       expect(searchResults.first['scrapedContent'],
           'Content of https://flutter.dev/');
@@ -519,7 +522,8 @@ void main() {
       expect(errors, isEmpty);
     });
 
-    testWidgets('a Google CAPTCHA closes only the loading screen, with a '
+    testWidgets(
+        'a Google CAPTCHA closes only the loading screen, with a '
         'clear message', (tester) async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
       googlePage = fixture('captcha.html');
@@ -580,8 +584,7 @@ void main() {
       expect(errors.single, contains('check your internet connection'));
     });
 
-    testWidgets('a summarizer error is shown in its own words',
-        (tester) async {
+    testWidgets('a summarizer error is shown in its own words', (tester) async {
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
       groq.failure = const SummarizationException('Groq needs a key.');
       final context = await openLoadingScreen(tester);
@@ -603,8 +606,8 @@ void main() {
       final context = await openLoadingScreen(tester);
       final service = buildService();
 
-      final result =
-          await tester.runAsync(() => service.performSearch(context, 'flutter'));
+      final result = await tester
+          .runAsync(() => service.performSearch(context, 'flutter'));
       await tester.pumpAndSettle();
 
       expect(result, isNull);
@@ -663,10 +666,13 @@ void main() {
       expect(result, isNotNull);
       expect(result!['summary'], 'Summary from the local model.');
       expect(result['query'], 'what is dart');
-      expect(
-          internet.requests.where((r) => r.url.host == 'api.groq.com'), isEmpty);
-      final prompt = jsonDecode(internet.chatRequests.single.body)['messages']
-          .last['content'] as String;
+      expect(internet.requests.where((r) => r.url.host == 'api.groq.com'),
+          isEmpty);
+      final body =
+          jsonDecode(internet.chatRequests.single.body) as Map<String, dynamic>;
+      final messages = body['messages'] as List<dynamic>;
+      final prompt =
+          (messages.last as Map<String, dynamic>)['content'] as String;
       expect(prompt, contains('Query: what is dart'));
       expect(prompt, contains('Text of one.example'));
       expect(prompt, contains('Text of two.example'));
@@ -680,7 +686,8 @@ void main() {
 
       final result = await search(tester, context, internet);
 
-      expect(result!['searchResults'][0]['scrapedContent'], 'About one.');
+      final results = result!['searchResults'] as List<Map<String, dynamic>>;
+      expect(results.first['scrapedContent'], 'About one.');
       expect(internet.chatRequests.single.body, contains('About one.'));
       expect(internet.chatRequests.single.body, isNot(contains('503')));
     });
@@ -710,8 +717,7 @@ void main() {
       expect(find.text('home'), findsOneWidget);
     });
 
-    testWidgets('asks for the missing key in the app language',
-        (tester) async {
+    testWidgets('asks for the missing key in the app language', (tester) async {
       SharedPreferences.setMockInitialValues({});
       final strings = useLocale('hi');
       final context = await openLoadingScreen(tester);

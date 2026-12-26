@@ -4,7 +4,7 @@ import '../../l10n/l10n.dart';
 
 class FollowUpInput extends StatelessWidget {
   final TextEditingController controller;
-  final Function(String) onSubmitted;
+  final ValueChanged<String> onSubmitted;
   final bool? isDarkMode;
 
   const FollowUpInput({
@@ -18,9 +18,9 @@ class FollowUpInput extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     // Use provided isDarkMode or infer from theme
-    
+
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(30),

@@ -82,8 +82,8 @@ void main() {
 
   test('speak completes only when the engine says it is done', () async {
     var done = false;
-    final speaking = output.speak('Paris is the capital of France.')
-      ..then((_) => done = true);
+    final speaking = output.speak('Paris is the capital of France.');
+    unawaited(speaking.then((_) => done = true));
     await pumpEventQueue();
     expect(done, isFalse);
 

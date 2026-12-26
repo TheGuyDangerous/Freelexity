@@ -5,7 +5,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 void main() {
   test('names the app and links its repository', () {
     expect(AppConstants.appName, 'Freelexity');
-    expect(AppConstants.githubUrl, 'https://github.com/TheGuyDangerous/Freelexity');
+    expect(AppConstants.githubUrl,
+        'https://github.com/TheGuyDangerous/Freelexity');
     expect(Uri.parse(AppConstants.githubUrl).isAbsolute, isTrue);
     expect(AppConstants.contactEmail, contains('@'));
     expect(AppConstants.kFirstLaunchKey, 'first_launch');

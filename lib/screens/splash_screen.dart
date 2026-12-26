@@ -20,24 +20,24 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
     _controller = AnimationController(
-      duration: Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 1500),
       vsync: this,
     );
 
     _controller.forward();
 
-    _timer = Timer(Duration(milliseconds: 1500), () async {
+    _timer = Timer(const Duration(milliseconds: 1500), () async {
       final prefs = await SharedPreferences.getInstance();
       final isFirstLaunch = prefs.getBool(AppConstants.kFirstLaunchKey) ?? true;
 
       if (isFirstLaunch) {
         await prefs.setBool(AppConstants.kFirstLaunchKey, false);
         if (mounted) {
-          Navigator.of(context).pushReplacementNamed('/onboarding');
+          unawaited(Navigator.of(context).pushReplacementNamed('/onboarding'));
         }
       } else {
         if (mounted) {
-          Navigator.of(context).pushReplacementNamed('/home');
+          unawaited(Navigator.of(context).pushReplacementNamed('/home'));
         }
       }
     });

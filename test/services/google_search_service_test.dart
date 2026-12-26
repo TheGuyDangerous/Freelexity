@@ -99,8 +99,7 @@ void main() {
 
       final results = await google.search('dart isolates', maxResults: 5);
 
-      expect(requests.map((r) => r.url.queryParameters['start']),
-          [null, '10']);
+      expect(requests.map((r) => r.url.queryParameters['start']), [null, '10']);
       expect(results, hasLength(5));
       expect(results.first.url, 'https://dart.dev/language/concurrency');
       expect(results.last.url, 'https://docs.flutter.dev/');
@@ -254,13 +253,15 @@ void main() {
         throwsA(isA<SearchRateLimitException>()),
       );
       expect(requests, hasLength(3));
-      expect(time.sleeps, [const Duration(seconds: 2), const Duration(seconds: 4)]);
+      expect(time.sleeps,
+          [const Duration(seconds: 2), const Duration(seconds: 4)]);
     });
 
     test('recovers from a 503', () async {
       var calls = 0;
-      final google = service((_) async =>
-          calls++ == 0 ? html('Unavailable', 503) : html(fixture('web_results.html')));
+      final google = service((_) async => calls++ == 0
+          ? html('Unavailable', 503)
+          : html(fixture('web_results.html')));
 
       final results = await google.search('flutter', maxResults: 2);
 
@@ -269,7 +270,8 @@ void main() {
     });
 
     test('reports network errors after the last attempt', () async {
-      final google = service((_) async => throw http.ClientException('offline'));
+      final google =
+          service((_) async => throw http.ClientException('offline'));
 
       await expectLater(
         google.search('flutter'),
@@ -298,7 +300,8 @@ void main() {
 
       expect(requests.single.url.queryParameters,
           {'q': 'flutter logo', 'hl': 'en', 'udm': '2'});
-      expect(images.map((i) => i.websiteName), ['docs.flutter.dev', 'wikipedia.org']);
+      expect(images.map((i) => i.websiteName),
+          ['docs.flutter.dev', 'wikipedia.org']);
     });
   });
 

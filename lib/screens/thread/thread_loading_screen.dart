@@ -36,10 +36,13 @@ class ThreadLoadingScreen extends StatefulWidget {
 class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   late final SearchService _searchService =
       widget.searchService ?? SearchService();
-  final DeterminerAgentService _determinerAgentService = DeterminerAgentService();
-  final DisambiguationAgentService _disambiguationAgentService = DisambiguationAgentService();
-  final QueryEnhancementService _queryEnhancementService = QueryEnhancementService();
-  
+  final DeterminerAgentService _determinerAgentService =
+      DeterminerAgentService();
+  final DisambiguationAgentService _disambiguationAgentService =
+      DisambiguationAgentService();
+  final QueryEnhancementService _queryEnhancementService =
+      QueryEnhancementService();
+
   bool _isDisambiguating = false;
   AmbiguityDetectionResult? _ambiguityResult;
   List<DisambiguationOption> _disambiguationOptions = [];
@@ -68,7 +71,7 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
       final file = await const SavedThreads().find(path);
       if (file != null) {
         final jsonString = await file.readAsString();
-        final threadData = json.decode(jsonString);
+        final threadData = json.decode(jsonString) as Map<String, dynamic>;
         _navigateToThreadScreen(threadData);
       } else {
         await _checkAmbiguity();
@@ -80,19 +83,20 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   }
 
   Future<void> _checkAmbiguity() async {
-    
     // Get preliminary search results to help with disambiguation
-    _preliminarySearchResults = await _searchService.getBasicSearchResults(widget.query);
-    
+    _preliminarySearchResults =
+        await _searchService.getBasicSearchResults(widget.query);
+
     // Check if query is ambiguous
-    final ambiguityResult = await _determinerAgentService.detectAmbiguity(widget.query);
-    
+    final ambiguityResult =
+        await _determinerAgentService.detectAmbiguity(widget.query);
+
     if (!mounted) return;
-    
+
     setState(() {
       _ambiguityResult = ambiguityResult;
     });
-    
+
     if (ambiguityResult.isAmbiguous) {
       await _handleAmbiguousQuery(ambiguityResult);
     } else {
@@ -100,36 +104,36 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
     }
   }
 
-  Future<void> _handleAmbiguousQuery(AmbiguityDetectionResult ambiguityResult) async {
+  Future<void> _handleAmbiguousQuery(
+      AmbiguityDetectionResult ambiguityResult) async {
     // Generate disambiguation options
     final options = await _disambiguationAgentService.generateOptions(
-      ambiguityResult, 
-      _preliminarySearchResults
-    );
-    
+        ambiguityResult, _preliminarySearchResults);
+
     if (!mounted) return;
-    
+
     if (options.isEmpty) {
       // If no options could be generated, proceed with original query
       await _performSearch(widget.query);
       return;
     }
-    
+
     setState(() {
       _isDisambiguating = true;
       _disambiguationOptions = options;
     });
-    
+
     // Show disambiguation UI (handled in build method)
   }
 
   void _onDisambiguationOptionSelected(DisambiguationOption option) {
-    final enhancedQuery = _queryEnhancementService.enhanceQuery(widget.query, option);
-    
+    final enhancedQuery =
+        _queryEnhancementService.enhanceQuery(widget.query, option);
+
     setState(() {
       _isDisambiguating = false;
     });
-    
+
     _performSearch(enhancedQuery);
   }
 
@@ -137,13 +141,14 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
     setState(() {
       _isDisambiguating = false;
     });
-    
+
     _performSearch(widget.query);
   }
 
   Future<void> _performSearch(String query) async {
     final results = await _searchService.performSearch(context, query);
-    if (!_isOnTop) return;
+    // _isOnTop checks mounted too, but the analyzer only sees this check.
+    if (!mounted || !_isOnTop) return;
     if (results != null) {
       _navigateToThreadScreen(results);
     } else {
@@ -153,8 +158,7 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
 
   /// Whether this is still the screen the user sees. It stays mounted while it
   /// animates away, and navigating then would hit the screen below it.
-  bool get _isOnTop =>
-      mounted && (ModalRoute.of(context)?.isCurrent ?? false);
+  bool get _isOnTop => mounted && (ModalRoute.of(context)?.isCurrent ?? false);
 
   void _navigateToThreadScreen(Map<String, dynamic> data) {
     if (!_isOnTop) return;
@@ -162,15 +166,18 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
       fadePageRoute(
         context,
         ThreadScreen(
-          query: data['query'],
-          searchResults: List<Map<String, dynamic>>.from(data['searchResults']),
-          summary: data['summary'],
+          query: data['query'] as String,
+          searchResults: List<Map<String, dynamic>>.from(
+              data['searchResults'] as List<dynamic>),
+          summary: data['summary'] as String,
           savedSections: data['sections'] as List<dynamic>?,
-          disambiguationInfo: _ambiguityResult?.isAmbiguous == true ? {
-            'wasDisambiguated': true,
-            'ambiguityType': _ambiguityResult!.ambiguityType,
-            'originalQuery': _ambiguityResult!.originalQuery,
-          } : null,
+          disambiguationInfo: _ambiguityResult?.isAmbiguous ?? false
+              ? {
+                  'wasDisambiguated': true,
+                  'ambiguityType': _ambiguityResult!.ambiguityType,
+                  'originalQuery': _ambiguityResult!.originalQuery,
+                }
+              : null,
         ),
       ),
     );
@@ -187,9 +194,10 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Text(
-          _isDisambiguating 
+          _isDisambiguating
               ? context.l10n.threadClarifyTitle
-              : (widget.savedThreadPath != null || widget.savedThreadData != null
+              : (widget.savedThreadPath != null ||
+                      widget.savedThreadData != null
                   ? context.l10n.threadLoadingSaved
                   : context.l10n.threadSearching),
           style: theme.textTheme.titleLarge,
@@ -212,7 +220,8 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
               ),
             )
           : SingleChildScrollView(
-              child: LoadingShimmer(isDarkMode: theme.brightness == Brightness.dark),
+              child: LoadingShimmer(
+                  isDarkMode: theme.brightness == Brightness.dark),
             ),
     );
   }

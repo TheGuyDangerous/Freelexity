@@ -11,9 +11,10 @@ void main() {
       as YamlMap)['jobs'] as YamlMap;
 
   /// The step of [job] whose name contains [name].
-  YamlMap step(String job, String name) => (jobs[job]['steps'] as YamlList)
-      .cast<YamlMap>()
-      .singleWhere((step) => '${step['name']}'.contains(name));
+  YamlMap step(String job, String name) =>
+      ((jobs[job] as YamlMap)['steps'] as YamlList)
+          .cast<YamlMap>()
+          .singleWhere((step) => '${step['name']}'.contains(name));
 
   late Directory temp;
   late String origin;
@@ -77,7 +78,9 @@ void main() {
   /// Pushes the bump for [version], built from [commit], and tags it like the
   /// release action does.
   void publish(Map<String, String> version, String commit, {bool tag = true}) {
-    final ref = (jobs['publish']['steps'] as YamlList).first['with']['ref'];
+    final checkoutStep =
+        ((jobs['publish'] as YamlMap)['steps'] as YamlList).first as YamlMap;
+    final ref = (checkoutStep['with'] as YamlMap)['ref'];
     final clone = checkout(ref as String? ?? commit);
     final outputs = File('${temp.path}/outputs')..writeAsStringSync('');
     run(step('publish', 'version bump')['run'] as String, clone,

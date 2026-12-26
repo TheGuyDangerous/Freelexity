@@ -37,17 +37,20 @@ void main() {
           <main><p>First</p><div><p>Second</p></div></main>
         </body></html>''');
 
-      expect(await scraper.scrapeContent('https://example.com'), 'First\n\nSecond');
+      expect(await scraper.scrapeContent('https://example.com'),
+          'First\n\nSecond');
     });
 
-    test('falls back to <article>, then #content, then the whole body', () async {
+    test('falls back to <article>, then #content, then the whole body',
+        () async {
       expect(
         await scraperReturning('<p>Body</p><article><p>Article</p></article>')
             .scrapeContent('https://example.com'),
         'Article',
       );
       expect(
-        await scraperReturning('<p>Body</p><div id="content"><p>Content</p></div>')
+        await scraperReturning(
+                '<p>Body</p><div id="content"><p>Content</p></div>')
             .scrapeContent('https://example.com'),
         'Content',
       );
@@ -75,14 +78,16 @@ void main() {
       final scraper = scraperReturning(
           '<main>\n   Just some <b>bold</b> text   \n</main><script>x()</script>');
 
-      expect(await scraper.scrapeContent('https://example.com'), 'Just some bold text');
+      expect(await scraper.scrapeContent('https://example.com'),
+          'Just some bold text');
     });
 
     test('reports a document without a body', () async {
       final scraper = scraperReturning(
           '<html><frameset><frame src="a.html"></frameset></html>');
 
-      expect(await scraper.scrapeContent('https://example.com'), 'No content found');
+      expect(await scraper.scrapeContent('https://example.com'),
+          'No content found');
     });
 
     test('reads a UTF-8 page whose Content-Type names no charset', () async {
@@ -96,10 +101,12 @@ void main() {
             )),
       );
 
-      expect(await scraper.scrapeContent('https://example.com'), 'Café – crème brûlée');
+      expect(await scraper.scrapeContent('https://example.com'),
+          'Café – crème brûlée');
     });
 
-    test('still reads a latin1 page whose Content-Type names no charset', () async {
+    test('still reads a latin1 page whose Content-Type names no charset',
+        () async {
       final scraper = WebScraperService(
         client: MockClient((_) async => http.Response.bytes(
               latin1.encode('<p>Café</p>'),
@@ -126,7 +133,8 @@ void main() {
     test('reports the status code of a failed request', () async {
       final scraper = scraperReturning('Not here', status: 404);
 
-      expect(await scraper.scrapeContent('https://example.com'), 'Failed to load page: 404');
+      expect(await scraper.scrapeContent('https://example.com'),
+          'Failed to load page: 404');
     });
 
     test('turns a network error into a message instead of throwing', () async {
@@ -165,7 +173,8 @@ void main() {
         await scraperReturning('Not here', status: 403)
             .scrapeContent('https://example.com'),
         await WebScraperService(
-          client: MockClient((_) async => throw const SocketException('offline')),
+          client:
+              MockClient((_) async => throw const SocketException('offline')),
         ).scrapeContent('https://example.com'),
         await scraperReturning(
                 '<html><frameset><frame src="a.html"></frameset></html>')
@@ -183,7 +192,8 @@ void main() {
           .scrapeContent('https://example.com');
 
       expect(WebScraperService.isFailure(text), isFalse);
-      expect(WebScraperService.isFailure('The jaguar is a large cat.'), isFalse);
+      expect(
+          WebScraperService.isFailure('The jaguar is a large cat.'), isFalse);
       expect(WebScraperService.isFailure(''), isFalse);
     });
   });

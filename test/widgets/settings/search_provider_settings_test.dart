@@ -86,11 +86,14 @@ void main() {
 
     expect(changes, [SearchProviderType.brave]);
     expect(find.byKey(const Key('googleSlowHint')), findsNothing);
-    expect(find.text('Switched to Brave Search. Add your Brave API key above, then save.'),
+    expect(
+        find.text(
+            'Switched to Brave Search. Add your Brave API key above, then save.'),
         findsOneWidget);
   });
 
-  testWidgets('with a saved Brave key the message just confirms', (tester) async {
+  testWidgets('with a saved Brave key the message just confirms',
+      (tester) async {
     await pumpPicker(
       tester,
       initial: SearchProviderType.google,
@@ -100,7 +103,8 @@ void main() {
     await tester.tap(find.text('Brave'));
     await tester.pump();
 
-    expect(find.text('Switched to Brave Search. Save to apply.'), findsOneWidget);
+    expect(
+        find.text('Switched to Brave Search. Save to apply.'), findsOneWidget);
   });
 
   testWidgets('tapping the selected provider changes nothing', (tester) async {

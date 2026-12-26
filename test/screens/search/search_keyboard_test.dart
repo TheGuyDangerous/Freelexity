@@ -1,5 +1,7 @@
 // The ways out of the search field on a phone without a back button. The whole
 // app is pumped, because what the keyboard covers is the navigation bar.
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -179,7 +181,7 @@ void main() {
   testWidgets('the follow-up field lets go of the keyboard', (tester) async {
     final phone = FakePhone(tester);
     await phone.openApp();
-    tester.state<NavigatorState>(find.byType(Navigator)).push(
+    unawaited(tester.state<NavigatorState>(find.byType(Navigator)).push(
           MaterialPageRoute<void>(
             builder: (_) => ThreadScreen(
               query: 'volcano',
@@ -187,7 +189,7 @@ void main() {
               summary: 'Hot. ' * 400,
             ),
           ),
-        );
+        ));
     await phone.settle();
 
     await phone.openKeyboard(field);

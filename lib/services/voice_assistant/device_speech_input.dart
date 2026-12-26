@@ -132,5 +132,5 @@ class DeviceSpeechInput implements SpeechInput {
   /// Android reports the input level as RMS dB, roughly -2 (quiet) to 10
   /// (loud). Maps that to 0..1.
   static double normalizeRmsDb(double rmsDb) =>
-      ((rmsDb + 2) / 12).clamp(0.0, 1.0).toDouble();
+      ((rmsDb + 2) / 12).clamp(0.0, 1.0);
 }

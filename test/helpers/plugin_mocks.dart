@@ -26,7 +26,8 @@ void mockDocumentsFolder(String path) {
 
 List<MethodCall> _mockChannel(MethodChannel channel, Object? reply) {
   final calls = <MethodCall>[];
-  final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  final messenger =
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(channel, (call) async {
     calls.add(call);
     return reply;

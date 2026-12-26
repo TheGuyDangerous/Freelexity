@@ -28,7 +28,8 @@ void main() {
         () => find.text('Thread saved successfully').evaluate().isNotEmpty);
 
     final prefs = await SharedPreferences.getInstance();
-    final saved = jsonDecode(prefs.getStringList('saved_threads')!.single);
+    final saved = jsonDecode(prefs.getStringList('saved_threads')!.single)
+        as Map<String, dynamic>;
     // Not a full path: iOS changes the folder with every update of the app.
     expect(saved['path'], matches(r'^thread_\d+\.json$'));
     expect(File('${documents.path}/${saved['path']}').existsSync(), isTrue);

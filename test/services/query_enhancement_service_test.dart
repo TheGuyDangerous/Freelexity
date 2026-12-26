@@ -22,12 +22,14 @@ void main() {
   group('QueryEnhancementService.enhanceQuery', () {
     test('uses the option\'s enhanced query when it adds something', () {
       expect(
-        service.enhanceQuery('jaguar speed', option(enhancedQuery: 'jaguar animal top speed')),
+        service.enhanceQuery(
+            'jaguar speed', option(enhancedQuery: 'jaguar animal top speed')),
         'jaguar animal top speed',
       );
     });
 
-    test('appends the display text when there is no enhanced query or context', () {
+    test('appends the display text when there is no enhanced query or context',
+        () {
       expect(
         service.enhanceQuery('jaguar speed', option()),
         'jaguar speed Jaguar (animal)',
@@ -46,7 +48,7 @@ void main() {
 
     test('adds the three most frequent context keywords', () {
       // rover x4, cars x3, luxury x2, britain x1.
-      final context = 'Rover, ROVER! rover; (rover) cars cars? "cars" '
+      const context = 'Rover, ROVER! rover; (rover) cars cars? "cars" '
           'luxury luxury britain';
 
       expect(
@@ -56,10 +58,11 @@ void main() {
     });
 
     test('ignores stop words, short words and punctuation in the context', () {
-      final context = 'The car, from there: [about] {with} <what> big cats.';
+      const context = 'The car, from there: [about] {with} <what> big cats.';
 
       // Only "cats" is longer than three letters and not a stop word.
-      expect(service.enhanceQuery('jaguar', option(context: context)), 'jaguar cats');
+      expect(service.enhanceQuery('jaguar', option(context: context)),
+          'jaguar cats');
     });
 
     test('falls back to the display text when the context has no keywords', () {

@@ -213,8 +213,8 @@ SearchBlockReason? _blockReason(Document document, String html) {
   if (hasResults) return null;
 
   final text = _cleanText(document.body?.text ?? '').toLowerCase();
-  final title = _cleanText(document.querySelector('title')?.text ?? '')
-      .toLowerCase();
+  final title =
+      _cleanText(document.querySelector('title')?.text ?? '').toLowerCase();
 
   if (document.querySelector(
         'form#captcha-form, .g-recaptcha, #recaptcha, script[src*="recaptcha"]',
@@ -251,8 +251,8 @@ String? resolveGoogleLink(String? href) {
       uri.hasScheme ? uri : Uri.https('www.google.com', '/').resolveUri(uri);
 
   if (_googleHost.hasMatch(absolute.host) && absolute.path == '/url') {
-    final target = _queryParameter(absolute, 'q') ??
-        _queryParameter(absolute, 'url');
+    final target =
+        _queryParameter(absolute, 'q') ?? _queryParameter(absolute, 'url');
     if (target == null) return null;
     final targetUri = Uri.tryParse(target);
     if (targetUri == null || !targetUri.hasScheme) return null;

@@ -17,11 +17,13 @@ void main() {
 
     test('honours the legacy useGoogleSearch flag', () async {
       expect(
-        SearchProviderPreference.read(await prefsWith({'useGoogleSearch': true})),
+        SearchProviderPreference.read(
+            await prefsWith({'useGoogleSearch': true})),
         SearchProviderType.google,
       );
       expect(
-        SearchProviderPreference.read(await prefsWith({'useGoogleSearch': false})),
+        SearchProviderPreference.read(
+            await prefsWith({'useGoogleSearch': false})),
         SearchProviderType.brave,
       );
     });

@@ -34,7 +34,8 @@ class SearchProviderPreference {
   /// new key the first time it is seen.
   static Future<SearchProviderType> migrate(SharedPreferences prefs) async {
     final provider = read(prefs);
-    final hasNewValue = SearchProviderType.tryParse(prefs.getString(key)) != null;
+    final hasNewValue =
+        SearchProviderType.tryParse(prefs.getString(key)) != null;
     if (!hasNewValue && prefs.containsKey(legacyKey)) {
       await write(prefs, provider);
     }

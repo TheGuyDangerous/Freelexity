@@ -17,7 +17,7 @@ class OnboardingScreen extends StatelessWidget {
         title: l10n.onboardingWelcomeTitle(AppConstants.appName),
         subtitle: l10n.onboardingWelcomeBody,
         animationPath: 'assets/animations/freelexity-lightgrey.json',
-        backgroundColor: Color.fromRGBO(17, 20, 25, 1),
+        backgroundColor: const Color.fromRGBO(17, 20, 25, 1),
         contentColor: Colors.white,
       ),
       _buildPage(
@@ -25,7 +25,7 @@ class OnboardingScreen extends StatelessWidget {
         title: l10n.onboardingKeysTitle,
         subtitle: l10n.onboardingKeysBody,
         animationPath: 'assets/animations/freelexity-lightgrey.json',
-        backgroundColor: Color.fromRGBO(26, 17, 18, 1),
+        backgroundColor: const Color.fromRGBO(26, 17, 18, 1),
         contentColor: Colors.white,
       ),
       _buildPage(
@@ -33,7 +33,7 @@ class OnboardingScreen extends StatelessWidget {
         title: l10n.onboardingAiTitle,
         subtitle: l10n.onboardingAiBody,
         animationPath: 'assets/animations/freelexity-lightgrey.json',
-        backgroundColor: Color.fromRGBO(15, 21, 19, 1),
+        backgroundColor: const Color.fromRGBO(15, 21, 19, 1),
         contentColor: Colors.white,
         showButton: true,
       ),
@@ -96,7 +96,7 @@ class OnboardingScreen extends StatelessWidget {
                           subtitle,
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodyLarge?.copyWith(
-                            color: contentColor.withOpacity(0.7),
+                            color: contentColor.withValues(alpha: 0.7),
                           ),
                         ),
                       ],

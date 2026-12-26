@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_assistant/device_speech_input.dart';
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
@@ -28,7 +30,7 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
   Future<bool> initialize({
     stt.SpeechErrorListener? onError,
     stt.SpeechStatusListener? onStatus,
-    debugLogging = false,
+    Object? debugLogging = false,
     Duration finalTimeout = stt.SpeechToText.defaultFinalTimeout,
     List<stt.SpeechConfigOption>? options,
   }) async {
@@ -44,17 +46,17 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
   bool get isListening => listening;
 
   @override
-  Future listen({
+  Future<void> listen({
     stt.SpeechResultListener? onResult,
     Duration? listenFor,
     Duration? pauseFor,
     String? localeId,
     stt.SpeechSoundLevelChange? onSoundLevelChange,
-    cancelOnError = false,
-    partialResults = true,
-    onDevice = false,
+    Object? cancelOnError = false,
+    Object? partialResults = true,
+    Object? onDevice = false,
     stt.ListenMode listenMode = stt.ListenMode.confirmation,
-    sampleRate = 0,
+    Object? sampleRate = 0,
     stt.SpeechListenOptions? listenOptions,
   }) async {
     resultListener = onResult;
@@ -71,7 +73,7 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
     listening = false;
     final words = finalAfterStop;
     if (words != null) {
-      Future.microtask(() => result(words, isFinal: true));
+      unawaited(Future.microtask(() => result(words, isFinal: true)));
     }
   }
 
@@ -81,8 +83,9 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
     listening = false;
   }
 
-  void result(String words, {bool isFinal = false}) => resultListener!(
-      SpeechRecognitionResult([SpeechRecognitionWords(words, null, 0.9)], isFinal));
+  void result(String words, {bool isFinal = false}) =>
+      resultListener!(SpeechRecognitionResult(
+          [SpeechRecognitionWords(words, null, 0.9)], isFinal));
   void status(String status) => statusCallback!(status);
   void error(String message) =>
       errorCallback!(SpeechRecognitionError(message, true));

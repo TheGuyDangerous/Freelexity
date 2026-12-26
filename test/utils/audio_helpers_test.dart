@@ -28,8 +28,10 @@ class FakeFlutterTts extends Fake implements FlutterTts {
   @override
   Future<dynamic> setIosAudioCategory(IosTextToSpeechAudioCategory category,
       List<IosTextToSpeechAudioCategoryOptions> options,
-      [IosTextToSpeechAudioMode mode = IosTextToSpeechAudioMode.defaultMode]) async {
-    calls.add('${category.name} ${options.map((option) => option.name).join(' ')}');
+      [IosTextToSpeechAudioMode mode =
+          IosTextToSpeechAudioMode.defaultMode]) async {
+    calls.add(
+        '${category.name} ${options.map((option) => option.name).join(' ')}');
   }
 
   @override
@@ -69,8 +71,7 @@ void main() {
       expect(tts.calls.first, 'language fr-FR');
     });
 
-    test('falls back to US English when the phone has no such voice',
-        () async {
+    test('falls back to US English when the phone has no such voice', () async {
       final tts = FakeFlutterTts(missing: {'hi-IN'});
 
       await initializeTts(tts, strings: stringsFor('hi'));
@@ -90,7 +91,8 @@ void main() {
       await speakAloud(tts, 'Hello');
       await speakAloud(tts, 'Again');
 
-      const category = 'playback duckOthers interruptSpokenAudioAndMixWithOthers';
+      const category =
+          'playback duckOthers interruptSpokenAudioAndMixWithOthers';
       expect(tts.calls, [category, 'speak Hello', category, 'speak Again']);
     });
 

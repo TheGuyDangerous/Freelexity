@@ -16,7 +16,7 @@ class ImageSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (images.isEmpty) {
-      return SizedBox.shrink();
+      return const SizedBox.shrink();
     }
 
     final themeProvider = Provider.of<ThemeProvider>(context);
@@ -28,7 +28,7 @@ class ImageSection extends StatelessWidget {
           Expanded(
             flex: 1,
             child: Container(
-              margin: EdgeInsets.only(left: 16, right: 8),
+              margin: const EdgeInsets.only(left: 16, right: 8),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
                 child: images.isNotEmpty
@@ -40,7 +40,7 @@ class ImageSection extends StatelessWidget {
           Expanded(
             flex: 1,
             child: Padding(
-              padding: EdgeInsets.only(left: 8, right: 16),
+              padding: const EdgeInsets.only(left: 8, right: 16),
               child: LayoutBuilder(
                 builder: (context, constraints) =>
                     _buildGrid(context, constraints.maxWidth, themeProvider),
@@ -122,7 +122,7 @@ class ImageSection extends StatelessWidget {
   void _openFullScreenImage(
       BuildContext context, Map<String, String?> imageData) {
     Navigator.of(context).push(
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         opaque: false,
         pageBuilder: (BuildContext context, _, __) {
           return FullScreenImage(

@@ -3,10 +3,12 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/ambiguity_detection_model.dart';
+import 'llm/chat_completion.dart';
 import '../utils/timeouts.dart';
 
 class DeterminerAgentService {
-  static const String _baseUrl = 'https://api.groq.com/openai/v1/chat/completions';
+  static const String _baseUrl =
+      'https://api.groq.com/openai/v1/chat/completions';
   static const double _defaultAmbiguityThreshold = 0.45;
 
   /// [client] lets tests stub the network. Without it each request goes
@@ -26,19 +28,21 @@ class DeterminerAgentService {
     }
 
     // Special case for Trapti Sharma queries
-    if (query.toLowerCase().contains("trapti sharma")) {
+    if (query.toLowerCase().contains('trapti sharma')) {
       return AmbiguityDetectionResult(
         isAmbiguous: true,
         confidenceScore: 1.0,
-        ambiguityType: "named_entity",
+        ambiguityType: 'named_entity',
         originalQuery: query,
       );
     }
 
     final prefs = await SharedPreferences.getInstance();
     final groqApiKey = prefs.getString('groqApiKey') ?? '';
-    final ambiguityThreshold = prefs.getDouble('ambiguityThreshold') ?? _defaultAmbiguityThreshold;
-    final enableAmbiguityDetection = prefs.getBool('enableAmbiguityDetection') ?? true;
+    final ambiguityThreshold =
+        prefs.getDouble('ambiguityThreshold') ?? _defaultAmbiguityThreshold;
+    final enableAmbiguityDetection =
+        prefs.getBool('enableAmbiguityDetection') ?? true;
 
     // Skip ambiguity detection if disabled in settings
     if (!enableAmbiguityDetection) {
@@ -72,7 +76,8 @@ class DeterminerAgentService {
           'messages': [
             {
               'role': 'system',
-              'content': '''You are an Ambiguity Determiner Agent. Your task is to analyze a user query and determine if it is ambiguous.
+              'content':
+                  '''You are an Ambiguity Determiner Agent. Your task is to analyze a user query and determine if it is ambiguous.
 Respond with JSON only in the format: {"isAmbiguous": boolean, "confidenceScore": float, "ambiguityType": string}
 
 Ambiguity types:
@@ -104,21 +109,24 @@ The confidence score should range from 0.0 to 1.0, where 1.0 means completely am
       ).timeout(groqTimeout);
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final aiResponse = data['choices'][0]['message']['content'];
-        
+        final aiResponse = chatCompletionContent(jsonDecode(response.body));
+
         try {
-          final jsonResponse = jsonDecode(aiResponse);
-          
-          final bool isAmbiguous = jsonResponse['isAmbiguous'] ?? false;
-          final double confidenceScore = jsonResponse['confidenceScore'] is int 
-              ? (jsonResponse['confidenceScore'] as int).toDouble() 
-              : jsonResponse['confidenceScore'] ?? 0.0;
-          final String ambiguityType = jsonResponse['ambiguityType'] ?? 'none';
-          
+          if (aiResponse is! String) {
+            throw const FormatException('The reply has no text');
+          }
+          final jsonResponse = jsonDecode(aiResponse) as Map<String, dynamic>;
+
+          final bool isAmbiguous =
+              jsonResponse['isAmbiguous'] as bool? ?? false;
+          final double confidenceScore =
+              (jsonResponse['confidenceScore'] as num?)?.toDouble() ?? 0.0;
+          final String ambiguityType =
+              jsonResponse['ambiguityType'] as String? ?? 'none';
+
           // Apply threshold check
           final bool exceedsThreshold = confidenceScore >= ambiguityThreshold;
-          
+
           return AmbiguityDetectionResult(
             isAmbiguous: isAmbiguous && exceedsThreshold,
             confidenceScore: confidenceScore,
@@ -154,4 +162,4 @@ The confidence score should range from 0.0 to 1.0, where 1.0 means completely am
       );
     }
   }
-} 
+}

@@ -25,7 +25,9 @@ void main() {
       api: GroqApiService(
         client: MockClient((request) async {
           final body = jsonDecode(request.body) as Map<String, dynamic>;
-          userMessage = (body['messages'] as List).last['content'] as String;
+          final messages = body['messages'] as List<dynamic>;
+          userMessage =
+              (messages.last as Map<String, dynamic>)['content'] as String;
           return http.Response(
             jsonEncode({
               'choices': [

@@ -39,14 +39,14 @@ void main() {
 
   test('copies the text when there is no share sheet', () async {
     final copied = <Object?>[];
-    messenger.setMockMethodCallHandler(channel,
-        (_) async => throw PlatformException(code: 'unavailable'));
+    messenger.setMockMethodCallHandler(
+        channel, (_) async => throw PlatformException(code: 'unavailable'));
     messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       copied.add(call.arguments);
       return null;
     });
-    addTearDown(
-        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(() =>
+        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
     await share();
 

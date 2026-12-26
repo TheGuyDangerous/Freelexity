@@ -109,8 +109,12 @@ void main() {
     await tester.pump();
 
     expect(queries, ['Golden Gate Bridge history']);
-    final body = jsonDecode(requests.single.body);
-    expect(body['messages'][0]['content'][1]['image_url']['url'],
+    final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
+    final messages =
+        (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
+    final content =
+        (messages[0]['content'] as List<dynamic>).cast<Map<String, dynamic>>();
+    expect((content[1]['image_url'] as Map<String, dynamic>)['url'],
         startsWith('data:image/jpeg;base64,'));
     await tester.pumpAndSettle();
     expect(find.text(_en.photoSearchReading), findsNothing);

@@ -11,7 +11,8 @@ Widget info(Map<String, dynamic> data) {
 }
 
 void main() {
-  testWidgets('renders nothing for a query that was not disambiguated', (tester) async {
+  testWidgets('renders nothing for a query that was not disambiguated',
+      (tester) async {
     for (final data in <Map<String, dynamic>>[
       {},
       {'wasDisambiguated': false, 'ambiguityType': 'acronym'},
@@ -24,7 +25,8 @@ void main() {
     }
   });
 
-  testWidgets('labels each ambiguity type with its own text and icon', (tester) async {
+  testWidgets('labels each ambiguity type with its own text and icon',
+      (tester) async {
     const expectations = {
       'named_entity': ('Name Ambiguity', Icons.person_outline),
       'terminology': ('Vague Terminology', Icons.text_fields),
@@ -34,15 +36,18 @@ void main() {
       'product_variant': ('Query Clarified', Icons.help_outline),
     };
 
-    for (final MapEntry(key: type, value: (label, icon)) in expectations.entries) {
-      await tester.pumpWidget(info({'wasDisambiguated': true, 'ambiguityType': type}));
+    for (final MapEntry(key: type, value: (label, icon))
+        in expectations.entries) {
+      await tester
+          .pumpWidget(info({'wasDisambiguated': true, 'ambiguityType': type}));
 
       expect(find.text(label), findsOneWidget, reason: type);
       expect(find.byIcon(icon), findsOneWidget, reason: type);
     }
   });
 
-  testWidgets('falls back to a generic label when the type is missing', (tester) async {
+  testWidgets('falls back to a generic label when the type is missing',
+      (tester) async {
     await tester.pumpWidget(info({'wasDisambiguated': true}));
 
     expect(find.text('Query Clarified'), findsOneWidget);
@@ -67,13 +72,15 @@ void main() {
     expect(find.textContaining('Original query'), findsNothing);
   });
 
-  testWidgets('names the clarification and quotes the query in each language', (tester) async {
+  testWidgets('names the clarification and quotes the query in each language',
+      (tester) async {
     final expected = {
       'es': ('Sigla ambigua', 'Búsqueda original: «MIT»'),
       'fr': ('Sigle ambigu', 'Recherche d\'origine\u00A0: «\u00A0MIT\u00A0»'),
       'hi': ('अस्पष्ट संक्षिप्त रूप', 'मूल खोज: "MIT"'),
     };
-    for (final MapEntry(key: language, value: (label, original)) in expected.entries) {
+    for (final MapEntry(key: language, value: (label, original))
+        in expected.entries) {
       await tester.pumpWidget(localizedApp(
         locale: Locale(language),
         home: const Scaffold(

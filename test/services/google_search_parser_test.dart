@@ -114,17 +114,22 @@ void main() {
 
       expect(images.map((i) => i.toMap()), [
         {
-          'url': 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcFixture1&s',
+          'url':
+              'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcFixture1&s',
           'websiteName': 'docs.flutter.dev',
-          'favicon': 'https://www.google.com/s2/favicons?domain=docs.flutter.dev&sz=64',
+          'favicon':
+              'https://www.google.com/s2/favicons?domain=docs.flutter.dev&sz=64',
         },
         {
-          'url': 'https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcFixture2&s',
+          'url':
+              'https://encrypted-tbn1.gstatic.com/images?q=tbn:ANd9GcFixture2&s',
           'websiteName': 'wikipedia.org',
-          'favicon': 'https://www.google.com/s2/favicons?domain=wikipedia.org&sz=64',
+          'favicon':
+              'https://www.google.com/s2/favicons?domain=wikipedia.org&sz=64',
         },
         {
-          'url': 'https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcFixture5&s',
+          'url':
+              'https://encrypted-tbn3.gstatic.com/images?q=tbn:ANd9GcFixture5&s',
           'websiteName': 'pub.dev',
           'favicon': 'https://www.google.com/s2/favicons?domain=pub.dev&sz=64',
         },
@@ -170,7 +175,8 @@ void main() {
     });
 
     test('returns nothing for interstitial pages', () {
-      expect(parseGoogleImageResults(fixture('enable_javascript.html')), isEmpty);
+      expect(
+          parseGoogleImageResults(fixture('enable_javascript.html')), isEmpty);
       expect(parseGoogleImageResults(fixture('consent.html')), isEmpty);
     });
   });
@@ -205,11 +211,13 @@ void main() {
     });
 
     test('a result that quotes the CAPTCHA page is not a block', () {
-      const page = '<div id="search"><div id="rso"><div class="g">'
-          '<a href="https://example.com/why"><h3>Why Google says "unusual '
-          'traffic from your computer network"</h3></a>'
-          '<div class="VwiC3b">Explains the g-recaptcha challenge.</div>'
-          '</div></div></div>';
+      final page = [
+        '<div id="search"><div id="rso"><div class="g">',
+        '<a href="https://example.com/why"><h3>Why Google says "unusual ',
+        'traffic from your computer network"</h3></a>',
+        '<div class="VwiC3b">Explains the g-recaptcha challenge.</div>',
+        '</div></div></div>',
+      ].join();
       expect(detectGoogleBlockPage(page), isNull);
       expect(parseGoogleWebResults(page).single.url, 'https://example.com/why');
     });
@@ -217,7 +225,8 @@ void main() {
 
   group('single-parse page functions', () {
     test('parseGoogleWebPage returns results and the next link together', () {
-      final page = parseGoogleWebPage(fixture('web_results.html'), maxResults: 3);
+      final page =
+          parseGoogleWebPage(fixture('web_results.html'), maxResults: 3);
       expect(page.blockReason, isNull);
       expect(page.hasNextPage, isTrue);
       expect(page.results.map((r) => r.url), [
@@ -260,7 +269,8 @@ void main() {
 
     test('drops Google search pages, anchors and odd schemes', () {
       expect(resolveGoogleLink('/search?q=dart'), isNull);
-      expect(resolveGoogleLink('https://www.google.co.uk/search?q=dart'), isNull);
+      expect(
+          resolveGoogleLink('https://www.google.co.uk/search?q=dart'), isNull);
       expect(resolveGoogleLink('https://maps.google.com/?q=cafe'), isNull);
       expect(resolveGoogleLink('/url?q=/search%3Fq%3Ddart'), isNull);
       expect(resolveGoogleLink('#'), isNull);

@@ -29,11 +29,14 @@ void main() {
               .userMessage,
       };
 
-      expect(messages.values.toSet(), hasLength(SearchBlockReason.values.length));
+      expect(
+          messages.values.toSet(), hasLength(SearchBlockReason.values.length));
       expect(messages[SearchBlockReason.captcha], contains('CAPTCHA'));
-      expect(messages[SearchBlockReason.unusualTraffic], contains('unusual traffic'));
+      expect(messages[SearchBlockReason.unusualTraffic],
+          contains('unusual traffic'));
       expect(messages[SearchBlockReason.consent], contains('cookie consent'));
-      expect(messages[SearchBlockReason.unsupportedClient], contains('full web browsers'));
+      expect(messages[SearchBlockReason.unsupportedClient],
+          contains('full web browsers'));
       for (final message in messages.values) {
         expect(message, contains('Brave Search'));
       }
@@ -52,11 +55,13 @@ void main() {
 
     test('messages name the provider that failed', () {
       expect(
-        const SearchMissingApiKeyException(SearchProviderType.brave).userMessage,
+        const SearchMissingApiKeyException(SearchProviderType.brave)
+            .userMessage,
         contains('Brave Search API key'),
       );
       expect(
-        const SearchInvalidApiKeyException(SearchProviderType.brave).userMessage,
+        const SearchInvalidApiKeyException(SearchProviderType.brave)
+            .userMessage,
         startsWith('Brave Search rejected your API key'),
       );
       expect(

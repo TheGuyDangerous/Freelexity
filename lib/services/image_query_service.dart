@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/l10n.dart';
+import 'llm/chat_completion.dart';
 
 /// Thrown when a photo search needs Groq but no Groq API key is saved.
 class MissingGroqApiKeyException implements Exception {
@@ -144,8 +145,7 @@ class ImageQueryService {
 
   static String _content(String responseBody) {
     try {
-      final data = jsonDecode(responseBody);
-      final content = data['choices'][0]['message']['content'];
+      final content = chatCompletionContent(jsonDecode(responseBody));
       return content is String ? content : '';
     } on Object {
       return '';

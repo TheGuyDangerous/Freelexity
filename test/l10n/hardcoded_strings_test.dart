@@ -49,7 +49,7 @@ void main() {
     expect(hardcodedStrings("msg: 'Saved'"), hasLength(1));
     expect(hardcodedStrings('Text(context.l10n.threadTitle)'), isEmpty);
     expect(hardcodedStrings("Text('\$count')"), isEmpty);
-    expect(hardcodedStrings("Text(model.name)"), isEmpty);
+    expect(hardcodedStrings('Text(model.name)'), isEmpty);
     expect(hardcodedStrings("hintText: 'llama3.2:1b'"), isEmpty);
   });
 

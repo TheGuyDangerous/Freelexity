@@ -34,7 +34,8 @@ void main() {
     expect(find.text('saved-key'), findsOneWidget);
   });
 
-  testWidgets('writes typed text to the controller and reports each change', (tester) async {
+  testWidgets('writes typed text to the controller and reports each change',
+      (tester) async {
     await pumpInput(tester);
 
     await tester.enterText(find.byType(TextField), 'gsk_new');

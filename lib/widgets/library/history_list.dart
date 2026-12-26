@@ -7,9 +7,9 @@ import 'offline_label.dart';
 
 class HistoryList extends StatelessWidget {
   final List<Map<String, dynamic>> searchHistory;
-  final Function(int) onDeleteItem;
+  final ValueChanged<int> onDeleteItem;
   final VoidCallback onClearAll;
-  final Function(Map<String, dynamic>) onItemTap;
+  final ValueChanged<Map<String, dynamic>> onItemTap;
 
   const HistoryList({
     super.key,
@@ -65,12 +65,13 @@ class HistoryList extends StatelessWidget {
     List<String> images = [];
     if (item['images'] != null && item['images'] is List) {
       images = (item['images'] as List)
-          .where((img) => img is Map<String, dynamic> && img['url'] != null)
+          .whereType<Map<String, dynamic>>()
+          .where((img) => img['url'] != null)
           .map((img) => img['url'] as String)
           .take(3)
           .toList();
     }
-    
+
     final bool isSaved = item['isSaved'] == true;
 
     return Dismissible(
@@ -93,7 +94,7 @@ class HistoryList extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(
-              color: theme.colorScheme.outlineVariant.withOpacity(0.5),
+              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.5),
               width: 1,
             ),
           ),
@@ -126,7 +127,8 @@ class HistoryList extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  item['query'] ?? context.l10n.libraryNoQuery,
+                                  item['query'] as String? ??
+                                      context.l10n.libraryNoQuery,
                                   style: theme.textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -139,10 +141,11 @@ class HistoryList extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            _truncateSummary(item['summary'] ??
+                            _truncateSummary(item['summary'] as String? ??
                                 context.l10n.libraryNoSummary),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurface.withOpacity(0.7),
+                              color: theme.colorScheme.onSurface
+                                  .withValues(alpha: 0.7),
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -174,9 +177,11 @@ class HistoryList extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      formatTimestamp(item['timestamp'] ?? '', context.l10n),
+                      formatTimestamp(
+                          item['timestamp'] as String? ?? '', context.l10n),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurface.withOpacity(0.6),
+                        color:
+                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
                       ),
                     ),
                     Row(
@@ -185,19 +190,18 @@ class HistoryList extends StatelessWidget {
                           icon: Icon(
                             isSaved ? Iconsax.bookmark_2 : Iconsax.bookmark,
                             size: 20,
-                            color: isSaved 
-                                ? theme.colorScheme.primary 
-                                : theme.colorScheme.onSurface.withOpacity(0.7),
+                            color: isSaved
+                                ? theme.colorScheme.primary
+                                : theme.colorScheme.onSurface
+                                    .withValues(alpha: 0.7),
                           ),
                           onPressed: () {
                             // Placeholder for save/bookmark functionality
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(
-                                  isSaved 
-                                      ? context.l10n.libraryRemovedFromSaved
-                                      : context.l10n.libraryAddedToSaved
-                                ),
+                                content: Text(isSaved
+                                    ? context.l10n.libraryRemovedFromSaved
+                                    : context.l10n.libraryAddedToSaved),
                               ),
                             );
                           },
@@ -210,7 +214,8 @@ class HistoryList extends StatelessWidget {
                           icon: Icon(
                             Iconsax.trash,
                             size: 20,
-                            color: theme.colorScheme.onSurface.withOpacity(0.7),
+                            color: theme.colorScheme.onSurface
+                                .withValues(alpha: 0.7),
                           ),
                           onPressed: () => onDeleteItem(index),
                           visualDensity: VisualDensity.compact,

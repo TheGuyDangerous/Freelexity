@@ -20,7 +20,7 @@ void main() {
   setUp(() => SharedPreferences.setMockInitialValues(
       {'braveApiKey': 'key', 'groqApiKey': 'key'}));
 
-  final ambiguous = AmbiguityDetectionResult(
+  const ambiguous = AmbiguityDetectionResult(
     isAmbiguous: true,
     confidenceScore: 1,
     ambiguityType: 'homonym',
@@ -30,7 +30,8 @@ void main() {
   // The app shares one search client; each test has its own.
   SearchService searchService() => SearchService(httpClient: http.Client());
 
-  for (final (name, seconds, request) in <(String, int, Future<void> Function())>[
+  for (final (name, seconds, request)
+      in <(String, int, Future<void> Function())>[
     (
       'reading a web page',
       8,

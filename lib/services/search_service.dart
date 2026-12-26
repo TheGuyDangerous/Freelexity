@@ -153,7 +153,7 @@ class SearchService {
         searchResults.take(5).map((result) async {
           try {
             final scrapedContent =
-                await _webScraperService.scrapeContent(result['url']);
+                await _webScraperService.scrapeContent(result['url'] as String);
             // A page that is slow or does not load is answered from what the
             // search provider says about it.
             result['scrapedContent'] = _preprocessContent(
@@ -174,8 +174,8 @@ class SearchService {
 
       // The provider picked in settings: Groq, a local server or an
       // on-device model. Only Groq needs a Groq key.
-      final summary = await _summarizer.summarize(
-          content: combinedContent, query: query);
+      final summary =
+          await _summarizer.summarize(content: combinedContent, query: query);
 
       return {
         'query': query,
@@ -222,7 +222,8 @@ class SearchService {
   }
 
   static String _cacheKey(SearchProvider provider, String query, int count) {
-    final normalized = query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    final normalized =
+        query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
     return '${provider.type.name}|$count|$normalized';
   }
 }

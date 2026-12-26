@@ -10,4 +10,4 @@ class AmbiguityDetectionResult {
     required this.ambiguityType,
     required this.originalQuery,
   });
-} 
+}

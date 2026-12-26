@@ -7,7 +7,8 @@ class LineRecordingCanvas extends Fake implements Canvas {
   final lines = <(Offset, Offset, Paint)>[];
 
   @override
-  void drawLine(Offset p1, Offset p2, Paint paint) => lines.add((p1, p2, paint));
+  void drawLine(Offset p1, Offset p2, Paint paint) =>
+      lines.add((p1, p2, paint));
 }
 
 void main() {
@@ -15,7 +16,8 @@ void main() {
     test('draws vertical, horizontal and diagonal lines every grid step', () {
       final canvas = LineRecordingCanvas();
 
-      GridBackgroundPainter(color: Colors.white).paint(canvas, const Size(100, 60));
+      GridBackgroundPainter(color: Colors.white)
+          .paint(canvas, const Size(100, 60));
 
       final ends = canvas.lines.map((line) => (line.$1, line.$2)).toList();
       // Vertical lines at x = 0, 30, 60, 90.
@@ -56,13 +58,21 @@ void main() {
     test('repaints only when a setting changes', () {
       final painter = GridBackgroundPainter(color: Colors.white);
 
-      expect(painter.shouldRepaint(GridBackgroundPainter(color: Colors.white)), isFalse);
-      expect(painter.shouldRepaint(GridBackgroundPainter(color: Colors.black)), isTrue);
-      expect(painter.shouldRepaint(GridBackgroundPainter(color: Colors.white, opacity: 0.2)),
+      expect(painter.shouldRepaint(GridBackgroundPainter(color: Colors.white)),
+          isFalse);
+      expect(painter.shouldRepaint(GridBackgroundPainter(color: Colors.black)),
           isTrue);
-      expect(painter.shouldRepaint(GridBackgroundPainter(color: Colors.white, gridSize: 10)),
+      expect(
+          painter.shouldRepaint(
+              GridBackgroundPainter(color: Colors.white, opacity: 0.2)),
           isTrue);
-      expect(painter.shouldRepaint(GridBackgroundPainter(color: Colors.white, strokeWidth: 1)),
+      expect(
+          painter.shouldRepaint(
+              GridBackgroundPainter(color: Colors.white, gridSize: 10)),
+          isTrue);
+      expect(
+          painter.shouldRepaint(
+              GridBackgroundPainter(color: Colors.white, strokeWidth: 1)),
           isTrue);
     });
   });

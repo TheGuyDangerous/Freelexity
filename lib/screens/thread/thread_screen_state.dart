@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +16,7 @@ import '../../widgets/thread/disambiguation_info_widget.dart';
 import '../../services/audio_session.dart';
 import '../../services/saved_threads.dart';
 import '../../services/search_service.dart';
+import '../../services/llm/chat_completion.dart';
 import '../../utils/audio_helpers.dart';
 import '../../utils/timeouts.dart';
 import 'thread_screen.dart';
@@ -68,7 +71,7 @@ class ThreadScreenState extends State<ThreadScreen>
   void _initializeAnimation() {
     _animationController = AnimationController(
       vsync: this,
-      duration: Duration(milliseconds: 300),
+      duration: const Duration(milliseconds: 300),
     );
     _animation = Tween<double>(begin: 0, end: 1).animate(_animationController);
     _animationController.forward();
@@ -87,27 +90,27 @@ class ThreadScreenState extends State<ThreadScreen>
       _isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
     });
     if (!_isIncognitoMode) {
-      _checkAndSaveToHistory();
+      unawaited(_checkAndSaveToHistory());
     }
   }
 
   Future<void> _checkAndSaveToHistory() async {
     final prefs = await SharedPreferences.getInstance();
     final savedThreads = prefs.getStringList('saved_threads') ?? [];
-    
+
     // Check if this query already exists in saved threads
-    bool isAlreadySaved = savedThreads.any((threadJson) {
+    final bool isAlreadySaved = savedThreads.any((threadJson) {
       try {
-        final thread = json.decode(threadJson);
+        final thread = json.decode(threadJson) as Map<String, dynamic>;
         return thread['query'] == widget.query;
       } catch (e) {
         return false;
       }
     });
-    
+
     // Only save to history if it's not already a saved thread
     if (!isAlreadySaved) {
-      _saveToHistory();
+      unawaited(_saveToHistory());
     }
   }
 
@@ -144,34 +147,38 @@ class ThreadScreenState extends State<ThreadScreen>
     final url = Uri.parse('https://api.groq.com/openai/v1/chat/completions');
 
     try {
-      final response = await http.post(
-        url,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $groqApiKey',
-        },
-        body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
-          'messages': [
-            {
-              'role': 'system',
-              'content':
-                  'Generate 4 thoughtful and engaging follow-up questions based on the given query and summary.ONLY PROVIDE THE QUESTIONS, NO OTHER TEXT. Each question should:\n\n1. Be specific and detailed enough to provide clear context (10-15 words)\n2. Explore a different aspect of the topic to encourage deeper exploration\n3. Use natural, conversational language as if continuing a discussion\n4. Be phrased to elicit informative responses rather than just yes/no answers\n\nMake sure the questions feel like natural extensions of the original topic and would be interesting for the user to explore further.'
+      final response = await http
+          .post(
+            url,
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer $groqApiKey',
             },
-            {
-              'role': 'user',
-              'content':
-                  'Query: ${section.query}\n\nSummary: ${section.summary}\n\nGenerate 4 thoughtful, diverse follow-up questions that would naturally continue this conversation:'
-            },
-          ],
-          'max_tokens': 350,
-          'temperature': 0.7,
-        }),
-      ).timeout(groqTimeout);
+            body: jsonEncode({
+              'model': 'llama-3.3-70b-versatile',
+              'messages': [
+                {
+                  'role': 'system',
+                  'content':
+                      'Generate 4 thoughtful and engaging follow-up questions based on the given query and summary.ONLY PROVIDE THE QUESTIONS, NO OTHER TEXT. Each question should:\n\n1. Be specific and detailed enough to provide clear context (10-15 words)\n2. Explore a different aspect of the topic to encourage deeper exploration\n3. Use natural, conversational language as if continuing a discussion\n4. Be phrased to elicit informative responses rather than just yes/no answers\n\nMake sure the questions feel like natural extensions of the original topic and would be interesting for the user to explore further.'
+                },
+                {
+                  'role': 'user',
+                  'content':
+                      'Query: ${section.query}\n\nSummary: ${section.summary}\n\nGenerate 4 thoughtful, diverse follow-up questions that would naturally continue this conversation:'
+                },
+              ],
+              'max_tokens': 350,
+              'temperature': 0.7,
+            }),
+          )
+          .timeout(groqTimeout);
 
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        final content = data['choices'][0]['message']['content'] as String;
+        final content = chatCompletionContent(jsonDecode(response.body));
+        if (content is! String) {
+          throw const FormatException('The reply has no text');
+        }
         final questions =
             content.split('\n').where((q) => q.trim().isNotEmpty).toList();
         if (!mounted) return;
@@ -210,7 +217,7 @@ class ThreadScreenState extends State<ThreadScreen>
 
   Future<void> _toggleSpeech(String text) async {
     if (_isSpeaking) {
-      _stopSpeaking();
+      unawaited(_stopSpeaking());
     } else {
       setState(() => _isSpeaking = true);
       _flutterTts.setCompletionHandler(() {
@@ -227,7 +234,8 @@ class ThreadScreenState extends State<ThreadScreen>
         'summary': widget.summary,
         'searchResults': widget.searchResults,
         'images': _threadSections
-            .expand((section) => section.images ?? [])
+            .expand(
+                (section) => section.images ?? const <Map<String, String?>>[])
             .take(3)
             .map((img) => Map<String, String?>.from(img))
             .toList(),
@@ -265,11 +273,11 @@ class ThreadScreenState extends State<ThreadScreen>
 
       // Remove any existing entries with the same query from both lists
       savedThreads.removeWhere((item) {
-        final decoded = json.decode(item);
+        final decoded = json.decode(item) as Map<String, dynamic>;
         return decoded['query'] == widget.query;
       });
       searchHistory.removeWhere((item) {
-        final decoded = json.decode(item);
+        final decoded = json.decode(item) as Map<String, dynamic>;
         return decoded['query'] == widget.query;
       });
 
@@ -330,8 +338,9 @@ class ThreadScreenState extends State<ThreadScreen>
     }
     if (!mounted) return;
     setState(() {
-      section.searchResults = result?['searchResults'];
-      section.summary = result?['summary'];
+      section.searchResults =
+          result?['searchResults'] as List<Map<String, dynamic>>?;
+      section.summary = result?['summary'] as String?;
       section.failed = result == null;
       _isLoading = false;
     });
@@ -350,7 +359,8 @@ class ThreadScreenState extends State<ThreadScreen>
   }
 
   void _loadSavedSections() {
-    _threadSections = widget.savedSections!.map((section) {
+    _threadSections = widget.savedSections!.map((item) {
+      final section = item as Map<String, dynamic>;
       return ThreadSection(
         query: section['query'] as String,
         summary: section['summary'] as String?,
@@ -361,7 +371,8 @@ class ThreadScreenState extends State<ThreadScreen>
             ?.map((item) => item as String)
             .toList(),
         images: (section['images'] as List<dynamic>?)
-            ?.map((item) => Map<String, String?>.from(item))
+            ?.map((item) =>
+                Map<String, String?>.from(item as Map<dynamic, dynamic>))
             .toList(),
         failed: section['summary'] == null,
       );
@@ -394,7 +405,7 @@ class ThreadScreenState extends State<ThreadScreen>
             children: [
               // App bar
               _buildAppBar(theme),
-              
+
               // Main content
               Expanded(
                 child: FadeTransition(
@@ -402,14 +413,14 @@ class ThreadScreenState extends State<ThreadScreen>
                   child: ListView(
                     keyboardDismissBehavior:
                         ScrollViewKeyboardDismissBehavior.onDrag,
-                    padding: EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: 8),
                     children: [
                       // Display disambiguation info if available
                       if (widget.disambiguationInfo != null)
                         DisambiguationInfoWidget(
                           disambiguationInfo: widget.disambiguationInfo!,
                         ),
-                      
+
                       // Rest of the content
                       for (int i = 0; i < _threadSections.length; i++) ...[
                         _buildSectionContent(i, theme),
@@ -418,12 +429,12 @@ class ThreadScreenState extends State<ThreadScreen>
                   ),
                 ),
               ),
-              
+
               // Bottom input
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: _isLoading
-                    ? Center(child: CircularProgressIndicator())
+                    ? const Center(child: CircularProgressIndicator())
                     : FollowUpInput(
                         controller: _followUpController,
                         onSubmitted: _handleFollowUpQuestion,
@@ -439,7 +450,7 @@ class ThreadScreenState extends State<ThreadScreen>
   Widget _buildAppBar(ThemeData theme) {
     return AppBar(
       leading: IconButton(
-        icon: Icon(Iconsax.close_square),
+        icon: const Icon(Iconsax.close_square),
         onPressed: () {
           _animationController.reverse().then((_) {
             // A swipe can have closed this screen by now. Another pop would
@@ -451,14 +462,14 @@ class ThreadScreenState extends State<ThreadScreen>
         },
       ),
       title: Text(context.l10n.threadTitle,
-          style: TextStyle(
+          style: const TextStyle(
               fontFamily: 'Raleway', fontWeight: FontWeight.bold)),
       backgroundColor: theme.scaffoldBackgroundColor,
       foregroundColor: theme.textTheme.bodyLarge?.color,
       elevation: 0,
       actions: [
         IconButton(
-          icon: Icon(Iconsax.document_download),
+          icon: const Icon(Iconsax.document_download),
           onPressed: _downloadThread,
         ),
       ],
@@ -481,8 +492,7 @@ class ThreadScreenState extends State<ThreadScreen>
             thickness: 1,
             height: 32,
           ),
-        if (index == _threadSections.length - 1)
-          SizedBox(height: 80),
+        if (index == _threadSections.length - 1) const SizedBox(height: 80),
       ],
     );
   }
@@ -505,9 +515,9 @@ class ThreadScreenState extends State<ThreadScreen>
 
 class ThreadSectionWidget extends StatelessWidget {
   final ThreadSection section;
-  final Function(String) onFollowUpSelected;
+  final ValueChanged<String> onFollowUpSelected;
   final VoidCallback onRetry;
-  final Function(String) onSpeakPressed;
+  final ValueChanged<String> onSpeakPressed;
   final bool isSpeaking;
 
   const ThreadSectionWidget({
@@ -528,7 +538,7 @@ class ThreadSectionWidget extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
           child: Text(
             section.query,
-            style: TextStyle(
+            style: const TextStyle(
               fontFamily: 'Raleway',
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -542,7 +552,7 @@ class ThreadSectionWidget extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(context.l10n.threadQuestionFailed),
-                SizedBox(height: 8),
+                const SizedBox(height: 8),
                 FilledButton.tonal(
                   onPressed: onRetry,
                   child: Text(context.l10n.threadTryAgain),
@@ -572,6 +582,6 @@ class ThreadSectionWidget extends StatelessWidget {
 class BouncyScrollBehavior extends ScrollBehavior {
   @override
   ScrollPhysics getScrollPhysics(BuildContext context) {
-    return BouncingScrollPhysics();
+    return const BouncingScrollPhysics();
   }
 }

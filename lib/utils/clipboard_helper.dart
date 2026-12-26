@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:flutter/material.dart';
@@ -6,7 +8,7 @@ import '../l10n/l10n.dart';
 
 Future<void> copyToClipboard(String text, {String? message}) async {
   await Clipboard.setData(ClipboardData(text: text));
-  Fluttertoast.showToast(
+  unawaited(Fluttertoast.showToast(
     msg: message ?? L10n.current.copiedToClipboard,
     toastLength: Toast.LENGTH_SHORT,
     gravity: ToastGravity.BOTTOM,
@@ -14,5 +16,5 @@ Future<void> copyToClipboard(String text, {String? message}) async {
     backgroundColor: Colors.grey[800],
     textColor: Colors.white,
     fontSize: 16.0,
-  );
+  ));
 }

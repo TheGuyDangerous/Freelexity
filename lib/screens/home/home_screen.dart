@@ -40,10 +40,7 @@ class HomeScreenState extends State<HomeScreen> {
         const LibraryScreen()
       else
         const SizedBox.shrink(),
-      if (_settingsOpened)
-        const SettingsScreen()
-      else
-        const SizedBox.shrink(),
+      if (_settingsOpened) const SettingsScreen() else const SizedBox.shrink(),
     ];
     return IndexedStack(
       index: _currentIndex,

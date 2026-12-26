@@ -69,7 +69,8 @@ void main() {
       expect(body['model'], GroqApiService.model);
       expect(body['max_tokens'], 1000);
       expect(body['temperature'], 0.2);
-      final messages = body['messages'] as List<dynamic>;
+      final messages =
+          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
       expect(messages.first['role'], 'system');
       expect(messages.first['content'], SummarizationPrompt.system);
       expect(messages.last['content'],

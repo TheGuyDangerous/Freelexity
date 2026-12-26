@@ -1,4 +1,6 @@
 // The ways back that iPhone users expect. Android has the system back button.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
@@ -54,12 +56,12 @@ void main() {
     final phone = FakePhone(tester);
     await phone.openApp();
     final service = FakeSearchService();
-    tester
+    unawaited(tester
         .state<NavigatorState>(find.byType(Navigator))
         .push(MaterialPageRoute<void>(
           builder: (_) =>
               ThreadLoadingScreen(query: 'jaguar', searchService: service),
-        ));
+        )));
     await phone.settle();
     service.answer('jaguar');
     await phone.settle();
@@ -76,12 +78,12 @@ void main() {
       (tester) async {
     final phone = FakePhone(tester);
     await phone.openApp();
-    tester
+    unawaited(tester
         .state<NavigatorState>(find.byType(Navigator))
         .push(MaterialPageRoute<void>(
           builder: (_) => const ThreadScreen(
               query: 'jaguar', searchResults: [], summary: 'A big cat.'),
-        ));
+        )));
     await phone.settle();
 
     // The button fades the answer out before it closes it.

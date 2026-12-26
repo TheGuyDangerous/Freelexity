@@ -38,7 +38,8 @@ void main() {
         'url': 'https://www.flutter.dev/docs',
         'description': 'Build apps',
         'date': 'Mar 4, 2024',
-        'favicon': 'https://www.google.com/s2/favicons?domain=flutter.dev&sz=64',
+        'favicon':
+            'https://www.google.com/s2/favicons?domain=flutter.dev&sz=64',
         'provider': 'google',
       });
       expect(brave.toMap()['date'], isNull);

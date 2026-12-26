@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
@@ -51,7 +53,8 @@ class SettingsScreenState extends State<SettingsScreen> {
       _isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
       _useWhisperModel = prefs.getBool('useWhisperModel') ?? false;
       _searchProvider = SearchProviderPreference.read(prefs);
-      _enableAmbiguityDetection = prefs.getBool('enableAmbiguityDetection') ?? true;
+      _enableAmbiguityDetection =
+          prefs.getBool('enableAmbiguityDetection') ?? true;
       _enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
       _ambiguityThreshold = prefs.getDouble('ambiguityThreshold') ?? 0.6;
     });
@@ -70,7 +73,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showWhisperInfoDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -90,7 +93,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showImageSearchInfoDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -222,7 +225,7 @@ class SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _showAmbiguityInfoDialog() {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
@@ -262,7 +265,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               Text(
                 l10n.settingsTitle,
                 style: theme.textTheme.headlineMedium?.copyWith(
-                  color: theme.colorScheme.onBackground,
+                  color: theme.colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -270,7 +273,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               Text(
                 l10n.settingsSubtitle,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onBackground.withOpacity(0.7),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
               const SizedBox(height: 32),
@@ -284,7 +287,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                       label: l10n.settingsBraveApiKey,
                       controller: _braveApiController,
                       icon: Iconsax.search_normal,
-                      onChanged: () => setState(() => _hasUnsavedChanges = true),
+                      onChanged: () =>
+                          setState(() => _hasUnsavedChanges = true),
                     ),
                   ApiKeyInput(
                     label: l10n.settingsGroqApiKey,
@@ -416,7 +420,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                     () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => LicenseScreen()),
+                        MaterialPageRoute<void>(
+                            builder: (context) => const LicenseScreen()),
                       );
                     },
                   ),
@@ -433,7 +438,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                 color: theme.colorScheme.surface,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
+                    color: Colors.black.withValues(alpha: 0.05),
                     blurRadius: 10,
                     offset: const Offset(0, -5),
                   ),
@@ -457,7 +462,8 @@ class SettingsScreenState extends State<SettingsScreen> {
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
                     ),
                     child: _isValidating
                         ? SizedBox(
@@ -498,7 +504,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                 child: Text(
                   title,
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: theme.colorScheme.onBackground,
+                    color: theme.colorScheme.onSurface,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -517,16 +523,16 @@ class SettingsScreenState extends State<SettingsScreen> {
     String subtitle,
     IconData iconData,
     bool value,
-    Function(bool) onChanged, {
+    ValueChanged<bool> onChanged, {
     VoidCallback? onInfoPressed,
   }) {
     final theme = Theme.of(context);
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: theme.colorScheme.outline.withOpacity(0.1),
+          color: theme.colorScheme.outline.withValues(alpha: 0.1),
         ),
       ),
       child: SwitchListTile(
@@ -539,7 +545,7 @@ class SettingsScreenState extends State<SettingsScreen> {
         subtitle: Text(
           subtitle,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurface.withOpacity(0.7),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
         ),
         value: value,
@@ -551,7 +557,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: theme.colorScheme.primary.withOpacity(0.1),
+                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Icon(
@@ -563,7 +569,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                   IconButton(
                     icon: Icon(
                       Iconsax.info_circle,
-                      color: theme.colorScheme.onSurface.withOpacity(0.5),
+                      color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                     ),
                     onPressed: onInfoPressed,
                   ),
@@ -572,7 +578,7 @@ class SettingsScreenState extends State<SettingsScreen> {
             : Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: theme.colorScheme.primary.withOpacity(0.1),
+                  color: theme.colorScheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
@@ -593,12 +599,12 @@ class SettingsScreenState extends State<SettingsScreen> {
     VoidCallback onPressed,
   ) {
     final theme = Theme.of(context);
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: theme.colorScheme.outline.withOpacity(0.1),
+          color: theme.colorScheme.outline.withValues(alpha: 0.1),
         ),
       ),
       child: ListTile(
@@ -611,13 +617,13 @@ class SettingsScreenState extends State<SettingsScreen> {
         subtitle: Text(
           subtitle,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurface.withOpacity(0.7),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
         ),
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withOpacity(0.1),
+            color: theme.colorScheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
@@ -628,7 +634,7 @@ class SettingsScreenState extends State<SettingsScreen> {
         ),
         trailing: Icon(
           Iconsax.arrow_right_3,
-          color: theme.colorScheme.onSurface.withOpacity(0.5),
+          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
         ),
         onTap: onPressed,
       ),
@@ -643,7 +649,7 @@ class SettingsScreenState extends State<SettingsScreen> {
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: theme.colorScheme.outline.withOpacity(0.1),
+          color: theme.colorScheme.outline.withValues(alpha: 0.1),
         ),
       ),
       child: Column(
@@ -658,7 +664,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: theme.colorScheme.primary.withOpacity(0.1),
+                        color: theme.colorScheme.primary.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Icon(
@@ -683,7 +689,7 @@ class SettingsScreenState extends State<SettingsScreen> {
                 onTap: _showAmbiguityInfoDialog,
                 child: Icon(
                   Iconsax.info_circle,
-                  color: theme.colorScheme.onSurface.withOpacity(0.5),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                   size: 20,
                 ),
               ),
@@ -695,7 +701,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               Text(
                 context.l10n.settingsThresholdLow,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.7),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
               Expanded(
@@ -713,7 +719,7 @@ class SettingsScreenState extends State<SettingsScreen> {
               Text(
                 context.l10n.settingsThresholdHigh,
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.7),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
               ),
             ],
@@ -726,12 +732,12 @@ class SettingsScreenState extends State<SettingsScreen> {
   Widget _buildColorPickerItem(BuildContext context) {
     final theme = Theme.of(context);
     final themeProvider = Provider.of<ThemeProvider>(context);
-    return Container(
+    return DecoratedBox(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: theme.colorScheme.outline.withOpacity(0.1),
+          color: theme.colorScheme.outline.withValues(alpha: 0.1),
         ),
       ),
       child: ListTile(
@@ -744,13 +750,13 @@ class SettingsScreenState extends State<SettingsScreen> {
         subtitle: Text(
           context.l10n.settingsAccentColorDescription,
           style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurface.withOpacity(0.7),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
           ),
         ),
         leading: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: theme.colorScheme.primary.withOpacity(0.1),
+            color: theme.colorScheme.primary.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
@@ -766,12 +772,12 @@ class SettingsScreenState extends State<SettingsScreen> {
             color: themeProvider.seedColor,
             shape: BoxShape.circle,
             border: Border.all(
-              color: theme.colorScheme.onSurface.withOpacity(0.2),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
               width: 2,
             ),
             boxShadow: [
               BoxShadow(
-                color: themeProvider.seedColor.withOpacity(0.3),
+                color: themeProvider.seedColor.withValues(alpha: 0.3),
                 blurRadius: 4,
                 spreadRadius: 1,
               ),
@@ -805,7 +811,7 @@ class SettingsScreenState extends State<SettingsScreen> {
       Colors.pink,
     ];
 
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) {
         final themeProvider = Provider.of<ThemeProvider>(context);

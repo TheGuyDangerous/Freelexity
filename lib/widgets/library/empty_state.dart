@@ -19,7 +19,8 @@ class EmptyState extends StatelessWidget {
               width: 120,
               height: 120,
               decoration: BoxDecoration(
-                color: theme.colorScheme.primaryContainer.withOpacity(0.5),
+                color:
+                    theme.colorScheme.primaryContainer.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(60),
               ),
               child: Icon(
@@ -40,7 +41,7 @@ class EmptyState extends StatelessWidget {
             Text(
               context.l10n.libraryEmptyBody,
               style: theme.textTheme.bodyLarge?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.7),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
               ),
               textAlign: TextAlign.center,
             ),
@@ -48,7 +49,8 @@ class EmptyState extends StatelessWidget {
             FilledButton.tonal(
               onPressed: () {
                 // Navigate to the Search tab (index 0) in the HomeScreen
-                final homeState = context.findAncestorStateOfType<HomeScreenState>();
+                final homeState =
+                    context.findAncestorStateOfType<HomeScreenState>();
                 if (homeState != null) {
                   homeState.setCurrentIndex(0);
                 }

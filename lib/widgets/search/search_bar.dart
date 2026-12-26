@@ -11,7 +11,7 @@ class CustomSearchBar extends StatefulWidget {
   /// Whether spoken words are still being turned into text.
   final bool isProcessingVoice;
   final bool useWhisperModel;
-  final Function(String) onSubmitted;
+  final ValueChanged<String> onSubmitted;
   final VoidCallback onListenPressed;
   final FocusNode? focusNode;
 
@@ -66,7 +66,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
     final theme = Theme.of(context);
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(30),
@@ -83,7 +83,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
                 hintText: context.l10n.searchHint,
                 hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 8),
+                contentPadding: const EdgeInsets.symmetric(vertical: 8),
                 isDense: true,
               ),
               keyboardType: TextInputType.multiline,

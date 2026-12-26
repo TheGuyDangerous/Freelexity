@@ -6,7 +6,7 @@ import '../../models/ambiguity_detection_model.dart';
 class AmbiguityResolutionWidget extends StatelessWidget {
   final AmbiguityDetectionResult ambiguityResult;
   final List<DisambiguationOption> options;
-  final Function(DisambiguationOption) onOptionSelected;
+  final ValueChanged<DisambiguationOption> onOptionSelected;
   final VoidCallback onContinueWithOriginal;
 
   const AmbiguityResolutionWidget({
@@ -20,7 +20,7 @@ class AmbiguityResolutionWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    
+
     return Container(
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
@@ -56,7 +56,7 @@ class AmbiguityResolutionWidget extends StatelessWidget {
           Text(
             context.l10n.ambiguityDidYouMean,
             style: theme.textTheme.bodyMedium!.copyWith(
-              color: theme.colorScheme.onSurface.withOpacity(0.7),
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
             ),
           ),
           const SizedBox(height: 8),
@@ -98,7 +98,7 @@ class AmbiguityResolutionWidget extends StatelessWidget {
 
   Widget _buildOptionTile(BuildContext context, DisambiguationOption option) {
     final theme = Theme.of(context);
-    
+
     return InkWell(
       onTap: () => onOptionSelected(option),
       borderRadius: BorderRadius.circular(12),
@@ -106,10 +106,10 @@ class AmbiguityResolutionWidget extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         decoration: BoxDecoration(
-          color: theme.colorScheme.primaryContainer.withOpacity(0.3),
+          color: theme.colorScheme.primaryContainer.withValues(alpha: 0.3),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: theme.colorScheme.primary.withOpacity(0.2),
+            color: theme.colorScheme.primary.withValues(alpha: 0.2),
             width: 1,
           ),
         ),
@@ -128,7 +128,7 @@ class AmbiguityResolutionWidget extends StatelessWidget {
               Text(
                 option.description,
                 style: theme.textTheme.bodySmall!.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.7),
+                  color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -139,4 +139,4 @@ class AmbiguityResolutionWidget extends StatelessWidget {
       ),
     );
   }
-} 
+}
