@@ -5,7 +5,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Runs the real script on a made-up Runner.app, so no iOS build is needed.
 void main() {
   late Directory temp;
   late Directory app;

@@ -8,7 +8,6 @@ void main() {
       loadYaml(File('.github/workflows/ci.yml').readAsStringSync()) as YamlMap;
   final job = (ci['jobs'] as YamlMap)['test'] as YamlMap;
 
-  /// What each step of the analyze and test job runs, in order.
   final commands = (job['steps'] as YamlList)
       .cast<YamlMap>()
       .map((step) => '${step['run'] ?? ''}'.trim())
@@ -38,7 +37,6 @@ void main() {
       (run) => run.startsWith('flutter analyze'),
     );
 
-    // The rules added in analysis_options.yaml are info-level lints.
     expect(analyze, contains('--fatal-infos'));
     expect(analyze, contains('--fatal-warnings'));
     expect(analyze, isNot(contains('--no-fatal')));
