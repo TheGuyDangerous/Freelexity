@@ -1453,6 +1453,10 @@
   "@claudeRateLimited": {
     "description": "Error: too many requests to Claude."
   },
+  "claudeTokenLimited": "Claude is not taking questions with this access token right now. If waiting does not help, use a Claude API key in Settings instead.",
+  "@claudeTokenLimited": {
+    "description": "Error: too many requests to Claude, made with an access token instead of an API key."
+  },
   "claudeBusy": "Claude is very busy right now. Try again in a moment or choose another model.",
   "@claudeBusy": {
     "description": "Error: Claude's service is overloaded or has a problem."
