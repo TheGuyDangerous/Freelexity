@@ -8,13 +8,14 @@ import 'package:freelexity/services/llm/on_device/model_catalog.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// A tiny valid GGUF file body (magic bytes plus filler).
 final List<int> fakeGgufBytes = [
-  0x47, 0x47, 0x55, 0x46, // GGUF
+  0x47,
+  0x47,
+  0x55,
+  0x46,
   for (var i = 0; i < 2000; i++) i % 200,
 ];
 
-/// A catalog-shaped model small enough to download in tests.
 CuratedModel fakeCuratedModel({String id = 'tiny', int ramBytes = 1000}) =>
     CuratedModel(
       id: id,
@@ -31,10 +32,7 @@ CuratedModel fakeCuratedModel({String id = 'tiny', int ramBytes = 1000}) =>
       license: 'MIT',
     );
 
-/// Serves [fakeGgufBytes] for any download, in 500-byte chunks. Set [body]
-/// to control the stream yourself.
 class FakeModelServer {
-  // The test that sets it closes it.
   // ignore: close_sinks
   StreamController<List<int>>? body;
   int requests = 0;
@@ -62,7 +60,6 @@ class FakeModelServer {
   }
 }
 
-/// Returns a scripted file instead of opening the platform picker.
 class FakeGgufFilePicker implements GgufFilePicker {
   PickedFile? next;
   int calls = 0;

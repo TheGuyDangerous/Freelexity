@@ -10,7 +10,6 @@ void main() {
     await tester.pumpWidget(
       localizedApp(locale: locale, home: const OnboardingScreen()),
     );
-    // The Lottie animations repeat, so the screen never settles.
     await tester.pump(const Duration(milliseconds: 100));
   }
 
@@ -32,7 +31,6 @@ void main() {
       final strings = stringsFor(locale.languageCode);
       await pumpOnboarding(tester, locale);
 
-      // LiquidSwipe builds the page on screen and the one under it.
       for (final text in [
         strings.onboardingWelcomeTitle('Freelexity'),
         strings.onboardingWelcomeBody,
@@ -50,7 +48,6 @@ void main() {
         findsNothing,
       );
 
-      // Swipe to the second page, which uncovers the last one.
       await tester.dragFrom(const Offset(350, 600), const Offset(-340, 0));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 50));
