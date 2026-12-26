@@ -6,14 +6,16 @@ import '../../screens/search/voice_input_controller.dart';
 import '../../utils/constants.dart';
 
 class VoiceProblemMessage extends StatelessWidget {
+  static final _appSettings = Uri.parse('app-settings:');
+
+  final VoiceInputProblem problem;
+  final VoidCallback onDismissed;
+
   const VoiceProblemMessage({
     super.key,
     required this.problem,
     required this.onDismissed,
   });
-
-  final VoiceInputProblem problem;
-  final VoidCallback onDismissed;
 
   static String textFor(VoiceInputProblem problem, AppLocalizations l10n) =>
       switch (problem) {
@@ -25,8 +27,6 @@ class VoiceProblemMessage extends StatelessWidget {
         VoiceInputProblem.failed => l10n.voiceProblemFailed,
         VoiceInputProblem.transcriptionFailed => l10n.voiceProblemTranscription,
       };
-
-  static final _appSettings = Uri.parse('app-settings:');
 
   @override
   Widget build(BuildContext context) {
