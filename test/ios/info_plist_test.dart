@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xml/xml.dart';
 
-/// The top level keys of a property list with their raw value elements.
 Map<String, XmlElement> readPlist(String path) {
   final dict = XmlDocument.parse(File(path).readAsStringSync()).rootElement
       .getElement('dict')!;
@@ -17,8 +16,6 @@ Map<String, XmlElement> readPlist(String path) {
 void main() {
   final plist = readPlist('ios/Runner/Info.plist');
 
-  // iOS shows these when it asks for permission, and kills an app that uses the
-  // microphone, speech recognition or camera without one.
   const usageDescriptions = {
     'NSMicrophoneUsageDescription': 'voice search (record, speech_to_text)',
     'NSSpeechRecognitionUsageDescription': 'voice search (speech_to_text)',

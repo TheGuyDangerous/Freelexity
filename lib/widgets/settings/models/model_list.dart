@@ -1,0 +1,56 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/l10n.dart';
+import '../../../screens/settings/model_manager_view_model.dart';
+import '../../../services/llm/on_device/model_catalog.dart';
+import '../muted_style.dart';
+import 'curated_model_card.dart';
+import 'import_model_button.dart';
+import 'imported_model_card.dart';
+import 'model_status_card.dart';
+import 'models_heading.dart';
+
+class ModelList extends StatelessWidget {
+  final ModelManagerViewModel viewModel;
+
+  const ModelList({super.key, required this.viewModel});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = context.l10n;
+    final importedModels = viewModel.importedModels;
+
+    return ListView(
+      padding:
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 16) +
+          MediaQuery.paddingOf(context),
+      children: [
+        ModelStatusCard(viewModel: viewModel),
+        const SizedBox(height: 12),
+        Text(
+          l10n.modelsKeepOpen,
+          style: mutedStyle(theme, theme.textTheme.bodySmall),
+        ),
+        ModelsHeading(l10n.modelsDownloadHeading),
+        for (final model in curatedModels) ...[
+          CuratedModelCard(model: model, viewModel: viewModel),
+          const SizedBox(height: 12),
+        ],
+        ModelsHeading(l10n.modelsOwnHeading),
+        if (importedModels.isEmpty)
+          Text(
+            l10n.modelsImportHint,
+            style: mutedStyle(theme, theme.textTheme.bodyMedium),
+          ),
+        for (final model in importedModels) ...[
+          ImportedModelCard(model: model, viewModel: viewModel),
+          const SizedBox(height: 12),
+        ],
+        const SizedBox(height: 12),
+        ImportModelButton(viewModel: viewModel),
+        const SizedBox(height: 24),
+      ],
+    );
+  }
+}

@@ -1,9 +1,3 @@
-// Checks that iOS knows the app's languages and shows its permission
-// prompts in them.
-//
-// iOS reads the prompts from Info.plist, in English, and from
-// <language>.lproj/InfoPlist.strings for other languages. It only uses a
-// .strings file the Xcode project builds into the app.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -12,7 +6,6 @@ import 'package:xml/xml.dart';
 
 import 'info_plist_test.dart' show readPlist;
 
-/// The `"key" = "value";` entries of a .strings file.
 Map<String, String> _readStrings(String path) => {
   for (final match in RegExp(
     r'"(\w+)" = "((?:[^"\\]|\\.)*)";',
@@ -70,7 +63,6 @@ void main() {
   }
 
   test('copies the translations into the app bundle', () {
-    // The Runner target's resources are the ones with the storyboards.
     final phases = RegExp(
       r'isa = PBXResourcesBuildPhase;[^}]*?files = \(([^)]*)\)',
     ).allMatches(project).map((match) => match.group(1)!);

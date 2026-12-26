@@ -53,8 +53,6 @@ void main() {
   ) async {
     await pumpSwitch(tester, value: false);
 
-    // ListTile reports an error when a coloured box between it and the
-    // nearest Material would hide its ink.
     final material = tester.widget<Material>(
       find
           .ancestor(

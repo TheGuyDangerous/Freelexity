@@ -6,7 +6,6 @@ import 'package:yaml/yaml.dart';
 YamlMap readWorkflow(String name) =>
     loadYaml(File('.github/workflows/$name').readAsStringSync()) as YamlMap;
 
-/// Everything the steps of a job run, in order.
 String commands(YamlMap job) => (job['steps'] as YamlList)
     .cast<YamlMap>()
     .map((step) => step['run'] ?? '')
