@@ -8,8 +8,8 @@ enum AnswerForm {
     r'root ::= sentence (" " sentence){0,3}',
   ),
   comparison(
-    'Say what the main difference is, compare both in a table and explain '
-        'when to choose which.',
+    'Say what the main difference is, compare both in a table with only a few '
+        'words in each cell and explain when to choose which.',
     r'''
 root ::= sentence (" " sentence)? "\n\n" table section{1,2}
 section ::= heading (text | list)
