@@ -30,6 +30,22 @@ void main() {
     );
   });
 
+  test('tells the app about downloads, not the voice overlay', () {
+    final activity = readSource(
+      '$androidMain/kotlin/com/sannidhya/freelexity/MainActivity.kt',
+    );
+
+    expect(
+      activity,
+      matches(
+        RegExp(
+          r'BDPlugin\.firstBackgroundChannel = null\s*'
+          r'super\.configureFlutterEngine',
+        ),
+      ),
+    );
+  });
+
   test('names the notification buttons in every language', () {
     final names = [
       for (final folder in ['values', 'values-es', 'values-fr', 'values-hi'])

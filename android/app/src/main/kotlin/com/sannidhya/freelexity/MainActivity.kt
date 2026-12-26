@@ -8,12 +8,14 @@ import android.content.Intent
 import android.os.Build
 import android.os.LocaleList
 import android.provider.Settings
+import com.bbflight.background_downloader.BDPlugin
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        BDPlugin.firstBackgroundChannel = null
         super.configureFlutterEngine(flutterEngine)
         DeviceConditionsChannel.register(flutterEngine, this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ASSISTANT_SETUP_CHANNEL)

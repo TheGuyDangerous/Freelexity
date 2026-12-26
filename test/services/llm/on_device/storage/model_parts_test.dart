@@ -64,12 +64,15 @@ void main() {
     expect(await parts.joined.readAsBytes(), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });
 
-  test('delete removes the parts and the joined file', () async {
-    await folder.writeModel('a.gguf.part', [1]);
-    await folder.writePart('a.gguf', 1, [5]);
+  test(
+    'deletes the parts and the joined file, also when asked twice',
+    () async {
+      await folder.writeModel('a.gguf.part', [1]);
+      await folder.writePart('a.gguf', 1, [5]);
 
-    await parts.delete();
+      await Future.wait([parts.delete(), parts.delete()]);
 
-    expect(await folder.models.list().toList(), isEmpty);
-  });
+      expect(await folder.models.list().toList(), isEmpty);
+    },
+  );
 }

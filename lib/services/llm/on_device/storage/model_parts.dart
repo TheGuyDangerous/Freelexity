@@ -14,7 +14,7 @@ class ModelParts {
   final int partBytes;
 
   ModelParts(this.modelPath, {required this.totalBytes, int? partBytes})
-    : partBytes = partBytes ?? (Platform.isIOS ? 8 : 32) * megabyte;
+    : partBytes = partBytes ?? (Platform.isIOS ? 8 : 16) * megabyte;
 
   Directory get folder => Directory('$modelPath$partsSuffix');
 
@@ -63,7 +63,10 @@ class ModelParts {
   }
 
   Future<void> delete() async {
-    if (await joined.exists()) await joined.delete();
-    if (await folder.exists()) await folder.delete(recursive: true);
+    for (final entity in [joined, folder]) {
+      try {
+        await entity.delete(recursive: true);
+      } on PathNotFoundException catch (_) {}
+    }
   }
 }

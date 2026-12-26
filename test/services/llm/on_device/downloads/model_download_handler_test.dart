@@ -23,12 +23,12 @@ void main() {
 
     final tasks = response.tasksToEnqueue!.map((r) => r.task).toList();
     expect(tasks.map((task) => task.headers['Range']), [
-      'bytes=0-31999999',
-      'bytes=64000000-95999999',
-      'bytes=96000000-99999999',
+      'bytes=0-15999999',
+      'bytes=32000000-47999999',
+      'bytes=48000000-49999999',
     ]);
     expect(tasks.map((task) => task.requiresWiFi), everyElement(isTrue));
-    expect(tasks.first.directory, 'models/hundred.gguf.parts');
+    expect(tasks.first.directory, 'models/fifty.gguf.parts');
     expect(response.progress, 0.32);
     expect(response.tasksToEnqueue!.last.progressWeight, 0.04);
   });
@@ -78,8 +78,8 @@ void main() {
       download.update(3, TaskStatus.canceled),
     );
 
-    expect(paused.taskIdsToResume, ['hundred:0']);
-    expect(canceled.tasksToEnqueue!.single.task.taskId, 'hundred:3');
+    expect(paused.taskIdsToResume, ['fifty:0']);
+    expect(canceled.tasksToEnqueue!.single.task.taskId, 'fifty:3');
   });
 
   test('fails with the reason of the part', () async {

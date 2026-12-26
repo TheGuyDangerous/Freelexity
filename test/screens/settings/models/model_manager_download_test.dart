@@ -60,7 +60,7 @@ void main() {
     await tapAndSettle(tester, find.byKey(Key('download-${qwen.id}')));
     await tester.runAsync(() async {
       final parts = await setup.store.partsOf(qwen);
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 16; i++) {
         writeEmptyPart(parts, i);
       }
       await setup.fakes.report(qwen, TaskStatus.failed);
