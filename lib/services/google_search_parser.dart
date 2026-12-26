@@ -1,26 +1,14 @@
-/// Pure functions that turn Google result pages into [SearchResult]s and
-/// [ImageResult]s, and recognise the interstitial pages Google shows instead
-/// of results (CAPTCHA, consent, "unusual traffic", "enable JavaScript").
-///
-/// They take an HTML string and do no I/O, so they can be tested against
-/// saved pages. Google changes its markup often, so every lookup tries the
-/// current layout first and then older or "basic HTML" fallbacks.
-library;
-
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 
 import 'search_provider.dart';
 
-/// Blocks inside the results column that are not organic results.
 const _nonOrganicSelector =
     '#tads, #tadsb, #bottomads, [data-text-ad], '
     '.related-question-pair, [jsname="yEVEwb"]';
 
-/// Classes of the element that wraps one organic result, newest first.
 const _resultContainerClasses = {'tF2Cxc', 'g', 'N54PNb', 'Gx5Zad', 'MjjYud'};
 
-/// Where the snippet lives, newest layout first; the last one is basic HTML.
 const _snippetSelectors = [
   'div.VwiC3b',
   '[data-sncf="1"]',
@@ -29,7 +17,6 @@ const _snippetSelectors = [
   'div.BNeawe.s3v9rd',
 ];
 
-/// Date shown at the start of a snippet ("Mar 4, 2024 — ...").
 const _dateSelector = 'span.LEwnzc, span.MUxGbd.wuQ4Ob.WZ8Tjf, span.r0bn4c';
 
 final _whitespace = RegExp(r'\s+');
@@ -40,15 +27,12 @@ final _googleSearchPaths = RegExp(
   r'^/(search|url|maps|imgres|preferences|setprefs|advanced_search|webhp)?(/|$)',
 );
 
-/// Full-size image URLs inside Google's inline script data, written as
-/// `["https://example.com/a.jpg",height,width]`.
 final _scriptImagePattern = RegExp(
   r'\["(https?:(?:\\?/){2}[^"\s]+?\.(?:jpe?g|png|gif|webp)(?:\?[^"\s]*)?)",\s*\d+,\s*\d+\]',
   caseSensitive: false,
 );
 final _jsUnicodeEscape = RegExp(r'\\u([0-9a-fA-F]{4})');
 
-/// Everything read from one Google web results page, from a single parse.
 class GoogleWebPage {
   const GoogleWebPage({
     required this.results,
@@ -59,11 +43,9 @@ class GoogleWebPage {
   final List<SearchResult> results;
   final bool hasNextPage;
 
-  /// Set when the page is an interstitial instead of results.
   final SearchBlockReason? blockReason;
 }
 
-/// Everything read from one Google Images page, from a single parse.
 class GoogleImagePage {
   const GoogleImagePage({required this.results, this.blockReason});
 
@@ -71,7 +53,6 @@ class GoogleImagePage {
   final SearchBlockReason? blockReason;
 }
 
-/// Parses a web results page once: block check, results and next link.
 GoogleWebPage parseGoogleWebPage(String html, {int maxResults = 10}) {
   final document = html_parser.parse(html);
   final blockReason = _blockReason(document, html);
@@ -88,7 +69,6 @@ GoogleWebPage parseGoogleWebPage(String html, {int maxResults = 10}) {
   );
 }
 
-/// Parses a Google Images page once: block check and image results.
 GoogleImagePage parseGoogleImagePage(String html, {int maxResults = 10}) {
   final document = html_parser.parse(html);
   final blockReason = _blockReason(document, html);
@@ -98,27 +78,14 @@ GoogleImagePage parseGoogleImagePage(String html, {int maxResults = 10}) {
   return GoogleImagePage(results: _imageResults(document, maxResults));
 }
 
-/// The organic web results on a Google results page, in page order, without
-/// ads, "People also ask" answers, Google's own links or duplicates.
 List<SearchResult> parseGoogleWebResults(String html, {int maxResults = 10}) =>
     _webResults(html_parser.parse(html), maxResults);
 
-/// The image results on a Google Images page, in page order.
-///
-/// Uses the result tiles first. Google now often inlines thumbnails as
-/// `data:` URIs, in which case the full-size URLs are read from the page's
-/// script data instead.
 List<ImageResult> parseGoogleImageResults(String html, {int maxResults = 10}) =>
     _imageResults(html_parser.parse(html), maxResults);
 
-/// Whether the page links to a next page of results.
 bool hasNextGooglePage(String html) => _hasNextPage(html_parser.parse(html));
 
-/// Recognises the pages Google serves instead of results.
-///
-/// Returns null for a normal results page, including one without any
-/// matches. A page that has results is never treated as blocked, even when a
-/// snippet happens to quote one of the phrases checked here.
 SearchBlockReason? detectGoogleBlockPage(String html) =>
     _blockReason(html_parser.parse(html), html);
 
@@ -232,7 +199,6 @@ SearchBlockReason? _blockReason(Document document, String html) {
       null) {
     return SearchBlockReason.captcha;
   }
-  // The help links are the same in every language Google answers in.
   if (text.contains('unusual traffic from your computer network') ||
       text.contains('sending automated queries') ||
       document.querySelector('a[href*="/websearch/answer/86640"]') != null) {
@@ -251,8 +217,6 @@ SearchBlockReason? _blockReason(Document document, String html) {
   return null;
 }
 
-/// The destination of a link on a Google page: unwraps `/url?q=` redirects
-/// and returns null for Google's own search, maps and redirect pages.
 String? resolveGoogleLink(String? href) {
   if (href == null) return null;
   href = href.trim();
@@ -369,7 +333,6 @@ String _dedupeKey(String url) {
   return key.toLowerCase();
 }
 
-/// The first http(s) URL among the attributes Google uses for image sources.
 String? _imageSource(Element image) {
   for (final attribute in const ['data-iurl', 'data-src', 'src']) {
     final value = image.attributes[attribute]?.trim();
@@ -381,7 +344,6 @@ String? _imageSource(Element image) {
   return null;
 }
 
-/// Old-style `/imgres?imgurl=...&imgrefurl=...` tile links.
 ({String image, String? page})? _imgresTarget(String? href) {
   if (href == null || !href.contains('imgres')) return null;
   final uri = Uri.tryParse(href);
@@ -391,8 +353,6 @@ String? _imageSource(Element image) {
   return (image: image, page: _queryParameter(uri, 'imgrefurl'));
 }
 
-/// Filters out Google's logos, icons and favicons, keeping real results
-/// (including Google's encrypted-tbn thumbnails of them).
 bool _isContentImage(String url, Element? image) {
   final uri = Uri.tryParse(url);
   if (uri == null || uri.host.isEmpty) return false;

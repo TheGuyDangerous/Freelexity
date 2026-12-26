@@ -234,7 +234,6 @@ void main() {
           store: store,
         )).id;
 
-        // The user imports another GGUF that has the same file name.
         await file.writeAsBytes(List.filled(2048, 0x47));
         await file.setLastModified(
           DateTime.now().add(const Duration(minutes: 1)),

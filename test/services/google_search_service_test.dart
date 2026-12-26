@@ -21,7 +21,6 @@ http.Response html(String body, [int status = 200]) => http.Response(
   headers: {'content-type': 'text/html; charset=utf-8'},
 );
 
-/// Time that only moves when the code under test sleeps.
 class FakeTime {
   DateTime now = DateTime.utc(2026, 1, 1, 12);
   final List<Duration> sleeps = [];
@@ -34,7 +33,6 @@ class FakeTime {
   }
 }
 
-/// Returns [ints] in order from nextInt, and 0 from nextDouble (no jitter).
 class SequenceRandom implements Random {
   SequenceRandom([this.ints = const [0]]);
 
@@ -134,7 +132,6 @@ void main() {
     });
 
     test('keeps the first page when a later page never answers', () async {
-      // The time limit runs out as soon as the second page is requested.
       late void Function() endTime;
       final google = service((request) {
         if (!request.url.queryParameters.containsKey('start')) {
@@ -169,7 +166,6 @@ void main() {
     });
 
     test('rotates user agents and never repeats one back to back', () async {
-      // The random source picks index 0 twice; the rotator must move on.
       final google = service(
         (_) async => html(fixture('web_results.html')),
         random: SequenceRandom([0, 0, 2]),
@@ -504,7 +500,6 @@ void main() {
   });
 }
 
-/// A browser that answers every page with [page], or fails with null.
 class _FakeBrowser implements GoogleBrowser {
   _FakeBrowser(this.page);
 
@@ -524,7 +519,6 @@ class _FakeBrowser implements GoogleBrowser {
   }
 }
 
-/// No browser, as in an app without a WebView.
 class _NoBrowser implements GoogleBrowser {
   @override
   Future<String?> load(

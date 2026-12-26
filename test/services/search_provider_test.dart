@@ -3,7 +3,6 @@ import 'package:freelexity/services/search_provider.dart';
 
 import '../helpers/l10n.dart';
 
-/// One failure of every kind, and every reason Google blocks a search.
 const _failures = <SearchException>[
   SearchMissingApiKeyException(SearchProviderType.brave),
   SearchInvalidApiKeyException(SearchProviderType.brave),
@@ -110,7 +109,6 @@ void main() {
             isNot(english[i]),
             reason: '${_failures[i].runtimeType} in ${locale.languageCode}',
           );
-          // Product names stay as they are.
           expect(
             translated[i],
             contains(_failures[i].provider.shortLabel),

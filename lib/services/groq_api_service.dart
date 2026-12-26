@@ -16,10 +16,8 @@ class GroqApiService {
   static const String _baseUrl =
       'https://api.groq.com/openai/v1/chat/completions';
 
-  /// Null uses a fresh client per request, as the app always has.
   final http.Client? _client;
 
-  /// How long a request may take before it fails.
   final Duration timeout;
 
   Future<http.Response> _post(String apiKey, Map<String, Object> body) {
@@ -43,10 +41,6 @@ class GroqApiService {
     temperature: 0.2,
   );
 
-  /// One chat turn with the saved Groq key: the reply to [user] under the
-  /// instructions in [system].
-  ///
-  /// Throws a [SummarizationException] with a message for the user.
   Future<String> chat({
     required String system,
     required String user,

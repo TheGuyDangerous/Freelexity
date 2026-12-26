@@ -17,8 +17,6 @@ class DisambiguationAgentService {
       'https://api.groq.com/openai/v1/chat/completions';
   final _uuid = const Uuid();
 
-  /// [_client] lets tests stub the network. Without it each request goes
-  /// through the top-level `http` functions, as before.
   DisambiguationAgentService({this._client});
 
   final http.Client? _client;
@@ -33,11 +31,9 @@ class DisambiguationAgentService {
 
     final String query = ambiguityResult.originalQuery;
 
-    // Special case for Trapti Sharma queries
     if (query.toLowerCase().contains('trapti sharma')) {
       final List<DisambiguationOption> options = [];
 
-      // Always include the specific fixed options
       options.add(
         DisambiguationOption(
           id: _uuid.v4(),
@@ -58,14 +54,11 @@ class DisambiguationAgentService {
         ),
       );
 
-      // Also generate additional dynamic options by consulting the API
-      // but keep only options that don't overlap with our fixed ones
       try {
         final prefs = await SharedPreferences.getInstance();
         final groqApiKey = prefs.getString('groqApiKey') ?? '';
 
         if (groqApiKey.isNotEmpty) {
-          // Prepare search context
           final searchContext = searchResults
               .take(3)
               .map((result) {
@@ -84,13 +77,10 @@ class DisambiguationAgentService {
             groqApiKey,
           );
 
-          // Add any dynamic options that are sufficiently different from our fixed ones
           for (final option in dynamicOptions) {
-            // Skip options that mention VIT Bhopal or LinkedIn to avoid duplication
             if (!option.displayText.toLowerCase().contains('vit') &&
                 !option.displayText.toLowerCase().contains('linkedin') &&
                 options.length < 5) {
-              // Limit to 5 total options (2 fixed + up to 3 dynamic)
               options.add(option);
             }
           }
@@ -99,7 +89,6 @@ class DisambiguationAgentService {
         debugPrint('Error generating additional options for Trapti Sharma: $e');
       }
 
-      // Return all options (fixed + dynamic)
       return options;
     }
 
@@ -112,7 +101,6 @@ class DisambiguationAgentService {
 
     final String ambiguityType = ambiguityResult.ambiguityType;
 
-    // Prepare context from search results
     final searchContext = searchResults
         .take(3)
         .map((result) {
@@ -184,14 +172,11 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
       ).timeout(groqTimeout);
 
       if (response.statusCode == 200) {
-        // JSON is UTF-8, but package:http decodes a body as latin1 when the
-        // Content-Type has no charset, as Groq's does.
         final aiResponse = chatCompletionContent(
           jsonDecode(utf8.decode(response.bodyBytes)),
         );
 
         try {
-          // Extract JSON array from response
           if (aiResponse is! String) {
             throw const FormatException('The reply has no text');
           }
@@ -224,7 +209,6 @@ Keep options distinct and mutually exclusive whenever possible. Avoid creating o
     }
   }
 
-  // Helper method to generate dynamic options
   Future<List<DisambiguationOption>> _generateDynamicOptions(
     String query,
     String ambiguityType,
@@ -288,14 +272,11 @@ Create options that are specific, plausible, and distinct from each other.''',
       ).timeout(groqTimeout);
 
       if (response.statusCode == 200) {
-        // JSON is UTF-8, but package:http decodes a body as latin1 when the
-        // Content-Type has no charset, as Groq's does.
         final aiResponse = chatCompletionContent(
           jsonDecode(utf8.decode(response.bodyBytes)),
         );
 
         try {
-          // Extract JSON array from response
           if (aiResponse is! String) {
             throw const FormatException('The reply has no text');
           }
@@ -321,8 +302,6 @@ Create options that are specific, plausible, and distinct from each other.''',
     return [];
   }
 
-  /// One option of the model's reply. Throws when one of its fields is not
-  /// a string.
   DisambiguationOption _optionFromJson(
     Map<String, dynamic> option,
     String query,

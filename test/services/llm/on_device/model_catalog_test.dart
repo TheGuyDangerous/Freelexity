@@ -17,7 +17,6 @@ void main() {
 
     expect(quantizations('qwen2.5-0.5b'), {'Q4_K_M', 'Q8_0'});
     expect(quantizations('llama-3.2-1b'), {'Q4_0', 'Q4_K_M', 'Q8_0'});
-    // The recommended default stays the balanced one.
     expect(
       curatedModels.singleWhere((m) => m.recommended).id,
       'llama-3.2-1b-instruct-q4_k_m',

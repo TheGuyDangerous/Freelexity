@@ -7,16 +7,10 @@ import 'package:html/dom.dart';
 import '../utils/timeouts.dart';
 
 class WebScraperService {
-  /// [_client] lets tests stub the network. Without it each request goes
-  /// through the top-level `http` functions, as before.
   WebScraperService({this._client});
 
   final http.Client? _client;
 
-  /// Whether [text] is one of the placeholders [scrapeContent] returns when
-  /// it could not read a page, rather than text from the page. They stay in
-  /// English because they also go to the summarizer, so screens that show
-  /// scraped text put a message in the app's language in their place.
   static bool isFailure(String text) => _failure.hasMatch(text.trimLeft());
 
   static final _failure = RegExp(
@@ -38,10 +32,6 @@ class WebScraperService {
     }
   }
 
-  /// package:http decodes a body as latin1 when the Content-Type has no
-  /// charset, which garbles the many UTF-8 pages served as a bare
-  /// "text/html". In that case try UTF-8 first and keep latin1 as the
-  /// fallback for bytes that are not valid UTF-8.
   String _decodeBody(http.Response response) {
     final contentType = response.headers['content-type'] ?? '';
     if (contentType.toLowerCase().contains('charset=')) {

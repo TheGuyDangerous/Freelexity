@@ -10,19 +10,15 @@ import '../../../utils/number_formatter.dart';
 import 'model_catalog.dart';
 import 'model_store.dart';
 
-/// Reports download progress: bytes on disk so far and the expected total.
 typedef DownloadProgress = void Function(int receivedBytes, int totalBytes);
 
-/// Hashes a file and returns the lowercase hex SHA-256.
 typedef FileHasher = Future<String> Function(String path);
 
-/// Opens the partial download for writing.
 typedef PartFileOpener = Future<RandomAccessFile> Function(
   File file,
   FileMode mode,
 );
 
-/// A download failure whose [message] is written for the user.
 class ModelDownloadException implements Exception {
   const ModelDownloadException(this.message);
 
@@ -32,7 +28,6 @@ class ModelDownloadException implements Exception {
   String toString() => message;
 }
 
-/// Thrown by [ModelDownloader.download] when its token is cancelled.
 class DownloadCancelledException implements Exception {
   const DownloadCancelledException();
 
@@ -40,7 +35,6 @@ class DownloadCancelledException implements Exception {
   String toString() => 'Download cancelled.';
 }
 
-/// Lets the UI stop a running download.
 class DownloadCancelToken {
   bool _cancelled = false;
   void Function()? _onCancel;
@@ -54,18 +48,11 @@ class DownloadCancelToken {
   }
 }
 
-/// SHA-256 of the file at [path], computed on a background isolate so a
-/// multi-gigabyte model does not freeze the UI.
 Future<String> sha256OfFile(String path) => Isolate.run(() async {
   final digest = await crypto.sha256.bind(File(path).openRead()).first;
   return digest.toString();
 });
 
-/// Downloads curated GGUF files into the [ModelStore].
-///
-/// Downloads resume: bytes already in `<name>.part` are kept and only the
-/// rest is requested with an HTTP range. A finished file is checked against
-/// the catalog size and SHA-256 before it replaces the `.part` file.
 class ModelDownloader {
   ModelDownloader({
     required this._store,
@@ -85,16 +72,10 @@ class ModelDownloader {
   static Future<RandomAccessFile> _openForWriting(File file, FileMode mode) =>
       file.open(mode: mode);
 
-  /// Limit for the server to start answering.
   final Duration connectTimeout;
 
-  /// Limit for a gap between two chunks of data.
   final Duration stallTimeout;
 
-  /// Downloads [model] and returns it from the library. Calls [onProgress]
-  /// as bytes arrive. Throws [DownloadCancelledException] when [cancelToken]
-  /// is cancelled (the partial file is kept for resuming) and
-  /// [ModelDownloadException] for other failures.
   Future<StoredModel> download(
     CuratedModel model, {
     DownloadProgress? onProgress,
@@ -169,10 +150,8 @@ class ModelDownloader {
       case 206:
         append = true;
       case 200:
-        // The server ignored the range: start the file over.
         offset = 0;
       case 416 when retryFromStart:
-        // The partial file no longer matches the remote one.
         await _drain(response);
         if (await part.exists()) await part.delete();
         return _fetch(
@@ -209,9 +188,6 @@ class ModelDownloader {
     var received = offset;
     onProgress?.call(received, model.sizeBytes);
 
-    // Each chunk is written before the next is read, so a failed write (a
-    // full disk) stops the download at once and memory stays flat however
-    // fast the network is.
     final done = Completer<void>();
     void fail(Object error) {
       if (!done.isCompleted) done.completeError(error);
@@ -261,7 +237,6 @@ class ModelDownloader {
       throw _interrupted;
     } finally {
       cancelToken?._onCancel = null;
-      // A write still running would make close() fail.
       await writing;
       await file.close();
     }
@@ -280,9 +255,7 @@ class ModelDownloader {
   static Future<void> _drain(http.StreamedResponse response) async {
     try {
       await response.stream.drain<void>();
-    } catch (_) {
-      // Only discarding the body.
-    }
+    } catch (_) {}
   }
 
   Future<void> _verify(CuratedModel model, File part) async {
@@ -311,7 +284,6 @@ class ModelDownloader {
       );
 }
 
-/// A chunk that could not be written to the partial file.
 class _WriteFailure {
   const _WriteFailure(this.error);
 

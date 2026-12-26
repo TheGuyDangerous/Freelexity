@@ -4,54 +4,27 @@ import '../utils/constants.dart';
 
 export '../models/search_result.dart';
 
-/// A web search backend. [SearchService] talks to every backend through this
-/// interface, so Brave and Google return results in the same shape and fail
-/// with the same [SearchException] types.
 abstract interface class SearchProvider {
   SearchProviderType get type;
 
-  /// Up to [maxResults] web results for [query].
-  ///
-  /// Throws a [SearchException] when the provider cannot answer.
   Future<List<SearchResult>> search(String query, {int maxResults = 5});
 
-  /// Up to [maxResults] image results for [query].
-  ///
-  /// Throws a [SearchException] when the provider cannot answer.
   Future<List<ImageResult>> searchImages(String query, {int maxResults = 5});
 }
 
-/// Why Google answered with an interstitial page instead of results.
-enum SearchBlockReason {
-  /// The "/sorry/" page asking to solve a reCAPTCHA.
-  captcha,
+enum SearchBlockReason { captcha, unusualTraffic, consent, unsupportedClient }
 
-  /// "Our systems have detected unusual traffic" / "automated queries".
-  unusualTraffic,
-
-  /// The cookie consent page shown in the EU and UK.
-  consent,
-
-  /// Google wants a full browser: the "enable JavaScript" redirect or the
-  /// "your browser is not supported anymore" page.
-  unsupportedClient,
-}
-
-/// A search failure with a message, in the app's language, that can be shown
-/// to the user as is.
 sealed class SearchException implements Exception {
   const SearchException(this.provider);
 
   final SearchProviderType provider;
 
-  /// A short, friendly explanation with a next step for the user.
   String get userMessage;
 
   @override
   String toString() => '$runtimeType(${provider.name}): $userMessage';
 }
 
-/// The provider needs an API key and none is saved.
 final class SearchMissingApiKeyException extends SearchException {
   const SearchMissingApiKeyException(super.provider);
 
@@ -59,7 +32,6 @@ final class SearchMissingApiKeyException extends SearchException {
   String get userMessage => L10n.current.searchMissingApiKey(provider.label);
 }
 
-/// The provider rejected the saved API key.
 final class SearchInvalidApiKeyException extends SearchException {
   const SearchInvalidApiKeyException(super.provider, {this.statusCode});
 
@@ -69,7 +41,6 @@ final class SearchInvalidApiKeyException extends SearchException {
   String get userMessage => L10n.current.searchInvalidApiKey(provider.label);
 }
 
-/// Too many requests, even after waiting and retrying.
 final class SearchRateLimitException extends SearchException {
   const SearchRateLimitException(super.provider);
 
@@ -80,7 +51,6 @@ final class SearchRateLimitException extends SearchException {
   };
 }
 
-/// Google served a CAPTCHA, consent or other interstitial page.
 final class SearchBlockedException extends SearchException {
   const SearchBlockedException(super.provider, this.reason);
 
@@ -101,7 +71,6 @@ final class SearchBlockedException extends SearchException {
   };
 }
 
-/// The provider answered with an unexpected HTTP status.
 final class SearchHttpException extends SearchException {
   const SearchHttpException(super.provider, this.statusCode);
 
@@ -112,7 +81,6 @@ final class SearchHttpException extends SearchException {
       L10n.current.searchHttpError(provider.label, '$statusCode');
 }
 
-/// The provider could not be reached (offline, DNS, timeout).
 final class SearchNetworkException extends SearchException {
   const SearchNetworkException(super.provider, [this.cause]);
 
@@ -122,7 +90,6 @@ final class SearchNetworkException extends SearchException {
   String get userMessage => L10n.current.searchUnreachable(provider.label);
 }
 
-/// The provider answered, but not in a format we understand.
 final class SearchResponseException extends SearchException {
   const SearchResponseException(super.provider, [this.cause]);
 

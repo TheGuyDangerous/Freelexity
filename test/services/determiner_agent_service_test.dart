@@ -7,7 +7,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// A Groq chat completion whose message content is [content].
 http.Response groqReply(String content, {int status = 200}) {
   return http.Response(
     jsonEncode({
@@ -24,7 +23,6 @@ http.Response groqReply(String content, {int status = 200}) {
 void main() {
   late List<http.Request> requests;
 
-  /// A service whose client records each request and answers with [reply].
   DeterminerAgentService serviceReplying(http.Response reply) {
     return DeterminerAgentService(
       client: MockClient((request) async {
@@ -287,8 +285,6 @@ void main() {
     });
 
     test('uses the default http client when none is injected', () async {
-      // runWithClient hands this client to the top-level http functions,
-      // which is what the app uses, as it never passes a client.
       final result = await http.runWithClient(
         () => DeterminerAgentService().detectAmbiguity('jaguar'),
         () => MockClient((request) async {

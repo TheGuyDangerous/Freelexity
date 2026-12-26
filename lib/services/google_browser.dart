@@ -4,14 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-/// Loads a Google page in a real browser engine.
-///
-/// Google answers plain HTTP clients more and more often with a page that
-/// asks to turn on JavaScript or says the browser is not supported, and no
-/// results. A browser engine runs that JavaScript and gets the results.
 abstract interface class GoogleBrowser {
-  /// The HTML of [url] once it has loaded and drawn its results, or null
-  /// when it could not be loaded within [timeout].
   Future<String?> load(
     Uri url, {
     required String acceptLanguage,
@@ -19,13 +12,9 @@ abstract interface class GoogleBrowser {
   });
 }
 
-/// A [GoogleBrowser] on the system WebView (Android) or WKWebView (iOS),
-/// without showing it.
 class WebViewGoogleBrowser implements GoogleBrowser {
   const WebViewGoogleBrowser();
 
-  /// Google draws the results with script after the page has loaded, so the
-  /// page is read again a few times until they are there.
   static const Duration _settle = Duration(milliseconds: 400);
   static const int _reads = 6;
 
@@ -37,7 +26,6 @@ class WebViewGoogleBrowser implements GoogleBrowser {
     required String acceptLanguage,
     required Duration timeout,
   }) async {
-    // No WebView in unit tests or on desktop.
     if (WebViewPlatform.instance == null) return null;
     try {
       return await _load(url, acceptLanguage).timeout(timeout);
@@ -80,18 +68,14 @@ class WebViewGoogleBrowser implements GoogleBrowser {
       if (html != null && hasResults(html)) break;
       await Future<void>.delayed(_settle);
     }
-    // Let the engine drop the page and its scripts.
     unawaited(controller.loadRequest(Uri.parse('about:blank')));
     return html;
   }
 
-  /// Whether [html] already holds Google's result list.
   @visibleForTesting
   static bool hasResults(String html) =>
       html.contains('id="rso"') || html.contains('id="islrg"');
 
-  /// The page's HTML from what the engine returned: Android hands strings
-  /// back JSON-encoded, iOS as they are.
   @visibleForTesting
   static String? decodeResult(Object result) {
     if (result is! String || result.isEmpty) return null;

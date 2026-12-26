@@ -11,7 +11,6 @@ import 'package:path/path.dart' as p;
 import '../../../helpers/fake_local_llm_runtime.dart';
 import '../../../helpers/l10n.dart';
 
-/// The phone's temperature and battery, as the test sets them.
 class _Conditions extends DeviceConditionsReader {
   _Conditions(this.now);
 
@@ -238,7 +237,6 @@ void main() {
     () async {
       final first = await OnDeviceProvider.fingerprintOf(modelPath);
 
-      // Another GGUF imported under the same name.
       await File(modelPath).writeAsBytes(List.filled(64, 0x47));
       await File(modelPath)
           .setLastModified(DateTime.now().add(const Duration(minutes: 1)));

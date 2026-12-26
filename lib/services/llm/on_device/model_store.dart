@@ -7,7 +7,6 @@ import '../../../l10n/l10n.dart';
 import '../summarization_provider.dart';
 import 'model_catalog.dart';
 
-/// A GGUF file in the app's model library.
 class StoredModel {
   const StoredModel({
     required this.fileName,
@@ -20,7 +19,6 @@ class StoredModel {
   final String path;
   final int sizeBytes;
 
-  /// The catalog entry this file was downloaded from; null when imported.
   final CuratedModel? curated;
 
   bool get isImported => curated == null;
@@ -30,11 +28,6 @@ class StoredModel {
   int get ramBytes => curated?.ramBytes ?? estimateRamBytes(sizeBytes);
 }
 
-/// The folder of GGUF files the app owns: lists, imports and deletes them
-/// and reports the space they take.
-///
-/// Files live in the app support directory, which the OS does not purge
-/// like a cache. A download in progress is kept as `<name>.part`.
 class ModelStore {
   ModelStore({Future<Directory> Function()? directory})
     : _directory = directory ?? _defaultDirectory;
@@ -48,20 +41,17 @@ class ModelStore {
     return Directory(p.join(support.path, 'models'));
   }
 
-  /// The model folder, created if missing.
   Future<Directory> directory() async {
     final dir = await _directory();
     if (!await dir.exists()) await dir.create(recursive: true);
     return dir;
   }
 
-  /// Where [fileName] lives in the library, whether or not it exists yet.
   Future<String> pathFor(String fileName) async {
     _checkName(fileName);
     return p.join((await directory()).path, fileName);
   }
 
-  /// Complete GGUF files in the library, curated ones first in catalog order.
   Future<List<StoredModel>> list() async {
     final dir = await directory();
     final models = <StoredModel>[];
@@ -90,7 +80,6 @@ class ModelStore {
     return models;
   }
 
-  /// Bytes used by the library, unfinished downloads included.
   Future<int> usedBytes() async {
     final dir = await directory();
     var total = 0;
@@ -100,14 +89,12 @@ class ModelStore {
     return total;
   }
 
-  /// Bytes already downloaded for [fileName], 0 when no download is pending.
   Future<int> partialBytes(String fileName) async {
     final part = File('${await pathFor(fileName)}$partSuffix');
     if (!await part.exists()) return 0;
     return part.length();
   }
 
-  /// Deletes [fileName] and any unfinished download of it.
   Future<void> delete(String fileName) async {
     final path = await pathFor(fileName);
     for (final file in [File(path), File('$path$partSuffix')]) {
@@ -115,11 +102,6 @@ class ModelStore {
     }
   }
 
-  /// Copies the GGUF file at [sourcePath] into the library and returns it.
-  ///
-  /// The file must start with the GGUF magic bytes. A name already in the
-  /// library gets a numbered suffix. With [deleteSource], the source is
-  /// removed afterwards, which suits the temporary copies file pickers make.
   Future<StoredModel> import(
     String sourcePath, {
     bool deleteSource = false,
@@ -145,7 +127,6 @@ class ModelStore {
       copy++;
     }
 
-    // Copy under a temporary name so a half-copied file is never listed.
     final temporary = File('${target.path}$partSuffix');
     try {
       await source.copy(temporary.path);
@@ -159,9 +140,7 @@ class ModelStore {
     if (deleteSource) {
       try {
         await source.delete();
-      } on FileSystemException {
-        // The copy succeeded; a leftover temporary file is harmless.
-      }
+      } on FileSystemException catch (_) {}
     }
 
     final name = p.basename(target.path);
@@ -173,7 +152,6 @@ class ModelStore {
     );
   }
 
-  /// Whether [file] starts with the four GGUF magic bytes.
   static Future<bool> isGguf(File file) async {
     try {
       final bytes = await file
@@ -183,10 +161,10 @@ class ModelStore {
             (previous, element) => previous..addAll(element),
           );
       return bytes.length == 4 &&
-          bytes[0] == 0x47 && // G
-          bytes[1] == 0x47 && // G
-          bytes[2] == 0x55 && // U
-          bytes[3] == 0x46; // F
+          bytes[0] == 0x47 &&
+          bytes[1] == 0x47 &&
+          bytes[2] == 0x55 &&
+          bytes[3] == 0x46;
     } on FileSystemException {
       return false;
     }

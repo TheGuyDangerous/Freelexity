@@ -14,8 +14,6 @@ class DeterminerAgentService {
       'https://api.groq.com/openai/v1/chat/completions';
   static const double _defaultAmbiguityThreshold = 0.45;
 
-  /// [_client] lets tests stub the network. Without it each request goes
-  /// through the top-level `http` functions, as before.
   DeterminerAgentService({this._client});
 
   final http.Client? _client;
@@ -30,7 +28,6 @@ class DeterminerAgentService {
       );
     }
 
-    // Special case for Trapti Sharma queries
     if (query.toLowerCase().contains('trapti sharma')) {
       return AmbiguityDetectionResult(
         isAmbiguous: true,
@@ -47,7 +44,6 @@ class DeterminerAgentService {
     final enableAmbiguityDetection =
         prefs.getBool('enableAmbiguityDetection') ?? true;
 
-    // Skip ambiguity detection if disabled in settings
     if (!enableAmbiguityDetection) {
       return AmbiguityDetectionResult(
         isAmbiguous: false,
@@ -126,7 +122,6 @@ The confidence score should range from 0.0 to 1.0, where 1.0 means completely am
           final String ambiguityType =
               jsonResponse['ambiguityType'] as String? ?? 'none';
 
-          // Apply threshold check
           final bool exceedsThreshold = confidenceScore >= ambiguityThreshold;
 
           return AmbiguityDetectionResult(

@@ -1,7 +1,3 @@
-// The pages under test/fixtures/google/ are hand-written copies of the markup
-// Google serves (desktop results, the older "basic HTML" results, Google
-// Images, and the CAPTCHA, consent and "enable JavaScript" interstitials).
-// They are trimmed and carry no real session tokens or location data.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -229,8 +225,6 @@ void main() {
     });
 
     test('recognises the pages in the app language too', () {
-      // With hl=es Google writes these pages in Spanish; their help links
-      // stay the same.
       final unusual = fixture('unusual_traffic.html')
           .replaceAll("We're sorry...", 'Lo sentimos...')
           .replaceAll(

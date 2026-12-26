@@ -8,8 +8,6 @@ import '../../l10n/l10n.dart';
 
 import 'summarization_provider.dart';
 
-/// What a connection test found, written for the settings screen in the
-/// app's language.
 class ConnectionTestResult {
   const ConnectionTestResult({
     required this.success,
@@ -20,13 +18,9 @@ class ConnectionTestResult {
   final bool success;
   final String message;
 
-  /// The models the server offers, empty when the test failed.
   final List<String> models;
 }
 
-/// Summarizes with a model served on the user's network by an
-/// OpenAI-compatible server: Ollama, LM Studio, llama.cpp's `llama-server`
-/// and others that expose `/v1/chat/completions`.
 class LocalServerProvider implements SummarizationProvider {
   LocalServerProvider({
     required this.endpoint,
@@ -38,18 +32,13 @@ class LocalServerProvider implements SummarizationProvider {
     this.maxTokens = 1000,
   });
 
-  /// The server address as the user typed it, for example
-  /// `http://192.168.1.10:11434` or `http://192.168.1.10:1234/v1`.
   final String endpoint;
   final String model;
 
-  /// Sent as a bearer token when not empty; most local servers need none.
   final String apiKey;
 
-  /// Limit for the quick calls: listing models and testing the connection.
   final Duration connectTimeout;
 
-  /// Limit for a summary. Local models on modest hardware can be slow.
   final Duration requestTimeout;
   final int maxTokens;
 
@@ -64,9 +53,6 @@ class LocalServerProvider implements SummarizationProvider {
   @override
   String get displayName => 'Local server';
 
-  /// Returns the server's base address (scheme, host, port and any proxy
-  /// path) with API suffixes such as `/v1` removed, or null when [endpoint]
-  /// is not a usable http(s) address.
   static Uri? tryNormalizeEndpoint(String endpoint) {
     var text = endpoint.trim();
     if (text.isEmpty) return null;
@@ -118,7 +104,6 @@ class LocalServerProvider implements SummarizationProvider {
     if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
   };
 
-  /// Runs [send] with the injected client, or with a short-lived one.
   Future<http.Response> _send(
     Future<http.Response> Function(http.Client client) send,
     Duration timeout,
@@ -132,8 +117,6 @@ class LocalServerProvider implements SummarizationProvider {
         L10n.current.localServerTimeout('$base', _describe(timeout)),
       );
     } on TlsException {
-      // http.Client passes TLS failures through unwrapped. The usual cause
-      // is an https:// address for a server that only speaks plain HTTP.
       throw SummarizationException(L10n.current.localServerTls('$base'));
     } on SocketException {
       throw SummarizationException(_unreachable(base));
@@ -151,8 +134,6 @@ class LocalServerProvider implements SummarizationProvider {
       ? L10n.current.durationMinutes(duration.inMinutes)
       : L10n.current.durationSeconds(duration.inSeconds);
 
-  /// Lists the models the server offers. Tries the OpenAI `/v1/models`
-  /// route first, then Ollama's `/api/tags`.
   Future<List<String>> listModels() async {
     final base = _base;
 
@@ -202,8 +183,6 @@ class LocalServerProvider implements SummarizationProvider {
     }
   }
 
-  /// Whether [models] includes [name]. Ollama lists `llama3.2:latest` but
-  /// also runs plain `llama3.2`, so an untagged name matches `:latest`.
   static bool _offers(List<String> models, String name) =>
       models.contains(name) ||
       (!name.contains(':') && models.contains('$name:latest'));
@@ -216,8 +195,6 @@ class LocalServerProvider implements SummarizationProvider {
     }
   }
 
-  /// Checks that the server answers and, when a model is set, that it
-  /// offers it. Never throws.
   Future<ConnectionTestResult> testConnection() async {
     try {
       final models = await listModels();
@@ -243,7 +220,6 @@ class LocalServerProvider implements SummarizationProvider {
     } on SummarizationException catch (e) {
       return ConnectionTestResult(success: false, message: e.message);
     } catch (e) {
-      // The settings screen waits on this result, so nothing may escape.
       return ConnectionTestResult(
         success: false,
         message: L10n.current.localServerTestFailed('$e'),
@@ -353,8 +329,6 @@ class LocalServerProvider implements SummarizationProvider {
     }
   }
 
-  /// The server's own error text: OpenAI-style `{"error": {"message"}}`,
-  /// Ollama's `{"error": "..."}`, or the raw body.
   static String _errorText(http.Response response) {
     try {
       final data = jsonDecode(response.body);
@@ -365,9 +339,7 @@ class LocalServerProvider implements SummarizationProvider {
           return error['message'] as String;
         }
       }
-    } on FormatException {
-      // Not JSON; fall through to the raw body.
-    }
+    } on FormatException catch (_) {}
     final text = response.body.trim();
     if (text.isEmpty) return L10n.current.localServerNoDetails;
     return text.length <= 200 ? text : '${text.substring(0, 200)}...';

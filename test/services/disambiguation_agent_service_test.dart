@@ -10,7 +10,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/l10n.dart';
 
-/// A Groq chat completion whose message content is [content].
 http.Response groqReply(String content, {int status = 200}) {
   return http.Response(
     jsonEncode({
@@ -62,7 +61,6 @@ const searchResults = [
 void main() {
   late List<http.Request> requests;
 
-  /// A service whose client records each request and answers with [reply].
   DisambiguationAgentService serviceReplying(http.Response reply) {
     return DisambiguationAgentService(
       client: MockClient((request) async {
@@ -175,39 +173,40 @@ void main() {
       expect(options.first.id, isNotEmpty);
     });
 
-    test('decodes the reply as UTF-8 when the server names no charset', () async {
-      // Groq answers with a bare "application/json" content type. package:http
-      // decodes that as latin1 unless the bytes are decoded explicitly.
-      final body = jsonEncode({
-        'choices': [
-          {
-            'message': {
-              'content': jsonEncode([
-                {
-                  'displayText': 'Zürich weather',
-                  'enhancedQuery': 'weather in Zürich – Switzerland',
-                },
-              ]),
+    test(
+      'decodes the reply as UTF-8 when the server names no charset',
+      () async {
+        final body = jsonEncode({
+          'choices': [
+            {
+              'message': {
+                'content': jsonEncode([
+                  {
+                    'displayText': 'Zürich weather',
+                    'enhancedQuery': 'weather in Zürich – Switzerland',
+                  },
+                ]),
+              },
             },
-          },
-        ],
-      });
-      final service = serviceReplying(
-        http.Response.bytes(
-          utf8.encode(body),
-          200,
-          headers: {'content-type': 'application/json'},
-        ),
-      );
+          ],
+        });
+        final service = serviceReplying(
+          http.Response.bytes(
+            utf8.encode(body),
+            200,
+            headers: {'content-type': 'application/json'},
+          ),
+        );
 
-      final options = await service.generateOptions(
-        ambiguous('weather in zurich'),
-        searchResults,
-      );
+        final options = await service.generateOptions(
+          ambiguous('weather in zurich'),
+          searchResults,
+        );
 
-      expect(options.single.displayText, 'Zürich weather');
-      expect(options.single.enhancedQuery, 'weather in Zürich – Switzerland');
-    });
+        expect(options.single.displayText, 'Zürich weather');
+        expect(options.single.enhancedQuery, 'weather in Zürich – Switzerland');
+      },
+    );
 
     test('fills in defaults for fields the model leaves out', () async {
       final service = serviceReplying(groqReply('[{}]'));
@@ -329,8 +328,6 @@ void main() {
     });
 
     test('uses the default http client when none is injected', () async {
-      // runWithClient hands this client to the top-level http functions,
-      // which is what the app uses, as it never passes a client.
       final options = await http.runWithClient(
         () => DisambiguationAgentService().generateOptions(
           ambiguous('jaguar'),

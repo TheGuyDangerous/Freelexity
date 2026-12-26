@@ -10,7 +10,6 @@ import '../utils/search_language.dart';
 import '../utils/timeouts.dart';
 import 'search_provider.dart';
 
-/// Results from the Brave Search API, which needs a subscription token.
 class BraveSearchProvider implements SearchProvider {
   BraveSearchProvider({
     required this.apiKey,
@@ -28,10 +27,8 @@ class BraveSearchProvider implements SearchProvider {
   final http.Client _client;
   final Sleep _sleep;
 
-  /// Brave's `search_lang`: results in the app's language are preferred.
   final String Function() _language;
 
-  /// Attempts before giving up on 429 or network errors.
   final int maxRetries;
 
   @override
@@ -100,7 +97,6 @@ class BraveSearchProvider implements SearchProvider {
     return images;
   }
 
-  /// Whether Brave accepts [apiKey]. Never throws.
   Future<bool> validateApiKey() async {
     try {
       await _getJson('/res/v1/web/search', {'q': 'test', 'count': '1'});
@@ -125,7 +121,6 @@ class BraveSearchProvider implements SearchProvider {
     }
   }
 
-  /// Retries 429 and network errors, until [isOver].
   Future<Map<String, dynamic>> _request(Uri url, bool Function() isOver) async {
     for (var attempt = 1; ; attempt++) {
       if (isOver()) throw SearchNetworkException(type);
@@ -174,8 +169,6 @@ class BraveSearchProvider implements SearchProvider {
       _sleep(Duration(seconds: pow(2, attempt).toInt()));
 }
 
-/// Brave titles and descriptions contain markup such as `<strong>`; the
-/// rest of the app expects plain text, as Google results already are.
 String _plainText(Object? value) {
   if (value is! String || value.isEmpty) return '';
   final text = html_parser.parseFragment(value).text ?? '';

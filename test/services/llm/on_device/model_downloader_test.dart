@@ -13,7 +13,10 @@ import 'package:path/path.dart' as p;
 import '../../../helpers/l10n.dart';
 
 final List<int> _payload = [
-  0x47, 0x47, 0x55, 0x46, // GGUF
+  0x47,
+  0x47,
+  0x55,
+  0x46,
   for (var i = 0; i < 4096; i++) i % 251,
 ];
 
@@ -38,7 +41,6 @@ Stream<List<int>> _chunks(List<int> bytes, {int size = 1000}) async* {
   }
 }
 
-/// A partial file on a disk that is full once [capacity] bytes are in.
 class _FillingFile implements RandomAccessFile {
   _FillingFile(this._file, this.capacity);
 

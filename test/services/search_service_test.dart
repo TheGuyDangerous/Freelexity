@@ -87,8 +87,6 @@ const braveImagesBody = {
 
 const _toastChannel = MethodChannel('PonnamKarthik/fluttertoast');
 
-/// Answers Brave search, the result pages and a local LLM server, and
-/// records every request, so a search runs end to end without a network.
 class _FakeInternet {
   _FakeInternet({
     this.chatStatus = 200,
@@ -359,8 +357,6 @@ void main() {
     });
 
     test('an unexpected error gives an empty list too', () async {
-      // The loading screen waits for these results: an error that escapes
-      // would leave it loading forever.
       SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
       final service = SearchService(
         httpClient: MockClient((_) => throw StateError('broken')),
@@ -406,7 +402,6 @@ void main() {
             ttl: const Duration(minutes: 10),
           );
 
-          // All in real time, as Google pages are parsed in an isolate.
           final result = await tester.runAsync(() async {
             final asked = Completer<void>();
             final reply = Completer<http.Response>();
@@ -510,8 +505,6 @@ void main() {
     });
   });
 
-  /// Searches the way ThreadLoadingScreen does: it closes itself when
-  /// performSearch returns null.
   Future<Map<String, dynamic>?> searchFromLoadingScreen(
     WidgetTester tester,
     SearchService service,
@@ -688,8 +681,6 @@ void main() {
     });
 
     testWidgets('a failed search never navigates by itself', (tester) async {
-      // ThreadScreen runs follow-up searches with its own context; a failure
-      // must not close the thread.
       SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
       googlePage = fixture('unusual_traffic.html');
       googleStatus = 403;
@@ -737,8 +728,6 @@ void main() {
       BuildContext context,
       _FakeInternet internet,
     ) {
-      // The page scraper and the local server use the zone's client. The app
-      // shares one search client and one result cache; each test has its own.
       final service = SearchService(
         httpClient: internet.client,
         resultCache: TtlCache(ttl: const Duration(minutes: 10)),

@@ -6,7 +6,6 @@ import 'package:freelexity/services/web_scraper_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// A scraper whose HTTP client always answers with [html] and [status].
 WebScraperService scraperReturning(String html, {int status = 200}) {
   return WebScraperService(
     client: MockClient((_) async => http.Response(html, status)),
@@ -101,8 +100,6 @@ void main() {
     });
 
     test('reads a UTF-8 page whose Content-Type names no charset', () async {
-      // Many servers send a bare "text/html" and declare the charset only in
-      // a <meta> tag. package:http falls back to latin1 for such bodies.
       final scraper = WebScraperService(
         client: MockClient(
           (_) async => http.Response.bytes(
@@ -171,8 +168,6 @@ void main() {
     });
 
     test('uses the default http client when none is injected', () async {
-      // runWithClient hands this client to the top-level http functions,
-      // which is what the app uses, as it never passes a client.
       final sent = <http.Request>[];
 
       final text = await http.runWithClient(

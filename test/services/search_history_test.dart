@@ -65,10 +65,8 @@ void main() {
 
   test('keeps entries another Flutter engine wrote meanwhile', () async {
     SharedPreferences.setMockInitialValues({});
-    // This engine has read its preferences already...
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getStringList(SearchHistory.prefsKey), isNull);
-    // ...when the assistant overlay's engine writes its answer to the store.
     await SharedPreferencesStorePlatform.instance.setValue(
       'StringList',
       'flutter.${SearchHistory.prefsKey}',

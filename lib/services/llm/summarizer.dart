@@ -9,17 +9,10 @@ import 'on_device/on_device_provider.dart';
 import 'summarization_provider.dart';
 import 'summary_cache.dart';
 
-/// Builds the provider the settings ask for.
 typedef ProviderFactory = Future<SummarizationProvider> Function(
   LlmSettings settings,
 );
 
-/// What SearchService calls to summarize: picks the provider from the
-/// user's settings and serves repeated summaries from the [SummaryCache].
-///
-/// With a local server or on-device provider no Groq key is needed, and
-/// with the on-device provider nothing leaves the phone. In incognito mode
-/// summaries are neither read from nor written to the cache.
 class Summarizer {
   Summarizer({
     LlmSettingsStore? settings,
@@ -40,8 +33,6 @@ class Summarizer {
     final provider = await _createProvider(await _settings.load());
     final prefs = await SharedPreferences.getInstance();
     final useCache = !(prefs.getBool('incognitoMode') ?? false);
-    // Summaries are written in the app's language, so they are cached per
-    // language.
     final key = SummaryCache.keyFor(
       providerId: '${provider.id}|${SearchLanguage.code()}',
       query: query,
@@ -58,8 +49,6 @@ class Summarizer {
     return summary;
   }
 
-  /// The provider for [settings], resolving the on-device model file in
-  /// [store].
   static Future<SummarizationProvider> providerFor(
     LlmSettings settings, {
     ModelStore? store,

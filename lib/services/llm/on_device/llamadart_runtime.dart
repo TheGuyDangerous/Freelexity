@@ -2,12 +2,6 @@ import 'package:llamadart/llamadart.dart';
 
 import 'local_llm_runtime.dart';
 
-/// Runs GGUF models in-process with llama.cpp through the llamadart plugin.
-///
-/// llamadart's build hook bundles prebuilt llama.cpp libraries for Android
-/// arm64 and x64 (see `hooks.user_defines` in pubspec.yaml). 32-bit ARM
-/// devices get no library, so [load] fails there with an error the host
-/// reports to the user.
 class LlamadartRuntime implements LocalLlmRuntime {
   LlamaEngine? _engine;
 
@@ -49,8 +43,6 @@ class LlamadartRuntime implements LocalLlmRuntime {
     );
   }
 
-  /// The time spent writing the reply: the whole request less reading the
-  /// prompt, which ends with the first token.
   static Duration? generationTime(Duration? total, Duration? firstToken) {
     if (total == null) return null;
     if (firstToken == null || firstToken >= total) return total;

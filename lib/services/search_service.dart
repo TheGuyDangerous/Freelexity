@@ -15,7 +15,6 @@ import 'search_provider_preference.dart';
 
 import 'package:fluttertoast/fluttertoast.dart';
 
-/// The steps of [SearchService.performSearch], for a loading screen.
 enum SearchStage { searching, reading, summarizing }
 
 class SearchService {
@@ -35,8 +34,6 @@ class SearchService {
        _imageCache = imageCache ?? _sharedImageCache,
        _showError = showError ?? _showToast;
 
-  // Screens create their own SearchService, so the Google rate limit and
-  // the caches are shared app-wide rather than per instance.
   static final http.Client _sharedHttpClient = http.Client();
   static final GoogleSearchService _sharedGoogleSearch = GoogleSearchService(
     client: _sharedHttpClient,
@@ -48,7 +45,6 @@ class SearchService {
     maxEntries: 30,
   );
 
-  /// Results fetched per search; the answer is built from these.
   static const int resultCount = 5;
 
   final http.Client _httpClient;
@@ -59,7 +55,6 @@ class SearchService {
   final TtlCache<String, List<ImageResult>> _imageCache;
   final void Function(String message) _showError;
 
-  /// The provider chosen in Settings (migrating the old Google toggle).
   Future<SearchProvider> currentProvider() async {
     final prefs = await SharedPreferences.getInstance();
     final type = await SearchProviderPreference.migrate(prefs);
@@ -72,11 +67,6 @@ class SearchService {
     };
   }
 
-  /// Web results from the current provider, as maps with the same keys for
-  /// every provider (see [SearchResult.toMap]). Repeated queries within a
-  /// few minutes are answered from a cache.
-  ///
-  /// Throws a [SearchException] with a user-facing message on failure.
   Future<List<Map<String, dynamic>>> search(
     String query, {
     int maxResults = resultCount,
@@ -88,12 +78,9 @@ class SearchService {
       results = await provider.search(query.trim(), maxResults: maxResults);
       if (results.isNotEmpty) _resultCache.set(key, results);
     }
-    // Fresh maps every time: callers add keys such as scrapedContent.
     return results.map((result) => result.toMap()).toList();
   }
 
-  /// Image results from the current provider, or an empty list when the
-  /// provider fails (images are optional).
   Future<List<Map<String, String?>>> searchImages(
     String query, {
     int maxResults = resultCount,
@@ -117,8 +104,6 @@ class SearchService {
     }
   }
 
-  // New method to get basic search results without full processing
-  // Used for disambiguation purposes
   Future<List<Map<String, dynamic>>> getBasicSearchResults(String query) async {
     if (query.trim().isEmpty) {
       return [];
@@ -132,12 +117,6 @@ class SearchService {
     }
   }
 
-  /// Searches, reads the top results and summarizes them.
-  ///
-  /// On failure the error is shown and null is returned. This method does not
-  /// navigate: the caller decides what happens to its own screen. [context]
-  /// only tells whether the error is still worth showing. [onStage] hears
-  /// when each step starts.
   Future<Map<String, dynamic>?> performSearch(
     BuildContext context,
     String query, {
@@ -159,8 +138,6 @@ class SearchService {
         }
         return null;
       }
-      // The user left while the search was running or waiting to try again:
-      // do not load the pages and pay for a summary that nobody will see.
       if (!context.mounted) return null;
 
       onStage?.call(SearchStage.reading);
@@ -170,8 +147,6 @@ class SearchService {
             final scrapedContent = await _webScraperService.scrapeContent(
               result['url'] as String,
             );
-            // A page that is slow or does not load is answered from what the
-            // search provider says about it.
             result['scrapedContent'] = _preprocessContent(
               WebScraperService.isFailure(scrapedContent)
                   ? '${result['description'] ?? ''}'
@@ -189,8 +164,6 @@ class SearchService {
           .map((result) => result['scrapedContent'] ?? '')
           .join(' ');
 
-      // The provider picked in settings: Groq, a local server or an
-      // on-device model. Only Groq needs a Groq key.
       onStage?.call(SearchStage.summarizing);
       final summary = await _summarizer.summarize(
         content: combinedContent,
@@ -228,7 +201,6 @@ class SearchService {
       msg: message,
       toastLength: Toast.LENGTH_LONG,
       gravity: ToastGravity.BOTTOM,
-      // iOS ignores toastLength; four seconds are enough to read a sentence.
       timeInSecForIosWeb: 4,
       backgroundColor: Colors.red,
       textColor: Colors.white,
@@ -248,7 +220,6 @@ class SearchService {
       RegExp(r'\s+'),
       ' ',
     );
-    // Results lean towards the app's language, so they are kept per language.
     return '${provider.type.name}|${SearchLanguage.code()}|$count|$normalized';
   }
 }

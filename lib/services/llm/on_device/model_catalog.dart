@@ -1,4 +1,3 @@
-/// A GGUF model the app offers to download, pinned to an exact file.
 class CuratedModel {
   const CuratedModel({
     required this.id,
@@ -20,24 +19,17 @@ class CuratedModel {
   final String name;
   final String description;
 
-  /// Hugging Face repository, for example `bartowski/Llama-3.2-1B-Instruct-GGUF`.
   final String repo;
 
-  /// The repository commit the file is taken from, so the file (and its
-  /// checksum) cannot change under the app.
   final String revision;
   final String fileName;
   final int sizeBytes;
 
-  /// SHA-256 of the file, checked after every download.
   final String sha256;
 
-  /// Parameter count as people quote it, for example "1.2B".
   final String parameters;
   final String quantization;
 
-  /// Approximate memory needed to run the model with the app's
-  /// 2048-token context: weights, KV cache and compute buffers.
   final int ramBytes;
   final String license;
   final bool recommended;
@@ -48,17 +40,8 @@ class CuratedModel {
 
 const int _mb = 1000 * 1000;
 
-/// Estimates the memory a GGUF file of [fileBytes] needs once loaded, for
-/// imported models the catalog knows nothing about.
 int estimateRamBytes(int fileBytes) => fileBytes + fileBytes ~/ 5 + 300 * _mb;
 
-/// Small instruction-tuned models that run on phones, smallest first.
-/// Sizes and checksums come from the Hugging Face API for each revision.
-///
-/// The small models come in more than one quantization: Q4_K_M as the
-/// default, Q8_0 for summaries closer to the full model, and Q4_0, which
-/// llama.cpp repacks for the dot-product and matrix instructions of recent
-/// ARM CPUs, as the faster choice.
 const List<CuratedModel> curatedModels = [
   CuratedModel(
     id: 'qwen2.5-0.5b-instruct-q4_k_m',
@@ -176,7 +159,6 @@ const List<CuratedModel> curatedModels = [
   ),
 ];
 
-/// The curated model stored as [fileName], or null for an imported file.
 CuratedModel? curatedModelForFile(String fileName) {
   for (final model in curatedModels) {
     if (model.fileName == fileName) return model;

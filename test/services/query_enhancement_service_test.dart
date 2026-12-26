@@ -51,7 +51,6 @@ void main() {
     });
 
     test('adds the three most frequent context keywords', () {
-      // rover x4, cars x3, luxury x2, britain x1.
       const context =
           'Rover, ROVER! rover; (rover) cars cars? "cars" '
           'luxury luxury britain';
@@ -65,7 +64,6 @@ void main() {
     test('ignores stop words, short words and punctuation in the context', () {
       const context = 'The car, from there: [about] {with} <what> big cats.';
 
-      // Only "cats" is longer than three letters and not a stop word.
       expect(
         service.enhanceQuery('jaguar', option(context: context)),
         'jaguar cats',

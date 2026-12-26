@@ -11,8 +11,6 @@ import 'google_browser.dart';
 import 'google_search_parser.dart';
 import 'search_provider.dart';
 
-/// Picks a browser user agent for each request, never the same one twice in
-/// a row, so requests do not all carry one fingerprint.
 class UserAgentRotator {
   UserAgentRotator({List<String>? userAgents, Random? random})
     : _userAgents = List.unmodifiable(userAgents ?? defaultUserAgents),
@@ -44,19 +42,6 @@ class UserAgentRotator {
   }
 }
 
-/// Google results scraped from the regular search pages.
-///
-/// Requests are spaced out by a [RateLimiter] with jitter, rotate user
-/// agents, and retry with exponential backoff on 429 and 5xx. When Google
-/// answers with a CAPTCHA, consent or "enable JavaScript" page the search
-/// fails with a [SearchBlockedException], and further searches fail
-/// straight away without calling Google: for [blockCooldown] after a
-/// CAPTCHA or "unusual traffic" page (so the block is not made worse), and
-/// for [interstitialCooldown] after a consent or "enable JavaScript" page
-/// (which will not go away on a quick retry either).
-///
-/// A search ends after [searchTimeout], waits and retries included, with the
-/// results found by then.
 class GoogleSearchService implements SearchProvider {
   GoogleSearchService({
     http.Client? client,
@@ -98,27 +83,17 @@ class GoogleSearchService implements SearchProvider {
   final RateLimiter _rateLimiter;
   final UserAgentRotator _userAgents;
 
-  /// Google's `hl` and the `Accept-Language` header: the app's language, so
-  /// results lean towards it. Interstitial pages are recognised by their
-  /// forms and help links too, which do not depend on the language.
   final String Function() _language;
   final String Function() _acceptLanguage;
 
-  /// Loads the pages Google keeps from plain HTTP clients ("turn on
-  /// JavaScript", "browser not supported") in a browser engine instead.
   final GoogleBrowser _browser;
 
-  /// How long one page may take in the browser.
   final Duration browserTimeout;
 
-  /// Set once Google wanted a browser: later pages go to the browser first
-  /// instead of being refused over HTTP again.
   bool _needsBrowser = false;
 
-  /// Attempts per page before giving up on 429, 5xx or network errors.
   final int maxRetries;
 
-  /// Result pages to read at most when the first has too few results.
   final int maxPages;
   final Duration blockCooldown;
   final Duration interstitialCooldown;
@@ -144,7 +119,6 @@ class GoogleSearchService implements SearchProvider {
     return List.of(results);
   }
 
-  /// Adds up to [maxResults] results to [results], page after page.
   Future<void> _readPages(
     String query,
     int maxResults,
@@ -167,7 +141,6 @@ class GoogleSearchService implements SearchProvider {
           isOver,
         );
       } on SearchException {
-        // A later page failing should not throw away the first one.
         if (results.isNotEmpty) break;
         rethrow;
       }
@@ -205,9 +178,6 @@ class GoogleSearchService implements SearchProvider {
     }
   }
 
-  /// Fetches [url] and parses the body with [parse] (off the UI isolate),
-  /// retrying 429, 5xx and network errors with exponential backoff, until
-  /// [isOver].
   Future<P> _load<P>(
     Uri url,
     Future<P> Function(String html) parse,
@@ -236,8 +206,6 @@ class GoogleSearchService implements SearchProvider {
         continue;
       }
 
-      // Google's CAPTCHA arrives with a 429, so look at the page before
-      // deciding whether a retry makes sense.
       final page = await parse(response.body);
       final blockReason = blockReasonOf(page);
       if (blockReason == SearchBlockReason.unsupportedClient && !isOver()) {
@@ -268,8 +236,6 @@ class GoogleSearchService implements SearchProvider {
     }
   }
 
-  /// [url] from the browser, or null when it cannot load it. A CAPTCHA or
-  /// consent page in the browser is thrown like one over HTTP.
   Future<P?> _loadInBrowser<P>(
     Uri url,
     Future<P> Function(String html) parse,
@@ -284,7 +250,6 @@ class GoogleSearchService implements SearchProvider {
     final page = await parse(html);
     final blockReason = blockReasonOf(page);
     if (blockReason == null) return page;
-    // The browser got no further than plain HTTP.
     if (blockReason == SearchBlockReason.unsupportedClient) return null;
     debugPrint('Google served the browser a ${blockReason.name} page');
     _startCooldown(blockReason);

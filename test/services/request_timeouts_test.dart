@@ -1,4 +1,3 @@
-// A connection that never answers must not leave the app waiting forever.
 import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
@@ -31,7 +30,6 @@ void main() {
     originalQuery: 'jaguar',
   );
 
-  // The app shares one search client; each test has its own.
   SearchService searchService() => SearchService(httpClient: http.Client());
 
   for (final (name, seconds, request)
@@ -142,7 +140,6 @@ void main() {
         async.elapse(const Duration(seconds: 2));
         expect(error, isA<SearchNetworkException>());
 
-        // Nothing is sent for a search that was given up.
         async.elapse(const Duration(minutes: 1));
         expect(requests, 2);
       });
