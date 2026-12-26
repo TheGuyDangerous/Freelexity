@@ -26,7 +26,7 @@ class SettingsList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SettingsHeader(),
-          ApiKeysSection(controller: controller),
+          const ApiKeysSection(),
           SearchSection(controller: controller),
           PrivacySection(controller: controller),
           const SummarizationSection(),

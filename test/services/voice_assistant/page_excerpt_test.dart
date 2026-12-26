@@ -9,10 +9,7 @@ void main() {
   setUpAnswerEngine();
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({
-      ...chosenModel,
-      'braveApiKey': 'brave',
-    });
+    SharedPreferences.setMockInitialValues(chosenModel);
   });
 
   test('drops scraper error text instead of summarising it', () async {

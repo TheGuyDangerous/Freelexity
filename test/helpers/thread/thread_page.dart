@@ -5,12 +5,11 @@ import 'package:freelexity/services/search/search_service.dart';
 import 'package:freelexity/utils/ttl_cache.dart';
 import 'package:freelexity/widgets/thread/images/image_section.dart';
 import 'package:freelexity/widgets/thread/questions/related_questions.dart';
-import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/themed_app.dart';
 import '../l10n/l10n.dart';
+import '../search/fake_search_provider.dart';
 
 Future<void> pumpThread(
   WidgetTester tester,
@@ -38,18 +37,18 @@ Future<void> pumpThread(
   await tester.pumpAndSettle();
 }
 
-Future<void> pumpThreadWithKeys(WidgetTester tester, http.Client client) {
-  SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
-  final searchService = SearchService(
-    httpClient: client,
+Future<void> pumpThreadWithImages(
+  WidgetTester tester,
+  FakeSearchProvider provider,
+) => pumpThread(
+  tester,
+  const Locale('en'),
+  searchService: SearchService(
+    provider: provider,
     resultCache: TtlCache(ttl: const Duration(minutes: 10)),
     imageCache: TtlCache(ttl: const Duration(minutes: 10)),
-  );
-  return http.runWithClient(
-    () => pumpThread(tester, const Locale('en'), searchService: searchService),
-    () => client,
-  );
-}
+  ),
+);
 
 List<String>? shownRelatedQuestions(WidgetTester tester) => tester
     .widgetList<RelatedQuestions>(find.byType(RelatedQuestions))

@@ -1,19 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../models/search_result.dart';
 import '../../services/llm/llm_changes.dart';
-import '../../services/search/search_provider_preference.dart';
 import '../../utils/safe_change_notifier.dart';
 
 class SettingsController extends SafeChangeNotifier {
-  final TextEditingController braveApiKey = TextEditingController();
-  SearchProviderType searchProvider = SearchProviderType.brave;
   bool enableImageSearch = true;
   bool isIncognitoMode = false;
   bool _hasUnsavedChanges = false;
 
-  bool get useGoogleSearch => searchProvider == SearchProviderType.google;
   bool get hasUnsavedChanges => _hasUnsavedChanges;
 
   SettingsController() {
@@ -27,35 +22,22 @@ class SettingsController extends SafeChangeNotifier {
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
     if (isDisposed) return;
-    braveApiKey.text = prefs.getString('braveApiKey') ?? '';
     isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
-    searchProvider = SearchProviderPreference.read(prefs);
     enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
     notifyListeners();
   }
 
   Future<void> save() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('braveApiKey', braveApiKey.text);
     await prefs.setBool('incognitoMode', isIncognitoMode);
-    await SearchProviderPreference.write(prefs, searchProvider);
     await prefs.setBool('enableImageSearch', enableImageSearch);
     _hasUnsavedChanges = false;
     llmChanges.value++;
     notifyListeners();
   }
 
-  void trimApiKeys() {
-    final key = braveApiKey.text.trim();
-    if (braveApiKey.text != key) braveApiKey.text = key;
-  }
-
   void change(VoidCallback update) {
     update();
-    markChanged();
-  }
-
-  void markChanged() {
     _hasUnsavedChanges = true;
     notifyListeners();
   }
@@ -63,7 +45,6 @@ class SettingsController extends SafeChangeNotifier {
   @override
   void dispose() {
     llmChanges.removeListener(_reload);
-    braveApiKey.dispose();
     super.dispose();
   }
 }

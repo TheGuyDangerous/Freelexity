@@ -98,3 +98,4 @@ flutter:
   assets:
     - assets/
     - assets/animations/
+    - assets/google/

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../models/search_result.dart';
 import 'site_favicon.dart';
 import 'source_details_sheet.dart';
 
@@ -12,7 +13,7 @@ class SourceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final url = source['url'] as String? ?? '';
+    final site = siteOf(source);
 
     return GestureDetector(
       onTap: () => showSourceDetails(context, source),
@@ -26,7 +27,7 @@ class SourceCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            SiteFavicon(url: url),
+            SiteFavicon(site: site),
             const SizedBox(width: 8),
             Expanded(
               child: Column(
@@ -43,7 +44,7 @@ class SourceCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    Uri.parse(url).host,
+                    site,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                     ),

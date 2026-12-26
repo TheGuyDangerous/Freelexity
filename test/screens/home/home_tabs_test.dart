@@ -21,7 +21,7 @@ void main() {
     expect(find.text('half a quest'), findsOneWidget);
 
     await openTab(phone, 'Settings');
-    expect(find.text('Save & Validate'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
     await phone.closeApp();
   });
 

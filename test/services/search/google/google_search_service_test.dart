@@ -1,67 +1,83 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search/google/google_search_service.dart';
-import 'package:http/testing.dart';
+import 'package:freelexity/services/search/search_exceptions.dart';
 
-import '../../../helpers/google/fake_google.dart';
-import '../../../helpers/google/google_fixture.dart';
+import '../../../helpers/google/fake_google_browser.dart';
+import '../../../helpers/google/google_pages.dart';
 import '../../../helpers/l10n/l10n.dart';
 
 void main() {
-  late FakeGoogle fake;
+  TestWidgetsFlutterBinding.ensureInitialized();
+  late FakeGoogleBrowser browser;
 
-  setUp(() => fake = FakeGoogle());
+  setUp(() => browser = FakeGoogleBrowser());
 
-  test('returns parsed results and asks for English results', () async {
-    final google = fake.service((_) async => html(fixture('web_results.html')));
+  test('asks Google once, in the app language', () async {
+    useLocale('hi');
+    browser.pages.add(resultsPage());
 
-    final results = await google.search('flutter framework', maxResults: 3);
+    final results = await browser.service.search('jaguar speed');
 
-    expect(results.map((r) => r.title), [
-      'Flutter - Build apps for any screen',
-      'Flutter documentation',
-      'Flutter (software) - Wikipedia',
-    ]);
-    expect(fake.requests, hasLength(1));
-    final url = fake.requests.single.url;
-    expect(url.host, 'www.google.com');
-    expect(url.path, '/search');
-    expect(url.queryParameters, {'q': 'flutter framework', 'hl': 'en'});
-  });
-
-  test('asks for results in the app language', () async {
-    useLocale('es');
-    final google = GoogleSearchService(
-      client: MockClient((request) async {
-        fake.requests.add(request);
-        return html(fixture('web_results.html'));
-      }),
-      sleep: (_) async {},
-    );
-
-    await google.search('velocidad del jaguar', maxResults: 1);
-
-    expect(fake.requests.single.url.queryParameters['hl'], 'es');
-    expect(
-      fake.requests.single.headers['Accept-Language'],
-      'es-ES,es;q=0.9,en;q=0.8',
-    );
-  });
-
-  test('asks Google Images and limits the results', () async {
-    final google = fake.service(
-      (_) async => html(fixture('image_results.html')),
-    );
-
-    final images = await google.searchImages('flutter logo', maxResults: 2);
-
-    expect(fake.requests.single.url.queryParameters, {
-      'q': 'flutter logo',
-      'hl': 'en',
-      'udm': '2',
+    expect(browser.opened.single.toString(), startsWith('https://www.google'));
+    expect(browser.opened.single.path, '/search');
+    expect(browser.opened.single.queryParameters, {
+      'q': 'jaguar speed',
+      'hl': 'hi',
     });
-    expect(images.map((i) => i.websiteName), [
-      'docs.flutter.dev',
-      'wikipedia.org',
+    expect(results.map((r) => r.title), hasLength(5));
+    expect(browser.timesLeft, 1, reason: 'the page is closed afterwards');
+  });
+
+  test('keeps the hidden link and shows the site behind it', () async {
+    browser.pages.add(
+      googlePage(
+        results: [
+          hiddenRow(1),
+          hiddenRow(2, site: ['YouTube · DD News', '3K views']),
+          hiddenRow(3, site: []),
+          shownRow,
+        ],
+      ),
+    );
+
+    final results = await browser.service.search('jaguar');
+
+    expect(results.map((r) => r.site), [
+      'site1.example',
+      'YouTube',
+      '',
+      'flutter.dev',
     ]);
+    expect(results.map((r) => r.isLinkHidden), [true, true, true, false]);
+    expect(results.first.url, 'https://www.google.com/goto?url=1');
+    expect(results.last.description, 'Build apps.');
+  });
+
+  test('finds pictures with their page', () async {
+    browser.pages.add(
+      googlePage(
+        results: [
+          {'url': 'https://img.example/a.jpg', 'page': 'https://www.cats.org/'},
+        ],
+      ),
+    );
+
+    final images = await browser.service.searchImages('jaguar');
+
+    expect(browser.opened.single.queryParameters['udm'], '2');
+    expect(images.single.url, 'https://img.example/a.jpg');
+    expect(images.single.websiteName, 'cats.org');
+  });
+
+  test('says the layout changed when a full page has no results', () async {
+    browser.pages.add(googlePage(links: 12));
+    await expectLater(
+      browser.service.search('jaguar'),
+      throwsA(isA<SearchLayoutException>()),
+    );
+  });
+
+  test('finds nothing on a page that has no links either', () async {
+    browser.pages.add(googlePage());
+    expect(await browser.service.search('qzxv'), isEmpty);
   });
 }

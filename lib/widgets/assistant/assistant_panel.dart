@@ -21,6 +21,7 @@ class AssistantPanel extends StatelessWidget {
   final ValueChanged<AnswerSource>? onOpenSource;
   final VoidCallback? onOpenPermissionSettings;
   final VoidCallback? onOpenApp;
+  final ValueChanged<String>? onAskInApp;
 
   const AssistantPanel({
     super.key,
@@ -33,6 +34,7 @@ class AssistantPanel extends StatelessWidget {
     this.onOpenSource,
     this.onOpenPermissionSettings,
     this.onOpenApp,
+    this.onAskInApp,
   });
 
   @override
@@ -51,6 +53,7 @@ class AssistantPanel extends StatelessWidget {
               onRetry: controller.startListening,
               onOpenPermissionSettings: onOpenPermissionSettings,
               onOpenApp: onOpenApp,
+              onAskInApp: () => onAskInApp?.call(controller.transcript),
             )
           else if (answer != null)
             AssistantAnswerCard(

@@ -13,10 +13,11 @@ void main() {
     });
     await pumpSettings(tester);
     expect(find.text('Claude API key or access token'), findsOneWidget);
-    await enableGoogleAndSave(tester);
+    await changeAndSave(tester);
 
-    expect(snackBarTexts(tester), [
-      'Settings validated and saved successfully',
-    ]);
+    expect(snackBarTexts(tester), ['Settings saved']);
+    expect(find.text('You have unsaved changes'), findsNothing);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool('incognitoMode'), isTrue);
   });
 }

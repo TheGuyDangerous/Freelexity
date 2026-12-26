@@ -73,6 +73,7 @@ class AssistantScreenState extends State<AssistantScreen> {
                   onOpenSource: widget.onOpenSource,
                   onOpenPermissionSettings: widget.onOpenPermissionSettings,
                   onOpenApp: widget.onOpenApp,
+                  onAskInApp: widget.onAskInApp,
                 ),
               ),
             ),

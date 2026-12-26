@@ -31,6 +31,7 @@ class ThreadSectionList extends StatelessWidget {
         children: [
           for (final section in controller.sections)
             Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ThreadSectionWidget(
                   section: section,
