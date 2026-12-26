@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/image_query_service.dart';
+import 'package:freelexity/services/image_query_text.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -328,22 +329,22 @@ void main() {
   group('ImageQueryService.cleanQuery', () {
     test('keeps a plain query as it is', () {
       expect(
-        ImageQueryService.cleanQuery('golden retriever puppy care'),
+        cleanImageQuery('golden retriever puppy care'),
         'golden retriever puppy care',
       );
     });
 
     test('drops quotes, labels, a trailing full stop and extra lines', () {
       expect(
-        ImageQueryService.cleanQuery('"Monstera deliciosa care"'),
+        cleanImageQuery('"Monstera deliciosa care"'),
         'Monstera deliciosa care',
       );
       expect(
-        ImageQueryService.cleanQuery('Query: Sony WH-1000XM5 review.'),
+        cleanImageQuery('Query: Sony WH-1000XM5 review.'),
         'Sony WH-1000XM5 review',
       );
       expect(
-        ImageQueryService.cleanQuery(
+        cleanImageQuery(
           '\n  Search query: **Golden Gate Bridge history**\nIt shows a bridge.',
         ),
         'Golden Gate Bridge history',
@@ -352,7 +353,7 @@ void main() {
 
     test('drops reasoning in <think> tags', () {
       expect(
-        ImageQueryService.cleanQuery(
+        cleanImageQuery(
           '<think>The photo shows a red panda.\nOk.</think>\nred panda habitat',
         ),
         'red panda habitat',
@@ -361,9 +362,9 @@ void main() {
 
     test('cuts long answers at a word boundary', () {
       final long = List.filled(60, 'word').join(' ');
-      final query = ImageQueryService.cleanQuery(long);
+      final query = cleanImageQuery(long);
 
-      expect(query.length, lessThanOrEqualTo(ImageQueryService.maxQueryLength));
+      expect(query.length, lessThanOrEqualTo(maxImageQueryLength));
       expect(query.endsWith('word'), isTrue);
     });
   });

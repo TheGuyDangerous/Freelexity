@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/image_mime_type.dart';
 import 'package:freelexity/services/image_picker_service.dart';
 import 'package:image_picker/image_picker.dart';
 
