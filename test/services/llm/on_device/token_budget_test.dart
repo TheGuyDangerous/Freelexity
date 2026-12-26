@@ -18,7 +18,7 @@ void main() {
         .providerIn(const DeviceConditions(batteryLevel: 80))
         .summarize(content: 'c', query: 'q');
 
-    expect(phone.runtime.lastMaxTokens, 512);
+    expect(phone.runtime.lastMaxTokens, 300);
   });
 
   for (final (why, now) in [
@@ -28,7 +28,7 @@ void main() {
   ]) {
     test('writes half as much on a phone that is $why', () async {
       await phone.providerIn(now).summarize(content: 'c', query: 'q');
-      expect(phone.runtime.lastMaxTokens, 256);
+      expect(phone.runtime.lastMaxTokens, 150);
 
       await phone
           .providerIn(now)
@@ -42,7 +42,7 @@ void main() {
         .providerIn(const DeviceConditions(batteryLevel: 10, charging: true))
         .summarize(content: 'c', query: 'q');
 
-    expect(phone.runtime.lastMaxTokens, 512);
+    expect(phone.runtime.lastMaxTokens, 300);
   });
 
   test('does not run on a phone that throttles for heat', () async {

@@ -1,3 +1,4 @@
+import '../services/search/direct/needs_no_search.dart';
 import '../utils/merge_sources.dart';
 import 'search_stage.dart';
 import 'thread_part.dart';
@@ -52,10 +53,11 @@ class ThreadSection {
     images = null;
     relatedQuestions = null;
     problem = null;
-    stage = SearchStage.searching;
     isSlow = false;
     failed.clear();
-    loading.addAll(ThreadPart.values);
+    final isChat = needsNoSearch(query);
+    stage = isChat ? SearchStage.summarizing : SearchStage.searching;
+    loading.addAll(isChat ? {ThreadPart.answer} : ThreadPart.values);
   }
 
   void showStage(SearchStage newStage) {

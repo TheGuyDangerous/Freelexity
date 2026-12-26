@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 class SourceCardFrame extends StatelessWidget {
+  final int number;
   final Widget icon;
   final Widget title;
   final Widget site;
@@ -8,6 +9,7 @@ class SourceCardFrame extends StatelessWidget {
 
   const SourceCardFrame({
     super.key,
+    required this.number,
     required this.icon,
     required this.title,
     required this.site,
@@ -27,6 +29,8 @@ class SourceCardFrame extends StatelessWidget {
       ),
       child: Row(
         children: [
+          Text('$number', style: theme.textTheme.labelMedium),
+          const SizedBox(width: 8),
           icon,
           const SizedBox(width: 8),
           Expanded(

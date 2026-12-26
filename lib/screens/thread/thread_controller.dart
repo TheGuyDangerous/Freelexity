@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
+import '../../models/thread_part.dart';
 import '../../models/thread_section.dart';
 import '../../services/llm/related_questions_service.dart';
+import '../../services/search/direct/needs_no_search.dart';
 import '../../services/search/search_service.dart';
 import '../../utils/safe_change_notifier.dart';
 import 'live_section.dart';
@@ -45,6 +47,7 @@ class ThreadController extends SafeChangeNotifier {
 
   void showAnswer(ThreadSection section) {
     sections.add(section);
+    if (needsNoSearch(section.query)) return;
     extras.loadRelated(section);
     extras.loadImages(section);
   }
@@ -69,7 +72,9 @@ class ThreadController extends SafeChangeNotifier {
     _update(() => _live = null);
     if (!isAnswered || isDisposed) return;
     if (section == sections.first) onFirstAnswer?.call();
-    await extras.loadRelated(section);
+    if (section.loading.contains(ThreadPart.related)) {
+      await extras.loadRelated(section);
+    }
   }
 
   void _update(VoidCallback change) {

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../models/voice_answer.dart';
 import '../../../models/voice_assistant_error.dart';
 import '../../../models/voice_assistant_models.dart';
+import '../../../services/search/direct/needs_no_search.dart';
 import '../../../services/voice_assistant/answer_engine.dart';
 import '../../../utils/spoken_text.dart';
 import 'assistant_progress.dart';
@@ -27,7 +28,7 @@ class QuestionAnswerer {
       ),
     );
     if (sources == null) return null;
-    if (sources.isEmpty) {
+    if (sources.isEmpty && !needsNoSearch(question)) {
       _progress.showError(VoiceAssistantErrorKind.noResults);
       return null;
     }

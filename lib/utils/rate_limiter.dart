@@ -23,6 +23,11 @@ class RateLimiter {
 
   DateTime? _nextSlot;
 
+  Future<void> wait() async {
+    final wait = _nextSlot?.difference(_clock()) ?? Duration.zero;
+    if (wait > Duration.zero) await _sleep(wait);
+  }
+
   Future<void> acquire() async {
     final now = _clock();
     final nextSlot = _nextSlot;

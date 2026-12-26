@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 abstract interface class LocalLlmRuntime {
   Future<void> load(String modelPath, {required int contextSize});
 
@@ -6,7 +8,10 @@ abstract interface class LocalLlmRuntime {
     required String user,
     required int maxTokens,
     required double temperature,
+    ValueChanged<String>? onText,
   });
+
+  void stop();
 
   Future<void> unload();
 }

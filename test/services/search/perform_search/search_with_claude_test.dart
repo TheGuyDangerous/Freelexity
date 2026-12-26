@@ -36,9 +36,9 @@ void main() {
 
     final answer = await search(drafts);
 
-    expect(drafts.map((draft) => draft['summary']), ['Par', 'Paris.']);
+    expect(drafts.map((draft) => draft['summary']), ['', 'Par', 'Paris.']);
     expect(drafts.first['searchResults'], hasLength(1));
-    expect(drafts.first['model'], 'Opus 5.5');
+    expect(drafts.last['model'], 'Opus 5.5');
     expect(answer['summary'], 'Paris.');
     expect(answer['model'], 'Opus 5.5');
   });

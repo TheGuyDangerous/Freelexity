@@ -4,8 +4,8 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../services/voice_input/audio_session.dart';
 import '../../utils/audio_helpers.dart';
-import '../../utils/spoken_text.dart';
 import '../../utils/safe_change_notifier.dart';
+import '../../utils/spoken_text.dart';
 
 class AnswerReader extends SafeChangeNotifier {
   final FlutterTts _flutterTts = FlutterTts();

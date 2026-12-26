@@ -35,12 +35,11 @@ class LiveSection {
 
   Future<bool> search(BuildContext context) async {
     update(section.start);
-    _showStage(SearchStage.searching);
+    _showStage(section.stage);
     final prefs = await SharedPreferences.getInstance();
     _isWrittenLive = prefs.getBool('writeAnswerLive') ?? true;
     if (!await extras.wantsImages()) {
       update(() => section.loading.remove(ThreadPart.images));
-      _hasAskedForImages = true;
     }
     if (!context.mounted) return false;
     try {
@@ -87,7 +86,8 @@ class LiveSection {
   }
 
   void _startImages() {
-    if (_hasAskedForImages) return;
+    final isWanted = section.loading.contains(ThreadPart.images);
+    if (_hasAskedForImages || !isWanted) return;
     _hasAskedForImages = true;
     extras.loadImages(section);
   }

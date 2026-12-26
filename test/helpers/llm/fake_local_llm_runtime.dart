@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:freelexity/services/llm/on_device/local_llm_runtime.dart';
 
 class FakeLocalLlmRuntime implements LocalLlmRuntime {
@@ -13,6 +14,7 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
   Object? generateError;
 
   Completer<void>? loadGate;
+  Completer<void>? generateGate;
 
   final List<String> events = [];
   String? loadedPath;
@@ -37,18 +39,27 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
     required String user,
     required int maxTokens,
     required double temperature,
+    ValueChanged<String>? onText,
   }) async {
     events.add('generate');
     lastSystem = system;
     lastUser = user;
     lastMaxTokens = maxTokens;
     lastTemperature = temperature;
+    if (generateGate != null) await generateGate!.future;
     if (generateError != null) throw generateError!;
+    onText?.call(reply);
     return LocalLlmReply(
       reply,
       completionTokens: replyTokens,
       generationTime: replyTime,
     );
+  }
+
+  @override
+  void stop() {
+    events.add('stop');
+    generateGate?.complete();
   }
 
   @override

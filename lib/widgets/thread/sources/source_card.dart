@@ -7,9 +7,10 @@ import 'source_details_sheet.dart';
 import 'source_picture.dart';
 
 class SourceCard extends StatelessWidget {
+  final int number;
   final Map<String, dynamic> source;
 
-  const SourceCard({super.key, required this.source});
+  const SourceCard({super.key, required this.number, required this.source});
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +21,7 @@ class SourceCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => showSourceDetails(context, source),
       child: SourceCardFrame(
+        number: number,
         icon: SiteFavicon.ofSource(source),
         title: Text(
           source['title'] as String? ?? '',

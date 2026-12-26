@@ -26,8 +26,8 @@ class SourceList extends StatelessWidget {
           separatorBuilder: (context, index) => const SizedBox(width: 10),
           itemBuilder: (context, index) => SoftSwap(
             child: index < count
-                ? SourceCard(source: searchResults[index])
-                : const SourceCardSkeleton(),
+                ? SourceCard(number: index + 1, source: searchResults[index])
+                : SourceCardSkeleton(number: index + 1),
           ),
         ),
       ),

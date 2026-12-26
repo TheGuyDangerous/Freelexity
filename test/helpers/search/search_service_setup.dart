@@ -14,7 +14,7 @@ class SearchServiceSetup {
   );
   final FakeGroq groq = FakeGroq();
 
-  late final Summarizer summarizer = Summarizer(
+  late Summarizer summarizer = Summarizer(
     createProvider: (_) async => GroqProvider(api: groq),
   );
 

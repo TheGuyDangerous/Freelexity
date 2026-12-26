@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../utils/search_language.dart';
 import 'llm_settings.dart';
 import 'summarization_provider.dart';
+import 'provider_for.dart';
 import 'summarizer.dart';
 
 class RelatedQuestionsService {
@@ -11,7 +12,7 @@ class RelatedQuestionsService {
     LlmSettingsStore? settings,
     ProviderFactory? createProvider,
   }) : _settings = settings ?? LlmSettingsStore(),
-       _createProvider = createProvider ?? Summarizer.providerFor;
+       _createProvider = createProvider ?? providerFor;
 
   final LlmSettingsStore _settings;
   final ProviderFactory _createProvider;

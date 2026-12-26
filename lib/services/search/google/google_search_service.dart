@@ -10,9 +10,9 @@ import '../search_exceptions.dart';
 import '../search_provider.dart';
 import 'google_browser.dart';
 import 'google_checks.dart';
-import 'google_links.dart';
 import 'google_page.dart';
 import 'google_page_reader.dart';
+import 'google_request.dart';
 import 'google_result.dart';
 import 'web_view_google_browser.dart';
 
@@ -22,6 +22,7 @@ class GoogleSearchService implements SearchProvider {
   late final GooglePageReader _reader;
   final RateLimiter _rateLimiter;
   final OneAtATime _queue = OneAtATime();
+  int _questions = 0;
 
   GoogleSearchService({
     GoogleBrowser? browser,
@@ -42,6 +43,8 @@ class GoogleSearchService implements SearchProvider {
   @override
   SearchProviderType get type => SearchProviderType.google;
 
+  Future<void> warmUp() => _reader.warmUp();
+
   @override
   Future<List<SearchResult>> search(
     String query, {
@@ -49,12 +52,14 @@ class GoogleSearchService implements SearchProvider {
     IsCancelled isCancelled = neverCancelled,
     ValueChanged<List<SearchResult>>? onFound,
   }) async {
+    _questions++;
     final page = await _read(
-      googleSearchUrl(query),
-      'results',
-      maxResults,
-      isCancelled,
-      (page) => onFound?.call(googleSearchResults(page, maxResults)),
+      GoogleRequest.results(
+        query,
+        wanted: maxResults,
+        isCancelled: isCancelled,
+        onPage: (page) => onFound?.call(googleSearchResults(page, maxResults)),
+      ),
     );
     return googleSearchResults(page, maxResults);
   }
@@ -65,32 +70,25 @@ class GoogleSearchService implements SearchProvider {
     int maxResults = 5,
     IsCancelled isCancelled = neverCancelled,
   }) async {
-    final address = googleSearchUrl(query, forImages: true);
-    final page = await _read(address, 'images', maxResults, isCancelled);
+    final question = _questions;
+    bool isOver() => isCancelled() || question != _questions;
+
+    await _rateLimiter.wait();
+    final page = await _read(
+      GoogleRequest.images(query, wanted: maxResults, isCancelled: isOver),
+    );
     return page.results.take(maxResults).map(googleImageResult).toList();
   }
 
-  Future<GooglePage> _read(
-    Uri address,
-    String scriptName,
-    int wanted,
-    IsCancelled isCancelled, [
-    ValueChanged<GooglePage>? onPage,
-  ]) {
+  Future<GooglePage> _read(GoogleRequest request) {
     final timesLeft = checks.timesLeft;
     return _queue.run(() async {
       if (checks.timesLeft != timesLeft) {
         throw SearchCheckLeftException(type);
       }
-      if (isCancelled()) throw const SearchCancelledException();
-      await _rateLimiter.acquire();
-      final page = await _reader.read(
-        address,
-        scriptName,
-        wanted: wanted,
-        isCancelled: isCancelled,
-        onPage: onPage,
-      );
+      if (request.isCancelled()) throw const SearchCancelledException();
+      if (request.scriptName == 'results') await _rateLimiter.acquire();
+      final page = await _reader.read(request);
       if (page.hasUnknownLayout) throw SearchLayoutException(type);
       return page;
     });

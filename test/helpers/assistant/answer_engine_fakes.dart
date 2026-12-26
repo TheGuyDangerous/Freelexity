@@ -28,6 +28,9 @@ class FakeSummarizer extends Fake implements Summarizer {
   String? query;
 
   @override
+  Future<void> warmUp({bool isNewQuestion = false}) async {}
+
+  @override
   Future<String> summarize({
     required String content,
     required String query,

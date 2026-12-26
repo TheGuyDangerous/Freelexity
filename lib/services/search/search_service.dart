@@ -1,10 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 import '../../models/search_result.dart';
 import '../../models/search_stage.dart';
+import '../../utils/answer_timing.dart';
 import '../../utils/ttl_cache.dart';
+import '../llm/on_device/model_writer.dart';
 import '../llm/summarizer.dart';
 import 'cached_search.dart';
+import 'direct/needs_no_search.dart';
 import 'search_answer_builder.dart';
 import 'search_exceptions.dart';
 import 'search_provider.dart';
@@ -39,17 +44,14 @@ class SearchService {
     IsCancelled isCancelled = neverCancelled,
     ValueChanged<List<Map<String, dynamic>>>? onFound,
   }) async {
-    final results = await _search.results(
-      query,
-      maxResults,
-      isCancelled,
-      (found) => onFound?.call(_rows(found)),
-    );
-    return _rows(results);
-  }
+    List<Map<String, dynamic>> rows(List<SearchResult> results) =>
+        results.map((result) => result.toMap()).toList();
 
-  List<Map<String, dynamic>> _rows(List<SearchResult> results) =>
-      results.map((result) => result.toMap()).toList();
+    void showFound(List<SearchResult> found) => onFound?.call(rows(found));
+    return rows(
+      await _search.results(query, maxResults, isCancelled, showFound),
+    );
+  }
 
   Future<List<Map<String, String?>>> searchImages(
     String query, {
@@ -68,25 +70,29 @@ class SearchService {
     ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     if (query.trim().isEmpty) return null;
-
-    onStage?.call(SearchStage.searching);
-    void showSources(List<Map<String, dynamic>> found) =>
-        onDraft?.call({'query': query, 'searchResults': found});
-    final results = await search(
-      query,
-      isCancelled: () => !context.mounted,
-      onFound: showSources,
-    );
-    if (!context.mounted) return null;
-    if (results.isEmpty) {
-      throw const SearchNothingFoundException(SearchProviderType.google);
+    AnswerTiming.start();
+    unawaited(_answerBuilder.summarizer.warmUp(isNewQuestion: true));
+    try {
+      if (needsNoSearch(query)) return await _answerBuilder.chat(query);
+      onStage?.call(SearchStage.searching);
+      final results = await search(
+        query,
+        isCancelled: () => !context.mounted,
+        onFound: (found) =>
+            onDraft?.call({'query': query, 'searchResults': found}),
+      );
+      if (!context.mounted) return null;
+      if (results.isEmpty) {
+        throw const SearchNothingFoundException(SearchProviderType.google);
+      }
+      return await _answerBuilder.build(
+        query,
+        results,
+        onStage: onStage,
+        onDraft: onDraft,
+      );
+    } on AnswerStoppedException {
+      return null;
     }
-    showSources(results);
-    return _answerBuilder.build(
-      query,
-      results,
-      onStage: onStage,
-      onDraft: onDraft,
-    );
   }
 }
