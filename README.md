@@ -125,59 +125,26 @@ Freelexity combines web search, content scraping, and AI-powered summarization t
 ```
 lib/
 ├── main.dart
-├── custom_page_route.dart
-├── theme_provider.dart
-├── screens/
-│ ├── home/
-│ │ ├── home_screen.dart
-│ ├── search/
-│ │ ├── search_screen.dart
-│ │ └── search_screen_state.dart
-│ ├── thread/
-│ │ ├── thread_screen.dart
-│ │ ├── thread_screen_state.dart
-│ │ └── thread_loading_screen.dart
-│ ├── library/
-│ │ ├── library_screen.dart
-│ │ └── library_screen_state.dart
-│ ├── settings/
-│ │ ├── settings_screen.dart
-│ │ └── settings_screen_state.dart
-│ ├── license/
-│ │ └── license_screen.dart
-│ └── splash_screen.dart
-├── widgets/
-│ ├── search/
-│ │ ├── search_app_bar.dart
-│ │ ├── search_initial_view.dart
-│ │ └── search_bar.dart
-│ ├── thread/
-│ │ ├── sources_section.dart
-│ │ ├── summary_card.dart
-│ │ ├── image_section.dart
-│ │ ├── related_questions.dart
-│ │ ├── follow_up_input.dart
-│ │ ├── full_screen_image.dart
-│ │ └── loading_shimmer.dart
-│ ├── library/
-│ │ ├── history_list.dart
-│ │ ├── empty_state.dart
-│ │ └── incognito_message.dart
-│ └── settings/
-│ ├── api_key_input.dart
-│ └── settings_switch.dart
+├── app/                  the app widget and the page transition
+├── l10n/                 texts in four languages
+├── models/
+├── screens/<feature>/    a screen, its state and its controllers
 ├── services/
-│ ├── search_service.dart
-│ ├── web_scraper_service.dart
-│ ├── groq_api_service.dart
-│ └── whisper_service.dart
+│   ├── history/          searches and saved threads
+│   ├── llm/              Groq, a local server and models on the phone
+│   ├── photo/            photo search
+│   ├── quick_actions/    home screen widgets
+│   ├── search/           Brave, Google and reading web pages
+│   ├── voice_assistant/  the assistant overlay on Android
+│   └── voice_input/      speaking a search
+├── theme/
 ├── utils/
-│ ├── audio_helpers.dart
-│ ├── clipboard_helper.dart
-│ └── constants.dart
-└── theme/
-└── app_theme.dart
+└── widgets/
+    ├── common/           used by more than one feature
+    └── <feature>/        the pieces of that feature's screens
 ```
+
+`test/` has the same folders, plus `test/helpers/` for fakes and pages.
 
 </details>
 
@@ -190,8 +157,8 @@ lib/
 5. **Settings Screen**: Allows users to input API keys and view app information.
 
 - The main entry point (`main.dart`)
-- Custom route transition (`custom_page_route.dart`)
-- Theme provider for managing app-wide theme state (`theme_provider.dart`)
+- Custom route transition (`app/custom_page_route.dart`)
+- Theme provider for managing app-wide theme state (`theme/theme_provider.dart`)
 - Screens for different parts of the app (home, search, thread, library, settings, license, and splash)
 - Reusable widgets organized by their respective screens
 - Services for handling API calls, web scraping, and other functionalities
