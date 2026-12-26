@@ -80,18 +80,20 @@ class PluginImagePickerService implements ImagePickerService {
     // Only Android stops the app while the camera is open and keeps the
     // result for the next start.
     if (defaultTargetPlatform != TargetPlatform.android) return null;
-    final LostDataResponse lost;
+    // Nothing to bother the user with when the kept photo cannot be read:
+    // they did not just ask for anything.
     try {
-      lost = await _picker.retrieveLostData();
-    } on PlatformException {
+      final lost = await _picker.retrieveLostData();
+      if (lost.isEmpty || lost.type == RetrieveType.video) return null;
+      final file = lost.file ?? lost.files?.firstOrNull;
+      if (file == null) return null;
+      return await _read(file);
+    } on Exception catch (e) {
+      debugPrint('Could not read the photo Android kept: $e');
       return null;
     } on UnimplementedError {
       return null;
     }
-    if (lost.isEmpty || lost.type == RetrieveType.video) return null;
-    final file = lost.file ?? lost.files?.firstOrNull;
-    if (file == null) return null;
-    return _read(file);
   }
 
   static Future<PickedImage> _read(XFile file) async {

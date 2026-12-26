@@ -35,9 +35,13 @@ class FakeImagePicker extends ImagePicker {
   }
 
   LostDataResponse lost = LostDataResponse.empty();
+  Exception? lostError;
 
   @override
-  Future<LostDataResponse> retrieveLostData() async => lost;
+  Future<LostDataResponse> retrieveLostData() async {
+    if (lostError case final error?) throw error;
+    return lost;
+  }
 }
 
 void main() {
@@ -238,6 +242,13 @@ void main() {
       picker.lost = LostDataResponse(
           file: XFile.fromData(Uint8List.fromList([1]), path: 'clip.mp4'),
           type: RetrieveType.video);
+      expect(await PluginImagePickerService(picker: picker).retrieveLost(),
+          isNull);
+    });
+
+    test('a kept photo that cannot be read is no error', () async {
+      final picker = FakeImagePicker()..lostError = MissingPluginException();
+
       expect(await PluginImagePickerService(picker: picker).retrieveLost(),
           isNull);
     });
