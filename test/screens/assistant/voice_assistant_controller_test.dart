@@ -304,6 +304,30 @@ void main() {
       expect(controller.answer, isNull);
     });
 
+    test('shows why the search failed', () async {
+      engine.searchError = const AnswerEngineException(
+          'Google wants a full browser. Try again later or use Brave.');
+
+      await askAndWaitForAnswer('news today');
+
+      expect(controller.status, VoiceAssistantStatus.error);
+      expect(controller.error!.kind, VoiceAssistantErrorKind.searchFailed);
+      expect(controller.error!.message,
+          'Google wants a full browser. Try again later or use Brave.');
+      expect(engine.summarized, isEmpty);
+    });
+
+    test('shows why the summary failed', () async {
+      engine.summarizeError =
+          const AnswerEngineException('Groq is rate limiting requests.');
+
+      await askAndWaitForAnswer('news today');
+
+      expect(controller.error!.kind, VoiceAssistantErrorKind.searchFailed);
+      expect(controller.error!.message, 'Groq is rate limiting requests.');
+      expect(output.spoken, isEmpty);
+    });
+
     test('reports a failed summary', () async {
       engine.summarizeError = Exception('429');
 

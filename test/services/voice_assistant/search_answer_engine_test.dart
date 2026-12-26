@@ -5,6 +5,7 @@ import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
+import 'package:freelexity/services/search_provider.dart';
 import 'package:freelexity/services/search_service.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
@@ -15,11 +16,16 @@ import '../../helpers/l10n.dart';
 
 class FakeSearchService extends Fake implements SearchService {
   List<Map<String, dynamic>> results = [];
+  SearchException? error;
   final List<String> queries = [];
 
   @override
-  Future<List<Map<String, dynamic>>> getBasicSearchResults(String query) async {
+  Future<List<Map<String, dynamic>>> search(
+    String query, {
+    int maxResults = SearchService.resultCount,
+  }) async {
     queries.add(query);
+    if (error case final error?) throw error;
     return results;
   }
 }
@@ -214,6 +220,29 @@ void main() {
           reason: 'the snippet still goes into the summary');
     });
 
+    final failures = <String, SearchException>{
+      'Google blocked the request': const SearchBlockedException(
+          SearchProviderType.google, SearchBlockReason.unsupportedClient),
+      'Brave rejected the key':
+          const SearchInvalidApiKeyException(SearchProviderType.brave),
+      'the provider rate-limited us':
+          const SearchRateLimitException(SearchProviderType.google),
+      'the phone is offline':
+          const SearchNetworkException(SearchProviderType.brave),
+    };
+    failures.forEach((what, error) {
+      test('says why when $what', () async {
+        search.error = error;
+
+        await expectLater(
+          engine.search('q'),
+          throwsA(isA<AnswerEngineException>()
+              .having((e) => e.message, 'message', error.userMessage)),
+        );
+        expect(scraper.scraped, isEmpty);
+      });
+    });
+
     test('skips results without a url', () async {
       search.results = [
         {'title': 'No link'},
@@ -236,6 +265,25 @@ void main() {
     expect(summary, 'A short summary.');
     expect(summarizer.query, 'jaguar speed');
     expect(summarizer.content, 'page one s2');
+  });
+
+  test('passes on why the summary failed', () async {
+    SharedPreferences.setMockInitialValues(
+        {LlmSettingsStore.providerKey: 'localServer'});
+    engine = SearchAnswerEngine(
+      searchService: search,
+      scraper: scraper,
+      summarizer: Summarizer(
+        createProvider: (_) async => throw const SummarizationException(
+            'Could not reach the server at http://192.168.1.10:11434.'),
+      ),
+    );
+
+    await expectLater(
+      engine.summarize('q', const [AnswerSource(title: 't', url: 'u')]),
+      throwsA(isA<AnswerEngineException>().having(
+          (e) => e.message, 'message', contains('Could not reach the server'))),
+    );
   });
 
   test('summarizes with the provider chosen in settings, through the cache',

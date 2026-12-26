@@ -212,6 +212,11 @@ class VoiceAssistantController extends ChangeNotifier {
         _fail(VoiceAssistantErrorKind.notConfigured, e.message);
       }
       return;
+    } on AnswerEngineException catch (e) {
+      if (_isCurrent(session)) {
+        _fail(VoiceAssistantErrorKind.searchFailed, e.message);
+      }
+      return;
     } catch (e) {
       debugPrint('Voice assistant search failed: $e');
       if (_isCurrent(session)) _fail(VoiceAssistantErrorKind.searchFailed);
@@ -231,6 +236,11 @@ class VoiceAssistantController extends ChangeNotifier {
     } on AnswerEngineNotConfiguredException catch (e) {
       if (_isCurrent(session)) {
         _fail(VoiceAssistantErrorKind.notConfigured, e.message);
+      }
+      return;
+    } on AnswerEngineException catch (e) {
+      if (_isCurrent(session)) {
+        _fail(VoiceAssistantErrorKind.searchFailed, e.message);
       }
       return;
     } catch (e) {

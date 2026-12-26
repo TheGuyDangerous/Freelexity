@@ -4,7 +4,9 @@ import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
 import '../../utils/constants.dart';
 import '../llm/llm_settings.dart';
+import '../llm/summarization_provider.dart';
 import '../llm/summarizer.dart';
+import '../search_provider.dart';
 import '../search_provider_preference.dart';
 import '../search_service.dart';
 import '../web_scraper_service.dart';
@@ -71,7 +73,14 @@ class SearchAnswerEngine implements AnswerEngine {
       throw AnswerEngineNotConfiguredException(missingGroqKeyMessage);
     }
 
-    final results = await _searchService.getBasicSearchResults(query);
+    final List<Map<String, dynamic>> results;
+    try {
+      results = await _searchService.search(query);
+    } on SearchException catch (e) {
+      // Say what went wrong (a CAPTCHA, a rejected key, a rate limit, no
+      // connection) instead of "nothing found".
+      throw AnswerEngineException(e.userMessage);
+    }
     final top = results
         .where((result) => (result['url'] ?? '').toString().isNotEmpty)
         .take(maxSources);
@@ -87,13 +96,17 @@ class SearchAnswerEngine implements AnswerEngine {
   }
 
   @override
-  Future<String> summarize(String query, List<AnswerSource> sources) {
+  Future<String> summarize(String query, List<AnswerSource> sources) async {
     final content = sources
         .map((source) =>
             source.content.isNotEmpty ? source.content : source.snippet)
         .where((text) => text.isNotEmpty)
         .join(' ');
-    return _summarizer.summarize(content: content, query: query);
+    try {
+      return await _summarizer.summarize(content: content, query: query);
+    } on SummarizationException catch (e) {
+      throw AnswerEngineException(e.message);
+    }
   }
 
   Future<String> _readPage(String url) async {
