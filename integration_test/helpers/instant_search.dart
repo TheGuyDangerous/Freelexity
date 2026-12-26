@@ -9,6 +9,7 @@ class InstantSearch extends Fake implements SearchService {
     BuildContext context,
     String query, {
     ValueChanged<SearchStage>? onStage,
+    ValueChanged<Map<String, dynamic>>? onDraft,
   }) async => {
     'query': query,
     'summary': 'The jaguar is a large cat. ' * 20,

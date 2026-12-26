@@ -40,6 +40,7 @@
   "threadQuestionFailed": "इस सवाल का जवाब नहीं मिल सका।",
   "threadTryAgain": "फिर से कोशिश करें",
   "threadAnswer": "जवाब",
+  "threadWrittenBy": "{model} ने लिखा",
   "threadSources": "स्रोत",
   "threadRelated": "संबंधित सवाल",
   "threadFollowUpHint": "आगे कुछ और पूछें...",

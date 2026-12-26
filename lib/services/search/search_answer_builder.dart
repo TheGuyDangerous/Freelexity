@@ -15,14 +15,21 @@ class SearchAnswerBuilder {
     String query,
     List<Map<String, dynamic>> searchResults, {
     ValueChanged<SearchStage>? onStage,
+    ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     onStage?.call(SearchStage.reading);
     final results = await Future.wait(searchResults.take(5).map(_readPage));
     final content = results.map((r) => r['scrapedContent'] ?? '').join(' ');
 
     onStage?.call(SearchStage.summarizing);
-    final summary = await summarizer.summarize(content: content, query: query);
-    return {'query': query, 'searchResults': results, 'summary': summary};
+    final answer = {'query': query, 'searchResults': results};
+    answer['summary'] = await summarizer.summarize(
+      content: content,
+      query: query,
+      onModel: (model) => answer['model'] = model,
+      onText: (text) => onDraft?.call({...answer, 'summary': text}),
+    );
+    return answer;
   }
 
   Future<Map<String, dynamic>> _readPage(Map<String, dynamic> result) async {

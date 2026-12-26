@@ -186,6 +186,15 @@
   "@threadAnswer": {
     "description": "Heading of the card with the summarized answer."
   },
+  "threadWrittenBy": "Written by {model}",
+  "@threadWrittenBy": {
+    "description": "Under the Answer title; model is the AI model that wrote it, such as Opus 5.5.",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
   "threadSources": "Sources",
   "@threadSources": {
     "description": "Heading of the list of web pages the answer comes from."

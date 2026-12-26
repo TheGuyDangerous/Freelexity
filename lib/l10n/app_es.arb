@@ -40,6 +40,7 @@
   "threadQuestionFailed": "No se pudo responder a esta pregunta.",
   "threadTryAgain": "Reintentar",
   "threadAnswer": "Respuesta",
+  "threadWrittenBy": "Escrito por {model}",
   "threadSources": "Fuentes",
   "threadRelated": "Preguntas relacionadas",
   "threadFollowUpHint": "Haz otra pregunta...",

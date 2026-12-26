@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../screens/thread/thread_search_controller.dart';
+import 'draft_answer.dart';
 import 'loading_shimmer.dart';
 import 'search_progress.dart';
 
@@ -11,6 +12,8 @@ class ThreadLoadingBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final draft = controller.draft;
+
     return SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -20,9 +23,12 @@ class ThreadLoadingBody extends StatelessWidget {
             provider: controller.provider,
             isSlow: controller.isSlow,
           ),
-          LoadingShimmer(
-            isDarkMode: Theme.of(context).brightness == Brightness.dark,
-          ),
+          if (draft == null)
+            LoadingShimmer(
+              isDarkMode: Theme.of(context).brightness == Brightness.dark,
+            )
+          else
+            DraftAnswer(section: draft),
         ],
       ),
     );
