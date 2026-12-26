@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'grid_background.dart';
-import 'search_suggestions.dart';
-import 'search_welcome.dart';
+import 'start/search_suggestions.dart';
+import 'start/search_welcome.dart';
 
 class SearchInitialView extends StatelessWidget {
   const SearchInitialView({super.key});

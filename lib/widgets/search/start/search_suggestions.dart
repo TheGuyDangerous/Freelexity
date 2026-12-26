@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/l10n.dart';
-import '../../models/search_suggestion.dart';
+import '../../../l10n/l10n.dart';
+import '../../../models/search_suggestion.dart';
 import 'suggestion_chip.dart';
 import 'suggestion_row.dart';
 import 'suggestion_texts.dart';

@@ -1,5 +1,5 @@
-import '../../l10n/l10n.dart';
-import '../../models/search_suggestion.dart';
+import '../../../l10n/l10n.dart';
+import '../../../models/search_suggestion.dart';
 
 List<SearchSuggestion> firstRowSuggestions(AppLocalizations l10n) => [
   SearchSuggestion(text: l10n.suggestionLoveHormone, emoji: '💝'),

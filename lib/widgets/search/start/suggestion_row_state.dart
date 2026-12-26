@@ -1,8 +1,8 @@
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../custom_page_route.dart';
-import '../../screens/thread/thread_loading_screen.dart';
+import '../../../custom_page_route.dart';
+import '../../../screens/thread/thread_loading_screen.dart';
 import 'suggestion_chip.dart';
 import 'suggestion_row.dart';
 

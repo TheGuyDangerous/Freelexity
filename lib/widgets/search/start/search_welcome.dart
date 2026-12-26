@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/l10n.dart';
-import 'sparkle_logo.dart';
+import '../../../l10n/l10n.dart';
+import '../sparkle_logo.dart';
 
 class SearchWelcome extends StatelessWidget {
   const SearchWelcome({super.key});

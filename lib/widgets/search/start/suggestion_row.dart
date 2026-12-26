@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/search_suggestion.dart';
+import '../../../models/search_suggestion.dart';
 import 'suggestion_row_state.dart';
 
 class SuggestionRow extends StatefulWidget {
