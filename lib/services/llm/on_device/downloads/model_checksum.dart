@@ -21,6 +21,7 @@ Future<void> checkModelFile(
   FileHasher hasher,
 ) async {
   final size = await file.length();
+  if (size > model.sizeBytes) await file.delete();
   if (size != model.sizeBytes) {
     throw ModelDownloadException(
       L10n.current.downloadIncomplete(

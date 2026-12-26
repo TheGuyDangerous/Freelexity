@@ -5,6 +5,7 @@ import 'package:freelexity/screens/settings/models/model_manager_controller.dart
 import 'package:freelexity/screens/settings/models/ram_fit.dart';
 import 'package:freelexity/screens/settings/models/stored_model_commands.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
+import 'package:freelexity/services/llm/on_device/catalog/curated_model.dart';
 import 'package:freelexity/services/llm/on_device/catalog/model_catalog.dart';
 import 'package:freelexity/services/llm/on_device/speed/model_speed_store.dart';
 import 'package:path/path.dart' as p;
@@ -48,7 +49,7 @@ void main() {
     await writeTempGguf(setup.modelsDir, 'mine.gguf');
     await File(
       p.join(setup.modelsDir.path, 'Llama-3.2-1B-Instruct-Q4_K_M.gguf.part'),
-    ).writeAsBytes(List.filled(300, 0));
+    ).writeAsBytes(List.filled(33 * megabyte, 0));
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.onDeviceModelKey: 'mine.gguf',
     });
@@ -58,7 +59,7 @@ void main() {
 
     expect(controller.isLoaded, isTrue);
     expect(controller.importedModels.single.fileName, 'mine.gguf');
-    expect(controller.usedBytes, fakeGgufBytes.length + 300);
+    expect(controller.usedBytes, fakeGgufBytes.length + 33 * megabyte);
     expect(controller.memoryInfo!.totalBytes, closeTo(8 * gigabyte, 1024));
     expect(controller.selectedFile, 'mine.gguf');
     expect(controller.isSelected(controller.importedModels.single), isTrue);
@@ -66,7 +67,7 @@ void main() {
       (m) => m.fileName == 'Llama-3.2-1B-Instruct-Q4_K_M.gguf',
     );
     expect(controller.storedFor(llama), isNull, reason: 'still downloading');
-    expect(controller.partialBytesOf(llama), 300);
+    expect(controller.partialBytesOf(llama), 32 * megabyte);
   });
 
   test('ramFit compares a model with the device RAM', () async {

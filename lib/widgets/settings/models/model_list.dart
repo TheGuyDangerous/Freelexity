@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
@@ -29,7 +31,7 @@ class ModelList extends StatelessWidget {
         ModelStatusCard(controller: controller),
         const SizedBox(height: 12),
         Text(
-          l10n.modelsKeepOpen,
+          Platform.isIOS ? l10n.modelsKeepOpenIos : l10n.modelsKeepOpen,
           style: mutedStyle(theme, theme.textTheme.bodySmall),
         ),
         ModelsHeading(l10n.modelsDownloadHeading),

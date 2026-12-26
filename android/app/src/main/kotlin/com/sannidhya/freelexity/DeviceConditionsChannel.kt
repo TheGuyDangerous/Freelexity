@@ -1,5 +1,6 @@
 package com.sannidhya.freelexity
 
+import android.app.job.JobScheduler
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -19,9 +20,16 @@ object DeviceConditionsChannel {
             result ->
             when (call.method) {
                 "conditions" -> result.success(conditions(appContext))
+                "freeBytes" -> result.success(appContext.filesDir.usableSpace)
+                "hasTransferJobs" -> result.success(hasTransferJobs(appContext))
                 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun hasTransferJobs(context: Context): Boolean {
+        val jobs = context.getSystemService(Context.JOB_SCHEDULER_SERVICE) as JobScheduler?
+        return jobs?.allPendingJobs?.isNotEmpty() == true
     }
 
     private fun conditions(context: Context): Map<String, Any> {

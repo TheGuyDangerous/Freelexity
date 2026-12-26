@@ -1,7 +1,5 @@
 import 'package:path/path.dart' as p;
 
-import '../../../services/llm/on_device/catalog/curated_model.dart';
-import '../../../services/llm/on_device/downloads/download_state.dart';
 import '../../../services/llm/on_device/downloads/model_downloads.dart';
 import '../../../services/llm/on_device/model_loader.dart';
 import '../../../services/llm/on_device/on_device_model_host.dart';
@@ -12,10 +10,11 @@ import 'model_library.dart';
 class ModelManagerController extends ModelLibrary {
   final OnDeviceModelHost host;
   final GgufFilePicker picker;
-  final ModelDownloads _downloads;
+  final ModelDownloads downloads;
 
   bool _isImporting = false;
   bool _wasGenerating = false;
+  int _activeDownloads = 0;
   String? _message;
 
   ModelManagerController({
@@ -25,10 +24,11 @@ class ModelManagerController extends ModelLibrary {
     ModelDownloads? downloads,
     OnDeviceModelHost? host,
     GgufFilePicker? picker,
-  }) : _downloads = downloads ?? ModelDownloads.instance,
+  }) : downloads = downloads ?? ModelDownloads.instance,
        host = host ?? OnDeviceModelHost.instance,
        picker = picker ?? const PlatformGgufFilePicker() {
-    _downloads.addListener(notifyListeners);
+    this.downloads.addListener(_onDownloadsChanged);
+    _activeDownloads = this.downloads.activeCount;
     this.host.addListener(_onHostChanged);
   }
 
@@ -45,19 +45,6 @@ class ModelManagerController extends ModelLibrary {
   bool isInMemory(StoredModel model) =>
       hostModelFile == model.fileName && loadState == ModelLoadState.loaded;
 
-  DownloadState? downloadOf(CuratedModel model) => _downloads.stateOf(model);
-
-  Future<void> download(CuratedModel model) async {
-    final outcome = await _downloads.start(
-      model,
-      resumeFrom: partialBytesOf(model),
-    );
-    _message = outcome.message;
-    if (!isDisposed) await refresh();
-  }
-
-  void cancelDownload(CuratedModel model) => _downloads.pause(model);
-
   void setImporting(bool value) {
     _isImporting = value;
     notifyListeners();
@@ -69,9 +56,19 @@ class ModelManagerController extends ModelLibrary {
   }
 
   String? takeMessage() {
-    final message = _message;
+    final message = _message ?? downloads.takeMessage();
     _message = null;
     return message;
+  }
+
+  void _onDownloadsChanged() {
+    final hasEnded = downloads.activeCount < _activeDownloads;
+    _activeDownloads = downloads.activeCount;
+    if (hasEnded) {
+      refresh();
+    } else {
+      notifyListeners();
+    }
   }
 
   void _onHostChanged() {
@@ -87,7 +84,7 @@ class ModelManagerController extends ModelLibrary {
 
   @override
   void dispose() {
-    _downloads.removeListener(notifyListeners);
+    downloads.removeListener(_onDownloadsChanged);
     host.removeListener(_onHostChanged);
     super.dispose();
   }

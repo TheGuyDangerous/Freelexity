@@ -48,10 +48,9 @@ void main() {
       await folder.store.directory();
       await folder.writeModel('a.gguf', List.filled(100, 0));
       await folder.writeModel('b.gguf.part', List.filled(50, 0));
+      await folder.writePart('c.gguf', 3, List.filled(7, 0));
 
-      expect(await folder.store.usedBytes(), 150);
-      expect(await folder.store.partialBytes('b.gguf'), 50);
-      expect(await folder.store.partialBytes('a.gguf'), 0);
+      expect(await folder.store.usedBytes(), 157);
     },
   );
 
@@ -59,6 +58,7 @@ void main() {
     await folder.store.directory();
     await folder.writeModel('a.gguf', ggufBytes);
     await folder.writeModel('a.gguf.part', ggufBytes);
+    await folder.writePart('a.gguf', 0, ggufBytes);
 
     await folder.store.delete('a.gguf');
 

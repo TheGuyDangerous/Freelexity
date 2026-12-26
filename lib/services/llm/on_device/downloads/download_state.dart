@@ -1,25 +1,28 @@
-import '../storage/stored_model.dart';
+enum DownloadStep { running, paused, checking }
 
 class DownloadState {
   final int receivedBytes;
   final int totalBytes;
-  final bool verifying;
+  final DownloadStep step;
+  final bool requiresWifi;
 
   const DownloadState({
     required this.receivedBytes,
     required this.totalBytes,
-    this.verifying = false,
+    this.step = DownloadStep.running,
+    this.requiresWifi = false,
   });
 
+  bool get isPaused => step == DownloadStep.paused;
+  bool get isChecking => step == DownloadStep.checking;
+
   double get fraction => totalBytes == 0 ? 0 : receivedBytes / totalBytes;
-}
 
-class DownloadOutcome {
-  final String message;
-  final StoredModel? stored;
-  final bool paused;
-
-  const DownloadOutcome(this.message, {this.stored, this.paused = false});
-
-  bool get succeeded => stored != null;
+  DownloadState copyWith({int? receivedBytes, DownloadStep? step}) =>
+      DownloadState(
+        receivedBytes: receivedBytes ?? this.receivedBytes,
+        totalBytes: totalBytes,
+        step: step ?? this.step,
+        requiresWifi: requiresWifi,
+      );
 }

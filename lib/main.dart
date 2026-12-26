@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'app/my_app.dart';
 import 'l10n/locale_provider.dart';
 import 'screens/assistant/run_assistant.dart';
+import 'services/llm/on_device/downloads/download_restore.dart';
+import 'services/llm/on_device/downloads/model_downloads.dart';
 import 'theme/theme_provider.dart';
 import 'utils/constants.dart';
 
@@ -20,6 +22,7 @@ void main() async {
       child: const MyApp(),
     ),
   );
+  await ModelDownloads.instance.restore();
 }
 
 @pragma('vm:entry-point')

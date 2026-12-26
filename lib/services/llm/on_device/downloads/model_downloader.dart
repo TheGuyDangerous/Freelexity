@@ -1,93 +1,54 @@
-import 'dart:io';
-
-import 'package:http/http.dart' as http;
+import 'package:background_downloader/background_downloader.dart';
 
 import '../catalog/curated_model.dart';
-import '../storage/model_store.dart';
-import '../storage/stored_model.dart';
-import 'download_cancel_token.dart';
-import 'model_checksum.dart';
-import 'model_transfer.dart';
-import 'part_file_writer.dart';
+import 'model_download_handler.dart';
+import 'model_download_notifications.dart';
+import 'model_download_task.dart';
 
 class ModelDownloader {
-  final ModelStore _store;
-  final http.Client? _client;
-  final FileHasher _hasher;
-  final PartFileOpener _openPart;
-  final Duration connectTimeout;
-  final Duration stallTimeout;
+  late final FileDownloader _files = FileDownloader();
 
-  ModelDownloader({
-    required this._store,
-    this._client,
-    this._hasher = sha256OfFile,
-    PartFileOpener? openPart,
-    this.connectTimeout = const Duration(seconds: 30),
-    this.stallTimeout = const Duration(seconds: 60),
-  }) : _openPart = openPart ?? _openForWriting;
-
-  static Future<RandomAccessFile> _openForWriting(File file, FileMode mode) =>
-      file.open(mode: mode);
-
-  Future<StoredModel> download(
-    CuratedModel model, {
-    DownloadProgress? onProgress,
-    DownloadCancelToken? cancelToken,
+  Future<void> start({
+    required TaskStatusCallback onStatus,
+    required TaskProgressCallback onProgress,
   }) async {
-    final path = await _store.pathFor(model.fileName);
-    final target = File(path);
-    if (await target.exists() && await target.length() == model.sizeBytes) {
-      return _stored(model, path);
-    }
-
-    final part = File('$path$partSuffix');
-    var offset = await part.exists() ? await part.length() : 0;
-    if (offset > model.sizeBytes) {
-      await part.delete();
-      offset = 0;
-    }
-
-    if (offset < model.sizeBytes) {
-      await _transfer(model, part, offset, onProgress, cancelToken);
-    } else {
-      onProgress?.call(offset, model.sizeBytes);
-    }
-
-    await checkModelFile(model, part, _hasher);
-    await part.rename(path);
-    return _stored(model, path);
+    await _files.configure(
+      androidConfig: (Config.runInForeground, Config.always),
+      iOSConfig: (Config.resourceTimeout, const Duration(days: 7)),
+    );
+    await _files.registerLogicalTaskHandler(
+      protocol: modelDownloadGroup,
+      factory: modelDownloadHandler,
+    );
+    _files.registerCallbacks(
+      group: modelDownloadGroup,
+      taskStatusCallback: onStatus,
+      taskProgressCallback: onProgress,
+    );
+    configureDownloadNotifications(_files);
+    await _files.trackTasksInGroup(
+      modelDownloadGroup,
+      markDownloadedComplete: false,
+    );
+    await _files.start(doTrackTasks: false, doRescheduleKilledTasks: false);
   }
 
-  Future<void> _transfer(
-    CuratedModel model,
-    File part,
-    int offset,
-    DownloadProgress? onProgress,
-    DownloadCancelToken? cancelToken,
-  ) async {
-    final client = _client ?? http.Client();
-    try {
-      await ModelTransfer(
-        model: model,
-        part: part,
-        client: client,
-        openPart: _openPart,
-        connectTimeout: connectTimeout,
-        stallTimeout: stallTimeout,
-        onProgress: onProgress,
-        cancelToken: cancelToken,
-      ).run(offset);
-    } finally {
-      if (_client == null) client.close();
-    }
+  Future<TaskRecord?> activeRecord(CuratedModel model) async {
+    if (await _files.taskForId(model.id) == null) return null;
+    return _files.database.recordForId(model.id);
   }
 
-  Future<StoredModel> _stored(CuratedModel model, String path) async =>
-      StoredModel(
-        fileName: model.fileName,
-        path: path,
-        sizeBytes: await File(path).length(),
-        curated: model,
-      );
+  Future<bool> enqueue(CuratedModel model, {required bool requiresWifi}) {
+    configureDownloadNotifications(_files);
+    return _files.enqueue(_task(model, requiresWifi: requiresWifi));
+  }
+
+  Future<void> pause(CuratedModel model) => _files.pause(_task(model));
+
+  Future<bool> resume(CuratedModel model) => _files.resume(_task(model));
+
+  Future<void> cancel(CuratedModel model) => _files.cancelTaskWithId(model.id);
+
+  LogicalTask _task(CuratedModel model, {bool requiresWifi = false}) =>
+      modelDownloadTask(model, requiresWifi: requiresWifi);
 }

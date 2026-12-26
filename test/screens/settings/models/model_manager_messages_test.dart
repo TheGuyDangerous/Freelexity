@@ -28,7 +28,8 @@ void main() {
     useLocale('es');
     final model = fakeCuratedModel();
 
-    await controller.download(model);
+    await setup.fakes.complete(model);
+    await controller.refresh();
     expect(controller.takeMessage(), '${model.name} está listo.');
 
     final stored = controller.storedFor(model)!;

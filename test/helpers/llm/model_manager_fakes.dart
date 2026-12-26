@@ -1,12 +1,9 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:freelexity/services/llm/on_device/catalog/curated_model.dart';
 import 'package:freelexity/services/llm/on_device/device_memory.dart';
 import 'package:freelexity/services/llm/on_device/storage/gguf_file_picker.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 
 final List<int> fakeGgufBytes = [
   0x47,
@@ -31,34 +28,6 @@ CuratedModel fakeCuratedModel({String id = 'tiny', int ramBytes = 1000}) =>
       ramBytes: ramBytes,
       license: 'MIT',
     );
-
-class FakeModelServer {
-  // ignore: close_sinks
-  StreamController<List<int>>? body;
-  int requests = 0;
-
-  late final MockClient client = MockClient.streaming((request, _) async {
-    requests++;
-    final controlled = body;
-    if (controlled != null) {
-      return http.StreamedResponse(controlled.stream, 200);
-    }
-    return http.StreamedResponse(
-      _chunks(),
-      200,
-      contentLength: fakeGgufBytes.length,
-    );
-  });
-
-  Stream<List<int>> _chunks() async* {
-    for (var i = 0; i < fakeGgufBytes.length; i += 500) {
-      final end = i + 500 > fakeGgufBytes.length
-          ? fakeGgufBytes.length
-          : i + 500;
-      yield fakeGgufBytes.sublist(i, end);
-    }
-  }
-}
 
 class FakeGgufFilePicker implements GgufFilePicker {
   PickedFile? next;
