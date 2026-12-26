@@ -47,7 +47,7 @@ class ThreadSection {
 
   Map<String, dynamic> toJson() => {
     'query': query,
-    'summary': summary,
+    'summary': (summary?.isEmpty ?? true) ? null : summary,
     'model': model,
     'searchResults': searchResults,
     'relatedQuestions': relatedQuestions,

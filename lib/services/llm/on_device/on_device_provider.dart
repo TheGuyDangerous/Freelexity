@@ -63,7 +63,11 @@ class OnDeviceProvider implements SummarizationProvider {
       temperature: temperature,
       onText: onText,
     );
-    return SummarizationPrompt.cleanReply(reply);
+    final text = SummarizationPrompt.cleanReply(reply);
+    if (text.isEmpty) {
+      throw SummarizationException(L10n.current.onDeviceEmptySummary);
+    }
+    return text;
   }
 
   @override
@@ -79,9 +83,6 @@ class OnDeviceProvider implements SummarizationProvider {
       temperature: 0.2,
       onText: onText,
     );
-    if (summary.isEmpty) {
-      throw SummarizationException(L10n.current.onDeviceEmptySummary);
-    }
     return withSourceNumbers(summary, content);
   }
 }

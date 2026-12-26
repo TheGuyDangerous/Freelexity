@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/search/result_cache.dart';
+import 'package:freelexity/utils/disk_cache.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/search/fake_search_provider.dart';
@@ -23,6 +24,18 @@ void main() {
     expect(kept!.single.toMap(), found.single.toMap());
 
     now = now.add(const Duration(hours: 25));
+    expect(await cache.get('key', 'why is the sky blue'), isNull);
+  });
+
+  test('results of another version are searched again', () async {
+    final old = DiskCache(
+      ResultCache.prefsKey,
+      maxEntries: 5,
+      maxAge: const Duration(days: 1),
+      clock: () => now,
+    );
+    await old.put('key', '[{"title":"A","provider":"brave"}]');
+
     expect(await cache.get('key', 'why is the sky blue'), isNull);
   });
 

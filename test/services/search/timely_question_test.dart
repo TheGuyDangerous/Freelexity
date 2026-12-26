@@ -4,6 +4,7 @@ import 'package:freelexity/services/search/timely_question.dart';
 void main() {
   for (final question in [
     'India news',
+    'bihar election results',
     'weather in Pune today?',
     '¿Qué tiempo hace hoy?',
     "météo aujourd'hui",

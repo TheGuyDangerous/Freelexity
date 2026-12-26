@@ -1,4 +1,4 @@
-const String _number = r'(\d{1,9}(?:\.\d{1,6})?)';
+const String _number = r'(\d{1,9}(?:\.\d{1,2})?)';
 
 final RegExp _questionWords = RegExp(
   "^¿?(what is|what's|how much is|cuánto es|cuanto es|combien font|combien fait)"
