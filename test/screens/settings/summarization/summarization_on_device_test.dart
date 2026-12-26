@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/summarization/summarization_settings_view_model.dart';
+import 'package:freelexity/screens/settings/summarization/summarization_settings_controller.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -54,8 +54,8 @@ void main() {
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.providerKey: 'onDevice',
     });
-    page.vm.dispose();
-    page.vm = SummarizationSettingsViewModel(
+    page.controller.dispose();
+    page.controller = SummarizationSettingsController(
       modelStore: page.modelStore,
       onDeviceSupported: false,
     );

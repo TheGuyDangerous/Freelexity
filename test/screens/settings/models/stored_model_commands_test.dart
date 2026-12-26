@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:freelexity/screens/settings/models/stored_model_commands.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/on_device/model_loader.dart';
@@ -14,28 +14,28 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late ModelManagerSetup setup;
-  late ModelManagerViewModel vm;
+  late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    vm = setup.createViewModel();
+    controller = setup.createController();
   });
 
   tearDown(() {
-    vm.dispose();
+    controller.dispose();
     setup.deleteFiles();
   });
 
   test('select saves the model for searches', () async {
     await setup.store.directory();
     await writeTempGguf(setup.modelsDir, 'a.gguf');
-    await vm.refresh();
+    await controller.refresh();
 
-    await vm.select(vm.importedModels.single);
+    await controller.select(controller.importedModels.single);
 
     expect(await savedModelFile(), 'a.gguf');
-    expect(vm.takeMessage(), contains('will summarize'));
+    expect(controller.takeMessage(), contains('will summarize'));
   });
 
   test('delete removes the file, the selection and the loaded model', () async {
@@ -44,14 +44,14 @@ void main() {
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.onDeviceModelKey: 'a.gguf',
     });
-    await vm.refresh();
-    await vm.load(vm.importedModels.single);
+    await controller.refresh();
+    await controller.load(controller.importedModels.single);
     expect(setup.host.isLoaded(path), isTrue);
 
-    await vm.delete(vm.importedModels.single);
+    await controller.delete(controller.importedModels.single);
 
     expect(await File(path).exists(), isFalse);
-    expect(vm.importedModels, isEmpty);
+    expect(controller.importedModels, isEmpty);
     expect(await savedModelFile(), isNull);
     expect(setup.host.state, ModelLoadState.unloaded);
   });
@@ -59,29 +59,29 @@ void main() {
   test('load and unload drive the shared model host', () async {
     await setup.store.directory();
     final path = await writeTempGguf(setup.modelsDir, 'a.gguf');
-    await vm.refresh();
-    final model = vm.importedModels.single;
+    await controller.refresh();
+    final model = controller.importedModels.single;
 
-    await vm.load(model);
-    expect(vm.isInMemory(model), isTrue);
-    expect(vm.hostModelFile, 'a.gguf');
+    await controller.load(model);
+    expect(controller.isInMemory(model), isTrue);
+    expect(controller.hostModelFile, 'a.gguf');
     expect(setup.runtime.loadedPath, path);
 
-    await vm.unload();
-    expect(vm.isInMemory(model), isFalse);
-    expect(vm.loadState, ModelLoadState.unloaded);
+    await controller.unload();
+    expect(controller.isInMemory(model), isFalse);
+    expect(controller.loadState, ModelLoadState.unloaded);
   });
 
   test('a failed load is reported as a message', () async {
     await setup.store.directory();
     await writeTempGguf(setup.modelsDir, 'a.gguf');
-    await vm.refresh();
+    await controller.refresh();
     setup.runtime.loadError = Exception('not enough memory');
 
-    await vm.load(vm.importedModels.single);
+    await controller.load(controller.importedModels.single);
 
-    expect(vm.loadState, ModelLoadState.failed);
-    expect(vm.loadError, 'not enough memory');
-    expect(vm.takeMessage(), contains('not enough memory'));
+    expect(controller.loadState, ModelLoadState.failed);
+    expect(controller.loadError, 'not enough memory');
+    expect(controller.takeMessage(), contains('not enough memory'));
   });
 }

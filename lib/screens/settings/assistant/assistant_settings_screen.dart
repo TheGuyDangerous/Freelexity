@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../services/voice_assistant/settings/assistant_settings_store.dart';
 import '../../../services/voice_assistant/settings/assistant_setup.dart';
-import '../../../services/voice_assistant/speaking/elevenlabs_api.dart';
+import '../../../services/voice_assistant/speaking/eleven_labs_api.dart';
 import '../../../services/voice_assistant/speaking/system_voices.dart';
 import 'assistant_settings_screen_state.dart';
 

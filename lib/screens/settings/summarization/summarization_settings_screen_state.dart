@@ -4,13 +4,13 @@ import '../../../l10n/l10n.dart';
 import '../../../widgets/settings/summarization/summarization_settings_list.dart';
 import '../models/model_manager_screen.dart';
 import 'local_server_form.dart';
+import 'summarization_settings_controller.dart';
 import 'summarization_settings_screen.dart';
-import 'summarization_settings_view_model.dart';
 
 class SummarizationSettingsScreenState
     extends State<SummarizationSettingsScreen> {
-  late final SummarizationSettingsViewModel _viewModel =
-      widget.viewModel ?? SummarizationSettingsViewModel();
+  late final SummarizationSettingsController _controller =
+      widget.controller ?? SummarizationSettingsController();
   final LocalServerForm _serverForm = LocalServerForm();
 
   @override
@@ -22,19 +22,19 @@ class SummarizationSettingsScreenState
   @override
   void dispose() {
     _serverForm.dispose();
-    if (widget.viewModel == null) _viewModel.dispose();
+    if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
 
   Future<void> _loadSettings() async {
-    await _viewModel.load();
+    await _controller.load();
     if (!mounted) return;
-    _serverForm.fill(_viewModel.settings);
+    _serverForm.fill(_controller.settings);
   }
 
   Future<void> _testConnection() async {
-    await _viewModel.testConnection();
-    final model = _viewModel.settings.serverModel;
+    await _controller.testConnection();
+    final model = _controller.settings.serverModel;
     if (mounted && _serverForm.model.text != model) {
       _serverForm.model.text = model;
     }
@@ -47,7 +47,7 @@ class SummarizationSettingsScreenState
             widget.modelManagerBuilder ?? (_) => const ModelManagerScreen(),
       ),
     );
-    await _viewModel.refreshOnDeviceModel();
+    await _controller.refreshOnDeviceModel();
   }
 
   @override
@@ -55,10 +55,10 @@ class SummarizationSettingsScreenState
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.summarizationTitle)),
       body: ListenableBuilder(
-        listenable: _viewModel,
-        builder: (context, _) => _viewModel.isLoaded
+        listenable: _controller,
+        builder: (context, _) => _controller.isLoaded
             ? SummarizationSettingsList(
-                viewModel: _viewModel,
+                controller: _controller,
                 serverForm: _serverForm,
                 onTestConnection: _testConnection,
                 onManageModels: _openModelManager,

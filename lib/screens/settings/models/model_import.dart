@@ -1,8 +1,8 @@
 import '../../../l10n/l10n.dart';
 import '../../../services/llm/summarization_provider.dart';
-import 'model_manager_view_model.dart';
+import 'model_manager_controller.dart';
 
-extension ModelImport on ModelManagerViewModel {
+extension ModelImport on ModelManagerController {
   Future<void> importModel() async {
     if (isImporting) return;
     setImporting(true);

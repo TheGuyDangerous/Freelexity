@@ -6,7 +6,7 @@ import '../../../services/llm/on_device/storage/stored_model.dart';
 import '../../../utils/safe_change_notifier.dart';
 import 'server_connection_check.dart';
 
-class SummarizationSettingsViewModel extends SafeChangeNotifier {
+class SummarizationSettingsController extends SafeChangeNotifier {
   final LlmSettingsStore _store;
   final ModelStore _modelStore;
   final ServerConnectionCheck _connectionCheck;
@@ -16,7 +16,7 @@ class SummarizationSettingsViewModel extends SafeChangeNotifier {
   StoredModel? _onDeviceModel;
   bool _isLoaded = false;
 
-  SummarizationSettingsViewModel({
+  SummarizationSettingsController({
     LlmSettingsStore? store,
     ModelStore? modelStore,
     ServerProviderFactory? createServer,

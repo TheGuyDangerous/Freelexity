@@ -6,7 +6,7 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/settings/slow_summarization_view_model.dart';
+import '../../../helpers/settings/slow_summarization_controller.dart';
 import '../../../helpers/settings/summarization_settings_page.dart';
 
 void main() {
@@ -42,10 +42,10 @@ void main() {
       LlmSettingsStore.serverEndpointKey: 'http://192.168.1.5:11434',
     });
     final gate = Completer<void>();
-    final slow = SlowViewModel(gate, modelStore: page.modelStore);
+    final slow = SlowController(gate, modelStore: page.modelStore);
     addTearDown(slow.dispose);
     await tester.pumpWidget(
-      MaterialApp(home: SummarizationSettingsScreen(viewModel: slow)),
+      MaterialApp(home: SummarizationSettingsScreen(controller: slow)),
     );
 
     await tester.pumpWidget(const SizedBox());

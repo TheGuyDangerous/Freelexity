@@ -1,5 +1,5 @@
 import 'audio_clip_player.dart';
-import 'elevenlabs_api.dart';
+import 'eleven_labs_api.dart';
 import 'speech_output.dart';
 
 class ElevenLabsSpeechOutput implements SpeechOutput {

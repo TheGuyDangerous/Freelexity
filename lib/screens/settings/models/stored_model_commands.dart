@@ -1,9 +1,9 @@
 import '../../../l10n/l10n.dart';
 import '../../../services/llm/on_device/storage/stored_model.dart';
 import '../../../services/llm/summarization_provider.dart';
-import 'model_manager_view_model.dart';
+import 'model_manager_controller.dart';
 
-extension StoredModelCommands on ModelManagerViewModel {
+extension StoredModelCommands on ModelManagerController {
   Future<void> select(StoredModel model) async {
     await selectFile(model.fileName);
     showMessage(L10n.current.modelsSelected(model.displayName));

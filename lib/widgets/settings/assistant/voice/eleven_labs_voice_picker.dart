@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/assistant/assistant_settings_controller.dart';
-import '../../../../services/voice_assistant/speaking/elevenlabs_voice.dart';
+import '../../../../services/voice_assistant/speaking/eleven_labs_voice.dart';
 
 class ElevenLabsVoicePicker extends StatelessWidget {
   final AssistantSettingsController controller;

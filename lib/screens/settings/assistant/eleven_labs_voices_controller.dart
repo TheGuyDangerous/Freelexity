@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../services/voice_assistant/speaking/elevenlabs_api.dart';
-import '../../../services/voice_assistant/speaking/elevenlabs_exception.dart';
-import '../../../services/voice_assistant/speaking/elevenlabs_voice.dart';
+import '../../../services/voice_assistant/speaking/eleven_labs_api.dart';
+import '../../../services/voice_assistant/speaking/eleven_labs_exception.dart';
+import '../../../services/voice_assistant/speaking/eleven_labs_voice.dart';
 import '../../../utils/safe_change_notifier.dart';
 
 class ElevenLabsVoicesController extends SafeChangeNotifier {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/voice_assistant/speaking/elevenlabs_exception.dart';
+import 'package:freelexity/services/voice_assistant/speaking/eleven_labs_exception.dart';
 import 'package:freelexity/services/voice_assistant/speaking/fallback_speech_output.dart';
 import 'package:freelexity/services/voice_assistant/speaking/speech_output.dart';
 

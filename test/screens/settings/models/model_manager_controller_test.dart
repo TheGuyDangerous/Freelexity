@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:freelexity/screens/settings/models/ram_fit.dart';
 import 'package:freelexity/screens/settings/models/stored_model_commands.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
@@ -17,16 +17,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late ModelManagerSetup setup;
-  late ModelManagerViewModel vm;
+  late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    vm = setup.createViewModel();
+    controller = setup.createController();
   });
 
   tearDown(() {
-    vm.dispose();
+    controller.dispose();
     setup.deleteFiles();
   });
 
@@ -35,11 +35,11 @@ void main() {
     await writeTempGguf(setup.modelsDir, 'mine.gguf');
     await const ModelSpeedStore().record('mine.gguf', 7.5);
 
-    await vm.refresh();
-    final mine = vm.importedModels.single;
-    expect(vm.speedOf(mine), 7.5);
+    await controller.refresh();
+    final mine = controller.importedModels.single;
+    expect(controller.speedOf(mine), 7.5);
 
-    await vm.delete(mine);
+    await controller.delete(mine);
     expect(await const ModelSpeedStore().all(), isEmpty);
   });
 
@@ -53,31 +53,38 @@ void main() {
       LlmSettingsStore.onDeviceModelKey: 'mine.gguf',
     });
 
-    expect(vm.isLoaded, isFalse);
-    await vm.refresh();
+    expect(controller.isLoaded, isFalse);
+    await controller.refresh();
 
-    expect(vm.isLoaded, isTrue);
-    expect(vm.importedModels.single.fileName, 'mine.gguf');
-    expect(vm.usedBytes, fakeGgufBytes.length + 300);
-    expect(vm.memoryInfo!.totalBytes, closeTo(8 * gigabyte, 1024));
-    expect(vm.selectedFile, 'mine.gguf');
-    expect(vm.isSelected(vm.importedModels.single), isTrue);
+    expect(controller.isLoaded, isTrue);
+    expect(controller.importedModels.single.fileName, 'mine.gguf');
+    expect(controller.usedBytes, fakeGgufBytes.length + 300);
+    expect(controller.memoryInfo!.totalBytes, closeTo(8 * gigabyte, 1024));
+    expect(controller.selectedFile, 'mine.gguf');
+    expect(controller.isSelected(controller.importedModels.single), isTrue);
     final llama = curatedModels.firstWhere(
       (m) => m.fileName == 'Llama-3.2-1B-Instruct-Q4_K_M.gguf',
     );
-    expect(vm.storedFor(llama), isNull, reason: 'still downloading');
-    expect(vm.partialBytesOf(llama), 300);
+    expect(controller.storedFor(llama), isNull, reason: 'still downloading');
+    expect(controller.partialBytesOf(llama), 300);
   });
 
   test('ramFit compares a model with the device RAM', () async {
-    vm.dispose();
-    vm = setup.createViewModel(totalRam: 4 * gigabyte, freeRam: 1 * gigabyte);
-    expect(vm.ramFit(2 * gigabyte), RamFit.unknown, reason: 'before refresh');
+    controller.dispose();
+    controller = setup.createController(
+      totalRam: 4 * gigabyte,
+      freeRam: 1 * gigabyte,
+    );
+    expect(
+      controller.ramFit(2 * gigabyte),
+      RamFit.unknown,
+      reason: 'before refresh',
+    );
 
-    await vm.refresh();
+    await controller.refresh();
 
-    expect(vm.ramFit(gigabyte ~/ 2), RamFit.fits);
-    expect(vm.ramFit(2 * gigabyte), RamFit.tight);
-    expect(vm.ramFit(3500 * 1000 * 1000), RamFit.tooLarge);
+    expect(controller.ramFit(gigabyte ~/ 2), RamFit.fits);
+    expect(controller.ramFit(2 * gigabyte), RamFit.tight);
+    expect(controller.ramFit(3500 * 1000 * 1000), RamFit.tooLarge);
   });
 }

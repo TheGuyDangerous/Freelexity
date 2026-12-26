@@ -4,8 +4,8 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 
 import '../../../l10n/l10n.dart';
-import 'elevenlabs_exception.dart';
-import 'elevenlabs_voice.dart';
+import 'eleven_labs_exception.dart';
+import 'eleven_labs_voice.dart';
 
 class ElevenLabsApi {
   static const String _host = 'api.elevenlabs.io';

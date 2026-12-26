@@ -2,18 +2,18 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
-import '../../../../screens/settings/models/model_manager_view_model.dart';
+import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../../services/llm/on_device/model_loader.dart';
 import '../../../../utils/format/byte_format.dart';
 import 'model_status_row.dart';
 
 class ModelStatusRows extends StatelessWidget {
-  final ModelManagerViewModel viewModel;
+  final ModelManagerController controller;
 
-  const ModelStatusRows({super.key, required this.viewModel});
+  const ModelStatusRows({super.key, required this.controller});
 
   String _freeRam(AppLocalizations l10n) {
-    final memory = viewModel.memoryInfo;
+    final memory = controller.memoryInfo;
     if (memory == null) return l10n.modelsRamUnknown;
     return l10n.modelsRamFree(
       formatBytes(memory.availableBytes, l10n),
@@ -22,14 +22,14 @@ class ModelStatusRows extends StatelessWidget {
   }
 
   String _modelInMemory(AppLocalizations l10n) {
-    final file = '${viewModel.hostModelFile}';
-    switch (viewModel.loadState) {
+    final file = '${controller.hostModelFile}';
+    switch (controller.loadState) {
       case ModelLoadState.loading:
         return l10n.modelsLoadingFile(file);
       case ModelLoadState.loaded:
-        return viewModel.isGenerating ? l10n.modelsSummarizing(file) : file;
+        return controller.isGenerating ? l10n.modelsSummarizing(file) : file;
       case ModelLoadState.failed:
-        return l10n.modelLoadFailed(file, '${viewModel.loadError}');
+        return l10n.modelLoadFailed(file, '${controller.loadError}');
       case ModelLoadState.unloaded:
         return l10n.modelsNoneLoaded;
     }
@@ -44,7 +44,7 @@ class ModelStatusRows extends StatelessWidget {
         ModelStatusRow(
           icon: Iconsax.driver,
           label: l10n.modelsStorageUsed,
-          value: formatBytes(viewModel.usedBytes, l10n),
+          value: formatBytes(controller.usedBytes, l10n),
           valueKey: const Key('storage-used'),
         ),
         ModelStatusRow(

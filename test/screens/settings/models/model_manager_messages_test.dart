@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:freelexity/screens/settings/models/stored_model_commands.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,16 +11,16 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late ModelManagerSetup setup;
-  late ModelManagerViewModel vm;
+  late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    vm = setup.createViewModel();
+    controller = setup.createController();
   });
 
   tearDown(() {
-    vm.dispose();
+    controller.dispose();
     setup.deleteFiles();
   });
 
@@ -28,15 +28,15 @@ void main() {
     useLocale('es');
     final model = fakeCuratedModel();
 
-    await vm.download(model);
-    expect(vm.takeMessage(), '${model.name} está listo.');
+    await controller.download(model);
+    expect(controller.takeMessage(), '${model.name} está listo.');
 
-    final stored = vm.storedFor(model)!;
-    await vm.load(stored);
-    expect(vm.takeMessage(), '${stored.displayName} está cargado.');
-    await vm.unload();
+    final stored = controller.storedFor(model)!;
+    await controller.load(stored);
+    expect(controller.takeMessage(), '${stored.displayName} está cargado.');
+    await controller.unload();
     expect(
-      vm.takeMessage(),
+      controller.takeMessage(),
       'Modelo liberado; su memoria vuelve a estar disponible.',
     );
   });

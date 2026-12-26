@@ -3,21 +3,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/models/model_import.dart';
-import '../../../../screens/settings/models/model_manager_view_model.dart';
+import '../../../../screens/settings/models/model_manager_controller.dart';
 
 class ImportModelButton extends StatelessWidget {
-  final ModelManagerViewModel viewModel;
+  final ModelManagerController controller;
 
-  const ImportModelButton({super.key, required this.viewModel});
+  const ImportModelButton({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final isImporting = viewModel.isImporting;
+    final isImporting = controller.isImporting;
 
     return OutlinedButton.icon(
       key: const Key('import-model'),
-      onPressed: isImporting ? null : viewModel.importModel,
+      onPressed: isImporting ? null : controller.importModel,
       icon: isImporting
           ? const SizedBox(
               width: 16,

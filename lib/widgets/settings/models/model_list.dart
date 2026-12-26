@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../screens/settings/models/model_manager_view_model.dart';
+import '../../../screens/settings/models/model_manager_controller.dart';
 import '../../../services/llm/on_device/catalog/model_catalog.dart';
 import '../common/muted_style.dart';
 import 'actions/import_model_button.dart';
@@ -11,22 +11,22 @@ import 'models_heading.dart';
 import 'status/model_status_card.dart';
 
 class ModelList extends StatelessWidget {
-  final ModelManagerViewModel viewModel;
+  final ModelManagerController controller;
 
-  const ModelList({super.key, required this.viewModel});
+  const ModelList({super.key, required this.controller});
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    final importedModels = viewModel.importedModels;
+    final importedModels = controller.importedModels;
 
     return ListView(
       padding:
           const EdgeInsets.symmetric(horizontal: 20, vertical: 16) +
           MediaQuery.paddingOf(context),
       children: [
-        ModelStatusCard(viewModel: viewModel),
+        ModelStatusCard(controller: controller),
         const SizedBox(height: 12),
         Text(
           l10n.modelsKeepOpen,
@@ -34,7 +34,7 @@ class ModelList extends StatelessWidget {
         ),
         ModelsHeading(l10n.modelsDownloadHeading),
         for (final model in curatedModels) ...[
-          CuratedModelCard(model: model, viewModel: viewModel),
+          CuratedModelCard(model: model, controller: controller),
           const SizedBox(height: 12),
         ],
         ModelsHeading(l10n.modelsOwnHeading),
@@ -44,11 +44,11 @@ class ModelList extends StatelessWidget {
             style: mutedStyle(theme, theme.textTheme.bodyMedium),
           ),
         for (final model in importedModels) ...[
-          ImportedModelCard(model: model, viewModel: viewModel),
+          ImportedModelCard(model: model, controller: controller),
           const SizedBox(height: 12),
         ],
         const SizedBox(height: 12),
-        ImportModelButton(viewModel: viewModel),
+        ImportModelButton(controller: controller),
         const SizedBox(height: 24),
       ],
     );

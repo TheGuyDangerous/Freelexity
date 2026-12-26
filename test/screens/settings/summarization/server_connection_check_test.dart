@@ -1,22 +1,22 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/summarization/summarization_settings_view_model.dart';
+import 'package:freelexity/screens/settings/summarization/summarization_settings_controller.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/local_server/local_server_provider.dart';
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../helpers/settings/summarization_view_model_setup.dart';
+import '../../../helpers/settings/summarization_controller_setup.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late SummarizationViewModelSetup setup;
+  late SummarizationControllerSetup setup;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    setup = SummarizationViewModelSetup();
+    setup = SummarizationControllerSetup();
   });
 
   tearDown(() => setup.deleteFiles());
@@ -24,36 +24,39 @@ void main() {
   test(
     'testing the connection lists models and picks one when unset',
     () async {
-      final vm = setup.createViewModel();
-      await vm.load();
-      await vm.setServerEndpoint('http://192.168.1.5:11434');
+      final controller = setup.createController();
+      await controller.load();
+      await controller.setServerEndpoint('http://192.168.1.5:11434');
 
-      await vm.testConnection();
+      await controller.testConnection();
 
       expect(setup.tested.single.serverEndpoint, 'http://192.168.1.5:11434');
-      expect(vm.isTesting, isFalse);
-      expect(vm.testResult!.success, isTrue);
-      expect(vm.serverModels, ['llama3.2:1b', 'phi3:mini']);
-      expect(vm.settings.serverModel, 'llama3.2:1b');
+      expect(controller.isTesting, isFalse);
+      expect(controller.testResult!.success, isTrue);
+      expect(controller.serverModels, ['llama3.2:1b', 'phi3:mini']);
+      expect(controller.settings.serverModel, 'llama3.2:1b');
       expect((await LlmSettingsStore().load()).serverModel, 'llama3.2:1b');
     },
   );
 
   test('a failed test keeps the chosen model and explains why', () async {
-    final vm = setup.createViewModel();
-    await vm.load();
-    await vm.setServerEndpoint('http://192.168.1.5:11434');
-    await vm.setServerModel('mistral');
+    final controller = setup.createController();
+    await controller.load();
+    await controller.setServerEndpoint('http://192.168.1.5:11434');
+    await controller.setServerModel('mistral');
 
-    await vm.testConnection();
+    await controller.testConnection();
 
-    expect(vm.testResult!.success, isFalse);
-    expect(vm.testResult!.message, contains('no model named "mistral"'));
-    expect(vm.settings.serverModel, 'mistral');
+    expect(controller.testResult!.success, isFalse);
+    expect(
+      controller.testResult!.message,
+      contains('no model named "mistral"'),
+    );
+    expect(controller.settings.serverModel, 'mistral');
   });
 
   test('a TLS failure ends the test with advice instead of hanging', () async {
-    final vm = SummarizationSettingsViewModel(
+    final controller = SummarizationSettingsController(
       modelStore: setup.modelStore,
       createServer: (settings) => LocalServerProvider(
         endpoint: settings.serverEndpoint,
@@ -63,25 +66,25 @@ void main() {
         ),
       ),
     );
-    await vm.load();
-    await vm.setServerEndpoint('https://192.168.1.5:11434');
+    await controller.load();
+    await controller.setServerEndpoint('https://192.168.1.5:11434');
 
-    await vm.testConnection();
+    await controller.testConnection();
 
-    expect(vm.isTesting, isFalse);
-    expect(vm.testResult!.success, isFalse);
-    expect(vm.testResult!.message, contains('try http://'));
+    expect(controller.isTesting, isFalse);
+    expect(controller.testResult!.success, isFalse);
+    expect(controller.testResult!.message, contains('try http://'));
   });
 
   test('changing the address clears an old test result', () async {
-    final vm = setup.createViewModel();
-    await vm.load();
-    await vm.setServerEndpoint('http://a:1');
-    await vm.testConnection();
-    expect(vm.testResult, isNotNull);
+    final controller = setup.createController();
+    await controller.load();
+    await controller.setServerEndpoint('http://a:1');
+    await controller.testConnection();
+    expect(controller.testResult, isNotNull);
 
-    await vm.setServerEndpoint('http://b:2');
+    await controller.setServerEndpoint('http://b:2');
 
-    expect(vm.testResult, isNull);
+    expect(controller.testResult, isNull);
   });
 }

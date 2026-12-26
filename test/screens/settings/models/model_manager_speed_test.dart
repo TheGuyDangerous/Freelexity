@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:freelexity/services/llm/on_device/speed/model_speed_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -12,16 +12,19 @@ import '../../../helpers/llm/model_manager_setup.dart';
 
 void main() {
   late ModelManagerSetup setup;
-  late ModelManagerViewModel vm;
+  late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    vm = setup.createViewModel(totalRam: 4000000000, freeRam: 1500000000);
+    controller = setup.createController(
+      totalRam: 4000000000,
+      freeRam: 1500000000,
+    );
   });
 
   tearDown(() {
-    vm.dispose();
+    controller.dispose();
     setup.deleteFiles();
   });
 
@@ -31,7 +34,7 @@ void main() {
       await writeTempGguf(setup.modelsDir, 'mine.gguf');
       await const ModelSpeedStore().record('mine.gguf', 6.34);
     });
-    await showModelManager(tester, vm, locale: const Locale('fr'));
+    await showModelManager(tester, controller, locale: const Locale('fr'));
 
     expect(find.text(stringsFor('fr').modelsSpeed('6,3')), findsOneWidget);
 

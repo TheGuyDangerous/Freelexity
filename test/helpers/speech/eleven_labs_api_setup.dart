@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/voice_assistant/speaking/elevenlabs_api.dart';
+import 'package:freelexity/services/voice_assistant/speaking/eleven_labs_api.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/llm/model_manager_fakes.dart';
@@ -11,36 +11,36 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late ModelManagerSetup setup;
-  late ModelManagerViewModel vm;
+  late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    vm = setup.createViewModel();
+    controller = setup.createController();
   });
 
   tearDown(() {
-    vm.dispose();
+    controller.dispose();
     setup.deleteFiles();
   });
 
   test('a download goes on after the screen closes', () async {
     final model = fakeCuratedModel();
     setup.server.body = StreamController<List<int>>();
-    final download = vm.download(model);
+    final download = controller.download(model);
     setup.server.body!.add(fakeGgufBytes.sublist(0, 500));
-    while (vm.downloadOf(model)?.receivedBytes != 500) {
+    while (controller.downloadOf(model)?.receivedBytes != 500) {
       await Future<void>.delayed(const Duration(milliseconds: 5));
     }
 
-    vm.dispose();
+    controller.dispose();
     setup.server.body!.add(fakeGgufBytes.sublist(500));
     await setup.server.body!.close();
     await download;
 
-    vm = setup.createViewModel();
-    await vm.refresh();
-    expect(vm.storedFor(model), isNotNull);
+    controller = setup.createController();
+    await controller.refresh();
+    expect(controller.storedFor(model), isNotNull);
     expect(
       await savedModelFile(),
       model.fileName,
@@ -52,7 +52,7 @@ void main() {
     final downloads = setup.createDownloads();
     final model = fakeCuratedModel();
     setup.server.body = StreamController<List<int>>();
-    final first = setup.createViewModel(downloads: downloads);
+    final first = setup.createController(downloads: downloads);
     final download = first.download(model);
     setup.server.body!.add(fakeGgufBytes.sublist(0, 700));
     while (first.downloadOf(model)?.receivedBytes != 700) {
@@ -60,7 +60,7 @@ void main() {
     }
     first.dispose();
 
-    final again = setup.createViewModel(downloads: downloads);
+    final again = setup.createController(downloads: downloads);
     addTearDown(again.dispose);
     expect(again.downloadOf(model)?.receivedBytes, 700);
 

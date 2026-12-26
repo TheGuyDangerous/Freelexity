@@ -4,16 +4,16 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/llm/model_manager_fakes.dart';
-import '../../../helpers/settings/summarization_view_model_setup.dart';
+import '../../../helpers/settings/summarization_controller_setup.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late SummarizationViewModelSetup setup;
+  late SummarizationControllerSetup setup;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    setup = SummarizationViewModelSetup();
+    setup = SummarizationControllerSetup();
   });
 
   tearDown(() => setup.deleteFiles());
@@ -24,35 +24,35 @@ void main() {
       LlmSettingsStore.providerKey: 'onDevice',
       LlmSettingsStore.onDeviceModelKey: 'mine.gguf',
     });
-    final vm = setup.createViewModel();
+    final controller = setup.createController();
 
-    await vm.load();
+    await controller.load();
 
-    expect(vm.isLoaded, isTrue);
-    expect(vm.settings.provider, SummarizationProviderType.onDevice);
-    expect(vm.onDeviceModel?.path, p.join(setup.dir.path, 'mine.gguf'));
+    expect(controller.isLoaded, isTrue);
+    expect(controller.settings.provider, SummarizationProviderType.onDevice);
+    expect(controller.onDeviceModel?.path, p.join(setup.dir.path, 'mine.gguf'));
   });
 
   test('a selected file that is gone resolves to no model', () async {
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.onDeviceModelKey: 'deleted.gguf',
     });
-    final vm = setup.createViewModel();
+    final controller = setup.createController();
 
-    await vm.load();
+    await controller.load();
 
-    expect(vm.settings.onDeviceModelFile, 'deleted.gguf');
-    expect(vm.onDeviceModel, isNull);
+    expect(controller.settings.onDeviceModelFile, 'deleted.gguf');
+    expect(controller.onDeviceModel, isNull);
   });
 
   test('every change is saved straight away', () async {
-    final vm = setup.createViewModel();
-    await vm.load();
+    final controller = setup.createController();
+    await controller.load();
 
-    await vm.setProvider(SummarizationProviderType.localServer);
-    await vm.setServerEndpoint(' http://192.168.1.5:11434 ');
-    await vm.setServerModel('llama3.2:1b');
-    await vm.setServerApiKey('token');
+    await controller.setProvider(SummarizationProviderType.localServer);
+    await controller.setServerEndpoint(' http://192.168.1.5:11434 ');
+    await controller.setServerModel('llama3.2:1b');
+    await controller.setServerApiKey('token');
 
     final saved = await LlmSettingsStore().load();
     expect(saved.provider, SummarizationProviderType.localServer);
@@ -62,21 +62,21 @@ void main() {
   });
 
   test('refreshOnDeviceModel picks up a selection made elsewhere', () async {
-    final vm = setup.createViewModel();
-    await vm.load();
-    expect(vm.onDeviceModel, isNull);
+    final controller = setup.createController();
+    await controller.load();
+    expect(controller.onDeviceModel, isNull);
 
     await writeTempGguf(setup.dir, 'new.gguf');
     final store = LlmSettingsStore();
     await store.save(
       (await store.load()).copyWith(onDeviceModelFile: 'new.gguf'),
     );
-    await vm.refreshOnDeviceModel();
-    expect(vm.onDeviceModel?.fileName, 'new.gguf');
+    await controller.refreshOnDeviceModel();
+    expect(controller.onDeviceModel?.fileName, 'new.gguf');
 
     await store.save((await store.load()).copyWith(clearOnDeviceModel: true));
-    await vm.refreshOnDeviceModel();
-    expect(vm.settings.onDeviceModelFile, isNull);
-    expect(vm.onDeviceModel, isNull);
+    await controller.refreshOnDeviceModel();
+    expect(controller.settings.onDeviceModelFile, isNull);
+    expect(controller.onDeviceModel, isNull);
   });
 }

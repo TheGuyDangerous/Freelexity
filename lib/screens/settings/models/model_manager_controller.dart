@@ -9,7 +9,7 @@ import '../../../services/llm/on_device/storage/gguf_file_picker.dart';
 import '../../../services/llm/on_device/storage/stored_model.dart';
 import 'model_library.dart';
 
-class ModelManagerViewModel extends ModelLibrary {
+class ModelManagerController extends ModelLibrary {
   final OnDeviceModelHost host;
   final GgufFilePicker picker;
   final ModelDownloads _downloads;
@@ -18,7 +18,7 @@ class ModelManagerViewModel extends ModelLibrary {
   bool _wasGenerating = false;
   String? _message;
 
-  ModelManagerViewModel({
+  ModelManagerController({
     super.store,
     super.memory,
     super.settings,

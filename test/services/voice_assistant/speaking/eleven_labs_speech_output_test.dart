@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_assistant/speaking/audio_clip_player.dart';
-import 'package:freelexity/services/voice_assistant/speaking/elevenlabs_speech_output.dart';
+import 'package:freelexity/services/voice_assistant/speaking/eleven_labs_speech_output.dart';
 import 'package:http/http.dart' as http;
 
-import '../../../helpers/speech/elevenlabs_api_setup.dart';
+import '../../../helpers/speech/eleven_labs_api_setup.dart';
 
 class _FakePlayer implements AudioClipPlayer {
   final List<Uint8List> played = [];

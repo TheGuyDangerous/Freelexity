@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,16 +14,19 @@ import '../../../helpers/llm/model_manager_setup.dart';
 
 void main() {
   late ModelManagerSetup setup;
-  late ModelManagerViewModel vm;
+  late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    vm = setup.createViewModel(totalRam: 4000000000, freeRam: 1500000000);
+    controller = setup.createController(
+      totalRam: 4000000000,
+      freeRam: 1500000000,
+    );
   });
 
   tearDown(() {
-    vm.dispose();
+    controller.dispose();
     setup.deleteFiles();
   });
 
@@ -32,7 +35,7 @@ void main() {
   ) async {
     final qwen = catalogModel('qwen2.5-0.5b');
     setup.server.body = StreamController<List<int>>();
-    await showModelManager(tester, vm);
+    await showModelManager(tester, controller);
 
     await tester.tap(find.byKey(Key('download-${qwen.id}')));
     await pumpUntil(
@@ -66,7 +69,7 @@ void main() {
   ) async {
     final qwen = catalogModel('qwen2.5-0.5b');
     setup.server.body = StreamController<List<int>>();
-    await showModelManager(tester, vm, locale: const Locale('es'));
+    await showModelManager(tester, controller, locale: const Locale('es'));
 
     await tester.tap(find.byKey(Key('download-${qwen.id}')));
     await pumpUntil(

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
-import '../../../screens/settings/models/model_manager_view_model.dart';
+import '../../../screens/settings/models/model_manager_controller.dart';
 import '../../../services/llm/on_device/storage/stored_model.dart';
 import '../../../utils/format/byte_format.dart';
 import '../common/muted_style.dart';
@@ -11,12 +11,12 @@ import 'status/ram_warning.dart';
 
 class ImportedModelCard extends StatelessWidget {
   final StoredModel model;
-  final ModelManagerViewModel viewModel;
+  final ModelManagerController controller;
 
   const ImportedModelCard({
     super.key,
     required this.model,
-    required this.viewModel,
+    required this.controller,
   });
 
   @override
@@ -36,9 +36,9 @@ class ImportedModelCard extends StatelessWidget {
           ),
           style: mutedStyle(theme, theme.textTheme.bodyMedium),
         ),
-        RamWarning(ramBytes: model.ramBytes, viewModel: viewModel),
+        RamWarning(ramBytes: model.ramBytes, controller: controller),
         const SizedBox(height: 8),
-        StoredModelActions(model: model, viewModel: viewModel),
+        StoredModelActions(model: model, controller: controller),
       ],
     );
   }

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/on_device/downloads/model_downloader.dart';
 import 'package:freelexity/services/llm/on_device/downloads/model_downloads.dart';
@@ -32,12 +32,12 @@ class ModelManagerSetup {
     downloader: ModelDownloader(store: store, client: server.client),
   );
 
-  ModelManagerViewModel createViewModel({
+  ModelManagerController createController({
     int totalRam = 8 * gigabyte,
     int freeRam = 4 * gigabyte,
     ModelDownloads? downloads,
   }) {
-    return ModelManagerViewModel(
+    return ModelManagerController(
       store: store,
       downloads: downloads ?? createDownloads(),
       host: host,

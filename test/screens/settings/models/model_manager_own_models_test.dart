@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/on_device/model_loader.dart';
 import 'package:freelexity/services/llm/on_device/storage/gguf_file_picker.dart';
@@ -16,16 +16,19 @@ import '../../../helpers/llm/model_manager_setup.dart';
 
 void main() {
   late ModelManagerSetup setup;
-  late ModelManagerViewModel vm;
+  late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    vm = setup.createViewModel(totalRam: 4000000000, freeRam: 1500000000);
+    controller = setup.createController(
+      totalRam: 4000000000,
+      freeRam: 1500000000,
+    );
   });
 
   tearDown(() {
-    vm.dispose();
+    controller.dispose();
     setup.deleteFiles();
   });
 
@@ -35,7 +38,7 @@ void main() {
     final picked = File(p.join(setup.root.path, 'custom.gguf'))
       ..writeAsBytesSync(fakeGgufBytes);
     setup.picker.next = PickedFile(path: picked.path, isTemporaryCopy: false);
-    await showModelManager(tester, vm);
+    await showModelManager(tester, controller);
 
     await tester.tap(find.byKey(const Key('import-model')));
     await pumpUntil(

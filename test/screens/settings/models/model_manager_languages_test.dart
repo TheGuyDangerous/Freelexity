@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:freelexity/services/llm/on_device/catalog/model_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -10,23 +10,26 @@ import '../../../helpers/llm/model_manager_setup.dart';
 
 void main() {
   late ModelManagerSetup setup;
-  late ModelManagerViewModel vm;
+  late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    vm = setup.createViewModel(totalRam: 4000000000, freeRam: 1500000000);
+    controller = setup.createController(
+      totalRam: 4000000000,
+      freeRam: 1500000000,
+    );
   });
 
   tearDown(() {
-    vm.dispose();
+    controller.dispose();
     setup.deleteFiles();
   });
 
   for (final locale in translatedLocales) {
     testWidgets('fits a phone in ${locale.languageCode}', (tester) async {
       final strings = stringsFor(locale.languageCode);
-      await showModelManager(tester, vm, locale: locale);
+      await showModelManager(tester, controller, locale: locale);
       tester.view.physicalSize = const Size(1080, 24000);
       tester.view.devicePixelRatio = 3;
       await tester.pump();
@@ -44,7 +47,7 @@ void main() {
   testWidgets('translates the description of every curated model', (
     tester,
   ) async {
-    await showModelManager(tester, vm, locale: const Locale('es'));
+    await showModelManager(tester, controller, locale: const Locale('es'));
 
     for (final model in curatedModels) {
       final card = find.byKey(Key('curated-${model.id}'));
@@ -57,7 +60,7 @@ void main() {
   });
 
   testWidgets('writes sizes and RAM the French way', (tester) async {
-    await showModelManager(tester, vm, locale: const Locale('fr'));
+    await showModelManager(tester, controller, locale: const Locale('fr'));
 
     expect(
       tester.widget<Text>(find.byKey(const Key('storage-used'))).data,

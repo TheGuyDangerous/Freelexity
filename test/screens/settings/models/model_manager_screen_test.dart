@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/settings/models/model_manager_view_model.dart';
+import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:freelexity/services/llm/on_device/catalog/model_catalog.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
@@ -14,21 +14,24 @@ import '../../../helpers/llm/model_manager_setup.dart';
 
 void main() {
   late ModelManagerSetup setup;
-  late ModelManagerViewModel vm;
+  late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    vm = setup.createViewModel(totalRam: 4000000000, freeRam: 1500000000);
+    controller = setup.createController(
+      totalRam: 4000000000,
+      freeRam: 1500000000,
+    );
   });
 
   tearDown(() {
-    vm.dispose();
+    controller.dispose();
     setup.deleteFiles();
   });
 
   testWidgets('shows storage, RAM and every curated model', (tester) async {
-    await showModelManager(tester, vm);
+    await showModelManager(tester, controller);
 
     expect(
       tester.widget<Text>(find.byKey(const Key('storage-used'))).data,
@@ -48,30 +51,28 @@ void main() {
   });
 
   testWidgets('warns about models that do not fit in RAM', (tester) async {
-    await showModelManager(tester, vm);
+    await showModelManager(tester, controller);
 
-    final phi = find.byKey(Key('curated-${catalogModel('phi-3.5').id}'));
-    final llama3b = find.byKey(
-      Key('curated-${catalogModel('llama-3.2-3b').id}'),
-    );
-    final qwen = find.byKey(Key('curated-${catalogModel('qwen2.5-0.5b').id}'));
-
+    Finder card(String id) => find.byKey(Key('curated-${catalogModel(id).id}'));
     expect(
       find.descendant(
-        of: phi,
+        of: card('phi-3.5'),
         matching: find.textContaining('Probably too large'),
       ),
       findsOneWidget,
     );
     expect(
       find.descendant(
-        of: llama3b,
+        of: card('llama-3.2-3b'),
         matching: find.textContaining('of RAM is free now'),
       ),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: qwen, matching: find.textContaining('RAM is free')),
+      find.descendant(
+        of: card('qwen2.5-0.5b'),
+        matching: find.textContaining('RAM is free'),
+      ),
       findsNothing,
     );
   });
@@ -81,7 +82,7 @@ void main() {
     setup.modelsDir.createSync(recursive: true);
     File(p.join(setup.modelsDir.path, llama.fileName))
         .writeAsBytesSync(fakeGgufBytes);
-    await showModelManager(tester, vm);
+    await showModelManager(tester, controller);
 
     expect(find.byKey(Key('download-${llama.id}')), findsNothing);
     await tester.tap(find.byKey(Key('use-${llama.fileName}')));

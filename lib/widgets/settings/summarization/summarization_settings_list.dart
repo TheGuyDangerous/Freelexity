@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/summarization/local_server_form.dart';
-import '../../../screens/settings/summarization/summarization_settings_view_model.dart';
+import '../../../screens/settings/summarization/summarization_settings_controller.dart';
 import '../../../services/llm/llm_settings.dart';
 import '../common/muted_style.dart';
 import 'local_server/local_server_panel.dart';
@@ -11,14 +11,14 @@ import 'on_device_unsupported.dart';
 import 'summarization_provider_option.dart';
 
 class SummarizationSettingsList extends StatelessWidget {
-  final SummarizationSettingsViewModel viewModel;
+  final SummarizationSettingsController controller;
   final LocalServerForm serverForm;
   final VoidCallback onTestConnection;
   final VoidCallback onManageModels;
 
   const SummarizationSettingsList({
     super.key,
-    required this.viewModel,
+    required this.controller,
     required this.serverForm,
     required this.onTestConnection,
     required this.onManageModels,
@@ -27,7 +27,7 @@ class SummarizationSettingsList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final provider = viewModel.settings.provider;
+    final provider = controller.settings.provider;
 
     return ListView(
       padding:
@@ -43,21 +43,21 @@ class SummarizationSettingsList extends StatelessWidget {
           SummarizationProviderOption(
             type: type,
             isSelected: type == provider,
-            onTap: () => viewModel.setProvider(type),
+            onTap: () => controller.setProvider(type),
           ),
           const SizedBox(height: 12),
         ],
         if (provider == SummarizationProviderType.localServer)
           LocalServerPanel(
-            viewModel: viewModel,
+            controller: controller,
             form: serverForm,
             onTestConnection: onTestConnection,
           ),
         if (provider == SummarizationProviderType.onDevice)
-          viewModel.onDeviceSupported
+          controller.onDeviceSupported
               ? OnDevicePanel(
-                  model: viewModel.onDeviceModel,
-                  selectedFile: viewModel.settings.onDeviceModelFile,
+                  model: controller.onDeviceModel,
+                  selectedFile: controller.settings.onDeviceModelFile,
                   onManageModels: onManageModels,
                 )
               : const OnDeviceUnsupported(),

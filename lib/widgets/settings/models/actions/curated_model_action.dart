@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../screens/settings/models/model_manager_view_model.dart';
+import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../../services/llm/on_device/catalog/curated_model.dart';
 import 'model_download_button.dart';
 import 'model_download_progress.dart';
@@ -8,34 +8,34 @@ import 'stored_model_actions.dart';
 
 class CuratedModelAction extends StatelessWidget {
   final CuratedModel model;
-  final ModelManagerViewModel viewModel;
+  final ModelManagerController controller;
 
   const CuratedModelAction({
     super.key,
     required this.model,
-    required this.viewModel,
+    required this.controller,
   });
 
   @override
   Widget build(BuildContext context) {
-    final download = viewModel.downloadOf(model);
+    final download = controller.downloadOf(model);
     if (download != null) {
       return ModelDownloadProgress(
         model: model,
         download: download,
-        onCancel: () => viewModel.cancelDownload(model),
+        onCancel: () => controller.cancelDownload(model),
       );
     }
 
-    final storedModel = viewModel.storedFor(model);
+    final storedModel = controller.storedFor(model);
     if (storedModel != null) {
-      return StoredModelActions(model: storedModel, viewModel: viewModel);
+      return StoredModelActions(model: storedModel, controller: controller);
     }
 
     return ModelDownloadButton(
       model: model,
-      partialBytes: viewModel.partialBytesOf(model),
-      onPressed: () => viewModel.download(model),
+      partialBytes: controller.partialBytesOf(model),
+      onPressed: () => controller.download(model),
     );
   }
 }
