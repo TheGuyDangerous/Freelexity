@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/search/search_bar_page.dart';
@@ -16,9 +15,6 @@ void main() {
 
     await tester.tap(SearchBarPage.microphone);
     expect(bar.micPresses, 1);
-
-    await bar.show(useWhisperModel: true);
-    expect(find.byIcon(Iconsax.microphone_2), findsOneWidget);
   });
 
   testWidgets('keeps the stop button when the first words appear', (

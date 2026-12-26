@@ -19,20 +19,20 @@ void main() {
 
   tearDown(() => page.dispose());
 
-  testWidgets('offers the three providers with Groq chosen by default', (
+  testWidgets('offers the three providers with the phone chosen by default', (
     tester,
   ) async {
     await page.show(tester);
 
-    expect(find.text('Groq (cloud)'), findsOneWidget);
+    expect(find.text('Claude (cloud)'), findsOneWidget);
     expect(find.text('Local server'), findsOneWidget);
     expect(find.text('On this device'), findsOneWidget);
-    final groq = tester.widget<ListTile>(
-      find.byKey(const Key('provider-groq')),
+    final phone = tester.widget<ListTile>(
+      find.byKey(const Key('provider-onDevice')),
     );
-    expect(groq.selected, isTrue);
+    expect(phone.selected, isTrue);
     expect(find.byKey(const Key('server-endpoint')), findsNothing);
-    expect(find.byKey(const Key('manage-models')), findsNothing);
+    expect(find.byKey(const Key('manage-models')), findsOneWidget);
   });
 
   testWidgets('closing the screen before the settings load is safe', (

@@ -4,9 +4,19 @@ import 'package:freelexity/l10n/l10n.dart';
 import '../helpers/l10n/arb_files.dart';
 
 const _sameAsEnglish = <String, Set<String>>{
-  'es': {'byteSize', 'licenseCopyright', 'assistantSettingsAnimationNormal'},
-  'fr': {'threadSources', 'licenseCopyright', 'assistantSettingsAnimation'},
-  'hi': {'byteSize'},
+  'es': {
+    'byteSize',
+    'licenseCopyright',
+    'assistantSettingsAnimationNormal',
+    'onboardingClaude',
+  },
+  'fr': {
+    'threadSources',
+    'licenseCopyright',
+    'assistantSettingsAnimation',
+    'onboardingClaude',
+  },
+  'hi': {'byteSize', 'onboardingClaude'},
 };
 
 void main() {

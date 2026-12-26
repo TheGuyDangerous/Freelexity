@@ -6,6 +6,7 @@ import 'l10n/locale_provider.dart';
 import 'screens/assistant/run_assistant.dart';
 import 'services/llm/on_device/downloads/download_restore.dart';
 import 'services/llm/on_device/downloads/model_downloads.dart';
+import 'services/llm/clean_up_old_settings.dart';
 import 'services/search/remove_brave_settings.dart';
 import 'theme/theme_provider.dart';
 import 'utils/constants.dart';
@@ -13,6 +14,7 @@ import 'utils/constants.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppConstants.initialize();
+  await cleanUpOldSettings();
   await removeBraveSettings();
   final localeProvider = await LocaleProvider.load(syncWithAndroid: true);
   runApp(

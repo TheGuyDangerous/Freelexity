@@ -16,9 +16,9 @@ void main() {
         'braveApiKey': 'secret',
         'searchProvider': 'brave',
         'useGoogleSearch': false,
-        'groqApiKey': 'groq',
+        'claudeModel': 'opus',
       }),
-      {'searchProvider': 'google', 'groqApiKey': 'groq'},
+      {'searchProvider': 'google', 'claudeModel': 'opus'},
     );
     expect(await after({'useGoogleSearch': true}), {
       'searchProvider': 'google',

@@ -32,12 +32,7 @@ String imageQueryRequest(
       },
     ],
     'temperature': 0.2,
-    if (target.isLocal) ...{
-      'max_tokens': 60,
-      'stream': false,
-    } else ...{
-      'max_completion_tokens': 60,
-      'reasoning_effort': 'none',
-    },
+    'max_tokens': 60,
+    'stream': false,
   });
 }

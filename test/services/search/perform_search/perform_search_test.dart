@@ -42,9 +42,9 @@ void main() {
       searchResults.first['scrapedContent'],
       'Content of https://one.example/a',
     );
-    expect(setup.groq.query, 'flutter framework');
+    expect(setup.writer.query, 'flutter framework');
     expect(
-      setup.groq.content,
+      setup.writer.content,
       'One (one.example): Content of https://one.example/a\n'
       'Two (two.example): Content of https://two.example/a',
     );
@@ -67,7 +67,7 @@ void main() {
 
     expect(setup.scraper.scraped, isEmpty);
     expect(
-      setup.groq.content,
+      setup.writer.content,
       '$snippetNote\n[snippet] One (one.example): About one.',
     );
     expect(stages, [SearchStage.searching, SearchStage.summarizing]);

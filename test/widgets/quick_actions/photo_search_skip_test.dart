@@ -34,18 +34,18 @@ void main() {
     tester,
   ) async {
     final picker = FakePhotoPicker(image: testPhoto);
-    final groqAnswer = Completer<void>();
+    final answer = Completer<void>();
     await pumpSearch(
       tester,
       imageSearch: fakeImageSearch(
         picker: picker,
-        describer: fakeDescriber(hold: groqAnswer.future),
+        describer: fakeDescriber(hold: answer.future),
       ),
     );
 
     await send(tester, QuickAction.camera);
     await send(tester, QuickAction.gallery);
-    groqAnswer.complete();
+    answer.complete();
     await tester.pump();
     await tester.pump();
 

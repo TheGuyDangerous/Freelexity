@@ -31,14 +31,14 @@ void main() {
     expect(permissionSettings, 1);
   });
 
-  testWidgets('missing API keys send the user to the app', (tester) async {
+  testWidgets('a missing model sends the user to the app', (tester) async {
     engine.searchError = const AnswerEngineNotConfiguredException(
-      'Add a Groq API key.',
+      'Choose a model.',
     );
     await showScreen(tester);
     await answer(tester, 'anything');
 
-    expect(find.text('Add a Groq API key.'), findsOneWidget);
+    expect(find.text('Choose a model.'), findsOneWidget);
     await tester.tap(find.text('Open Freelexity'));
     expect(appOpened, 1);
   });
