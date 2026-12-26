@@ -2,41 +2,14 @@ import 'package:flutter/foundation.dart';
 
 import '../../../l10n/l10n.dart';
 import '../llm_settings.dart';
+import 'download_state.dart';
 import 'model_catalog.dart';
 import 'model_downloader.dart';
 import 'model_store.dart';
 
-class DownloadState {
-  const DownloadState({
-    required this.receivedBytes,
-    required this.totalBytes,
-    this.verifying = false,
-  });
-
-  final int receivedBytes;
-  final int totalBytes;
-
-  final bool verifying;
-
-  double get fraction => totalBytes == 0 ? 0 : receivedBytes / totalBytes;
-}
-
-class DownloadOutcome {
-  const DownloadOutcome._(this.message, {this.stored, this.paused = false});
-
-  final StoredModel? stored;
-
-  final bool paused;
-  final String message;
-
-  bool get succeeded => stored != null;
-}
+export 'download_state.dart';
 
 class ModelDownloads extends ChangeNotifier {
-  ModelDownloads({ModelDownloader? downloader, LlmSettingsStore? settings})
-    : _downloader = downloader ?? ModelDownloader(store: ModelStore()),
-      _settings = settings ?? LlmSettingsStore();
-
   static final ModelDownloads instance = ModelDownloads();
 
   final ModelDownloader _downloader;
@@ -45,6 +18,10 @@ class ModelDownloads extends ChangeNotifier {
   final Map<String, DownloadState> _states = {};
   final Map<String, DownloadCancelToken> _tokens = {};
   final Map<String, Future<DownloadOutcome>> _running = {};
+
+  ModelDownloads({ModelDownloader? downloader, LlmSettingsStore? settings})
+    : _downloader = downloader ?? ModelDownloader(store: ModelStore()),
+      _settings = settings ?? LlmSettingsStore();
 
   DownloadState? stateOf(CuratedModel model) => _states[model.id];
 
@@ -87,16 +64,16 @@ class ModelDownloads extends ChangeNotifier {
           settings.copyWith(onDeviceModelFile: stored.fileName),
         );
       }
-      return DownloadOutcome._(
+      return DownloadOutcome(
         L10n.current.modelsReady(model.name),
         stored: stored,
       );
     } on DownloadCancelledException {
-      return DownloadOutcome._(L10n.current.modelsDownloadPaused, paused: true);
+      return DownloadOutcome(L10n.current.modelsDownloadPaused, paused: true);
     } on ModelDownloadException catch (e) {
-      return DownloadOutcome._(e.message);
+      return DownloadOutcome(e.message);
     } catch (e) {
-      return DownloadOutcome._(L10n.current.modelsDownloadFailed('$e'));
+      return DownloadOutcome(L10n.current.modelsDownloadFailed('$e'));
     } finally {
       _states.remove(model.id);
       _tokens.remove(model.id);

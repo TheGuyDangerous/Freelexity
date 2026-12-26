@@ -7,8 +7,17 @@ import '../summarization_provider.dart';
 import 'device_conditions.dart';
 import 'on_device_model_host.dart';
 import 'on_device_support.dart';
+import 'token_budget.dart';
 
 class OnDeviceProvider implements SummarizationProvider {
+  final String? modelPath;
+  final String? fingerprint;
+  final int maxTokens;
+  final int maxContentChars;
+  final OnDeviceModelHost _host;
+  final bool _supported;
+  final DeviceConditionsReader _conditions;
+
   OnDeviceProvider({
     required this.modelPath,
     this.fingerprint,
@@ -21,28 +30,6 @@ class OnDeviceProvider implements SummarizationProvider {
        _supported = supported ?? onDeviceInferenceSupported(),
        _conditions = conditions ?? DeviceConditionsReader();
 
-  final String? modelPath;
-
-  final String? fingerprint;
-
-  final int maxTokens;
-
-  final int maxContentChars;
-
-  final OnDeviceModelHost _host;
-
-  final bool _supported;
-
-  final DeviceConditionsReader _conditions;
-
-  Future<int> _tokenBudget(int limit) async {
-    final now = await _conditions.read();
-    if (now.tooHot) {
-      throw SummarizationException(L10n.current.onDeviceTooHot);
-    }
-    return now.shouldSave ? limit ~/ 2 : limit;
-  }
-
   @override
   String get id {
     final path = modelPath;
@@ -51,18 +38,46 @@ class OnDeviceProvider implements SummarizationProvider {
     return 'device:${p.basename(path)}${stamp == null ? '' : '@$stamp'}';
   }
 
-  static Future<String?> fingerprintOf(String path) async {
-    try {
-      final stat = await File(path).stat();
-      if (stat.type == FileSystemEntityType.notFound) return null;
-      return '${stat.size}-${stat.modified.millisecondsSinceEpoch}';
-    } on FileSystemException {
-      return null;
-    }
+  @override
+  String get displayName => 'On-device model';
+
+  @override
+  Future<String> complete({
+    required String system,
+    required String user,
+    int maxTokens = 350,
+    double temperature = 0.7,
+  }) async {
+    final reply = await _host.generate(
+      modelPath: await _modelFile(),
+      system: system,
+      user: user,
+      maxTokens: tokenBudget(maxTokens, await _conditions.read()),
+      temperature: temperature,
+    );
+    return SummarizationPrompt.cleanReply(reply);
   }
 
   @override
-  String get displayName => 'On-device model';
+  Future<String> summarize({
+    required String content,
+    required String query,
+  }) async {
+    final summary = await complete(
+      system: SummarizationPrompt.system,
+      user: SummarizationPrompt.user(
+        query: query,
+        content: content,
+        maxContentChars: maxContentChars,
+      ),
+      maxTokens: maxTokens,
+      temperature: 0.2,
+    );
+    if (summary.isEmpty) {
+      throw SummarizationException(L10n.current.onDeviceEmptySummary);
+    }
+    return summary;
+  }
 
   Future<String> _modelFile() async {
     if (!_supported) {
@@ -78,48 +93,5 @@ class OnDeviceProvider implements SummarizationProvider {
       );
     }
     return path;
-  }
-
-  @override
-  Future<String> complete({
-    required String system,
-    required String user,
-    int maxTokens = 350,
-    double temperature = 0.7,
-  }) async {
-    final path = await _modelFile();
-    final reply = await _host.generate(
-      modelPath: path,
-      system: system,
-      user: user,
-      maxTokens: await _tokenBudget(maxTokens),
-      temperature: temperature,
-    );
-    return SummarizationPrompt.cleanReply(reply);
-  }
-
-  @override
-  Future<String> summarize({
-    required String content,
-    required String query,
-  }) async {
-    final path = await _modelFile();
-
-    final reply = await _host.generate(
-      modelPath: path,
-      system: SummarizationPrompt.system,
-      user: SummarizationPrompt.user(
-        query: query,
-        content: content,
-        maxContentChars: maxContentChars,
-      ),
-      maxTokens: await _tokenBudget(maxTokens),
-    );
-
-    final summary = SummarizationPrompt.cleanReply(reply);
-    if (summary.isEmpty) {
-      throw SummarizationException(L10n.current.onDeviceEmptySummary);
-    }
-    return summary;
   }
 }

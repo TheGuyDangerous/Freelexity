@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/on_device/model_catalog.dart';
+import 'package:freelexity/services/llm/on_device/model_checksum.dart';
 import 'package:freelexity/services/llm/on_device/model_downloader.dart';
 import 'package:freelexity/services/llm/on_device/model_store.dart';
 import 'package:http/http.dart' as http;

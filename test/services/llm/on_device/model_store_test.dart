@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/llm/on_device/gguf_import.dart';
 import 'package:freelexity/services/llm/on_device/model_catalog.dart';
 import 'package:freelexity/services/llm/on_device/model_store.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
@@ -153,9 +154,9 @@ void main() {
     final good = File(p.join(root.path, 'g'))..writeAsBytesSync(_gguf);
     final short = File(p.join(root.path, 's'))..writeAsBytesSync([0x47, 0x47]);
 
-    expect(await ModelStore.isGguf(good), isTrue);
-    expect(await ModelStore.isGguf(short), isFalse);
-    expect(await ModelStore.isGguf(File(p.join(root.path, 'none'))), isFalse);
+    expect(await isGguf(good), isTrue);
+    expect(await isGguf(short), isFalse);
+    expect(await isGguf(File(p.join(root.path, 'none'))), isFalse);
   });
 
   test('rejects a file that is not GGUF in the app language', () async {

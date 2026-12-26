@@ -4,6 +4,7 @@ import '../../utils/search_language.dart';
 import 'groq_provider.dart';
 import 'llm_settings.dart';
 import 'local_server_provider.dart';
+import 'on_device/model_fingerprint.dart';
 import 'on_device/model_store.dart';
 import 'on_device/on_device_provider.dart';
 import 'summarization_provider.dart';
@@ -69,9 +70,7 @@ class Summarizer {
             : await (store ?? ModelStore()).pathFor(file);
         return OnDeviceProvider(
           modelPath: path,
-          fingerprint: path == null
-              ? null
-              : await OnDeviceProvider.fingerprintOf(path),
+          fingerprint: path == null ? null : await modelFingerprint(path),
         );
     }
   }

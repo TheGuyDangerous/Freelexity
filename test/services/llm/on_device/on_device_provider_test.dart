@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/services/llm/on_device/device_conditions.dart';
+import 'package:freelexity/services/llm/on_device/model_fingerprint.dart';
 import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
 import 'package:freelexity/services/llm/on_device/on_device_provider.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
@@ -235,17 +236,17 @@ void main() {
   test(
     'a different file under the same name gets another fingerprint',
     () async {
-      final first = await OnDeviceProvider.fingerprintOf(modelPath);
+      final first = await modelFingerprint(modelPath);
 
       await File(modelPath).writeAsBytes(List.filled(64, 0x47));
       await File(modelPath)
           .setLastModified(DateTime.now().add(const Duration(minutes: 1)));
-      final second = await OnDeviceProvider.fingerprintOf(modelPath);
+      final second = await modelFingerprint(modelPath);
 
       expect(first, isNotNull);
       expect(second, isNot(first));
       expect(
-        await OnDeviceProvider.fingerprintOf('${dir.path}/missing.gguf'),
+        await modelFingerprint('${dir.path}/missing.gguf'),
         isNull,
       );
     },
