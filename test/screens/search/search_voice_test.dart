@@ -1,5 +1,3 @@
-// Voice search on the search screen, with the speech plugin's own Dart code
-// and a fake phone behind it.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +19,6 @@ void main() {
   final stop = find.byIcon(Iconsax.stop_circle);
   final send = find.byIcon(Iconsax.send_1);
 
-  /// Searches that were started, also ones hidden below another.
   final searches = find.byType(ThreadLoadingScreen, skipOffstage: false);
 
   Future<FakePhone> startListening(WidgetTester tester) async {
@@ -124,7 +121,6 @@ void main() {
       final phone = await startListening(tester);
       await phone.hear('volcano');
       await tester.tap(send);
-      // At once: words that still come in must not start another search.
       await tester.idle();
       expect(phone.micOn, isFalse);
       await tester.pump();
@@ -163,7 +159,6 @@ void main() {
     expect(find.byType(LibraryScreen), findsOneWidget);
     expect(phone.micOn, isFalse);
 
-    // Coming back, voice search works again on the same plugin.
     await tester.tap(find.text('Search'));
     await phone.settle();
     expect(find.text('volcano'), findsOneWidget);

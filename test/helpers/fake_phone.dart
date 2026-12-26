@@ -11,9 +11,6 @@ import 'package:freelexity/theme/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The parts of a phone that the search screen talks to, faked at their
-/// platform channels: the microphone, the speech recogniser and the on-screen
-/// keyboard. The network never answers, so a started search stays on screen.
 class FakePhone {
   FakePhone(this.tester, {Map<String, Object> settings = const {}}) {
     SharedPreferences.setMockInitialValues({
@@ -40,7 +37,6 @@ class FakePhone {
 
   final WidgetTester tester;
 
-  /// Whether anything is using the microphone.
   bool micOn = false;
   bool micAllowed = true;
   double _keyboard = 0;
@@ -83,8 +79,6 @@ class FakePhone {
     );
   }
 
-  /// The recogniser understands [words]. After a pause iOS starts over with
-  /// only the newest words, and the plugin adds all [phrases] so far.
   Future<void> hear(
     String words, {
     List<String>? phrases,
@@ -106,8 +100,6 @@ class FakePhone {
     await tester.pump();
   }
 
-  /// Opens the app on its home screen, on a phone of [screen] logical pixels
-  /// whose keyboard is [keyboard] high.
   Future<void> openApp({
     Size screen = const Size(430, 932),
     double keyboard = 336,
@@ -131,8 +123,6 @@ class FakePhone {
     await settle();
   }
 
-  /// Lets a second pass and moves the keyboard to where the app wants it. The
-  /// suggestions scroll forever, so `pumpAndSettle` would never return.
   Future<void> settle() async {
     await tester.pump(const Duration(milliseconds: 300));
     tester.view.viewInsets = FakeViewPadding(
@@ -145,7 +135,6 @@ class FakePhone {
 
   bool get keyboardOpen => tester.testTextInput.isVisible;
 
-  /// Whether the keyboard leaves the whole of [finder] visible.
   bool isInView(Finder finder) =>
       tester.getRect(finder).bottom <=
       _screen.height - tester.view.viewInsets.bottom;
@@ -157,7 +146,6 @@ class FakePhone {
     expect(tester.view.viewInsets.bottom, _keyboard);
   }
 
-  /// Unmounts the app and lets its timers run out.
   Future<void> closeApp() async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(minutes: 2));

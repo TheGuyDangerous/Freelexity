@@ -50,7 +50,6 @@ class EmptyState extends StatelessWidget {
             const SizedBox(height: 32),
             FilledButton.tonal(
               onPressed: () {
-                // Navigate to the Search tab (index 0) in the HomeScreen
                 final homeState = context
                     .findAncestorStateOfType<HomeScreenState>();
                 if (homeState != null) {

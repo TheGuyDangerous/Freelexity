@@ -13,7 +13,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
 
-/// Records the routes pushed on top of the first one.
 class RouteRecorder extends NavigatorObserver {
   final pushed = <CustomPageRoute>[];
 
@@ -44,7 +43,6 @@ void main() {
     );
   }
 
-  /// The scroll controllers of the two scrolling suggestion rows.
   List<ScrollController> rows(WidgetTester tester) {
     return tester
         .widgetList<ListView>(find.byType(ListView))
@@ -78,14 +76,11 @@ void main() {
     final [first, second] = rows(tester);
     expect(first.offset, 0);
 
-    // The rows move one pixel every 16 ms. The second row starts by jumping
-    // to its far end and then moves back towards the start.
     await tester.pump(const Duration(milliseconds: 16));
     expect(first.offset, closeTo(1, 0.01));
     final secondStart = second.offset;
     expect(secondStart, greaterThan(1000));
 
-    // At the same speed on every screen: 60 Hz and then 120 Hz.
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
@@ -100,7 +95,6 @@ void main() {
     await pumpView(tester);
     final [first, second] = rows(tester);
 
-    // Lay out the end of the first row so its scroll extent is exact.
     first.jumpTo(first.position.maxScrollExtent);
     await tester.pump();
     first.jumpTo(first.position.maxScrollExtent - 0.5);
@@ -126,7 +120,6 @@ void main() {
     expect(page, isA<ThreadLoadingScreen>());
     expect((page as ThreadLoadingScreen).query, 'Who owns Antarctica?');
 
-    // Without API keys the loading screen closes again; let its toast expire.
     await tester.pump(const Duration(seconds: 5));
   });
 
@@ -148,7 +141,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 16));
     await tester.pump(const Duration(milliseconds: 16));
     expect(first.offset, greaterThan(covered));
-    // Without jumping ahead.
     expect(first.offset, lessThan(covered + 10));
   });
 

@@ -77,10 +77,8 @@ class _SparkleLogoPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.width / 4;
 
-    // Draw main sparkle
     _drawSparkle(canvas, center, radius, paint);
 
-    // Draw smaller sparkles
     final smallRadius = radius * 0.6;
     _drawSparkle(
       canvas,
@@ -99,7 +97,6 @@ class _SparkleLogoPainter extends CustomPainter {
   void _drawSparkle(Canvas canvas, Offset center, double radius, Paint paint) {
     final path = Path();
 
-    // Draw four-pointed star
     for (var i = 0; i < 4; i++) {
       final angle = i * (3.14159 / 2);
       final outerX = center.dx + cos(angle) * radius;

@@ -19,7 +19,6 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Lottie animations', () {
-    // The app ships these files; lottie must still parse them after upgrades.
     for (final asset in [
       'assets/animations/splash-light.json',
       'assets/animations/freelexity-lightgrey.json',

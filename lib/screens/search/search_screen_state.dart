@@ -45,16 +45,12 @@ class SearchScreenState extends State<SearchScreen>
   }
 
   Future<void> _startVoice() async {
-    // A widget tap can arrive before the settings load, and settings can still
-    // be saved after this tab was opened again.
     try {
       await _loadSettings();
     } catch (_) {}
     if (mounted && widget.isShown) await _voice.start();
   }
 
-  /// The photo button of the search bar runs the same photo search as the
-  /// camera and gallery buttons of the home screen widget.
   void _searchWithPhoto(ImagePickSource source) {
     _voice.cancel();
     dismissKeyboard();
@@ -82,10 +78,8 @@ class SearchScreenState extends State<SearchScreen>
     super.didUpdateWidget(oldWidget);
     if (widget.isShown == oldWidget.isShown) return;
     if (widget.isShown) {
-      // They may have been changed in the settings tab.
       _loadSettings();
     } else {
-      // Another tab takes the microphone away, like another screen does.
       WidgetsBinding.instance.addPostFrameCallback((_) => _voice.cancel());
     }
   }
@@ -93,7 +87,6 @@ class SearchScreenState extends State<SearchScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Another screen on top of this one takes the microphone away.
     if (ModalRoute.isCurrentOf(context) == false) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _voice.cancel());
     }
@@ -101,7 +94,6 @@ class SearchScreenState extends State<SearchScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Not on "inactive": the permission question causes that one too.
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
       _voice.cancel();
@@ -123,7 +115,6 @@ class SearchScreenState extends State<SearchScreen>
     );
   }
 
-  /// The user types instead: whatever voice input still hears is not wanted.
   void _onTyped(String _) {
     _voice
       ..cancel()
@@ -158,7 +149,6 @@ class SearchScreenState extends State<SearchScreen>
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: SearchAppBar(onSharePressed: _shareApp),
-      // In landscape the Dynamic Island takes a part of the left or right side.
       body: SafeArea(
         top: false,
         bottom: false,
@@ -166,8 +156,6 @@ class SearchScreenState extends State<SearchScreen>
           builder: (context, constraints) => Column(
             children: [
               const Expanded(child: SearchInitialView()),
-              // In landscape the keyboard leaves less room than a few lines of
-              // text need. The field then scrolls instead of overflowing.
               ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: constraints.maxHeight),
                 child: Padding(
@@ -176,7 +164,6 @@ class SearchScreenState extends State<SearchScreen>
                     end: 16,
                     bottom: 16,
                   ),
-                  // Runs the home screen widget taps: focus, voice or photo search.
                   child: QuickActionListener(
                     onFocusSearch: _searchFocusNode.requestFocus,
                     onStartVoice: _startVoice,
@@ -213,7 +200,6 @@ class SearchScreenState extends State<SearchScreen>
               onChanged: _onTyped,
               onSubmitted: (_) => _performSearch(),
               onListenPressed: _toggleListening,
-              // Photos are turned into queries on the home screen's host.
               onPhotoSearch: QuickActionHost.maybeOf(context) == null
                   ? null
                   : _searchWithPhoto,

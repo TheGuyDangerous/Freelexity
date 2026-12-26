@@ -212,7 +212,6 @@ class HistoryList extends StatelessWidget {
                                   ),
                           ),
                           onPressed: () {
-                            // Placeholder for save/bookmark functionality
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(

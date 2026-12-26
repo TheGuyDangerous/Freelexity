@@ -59,7 +59,6 @@ class LibraryScreenState extends State<LibraryScreen> {
 
   Future<void> _loadSearchHistory() async {
     final prefs = await SharedPreferences.getInstance();
-    // Answers of the voice assistant are written by its own Flutter engine.
     await prefs.reload();
     if (!mounted) return;
     _isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
@@ -97,7 +96,6 @@ class LibraryScreenState extends State<LibraryScreen> {
           }).whereType<Map<String, dynamic>>(),
         ];
 
-        // Remove duplicates based on query and timestamp
         _searchHistory = _searchHistory.fold<List<Map<String, dynamic>>>([], (
           list,
           item,
@@ -112,7 +110,6 @@ class LibraryScreenState extends State<LibraryScreen> {
           return list;
         });
 
-        // Sort the combined list by timestamp
         _searchHistory.sort(
           (a, b) =>
               DateTime.parse(b['timestamp'] as String)
@@ -171,7 +168,6 @@ class LibraryScreenState extends State<LibraryScreen> {
       _filteredHistory.clear();
     });
     await _saveSearchHistory();
-    // Cached summaries would otherwise keep past searches for a week.
     await SummaryCache().clear();
   }
 
@@ -203,19 +199,16 @@ class LibraryScreenState extends State<LibraryScreen> {
   }
 
   void _showFilterOptions() {
-    // Placeholder for filter functionality
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(context.l10n.libraryFilterSoon)));
   }
 
   void _showExportImportOptions() {
-    // Placeholder for export/import functionality
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(context.l10n.libraryExportSoon)));
   }
 
   void _showStats() {
-    // Placeholder for stats functionality
     final l10n = context.l10n;
     final totalSaved = _searchHistory
         .where((item) => item['isSaved'] == true)
@@ -253,8 +246,6 @@ class LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  /// Centers [message], and lets it scroll where it does not fit, as on an
-  /// iPhone in landscape.
   Widget _fillOrScroll(Widget message) => CustomScrollView(
     slivers: [SliverFillRemaining(hasScrollBody: false, child: message)],
   );
@@ -286,8 +277,6 @@ class LibraryScreenState extends State<LibraryScreen> {
               child: Row(
                 children: [
                   if (!_showSearch) ...[
-                    // Shrinks a long translation of the title so the
-                    // buttons still fit on a narrow phone.
                     Expanded(
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -400,8 +389,6 @@ class LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
-  /// A new search gives another answer and needs the network, so the user
-  /// decides about it.
   void _offerNewSearch(String query) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -419,7 +406,6 @@ class LibraryScreenState extends State<LibraryScreen> {
       );
   }
 
-  /// The thread saved in a file, from the file's decoded JSON.
   static ThreadScreen _savedThread(Map<String, dynamic> threadData) {
     final sections = threadData['sections'] as List<dynamic>?;
     return ThreadScreen(

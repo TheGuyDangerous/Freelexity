@@ -26,8 +26,6 @@ final historyItem = <String, dynamic>{
   'isSaved': false,
 };
 
-/// Builds a [HistoryList] whose callbacks behave like the library screen's:
-/// deleting an item removes it from the list.
 class Harness extends StatefulWidget {
   const Harness({super.key, required this.items});
 

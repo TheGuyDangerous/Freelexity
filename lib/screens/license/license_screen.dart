@@ -67,7 +67,6 @@ class LicenseScreen extends StatelessWidget {
               AppConstants.contactEmail,
               style: TextStyle(color: theme.colorScheme.primary),
             ),
-            // A translation of a license is a courtesy; the original counts.
             if (l10n.localeName != L10n.fallbackLocale.languageCode) ...[
               const SizedBox(height: 24),
               Text(

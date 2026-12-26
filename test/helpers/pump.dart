@@ -1,10 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Pumps until [condition] holds, letting real file I/O finish in between.
-///
-/// Widget tests run in fake time, so work that waits on the file system
-/// only completes when real time is allowed to pass with `runAsync`.
 Future<void> pumpUntil(
   WidgetTester tester,
   bool Function() condition, {
@@ -19,9 +15,6 @@ Future<void> pumpUntil(
   expect(condition(), isTrue, reason: reason);
 }
 
-/// Runs [body] while ignoring the "ListTile ink may be invisible" debug
-/// report that the existing settings rows (ListTiles in coloured
-/// Containers) raise; it is cosmetic and predates these tests.
 Future<void> ignoringListTileInk(Future<void> Function() body) async {
   final original = FlutterError.onError;
   FlutterError.onError = (details) {

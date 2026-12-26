@@ -1,5 +1,3 @@
-// Checks the ARB files against each other, so a translation cannot go
-// missing, drop a placeholder or quietly stay in English.
 import 'dart:convert';
 import 'dart:io';
 
@@ -9,13 +7,8 @@ import 'package:freelexity/l10n/l10n.dart';
 const _arbDir = 'lib/l10n';
 const _template = 'en';
 
-/// Messages that read the same in a language as in English: names and
-/// words the language borrows as they are.
 const _sameAsEnglish = <String, Set<String>>{
-  // Spanish and Hindi use the international unit symbols (KB, MB, GB);
-  // copyright notices keep "Copyright". "Normal" is Spanish too.
   'es': {'byteSize', 'licenseCopyright', 'assistantSettingsAnimationNormal'},
-  // "Sources" and "Animation" are French words too.
   'fr': {'threadSources', 'licenseCopyright', 'assistantSettingsAnimation'},
   'hi': {'byteSize'},
 };
@@ -24,7 +17,6 @@ Map<String, dynamic> _readArb(String locale) =>
     jsonDecode(File('$_arbDir/app_$locale.arb').readAsStringSync())
         as Map<String, dynamic>;
 
-/// The message entries of an ARB file, without `@` metadata.
 Map<String, String> _messages(Map<String, dynamic> arb) => {
   for (final entry in arb.entries)
     if (!entry.key.startsWith('@')) entry.key: entry.value as String,
@@ -140,8 +132,6 @@ void main() {
   });
 }
 
-/// The placeholder names an ICU message refers to, including those inside
-/// plural and select cases (but not the cases' own text).
 Set<String> placeholdersOf(String message) {
   final reader = _IcuReader(message)..readMessage();
   expect(
@@ -162,7 +152,6 @@ class _IcuReader {
   String get _char => text[position];
   bool get _atEnd => position >= text.length;
 
-  /// Plain text and arguments, up to an unmatched `}` or the end.
   void readMessage() {
     while (!_atEnd && _char != '}') {
       if (_char == '{') {
@@ -174,7 +163,6 @@ class _IcuReader {
     }
   }
 
-  /// `name}` or `name, plural|select, case{message} ...}`.
   void _readArgument() {
     final name = _readWord();
     expect(name, isNotEmpty, reason: 'empty argument in "$text"');

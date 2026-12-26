@@ -17,7 +17,6 @@ void main() {
 
   tearDown(() => controller.dispose());
 
-  /// A screen with a field in the middle and a button at the top.
   Future<void> pumpApp(WidgetTester tester, {Locale? locale}) =>
       tester.pumpWidget(
         MaterialApp(
@@ -59,7 +58,6 @@ void main() {
     expect(tester.testTextInput.isVisible, isTrue);
   }
 
-  /// Puts an on-screen keyboard of [height] logical pixels on the screen.
   void setKeyboardHeight(WidgetTester tester, double height) {
     tester.view.viewInsets = FakeViewPadding(
       bottom: height * tester.view.devicePixelRatio,
@@ -206,7 +204,6 @@ void main() {
       await tester.pump();
 
       expect(tester.getBottomLeft(hideButton()).dy, 600 - 300);
-      // The page ends where the bar starts, so nothing is hidden under it.
       expect(
         tester.getBottomLeft(find.byKey(page)).dy,
         600 - 300 - KeyboardDismisser.barHeight,
@@ -223,8 +220,6 @@ void main() {
       expect(tester.getBottomLeft(find.byKey(page)).dy, 600);
     }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
-    // VoiceOver presses it without touching the screen, so the touch outside
-    // the field does not close the keyboard then.
     testWidgets('works with a screen reader', (tester) async {
       await pumpApp(tester);
       await openKeyboard(tester);

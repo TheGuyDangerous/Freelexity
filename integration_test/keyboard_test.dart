@@ -1,10 +1,3 @@
-// Opens the real on-screen keyboard and closes it in every way there is.
-// Widget tests cannot do this: their keyboard is only a number.
-//
-//   flutter test integration_test/keyboard_test.dart -d <iOS simulator>
-//
-// With --dart-define=PAUSE_SECONDS=3 it waits at every step that prints
-// "SHOW", long enough to take a screenshot.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/main.dart' as app;
@@ -14,15 +7,12 @@ import 'package:iconsax/iconsax.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Zero unless PAUSE_SECONDS is set, which the analyzer cannot know.
 // ignore: use_named_constants
 const _pause = Duration(seconds: int.fromEnvironment('PAUSE_SECONDS'));
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  // The simulator turns accessibility on shortly after the start. When that
-  // happens during the test, the framework takes it for a leak of the test.
   setUpAll(() async {
     for (var i = 0; i < 100 && !binding.semanticsEnabled; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -41,8 +31,6 @@ void main() {
     double screen() =>
         tester.view.physicalSize.height / tester.view.devicePixelRatio;
 
-    /// Pumps until [done]. The suggestions never stop scrolling, so
-    /// `pumpAndSettle` would not return.
     Future<void> waitUntil(String what, bool Function() done) async {
       for (var i = 0; i < 100 && !done(); i++) {
         await tester.pump(const Duration(milliseconds: 50));

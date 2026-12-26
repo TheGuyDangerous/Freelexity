@@ -10,7 +10,7 @@ import '../../screens/thread/thread_loading_screen.dart';
 
 class _InfiniteScrollRow extends StatefulWidget {
   final List<SearchSuggestion> suggestions;
-  final bool scrollLeft; // Direction of scroll
+  final bool scrollLeft;
 
   const _InfiniteScrollRow({required this.suggestions, this.scrollLeft = true});
 
@@ -22,19 +22,13 @@ class _InfiniteScrollRowState extends State<_InfiniteScrollRow>
     with SingleTickerProviderStateMixin {
   final ScrollController _scrollController = ScrollController();
 
-  /// Moves the row. Unlike a timer, it stops while another screen or tab
-  /// covers this one, so the phone can rest.
   late final Ticker _ticker = createTicker(_scroll);
   Duration _lastTick = Duration.zero;
 
-  /// In pixels per second.
   static const double _scrollSpeed = 62.5;
 
-  /// The longest step, for the first frame after the row was covered.
   static const Duration _maxStep = Duration(milliseconds: 100);
 
-  /// Whether the user asked the phone for less motion. The row then stands
-  /// still and can be scrolled by hand.
   bool _reduceMotion = false;
 
   @override
@@ -118,7 +112,6 @@ class SearchInitialView extends StatelessWidget {
   const SearchInitialView({super.key});
 
   List<SearchSuggestion> _suggestions(AppLocalizations l10n) => [
-    // First Row
     SearchSuggestion(text: l10n.suggestionLoveHormone, emoji: '💝'),
     SearchSuggestion(text: l10n.suggestionAntarctica, emoji: '🌏'),
     SearchSuggestion(text: l10n.suggestionTallestBuilding, emoji: '🏢'),
@@ -128,7 +121,6 @@ class SearchInitialView extends StatelessWidget {
     SearchSuggestion(text: l10n.suggestionSpaceHistory, emoji: '🚀'),
     SearchSuggestion(text: l10n.suggestionRainbows, emoji: '🌈'),
 
-    // Second Row
     SearchSuggestion(text: l10n.suggestionPagers, emoji: '📟'),
     SearchSuggestion(text: l10n.suggestionIphoneRumors, emoji: '📱'),
     SearchSuggestion(text: l10n.suggestionAncientEgypt, emoji: '🔮'),
@@ -161,8 +153,6 @@ class SearchInitialView extends StatelessWidget {
           ),
           size: Size.infinite,
         ),
-        // Fills the space when there is enough of it, and scrolls when the
-        // keyboard leaves too little.
         CustomScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           slivers: [
@@ -183,8 +173,6 @@ class SearchInitialView extends StatelessWidget {
                               color: Color(0xFF7EB6FF),
                             ),
                             const SizedBox(height: 16),
-                            // One line in every language: a longer
-                            // translation shrinks instead of wrapping.
                             Padding(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 24,
@@ -226,16 +214,11 @@ class SearchInitialView extends StatelessWidget {
                         height: 48,
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 16),
-                          // Shrinks a suggestion that is too long for the
-                          // screen in some languages instead of letting it
-                          // overflow.
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: _SuggestionChip(
                               suggestion: thirdRowSuggestions[0],
-                              onTap: () {
-                                // TODO: Handle suggestion tap
-                              },
+                              onTap: () {},
                             ),
                           ),
                         ),

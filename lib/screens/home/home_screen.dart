@@ -32,9 +32,6 @@ class HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// Search and settings stay alive behind the other tabs, so what was typed
-  /// there is not lost. The library has nothing to lose and is built anew
-  /// every time, which loads the latest searches.
   Widget _buildTabs() {
     final tabs = [
       SearchScreen(isShown: _currentIndex == _searchTab),
@@ -55,8 +52,6 @@ class HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Home screen widget taps open the search tab, which runs the action.
-    // "Open in app" on the assistant overlay opens its answer here.
     return AssistantAnswerReceiver(
       child: QuickActionHost(
         onAction: (_) => setCurrentIndex(0),

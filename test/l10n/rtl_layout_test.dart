@@ -1,6 +1,3 @@
-// Layouts mirror in right-to-left languages (#7): none of the app's
-// languages is RTL yet, but adding Arabic, Hebrew or Urdu must not leave
-// paddings, alignments and offsets pointing the wrong way.
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -13,7 +10,6 @@ import 'package:freelexity/widgets/thread/image_section.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Layout code that does not follow the text direction, as `line: code`.
 List<String> nonDirectionalLayout(String source) {
   final found = <String>[];
   void check(RegExp pattern, {bool Function(String match)? allow}) {
@@ -34,7 +30,6 @@ List<String> nonDirectionalLayout(String source) {
     ),
   );
   check(RegExp(r'TextAlign\.(left|right)\b'));
-  // A full-width Positioned (left: 0, right: 0) is the same either way.
   check(
     RegExp(r'\bPositioned\([^)]*\b(left|right)\s*:[^)]*\)'),
     allow: (code) =>

@@ -15,7 +15,6 @@ import './widgets/quick_actions/home_widget_syncer.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppConstants.initialize();
-  // Read before the first frame so the app does not start in another language.
   final localeProvider = await LocaleProvider.load(syncWithAndroid: true);
   runApp(
     MultiProvider(
@@ -41,7 +40,6 @@ class MyApp extends StatelessWidget {
           locale: localeProvider.locale,
           localizationsDelegates: L10n.delegates,
           supportedLocales: L10n.supportedLocales,
-          // The home screen widgets follow the app's theme and language.
           builder: (context, child) => L10n.sync(
             context,
             HomeWidgetSyncer(child: KeyboardDismisser(child: child!)),
@@ -57,7 +55,5 @@ class MyApp extends StatelessWidget {
   }
 }
 
-/// Entry point of the Android assistant overlay (AssistantActivity runs it
-/// in its own engine instead of [main]).
 @pragma('vm:entry-point')
 void assistantMain() => runAssistant();

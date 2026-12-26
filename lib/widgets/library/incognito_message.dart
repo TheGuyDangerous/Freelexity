@@ -58,7 +58,6 @@ class IncognitoMessage extends StatelessWidget {
             const SizedBox(height: 32),
             FilledButton.tonal(
               onPressed: () {
-                // Navigate to the Settings tab (index 2) in the HomeScreen
                 final homeState = context
                     .findAncestorStateOfType<HomeScreenState>();
                 if (homeState != null) {

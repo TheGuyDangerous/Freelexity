@@ -1,6 +1,3 @@
-// HomeScreen and SearchScreen with home screen widget launches, end to end
-// on the Dart side: home_widget, speech_to_text, flutter_tts and record are
-// faked at their platform channels.
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,7 +62,6 @@ void main() {
     messenger().setMockStreamHandler(_homeWidgetTaps, null);
   });
 
-  /// The search field of the search tab.
   FocusNode searchFocus(WidgetTester tester) =>
       tester.widget<TextField>(find.byType(TextField)).focusNode!;
 
@@ -75,7 +71,6 @@ void main() {
     }
   }
 
-  /// Unmounts the screens so their timers stop before the test ends.
   Future<void> unmount(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
@@ -123,7 +118,6 @@ void main() {
       await pumpFrames(tester);
       expect(find.byType(TextField), findsNothing);
 
-      // The faked event channel delivers outside the test's fake clock.
       await tester.runAsync(() async {
         taps!.success('freelexity://search?focus=1');
         await Future<void>.delayed(const Duration(milliseconds: 20));
@@ -155,7 +149,6 @@ void main() {
       expect(tab(strings.navSettings), findsOneWidget);
       expect(tab('Library'), findsNothing);
 
-      // The translated tabs still switch screens.
       await tester.tap(tab(strings.navLibrary));
       await pumpFrames(tester);
       expect(find.byType(TextField), findsNothing);

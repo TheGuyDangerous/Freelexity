@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/utils/rate_limiter.dart';
 
-/// A clock that only moves when [sleep] is called or [advance] is used.
 class FakeTime {
   DateTime now = DateTime.utc(2026, 1, 1, 12);
   final List<Duration> sleeps = [];

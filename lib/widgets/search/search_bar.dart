@@ -7,21 +7,16 @@ import '../../services/image_picker_service.dart';
 class CustomSearchBar extends StatefulWidget {
   final TextEditingController controller;
 
-  /// Whether the microphone is on. The stop button shows for as long as it is.
   final bool isListening;
 
-  /// Whether spoken words are still being turned into text.
   final bool isProcessingVoice;
   final bool useWhisperModel;
   final ValueChanged<String> onSubmitted;
   final VoidCallback onListenPressed;
   final FocusNode? focusNode;
 
-  /// Called when the user types, not when the text is set from code.
   final ValueChanged<String>? onChanged;
 
-  /// Search with a photo from the camera or the gallery. Without it there
-  /// is no photo button.
   final ValueChanged<ImagePickSource>? onPhotoSearch;
 
   const CustomSearchBar({
@@ -47,9 +42,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
   @override
   void initState() {
     super.initState();
-    // Check initial text state
     _hasText = widget.controller.text.isNotEmpty;
-    // Add listener to track text changes
     widget.controller.addListener(_updateTextState);
   }
 
@@ -101,7 +94,6 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
               onSubmitted: widget.onSubmitted,
             ),
           ),
-          // Photo search, for an empty field like the microphone.
           if (widget.onPhotoSearch case final onPhotoSearch?
               when !_hasText &&
                   !widget.isListening &&
@@ -147,7 +139,6 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
                 ),
               ),
             ),
-          // Next to the stop button, never instead of it.
           if (_hasText)
             IconButton(
               tooltip: context.l10n.searchSend,

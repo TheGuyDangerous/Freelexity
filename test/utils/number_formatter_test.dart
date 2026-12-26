@@ -8,7 +8,6 @@ void main() {
     test('writes the percent sign the way each language does', () {
       expect(formatPercent(0.45, stringsFor('en')), '45%');
       expect(formatPercent(0.45, stringsFor('hi')), '45%');
-      // Spanish and French put a no-break space before the sign.
       expect(formatPercent(0.45, stringsFor('es')), '45\u00A0%');
       expect(formatPercent(0.45, stringsFor('fr')), '45\u00A0%');
     });
@@ -25,7 +24,6 @@ void main() {
       expect(formatNumber(1234567, stringsFor('en')), '1,234,567');
       expect(formatNumber(1234567, stringsFor('es')), '1.234.567');
       expect(formatNumber(1234567, stringsFor('fr')), '1\u202F234\u202F567');
-      // Indian grouping: lakhs and crores.
       expect(formatNumber(1234567, stringsFor('hi')), '12,34,567');
     });
 

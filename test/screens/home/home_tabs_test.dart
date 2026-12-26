@@ -1,4 +1,3 @@
-// What the user typed in one tab survives a look at another one.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -14,7 +13,6 @@ import '../../helpers/fake_phone.dart';
 import '../../helpers/pump.dart';
 
 void main() {
-  // High enough to see all the settings.
   const screen = Size(1000, 4000);
 
   Future<void> openTab(FakePhone phone, String name) async {
@@ -78,8 +76,6 @@ void main() {
         findsOneWidget,
       );
 
-      // The search tab was already open, but uses the new settings: Whisper
-      // records, and the phone's recogniser stays off.
       await tester.pump(const Duration(seconds: 5));
       await phone.settle();
       await tester.tap(find.byIcon(Iconsax.microphone));

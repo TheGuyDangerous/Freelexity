@@ -1,5 +1,3 @@
-// The ways out of the search field on a phone without a back button. The whole
-// app is pumped, because what the keyboard covers is the navigation bar.
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
@@ -99,7 +97,6 @@ void main() {
     await tester.enterText(field, 'deep ocean');
     await tester.pump();
 
-    // As VoiceOver does it: without a touch on the screen.
     tester
         .widget<IconButton>(find.widgetWithIcon(IconButton, Iconsax.send_1))
         .onPressed!();
@@ -138,7 +135,6 @@ void main() {
     }, variant: iOS);
   }
 
-  /// Scrolls with an iPad's trackpad, which does not touch the screen.
   Future<void> scrollWithTrackpad(WidgetTester tester, Finder finder) async {
     final trackpad = await tester.createGesture(
       kind: PointerDeviceKind.trackpad,
@@ -171,7 +167,6 @@ void main() {
     await phone.openApp();
     await tester.tap(find.text('Settings'));
     await phone.settle();
-    // This screen has layout complaints of its own in tests.
     tester.takeException();
     final scrollView = find.byType(SingleChildScrollView).first;
 

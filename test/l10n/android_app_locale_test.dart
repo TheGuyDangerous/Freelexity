@@ -8,7 +8,6 @@ import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Stands in for MainActivity's per-app language channel.
 class _AndroidSettings {
   _AndroidSettings(this.tag, {this.hasSetting = true}) {
     messenger.setMockMethodCallHandler(channel, (call) async {

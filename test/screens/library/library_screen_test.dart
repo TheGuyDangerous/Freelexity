@@ -31,7 +31,6 @@ String entry(String query, String timestamp, {String? path}) {
   });
 }
 
-/// Records the routes pushed on top of the library.
 class RouteRecorder extends NavigatorObserver {
   final pushed = <Route<dynamic>>[];
 
@@ -40,7 +39,6 @@ class RouteRecorder extends NavigatorObserver {
     if (previousRoute != null) pushed.add(route);
   }
 
-  /// The pages built by the pushed routes.
   List<Widget> pages(WidgetTester tester) {
     final context = tester.element(find.byType(LibraryScreen));
     return pushed
@@ -67,11 +65,9 @@ Future<void> pumpLibrary(
       ),
     ),
   );
-  // Let the screen and ThemeProvider finish reading preferences.
   await tester.pump();
 }
 
-/// The queries shown in the history list, top to bottom.
 List<String> shownQueries(WidgetTester tester) {
   final list = tester.widget<HistoryList>(find.byType(HistoryList));
   return list.searchHistory.map((item) => item['query'] as String).toList();
@@ -98,7 +94,6 @@ void main() {
         entry('Older search', '2024-12-01T08:00:00.000'),
         'not json',
         entry('Newest search', '2024-12-11T08:00:00.000'),
-        // The same search as the saved thread; only the saved one is shown.
         entry('Saved jaguar', savedTimestamp),
       ],
     });
@@ -233,7 +228,6 @@ void main() {
       });
       await pumpLibrary(tester);
 
-      // The newest search is shown first.
       await tester.tap(find.widgetWithIcon(IconButton, Iconsax.trash).first);
       await tester.pump();
 
@@ -341,12 +335,6 @@ void main() {
   });
 
   group('opening an item', () {
-    // Without API keys the loading screen gives up at once and closes again,
-    // so the tests look at the routes that were pushed rather than the screen.
-
-    /// Waits for the tap to push a route. Reading the saved thread is real
-    /// file I/O: each step needs real time to complete and a pump to resume
-    /// the code waiting on it.
     Future<void> waitForPush(WidgetTester tester, RouteRecorder routes) async {
       for (var i = 0; i < 50 && routes.pushed.isEmpty; i++) {
         await tester.runAsync(
@@ -356,7 +344,6 @@ void main() {
       }
     }
 
-    /// Lets the toast that [ThreadLoadingScreen] shows time out.
     Future<void> letToastExpire(WidgetTester tester) =>
         tester.pump(const Duration(seconds: 5));
 
@@ -462,7 +449,6 @@ void main() {
         }),
       );
 
-      // A full path from an older version of the app, and just the name.
       for (final path in [
         '/Application/OLD-UUID/Documents/thread_1.json',
         'thread_1.json',
@@ -483,8 +469,6 @@ void main() {
   });
 
   group('saved thread files', () {
-    /// Writes [contents] to a thread file that a saved library item points
-    /// to, and returns the path.
     Future<String> saveThreadFile(WidgetTester tester, String contents) async {
       final dir = (await tester.runAsync(
         () => Directory.systemTemp.createTemp('library_test'),
@@ -648,7 +632,6 @@ void main() {
     testWidgets('dates the items in Spanish', (tester) async {
       await pumpLibrary(tester, locale: const Locale('es'));
 
-      // 10 Dec 2024, long enough ago to show the date.
       expect(find.text('10 dic 2024'), findsOneWidget);
     });
 

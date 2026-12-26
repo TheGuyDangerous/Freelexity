@@ -1,20 +1,10 @@
-// Fails when a widget is handed a hard-coded string instead of one from the
-// ARB files, so new UI text cannot skip translation (#7).
-//
-// It looks for string literals passed straight to the usual text
-// parameters, and to the exceptions whose message the app shows the user
-// as it is (search, summary, photo, download and assistant errors), which
-// are built outside widgets with L10n.current.
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Literals that are the same in every language.
 const _allowed = {
-  // Example values in the local server fields.
   "hintText: 'http://192.168.1.10:11434'",
   "hintText: 'llama3.2:1b'",
-  // A product name.
   "Text('ElevenLabs'",
 };
 
@@ -22,7 +12,6 @@ final _textLiterals = [
   RegExp(
     r'''\b(?:Text|SelectableText|Tooltip)\(\s*(['"])((?:(?!\1)[^\n])*)\1''',
   ),
-  // Errors whose message goes to the screen (or is spoken) as it is.
   RegExp(
     r'''\b(?:SummarizationException|ImageQueryException|'''
     r'''ImagePickException|ModelDownloadException|AnswerEngineException|'''
@@ -34,10 +23,8 @@ final _textLiterals = [
   ),
 ];
 
-/// Interpolations such as `$count` or `${model.name}`, which are not text.
 final _interpolation = RegExp(r'\$(\{[^}]*\}|\w+)');
 
-/// The hard-coded UI strings in [source], as `line: code`.
 List<String> hardcodedStrings(String source) {
   final found = <String>[];
   for (final pattern in _textLiterals) {
@@ -97,7 +84,6 @@ void main() {
     final found = <String>[];
     for (final file in Directory('lib').listSync(recursive: true)) {
       if (file is! File || !file.path.endsWith('.dart')) continue;
-      // The generated localizations hold the translations themselves.
       if (file.path.contains('app_localizations')) continue;
       for (final hit in hardcodedStrings(file.readAsStringSync())) {
         found.add('${file.path}:$hit');

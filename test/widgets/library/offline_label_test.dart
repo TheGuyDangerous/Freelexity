@@ -17,7 +17,6 @@ Future<void> pumpLabel(WidgetTester tester, {required bool isDarkMode}) async {
       ),
     ),
   );
-  // Let ThemeProvider finish reading its saved settings.
   await tester.pump();
 }
 
