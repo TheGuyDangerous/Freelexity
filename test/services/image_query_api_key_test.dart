@@ -23,7 +23,7 @@ void main() {
       }),
     );
 
-    expect(await service.hasApiKey(), isFalse);
+    expect(await service.canDescribe(), isFalse);
     await expectLater(
       service.describe(photoBytes),
       throwsA(isA<MissingGroqApiKeyException>()),
@@ -31,13 +31,13 @@ void main() {
     expect(calls, 0);
   });
 
-  test('reports a key with hasApiKey', () async {
+  test('can describe a photo with a key', () async {
     final service = ImageQueryService(
       client: MockClient((_) async {
-        fail('hasApiKey must not call Groq');
+        fail('canDescribe must not call Groq');
       }),
     );
-    expect(await service.hasApiKey(), isTrue);
+    expect(await service.canDescribe(), isTrue);
   });
 
   test('reads the key through readApiKey when one is given', () async {

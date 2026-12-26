@@ -2,7 +2,8 @@ import 'package:freelexity/widgets/quick_actions/quick_action_host.dart';
 import 'package:freelexity/widgets/quick_actions/quick_action_listener.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../widgets/quick_actions/fakes.dart';
+import 'fake_image_search.dart';
+import 'fake_quick_action_source.dart';
 
 class FakeHome extends StatefulWidget {
   const FakeHome({super.key, required this.source, required this.log});

@@ -39,8 +39,6 @@ class ImageQueryService {
 
   Future<String> _apiKey() async => (await _readApiKey())?.trim() ?? '';
 
-  Future<bool> hasApiKey() async => (await _apiKey()).isNotEmpty;
-
   Future<bool> canDescribe() async => await _target() != null;
 
   Future<VisionTarget?> _target() async {

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
@@ -34,7 +36,7 @@ void main() {
   });
 
   testWidgets('opens from its file', (tester) async {
-    final path = threadFile(thread);
+    final path = threadFile(jsonEncode(thread));
     await tester.pumpWidget(
       themedApp(ThreadLoadingScreen(query: 'jaguar', savedThreadPath: path)),
     );

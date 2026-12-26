@@ -11,18 +11,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
 import '../../helpers/route_recorder.dart';
-import '../../widgets/quick_actions/fakes.dart';
+import '../../helpers/fake_image_search.dart';
+import '../../helpers/fake_photo_picker.dart';
+import '../../helpers/fake_quick_action_source.dart';
 
 import 'package:freelexity/services/picked_image.dart';
 
 void main() {
-  late FakeImagePicker picker;
+  late FakePhotoPicker picker;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     mockTtsChannel();
     mockToastChannel();
-    picker = FakeImagePicker(image: testPhoto);
+    picker = FakePhotoPicker(image: testPhoto);
   });
 
   late RouteRecorder routes;
@@ -41,7 +43,7 @@ void main() {
             source: FakeQuickActionSource(),
             imageSearch: fakeImageSearch(
               picker: picker,
-              groq: fakeGroq(query: 'Eiffel Tower history'),
+              describer: fakeDescriber(query: 'Eiffel Tower history'),
             ),
             child: const SearchScreen(),
           ),

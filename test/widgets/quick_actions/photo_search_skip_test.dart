@@ -6,7 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/quick_action_page.dart';
-import 'fakes.dart';
+import '../../helpers/fake_image_search.dart';
+import '../../helpers/fake_photo_picker.dart';
 
 import 'package:freelexity/services/picked_image.dart';
 
@@ -18,8 +19,8 @@ void main() {
     await pumpSearch(
       tester,
       imageSearch: fakeImageSearch(
-        picker: FakeImagePicker(),
-        groq: fakeGroq(requests: requests),
+        picker: FakePhotoPicker(),
+        describer: fakeDescriber(requests: requests),
       ),
     );
 
@@ -33,13 +34,13 @@ void main() {
   testWidgets('ignores a second photo search while one is running', (
     tester,
   ) async {
-    final picker = FakeImagePicker(image: testPhoto);
+    final picker = FakePhotoPicker(image: testPhoto);
     final groqAnswer = Completer<void>();
     await pumpSearch(
       tester,
       imageSearch: fakeImageSearch(
         picker: picker,
-        groq: fakeGroq(hold: groqAnswer.future),
+        describer: fakeDescriber(hold: groqAnswer.future),
       ),
     );
 

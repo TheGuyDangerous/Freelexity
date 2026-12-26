@@ -4,25 +4,24 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/image_query_service.dart';
 import 'package:freelexity/services/image_search_service.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
+import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-import '../helpers/image_search_fakes.dart';
+import '../helpers/fake_image_search.dart';
+import '../helpers/fake_photo_picker.dart';
 import '../helpers/image_query.dart';
+import '../helpers/json_replies.dart';
 
 import 'package:freelexity/services/picked_image.dart';
 import 'package:freelexity/services/image_query_errors.dart';
 
 void main() {
   test('picks a photo from the source and asks Groq for a query', () async {
-    final picker = FakePicker(testPhoto);
-    late Map<String, dynamic> body;
+    final picker = FakePhotoPicker(image: testPhoto);
+    final requests = <http.Request>[];
     final service = ImageSearchService(
       picker: picker,
-      describer: groqDescriber(
-        onRequest: (request) {
-          body = jsonDecode(request.body) as Map<String, dynamic>;
-        },
-      ),
+      describer: fakeDescriber(requests: requests),
     );
     var picked = 0;
 
@@ -31,11 +30,10 @@ void main() {
       onPicked: () => picked++,
     );
 
-    expect(query, 'Eiffel Tower history');
+    expect(query, 'Golden Gate Bridge history');
     expect(picker.sources, [ImagePickSource.gallery]);
     expect(picked, 1);
-    final messages = (body['messages'] as List<dynamic>)
-        .cast<Map<String, dynamic>>();
+    final messages = sentMessages(sentJson(requests.single));
     final content = (messages[0]['content'] as List<dynamic>)
         .cast<Map<String, dynamic>>();
     expect(content[1]['image_url'], {
@@ -44,10 +42,10 @@ void main() {
   });
 
   test('returns null and skips Groq when the user cancels', () async {
-    var requests = 0;
+    final requests = <http.Request>[];
     final service = ImageSearchService(
-      picker: FakePicker(null),
-      describer: groqDescriber(onRequest: (_) => requests++),
+      picker: FakePhotoPicker(),
+      describer: fakeDescriber(requests: requests),
     );
     var picked = 0;
 
@@ -57,12 +55,12 @@ void main() {
     );
 
     expect(query, isNull);
-    expect(requests, 0);
+    expect(requests, isEmpty);
     expect(picked, 0);
   });
 
   test('opens the camera for a local server without a Groq key', () async {
-    final picker = FakePicker(testPhoto);
+    final picker = FakePhotoPicker(image: testPhoto);
     final service = ImageSearchService(
       picker: picker,
       describer: ImageQueryService(
@@ -81,10 +79,10 @@ void main() {
   });
 
   test('does not open the camera without a Groq key', () async {
-    final picker = FakePicker(testPhoto);
+    final picker = FakePhotoPicker(image: testPhoto);
     final service = ImageSearchService(
       picker: picker,
-      describer: groqDescriber(apiKey: null),
+      describer: fakeDescriber(apiKey: null),
     );
 
     await expectLater(

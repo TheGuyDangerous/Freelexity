@@ -10,7 +10,8 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../helpers/loading_screen.dart';
+import '../helpers/search_caller_page.dart';
+import '../helpers/fake_scraper.dart';
 import '../helpers/search_service_fakes.dart';
 import '../helpers/search_service_setup.dart';
 
@@ -29,7 +30,7 @@ void main() {
       resultCache: TtlCache(ttl: const Duration(minutes: 10)),
       showError: setup.errors.add,
     );
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
     final search = service.performSearch(context, 'flutter');
     await tester.pumpWidget(const SizedBox());
@@ -47,8 +48,8 @@ void main() {
           'searchProvider': provider.name,
           'braveApiKey': 'brave-key',
         });
-        final context = await openLoadingScreen(tester);
-        final pages = <String>[];
+        final context = await openSearchCaller(tester);
+        final scraper = FakeScraper();
         final resultCache = TtlCache<String, List<SearchResult>>(
           ttl: const Duration(minutes: 10),
         );
@@ -63,7 +64,7 @@ void main() {
           final search = SearchService(
             httpClient: client,
             googleSearchService: GoogleSearchService(client: client),
-            webScraperService: FakeScraper(onScrape: pages.add),
+            webScraperService: scraper,
             summarizer: setup.summarizer,
             resultCache: resultCache,
             showError: setup.errors.add,
@@ -86,7 +87,7 @@ void main() {
 
         expect(resultCache.length, 1, reason: 'the search itself succeeded');
         expect(result, isNull);
-        expect(pages, isEmpty);
+        expect(scraper.scraped, isEmpty);
         expect(setup.groq.query, isNull);
         expect(setup.errors, isEmpty);
       },

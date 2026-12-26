@@ -1,16 +1,15 @@
-import 'dart:async';
-
-import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 
 class CountingProvider implements SummarizationProvider {
+  @override
+  final String id;
+  final bool fail;
   int calls = 0;
 
-  @override
-  String get id => 'server:http://192.168.1.10:11434:llama3.2';
+  CountingProvider(this.id, {this.fail = false});
 
   @override
-  String get displayName => 'Local server';
+  String get displayName => id;
 
   @override
   Future<String> summarize({
@@ -18,7 +17,8 @@ class CountingProvider implements SummarizationProvider {
     required String query,
   }) async {
     calls++;
-    return 'Local summary of "$query".';
+    if (fail) throw const SummarizationException('model offline');
+    return '$id summary #$calls of "$query"';
   }
 
   @override

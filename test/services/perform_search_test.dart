@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/google_fixture.dart';
-import '../helpers/loading_screen.dart';
+import '../helpers/search_caller_page.dart';
 import '../helpers/search_service_setup.dart';
 
 import 'package:freelexity/services/search_answer_builder.dart';
@@ -16,7 +16,7 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
     final service = setup.build();
 
     final result = await tester.runAsync(
@@ -38,7 +38,7 @@ void main() {
 
   testWidgets('reports each step as it starts', (tester) async {
     SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
     final stages = <SearchStage>[];
 
     await tester.runAsync(
@@ -60,7 +60,7 @@ void main() {
     SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
     setup.googlePage = fixture('unusual_traffic.html');
     setup.googleStatus = 403;
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
     final service = setup.build();
 
     final result = await tester.runAsync(
@@ -69,7 +69,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(result, isNull);
-    expect(find.text('loading'), findsOneWidget);
+    expect(find.text('caller'), findsOneWidget);
     expect(setup.errors.single, contains('unusual traffic'));
   });
 }

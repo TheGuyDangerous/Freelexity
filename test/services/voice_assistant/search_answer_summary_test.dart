@@ -61,7 +61,7 @@ void main() {
         LlmSettingsStore.serverEndpointKey: 'http://192.168.1.10:11434',
         LlmSettingsStore.serverModelKey: 'llama3.2',
       });
-      final provider = CountingProvider();
+      final provider = CountingProvider('server:test');
       final seen = <LlmSettings>[];
       engine = SearchAnswerEngine(
         searchService: search,
@@ -78,7 +78,7 @@ void main() {
       final first = await engine.summarize('jaguar speed', sources);
       final second = await engine.summarize('jaguar speed', sources);
 
-      expect(first, 'Local summary of "jaguar speed".');
+      expect(first, 'server:test summary #1 of "jaguar speed"');
       expect(second, first);
       expect(seen.first.provider, SummarizationProviderType.localServer);
       expect(provider.calls, 1, reason: 'the repeat comes from the cache');

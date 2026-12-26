@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/google_search_parser.dart';
 
 import '../helpers/google_fixture.dart';
+import '../helpers/google_parsing.dart';
 
 void main() {
   test('reads thumbnails and source sites from image tiles', () {

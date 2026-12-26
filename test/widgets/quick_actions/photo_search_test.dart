@@ -7,7 +7,8 @@ import 'package:http/http.dart' as http;
 
 import '../../helpers/l10n.dart';
 import '../../helpers/quick_action_page.dart';
-import 'fakes.dart';
+import '../../helpers/fake_image_search.dart';
+import '../../helpers/fake_photo_picker.dart';
 
 import 'package:freelexity/services/picked_image.dart';
 
@@ -17,14 +18,14 @@ void main() {
   setUpQuickActionPage();
 
   testWidgets('turns a camera photo into a search', (tester) async {
-    final picker = FakeImagePicker(image: testPhoto);
+    final picker = FakePhotoPicker(image: testPhoto);
     final groqAnswer = Completer<void>();
     final requests = <http.Request>[];
     await pumpSearch(
       tester,
       imageSearch: fakeImageSearch(
         picker: picker,
-        groq: fakeGroq(
+        describer: fakeDescriber(
           query: '"Golden Gate Bridge history"',
           hold: groqAnswer.future,
           requests: requests,
@@ -50,19 +51,19 @@ void main() {
         .cast<Map<String, dynamic>>();
     expect(
       (content[1]['image_url'] as Map<String, dynamic>)['url'],
-      startsWith('data:image/jpeg;base64,'),
+      startsWith('data:image/png;base64,'),
     );
     await tester.pumpAndSettle();
     expect(find.text(_en.photoSearchReading), findsNothing);
   });
 
   testWidgets('searches with a photo from the gallery', (tester) async {
-    final picker = FakeImagePicker(image: testPhoto);
+    final picker = FakePhotoPicker(image: testPhoto);
     await pumpSearch(
       tester,
       imageSearch: fakeImageSearch(
         picker: picker,
-        groq: fakeGroq(query: 'red panda habitat'),
+        describer: fakeDescriber(query: 'red panda habitat'),
       ),
     );
 

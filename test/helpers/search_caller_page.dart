@@ -3,14 +3,14 @@ import 'package:freelexity/services/search_service.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 
-Future<BuildContext> openLoadingScreen(WidgetTester tester) async {
+Future<BuildContext> openSearchCaller(WidgetTester tester) async {
   await tester.pumpWidget(
     MaterialApp(
       home: Builder(
         builder: (context) => TextButton(
-          onPressed: () => Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const Text('loading')),
-          ),
+          onPressed: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const Text('caller'))),
           child: const Text('home'),
         ),
       ),
@@ -18,10 +18,10 @@ Future<BuildContext> openLoadingScreen(WidgetTester tester) async {
   );
   await tester.tap(find.text('home'));
   await tester.pumpAndSettle();
-  return tester.element(find.text('loading'));
+  return tester.element(find.text('caller'));
 }
 
-Future<Map<String, dynamic>?> searchFromLoadingScreen(
+Future<Map<String, dynamic>?> searchFromCaller(
   WidgetTester tester,
   SearchService service,
   BuildContext context, {
@@ -49,7 +49,7 @@ Future<Map<String, dynamic>?> searchFromLoadingScreen(
 }
 
 void expectBackHome() {
-  expect(find.text('loading'), findsNothing);
+  expect(find.text('caller'), findsNothing);
   expect(
     find.text('home'),
     findsOneWidget,

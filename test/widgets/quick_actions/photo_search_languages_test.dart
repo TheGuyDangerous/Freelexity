@@ -5,7 +5,8 @@ import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/quick_action_page.dart';
-import 'fakes.dart';
+import '../../helpers/fake_image_search.dart';
+import '../../helpers/fake_photo_picker.dart';
 
 void main() {
   setUpQuickActionPage();
@@ -15,8 +16,8 @@ void main() {
       tester,
       locale: const Locale('es'),
       imageSearch: fakeImageSearch(
-        picker: FakeImagePicker(image: testPhoto),
-        groq: fakeGroq(apiKey: null),
+        picker: FakePhotoPicker(image: testPhoto),
+        describer: fakeDescriber(apiKey: null),
       ),
     );
 
@@ -39,7 +40,7 @@ void main() {
     await pumpSearch(
       tester,
       locale: const Locale('fr'),
-      imageSearch: fakeImageSearch(groq: fakeGroq(status: 401)),
+      imageSearch: fakeImageSearch(describer: fakeDescriber(status: 401)),
     );
 
     await send(tester, QuickAction.gallery);
@@ -60,8 +61,8 @@ void main() {
       tester,
       locale: const Locale('hi'),
       imageSearch: fakeImageSearch(
-        picker: FakeImagePicker(image: testPhoto),
-        groq: fakeGroq(hold: groqAnswer.future),
+        picker: FakePhotoPicker(image: testPhoto),
+        describer: fakeDescriber(hold: groqAnswer.future),
       ),
     );
 

@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../helpers/l10n.dart';
 import '../../helpers/loading_screen_page.dart';
 import '../../helpers/plugin_mocks.dart';
+import '../../helpers/toast_texts.dart';
 
 void main() {
   late List<MethodCall> toastCalls;
@@ -43,7 +44,7 @@ void main() {
     await finishLoading(tester);
 
     expect(find.text('home'), findsOneWidget);
-    expect(shownToasts(toastCalls), [
+    expect(toastTexts(toastCalls), [
       stringsFor('es').searchMissingApiKey('Brave Search'),
     ]);
   });

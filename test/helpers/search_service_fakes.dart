@@ -1,18 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/groq_api_service.dart';
-import 'package:freelexity/services/web_scraper_service.dart';
-
-class FakeScraper implements WebScraperService {
-  final void Function(String url)? onScrape;
-
-  FakeScraper({this.onScrape});
-
-  @override
-  Future<String> scrapeContent(String url) async {
-    onScrape?.call(url);
-    return 'Content   of\n$url';
-  }
-}
 
 class FakeGroq extends Fake implements GroqApiService {
   String? content;

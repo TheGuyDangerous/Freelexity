@@ -4,7 +4,7 @@ import 'package:freelexity/widgets/quick_actions/quick_action_listener.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/quick_action_page.dart';
-import 'fakes.dart';
+import '../../helpers/fake_image_search.dart';
 
 void main() {
   setUpQuickActionPage();

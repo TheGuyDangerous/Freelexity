@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'json_replies.dart';
-import 'loading_screen.dart';
+import 'search_caller_page.dart';
 
 const _braveResults = {
   'web': {
@@ -50,7 +50,7 @@ class FakeInternet {
   Future<Map<String, dynamic>?> search(
     WidgetTester tester,
     BuildContext context,
-  ) => searchFromLoadingScreen(
+  ) => searchFromCaller(
     tester,
     SearchService(
       httpClient: client,

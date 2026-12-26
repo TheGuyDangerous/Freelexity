@@ -11,12 +11,6 @@ class AssistantLaunch {
   final AssistantTrigger trigger;
   final bool autoListen;
 
-  static bool isAssistantRoute(String? route) {
-    if (route == null) return false;
-    final uri = Uri.tryParse(route);
-    return uri != null && uri.path == path;
-  }
-
   factory AssistantLaunch.fromRoute(String? route) {
     final uri = route == null ? null : Uri.tryParse(route);
     if (uri == null || uri.path != path) return const AssistantLaunch();

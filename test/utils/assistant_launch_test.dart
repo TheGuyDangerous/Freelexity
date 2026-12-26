@@ -58,15 +58,4 @@ void main() {
       }
     });
   });
-
-  test('isAssistantRoute only matches the assistant path', () {
-    expect(AssistantLaunch.isAssistantRoute('/assistant'), isTrue);
-    expect(
-      AssistantLaunch.isAssistantRoute('/assistant?source=assist'),
-      isTrue,
-    );
-    expect(AssistantLaunch.isAssistantRoute('/'), isFalse);
-    expect(AssistantLaunch.isAssistantRoute('/assistants'), isFalse);
-    expect(AssistantLaunch.isAssistantRoute(null), isFalse);
-  });
 }

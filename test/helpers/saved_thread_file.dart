@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'library_page.dart';
 import 'route_recorder.dart';
+import 'thread_file.dart';
 
 Future<void> waitForPush(WidgetTester tester, RouteRecorder routes) async {
   for (var i = 0; i < 50 && routes.pushed.isEmpty; i++) {
@@ -16,15 +15,11 @@ Future<void> waitForPush(WidgetTester tester, RouteRecorder routes) async {
   }
 }
 
-Future<void> saveThreadFile(WidgetTester tester, String contents) async {
-  final dir = (await tester.runAsync(
-    () => Directory.systemTemp.createTemp('library_test'),
-  ))!;
-  addTearDown(() => dir.deleteSync(recursive: true));
-  final file = File('${dir.path}/thread.json');
-  await tester.runAsync(() => file.writeAsString(contents));
+void saveThreadFile(String contents) {
   SharedPreferences.setMockInitialValues({
-    'saved_threads': [entry('Saved jaguar', savedTimestamp, path: file.path)],
+    'saved_threads': [
+      entry('Saved jaguar', savedTimestamp, path: threadFile(contents)),
+    ],
   });
 }
 

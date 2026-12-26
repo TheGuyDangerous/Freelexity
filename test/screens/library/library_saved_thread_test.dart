@@ -16,8 +16,7 @@ void main() {
 
   testWidgets('opens a saved thread from its file', (tester) async {
     mockTtsChannel();
-    await saveThreadFile(
-      tester,
+    saveThreadFile(
       jsonEncode({
         'query': 'Saved jaguar',
         'summary': 'Jaguars are the largest cats in the Americas.',

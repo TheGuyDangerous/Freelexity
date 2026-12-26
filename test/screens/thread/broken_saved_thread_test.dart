@@ -10,6 +10,7 @@ import '../../helpers/loading_screen_page.dart';
 import '../../helpers/plugin_mocks.dart';
 import '../../helpers/pump.dart';
 import '../../helpers/themed_app.dart';
+import '../../helpers/toast_texts.dart';
 import '../../helpers/thread_file.dart';
 
 void main() {
@@ -23,16 +24,16 @@ void main() {
   testWidgets('searches again when its file is not a JSON object', (
     tester,
   ) async {
-    final path = threadFile(['no', 'object']);
+    final path = threadFile('["no", "object"]');
     await tester.pumpWidget(
       themedApp(ThreadLoadingScreen(query: 'jaguar', savedThreadPath: path)),
     );
 
-    await pumpUntil(tester, () => shownToasts(toastCalls).isNotEmpty);
+    await pumpUntil(tester, () => toastTexts(toastCalls).isNotEmpty);
     await finishLoading(tester);
 
     expect(find.byType(ThreadScreen), findsNothing);
-    expect(shownToasts(toastCalls), [
+    expect(toastTexts(toastCalls), [
       stringsFor('en').searchMissingApiKey('Brave Search'),
     ]);
   });
@@ -40,7 +41,7 @@ void main() {
   testWidgets('does not search when it was closed while its file loads', (
     tester,
   ) async {
-    final path = threadFile('broken');
+    final path = threadFile('"broken"');
     await tester.pumpWidget(
       themedApp(ThreadLoadingScreen(query: 'jaguar', savedThreadPath: path)),
     );
@@ -52,6 +53,6 @@ void main() {
       await tester.pump();
     }
 
-    expect(shownToasts(toastCalls), isEmpty);
+    expect(toastTexts(toastCalls), isEmpty);
   });
 }

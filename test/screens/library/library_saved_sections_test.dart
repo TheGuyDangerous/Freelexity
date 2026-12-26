@@ -30,8 +30,7 @@ void main() {
       },
       {'query': 'How fast is a jaguar?', 'summary': 'About 80 km/h.'},
     ];
-    await saveThreadFile(
-      tester,
+    saveThreadFile(
       jsonEncode({
         'query': 'Saved jaguar',
         'summary': 'Jaguars are big cats.',

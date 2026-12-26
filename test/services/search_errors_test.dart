@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/failures.dart';
 import '../helpers/google_fixture.dart';
-import '../helpers/loading_screen.dart';
+import '../helpers/search_caller_page.dart';
 import '../helpers/search_service_setup.dart';
 
 import 'package:freelexity/services/search_exceptions.dart';
@@ -43,7 +43,7 @@ void main() {
       imageCache: TtlCache(ttl: const Duration(minutes: 10)),
       showError: setup.errors.add,
     );
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
     expect(await service.performSearch(context, 'flutter'), isNull);
     expect(setup.errors, [L10n.current.searchConnectionError]);

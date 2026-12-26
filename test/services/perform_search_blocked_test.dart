@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/google_fixture.dart';
-import '../helpers/loading_screen.dart';
+import '../helpers/search_caller_page.dart';
 import '../helpers/search_service_setup.dart';
 
 import 'package:freelexity/models/search_result.dart';
@@ -18,13 +18,9 @@ void main() {
     SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
     setup.googlePage = fixture('captcha.html');
     setup.googleStatus = 429;
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
-    final result = await searchFromLoadingScreen(
-      tester,
-      setup.build(),
-      context,
-    );
+    final result = await searchFromCaller(tester, setup.build(), context);
 
     expect(result, isNull);
     expectBackHome();
@@ -41,13 +37,9 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
     setup.googlePage = fixture('enable_javascript.html');
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
-    final result = await searchFromLoadingScreen(
-      tester,
-      setup.build(),
-      context,
-    );
+    final result = await searchFromCaller(tester, setup.build(), context);
 
     expect(result, isNull);
     expectBackHome();

@@ -4,7 +4,8 @@ import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 
 import '../../helpers/l10n.dart';
 import '../../helpers/quick_action_page.dart';
-import 'fakes.dart';
+import '../../helpers/fake_image_search.dart';
+import '../../helpers/fake_photo_picker.dart';
 
 final _en = stringsFor('en');
 
@@ -14,12 +15,12 @@ void main() {
   testWidgets('asks for a Groq key instead of opening the camera', (
     tester,
   ) async {
-    final picker = FakeImagePicker(image: testPhoto);
+    final picker = FakePhotoPicker(image: testPhoto);
     await pumpSearch(
       tester,
       imageSearch: fakeImageSearch(
         picker: picker,
-        groq: fakeGroq(apiKey: null),
+        describer: fakeDescriber(apiKey: null),
       ),
     );
 
@@ -35,7 +36,7 @@ void main() {
     await pumpSearch(
       tester,
       imageSearch: fakeImageSearch(
-        picker: FakeImagePicker(
+        picker: FakePhotoPicker(
           error: const ImagePickException('No camera for you.'),
         ),
       ),
@@ -51,7 +52,7 @@ void main() {
   testWidgets('says why Groq could not read the photo', (tester) async {
     await pumpSearch(
       tester,
-      imageSearch: fakeImageSearch(groq: fakeGroq(status: 401)),
+      imageSearch: fakeImageSearch(describer: fakeDescriber(status: 401)),
     );
 
     await send(tester, QuickAction.gallery);
@@ -72,7 +73,7 @@ void main() {
     await pumpSearch(
       tester,
       imageSearch: fakeImageSearch(
-        picker: FakeImagePicker(error: StateError('broken')),
+        picker: FakePhotoPicker(error: StateError('broken')),
       ),
     );
 

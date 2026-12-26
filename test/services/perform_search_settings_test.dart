@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fake_internet.dart';
 import '../helpers/json_replies.dart';
-import '../helpers/loading_screen.dart';
+import '../helpers/search_caller_page.dart';
 import '../helpers/plugin_mocks.dart';
 import '../helpers/toast_texts.dart';
 
@@ -19,7 +19,7 @@ void main() {
     tester,
   ) async {
     final internet = FakeInternet();
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
     final result = await internet.search(tester, context);
 
@@ -43,7 +43,7 @@ void main() {
     tester,
   ) async {
     final internet = FakeInternet(pageStatus: 503);
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
     final result = await internet.search(tester, context);
 
@@ -55,7 +55,7 @@ void main() {
 
   testWidgets('a repeated search reuses the cached summary', (tester) async {
     final internet = FakeInternet();
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
     await internet.search(tester, context);
     final again = await internet.search(tester, context);

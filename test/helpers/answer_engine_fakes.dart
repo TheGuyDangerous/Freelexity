@@ -1,12 +1,9 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:freelexity/services/search_service.dart';
-import 'package:freelexity/services/web_scraper_service.dart';
 import 'package:freelexity/services/search_exceptions.dart';
 
-class FakeSearchService extends Fake implements SearchService {
+class FakeResultSearch extends Fake implements SearchService {
   List<Map<String, dynamic>> results = [];
   SearchException? error;
   final List<String> queries = [];
@@ -19,20 +16,6 @@ class FakeSearchService extends Fake implements SearchService {
     queries.add(query);
     if (error case final error?) throw error;
     return results;
-  }
-}
-
-class FakeScraper extends Fake implements WebScraperService {
-  final Map<String, String> pages = {};
-  final List<String> scraped = [];
-
-  final Set<String> stalled = {};
-
-  @override
-  Future<String> scrapeContent(String url) async {
-    scraped.add(url);
-    if (stalled.contains(url)) return Completer<String>().future;
-    return pages[url] ?? 'Failed to load page: 404';
   }
 }
 

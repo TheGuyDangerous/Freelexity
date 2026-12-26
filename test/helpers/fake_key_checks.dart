@@ -9,12 +9,12 @@ class KeyChecker {
   final List<String> braveChecked = [];
   final List<String> groqChecked = [];
 
-  late final SearchService search = FakeSearch(this);
-  late final GroqApiService groq = FakeGroq(this);
+  late final SearchService search = BraveKeyCheck(this);
+  late final GroqApiService groq = GroqKeyCheck(this);
 }
 
-class FakeSearch extends Fake implements SearchService {
-  FakeSearch(this.keys);
+class BraveKeyCheck extends Fake implements SearchService {
+  BraveKeyCheck(this.keys);
 
   final KeyChecker keys;
 
@@ -26,8 +26,8 @@ class FakeSearch extends Fake implements SearchService {
   }
 }
 
-class FakeGroq extends Fake implements GroqApiService {
-  FakeGroq(this.keys);
+class GroqKeyCheck extends Fake implements GroqApiService {
+  GroqKeyCheck(this.keys);
 
   final KeyChecker keys;
 

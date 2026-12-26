@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/fake_internet.dart';
 import '../helpers/l10n.dart';
-import '../helpers/loading_screen.dart';
+import '../helpers/search_caller_page.dart';
 import '../helpers/plugin_mocks.dart';
 import '../helpers/toast_texts.dart';
 
@@ -20,7 +20,7 @@ void main() {
     tester,
   ) async {
     final internet = FakeInternet(chatStatus: 404);
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
     final result = await internet.search(tester, context);
     await tester.pumpAndSettle();
@@ -30,14 +30,14 @@ void main() {
       toastTexts(toasts).single,
       contains('model "llama3.2:1b" not found'),
     );
-    expect(find.text('loading'), findsNothing);
+    expect(find.text('caller'), findsNothing);
     expect(find.text('home'), findsOneWidget);
   });
 
   testWidgets('asks for the missing key in the app language', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final strings = useLocale('hi');
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
     final result = await FakeInternet().search(tester, context);
 
@@ -52,7 +52,7 @@ void main() {
   ) async {
     final strings = useLocale('fr');
     final internet = FakeInternet(braveStatus: 404);
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
     final result = await internet.search(tester, context);
 

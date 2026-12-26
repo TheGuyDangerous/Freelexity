@@ -8,6 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'fake_google.dart';
+import 'fake_scraper.dart';
 import 'google_fixture.dart';
 import 'json_replies.dart';
 import 'search_service_fakes.dart';
@@ -27,7 +28,7 @@ class SearchServiceSetup {
   SearchService build() => SearchService(
     httpClient: MockClient(_answerBrave),
     googleSearchService: _google(),
-    webScraperService: FakeScraper(),
+    webScraperService: FakeScraper(otherPage: (url) => 'Content   of\n$url'),
     summarizer: summarizer,
     resultCache: TtlCache(ttl: const Duration(minutes: 10)),
     imageCache: TtlCache(ttl: const Duration(minutes: 10)),

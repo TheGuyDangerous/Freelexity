@@ -2,15 +2,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
 
 import 'answer_engine_fakes.dart';
+import 'fake_scraper.dart';
 
-late FakeSearchService search;
+late FakeResultSearch search;
 late FakeScraper scraper;
 late FakeSummarizer summarizer;
 late SearchAnswerEngine engine;
 
 void setUpAnswerEngine() {
   setUp(() {
-    search = FakeSearchService();
+    search = FakeResultSearch();
     scraper = FakeScraper();
     summarizer = FakeSummarizer();
     engine = SearchAnswerEngine(

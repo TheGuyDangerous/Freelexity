@@ -21,7 +21,7 @@ void main() {
     testWidgets('offers to search again when the saved thread file is $name', (
       tester,
     ) async {
-      await saveThreadFile(tester, contents);
+      saveThreadFile(contents);
       final routes = RouteRecorder();
       await pumpLibrary(tester, routes: routes);
 

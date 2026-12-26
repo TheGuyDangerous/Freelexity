@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../helpers/loading_screen.dart';
+import '../helpers/search_caller_page.dart';
 import '../helpers/search_service_setup.dart';
 
 void main() {
@@ -14,13 +14,9 @@ void main() {
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({});
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
-    final result = await searchFromLoadingScreen(
-      tester,
-      setup.build(),
-      context,
-    );
+    final result = await searchFromCaller(tester, setup.build(), context);
 
     expect(result, isNull);
     expectBackHome();
@@ -32,13 +28,9 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
     setup.groq.failure = Exception('Groq is down');
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
-    final result = await searchFromLoadingScreen(
-      tester,
-      setup.build(),
-      context,
-    );
+    final result = await searchFromCaller(tester, setup.build(), context);
 
     expect(result, isNull);
     expectBackHome();
@@ -48,13 +40,9 @@ void main() {
   testWidgets('a summarizer error is shown in its own words', (tester) async {
     SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
     setup.groq.failure = const SummarizationException('Groq needs a key.');
-    final context = await openLoadingScreen(tester);
+    final context = await openSearchCaller(tester);
 
-    final result = await searchFromLoadingScreen(
-      tester,
-      setup.build(),
-      context,
-    );
+    final result = await searchFromCaller(tester, setup.build(), context);
 
     expect(result, isNull);
     expectBackHome();
