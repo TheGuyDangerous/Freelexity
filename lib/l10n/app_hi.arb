@@ -190,7 +190,7 @@
   "summarizationSettingTitle": "सारांश का स्रोत",
   "summarizationSettingUsing": "अभी: {provider}",
   "modelsTitle": "डिवाइस पर चलने वाले मॉडल",
-  "modelsKeepOpen": "मॉडल डाउनलोड होने तक यह स्क्रीन खुली रखें। रुका हुआ डाउनलोड वहीं से फिर शुरू होता है जहाँ रुका था।",
+  "modelsKeepOpen": "Freelexity खुला रहने तक डाउनलोड चलते रहते हैं, यह स्क्रीन छोड़ने के बाद भी। रुका हुआ डाउनलोड वहीं से फिर शुरू होता है जहाँ रुका था।",
   "modelsDownloadHeading": "मॉडल डाउनलोड करें",
   "modelsOwnHeading": "आपके अपने GGUF मॉडल",
   "modelsImportHint": "अपनी फ़ाइलों से कोई भी GGUF चैट मॉडल इंपोर्ट करें। छोटे instruct मॉडल (लगभग 4B पैरामीटर तक, Q4) सबसे अच्छे चलते हैं।",

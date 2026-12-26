@@ -909,9 +909,9 @@
   "@modelsTitle": {
     "description": "Title of the on-device model manager."
   },
-  "modelsKeepOpen": "Keep this screen open while a model downloads. An interrupted download resumes where it stopped.",
+  "modelsKeepOpen": "Downloads go on while Freelexity is open, also after you leave this screen. An interrupted download resumes where it stopped.",
   "@modelsKeepOpen": {
-    "description": "Note in the model manager about downloads."
+    "description": "Note in the model manager about downloads: they go on in the app after the screen is closed."
   },
   "modelsDownloadHeading": "Download a model",
   "@modelsDownloadHeading": {

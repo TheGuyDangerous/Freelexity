@@ -190,7 +190,7 @@
   "summarizationSettingTitle": "Fournisseur de résumés",
   "summarizationSettingUsing": "Utilisé : {provider}",
   "modelsTitle": "Modèles sur l'appareil",
-  "modelsKeepOpen": "Laissez cet écran ouvert pendant le téléchargement d'un modèle. Un téléchargement interrompu reprend là où il s'est arrêté.",
+  "modelsKeepOpen": "Les téléchargements continuent tant que Freelexity est ouverte, même après avoir quitté cet écran. Un téléchargement interrompu reprend là où il s'est arrêté.",
   "modelsDownloadHeading": "Télécharger un modèle",
   "modelsOwnHeading": "Vos propres modèles GGUF",
   "modelsImportHint": "Importez n'importe quel modèle de chat GGUF depuis vos fichiers. Les petits modèles instruct (jusqu'à environ 4B de paramètres, Q4) fonctionnent le mieux.",

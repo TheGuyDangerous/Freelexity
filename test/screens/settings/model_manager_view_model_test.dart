@@ -7,6 +7,7 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/on_device/gguf_file_picker.dart';
 import 'package:freelexity/services/llm/on_device/model_catalog.dart';
 import 'package:freelexity/services/llm/on_device/model_downloader.dart';
+import 'package:freelexity/services/llm/on_device/model_downloads.dart';
 import 'package:freelexity/services/llm/on_device/model_speed_store.dart';
 import 'package:freelexity/services/llm/on_device/model_store.dart';
 import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
@@ -266,7 +267,7 @@ void main() {
     expect(vm.ramFit(3500 * 1000 * 1000), RamFit.tooLarge);
   });
 
-  test('dispose stops running downloads', () async {
+  test('a download goes on after the screen closes', () async {
     final model = fakeCuratedModel();
     server.body = StreamController<List<int>>();
     final download = vm.download(model);
@@ -275,11 +276,47 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 5));
     }
 
+    // The user leaves the model manager halfway.
     vm.dispose();
+    server.body!.add(fakeGgufBytes.sublist(500));
+    await server.body!.close();
     await download;
-    vm = build();
 
-    expect(await store.partialBytes(model.fileName), 500);
+    vm = build();
+    await vm.refresh();
+    expect(vm.storedFor(model), isNotNull);
+    expect(await selectedFile(), model.fileName,
+        reason: 'the first model is selected without the screen too');
+  });
+
+  test('a screen opened again shows the download that is running', () async {
+    final downloads = ModelDownloads(
+        downloader: ModelDownloader(store: store, client: server.client));
+    ModelManagerViewModel open() => ModelManagerViewModel(
+          store: store,
+          downloads: downloads,
+          host: host,
+          memory: fakeMemory(total: 8 * _gb, available: 4 * _gb),
+          picker: picker,
+        );
+    final model = fakeCuratedModel();
+    server.body = StreamController<List<int>>();
+    final first = open();
+    final download = first.download(model);
+    server.body!.add(fakeGgufBytes.sublist(0, 700));
+    while (first.downloadOf(model)?.receivedBytes != 700) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    first.dispose();
+
+    final again = open();
+    addTearDown(again.dispose);
+    expect(again.downloadOf(model)?.receivedBytes, 700);
+
+    again.cancelDownload(model);
+    await download;
+    expect(again.downloadOf(model), isNull);
+    expect(await store.partialBytes(model.fileName), 700);
     await server.body!.close();
   });
 

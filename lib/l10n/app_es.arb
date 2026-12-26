@@ -190,7 +190,7 @@
   "summarizationSettingTitle": "Proveedor de resúmenes",
   "summarizationSettingUsing": "Usando: {provider}",
   "modelsTitle": "Modelos en el dispositivo",
-  "modelsKeepOpen": "Mantén esta pantalla abierta mientras se descarga un modelo. Si la descarga se interrumpe, continuará donde se quedó.",
+  "modelsKeepOpen": "Las descargas siguen mientras Freelexity está abierta, también al salir de esta pantalla. Si una descarga se interrumpe, continuará donde se quedó.",
   "modelsDownloadHeading": "Descargar un modelo",
   "modelsOwnHeading": "Tus propios modelos GGUF",
   "modelsImportHint": "Importa cualquier modelo de chat GGUF desde tus archivos. Los modelos instruct pequeños (hasta unos 4B de parámetros, Q4) funcionan mejor.",
