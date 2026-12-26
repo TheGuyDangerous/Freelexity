@@ -3,10 +3,7 @@ import 'dart:async';
 
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/models/ambiguity_detection_model.dart';
 import 'package:freelexity/services/brave_search_provider.dart';
-import 'package:freelexity/services/determiner_agent_service.dart';
-import 'package:freelexity/services/disambiguation_agent_service.dart';
 import 'package:freelexity/services/google_search_service.dart';
 import 'package:freelexity/services/search_provider.dart';
 import 'package:freelexity/services/search_service.dart';
@@ -24,13 +21,6 @@ void main() {
     }),
   );
 
-  const ambiguous = AmbiguityDetectionResult(
-    isAmbiguous: true,
-    confidenceScore: 1,
-    ambiguityType: 'homonym',
-    originalQuery: 'jaguar',
-  );
-
   // The app shares one search client; each test has its own.
   SearchService searchService() => SearchService(httpClient: http.Client());
 
@@ -41,11 +31,7 @@ void main() {
           8,
           () => WebScraperService().scrapeContent('https://example.com'),
         ),
-        (
-          'searching',
-          15,
-          () => searchService().getBasicSearchResults('jaguar'),
-        ),
+        ('searching', 15, () => searchService().search('jaguar')),
         (
           'searching for images',
           15,
@@ -66,16 +52,6 @@ void main() {
           'checking an API key',
           15,
           () => searchService().validateBraveApiKey('key'),
-        ),
-        (
-          'looking for ambiguity',
-          30,
-          () => DeterminerAgentService().detectAmbiguity('jaguar'),
-        ),
-        (
-          'asking for the options',
-          30,
-          () => DisambiguationAgentService().generateOptions(ambiguous, []),
         ),
         (
           'transcribing a recording',

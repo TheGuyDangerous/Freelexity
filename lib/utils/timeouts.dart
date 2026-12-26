@@ -12,7 +12,6 @@ const Duration pageTimeout = Duration(seconds: 8);
 /// them.
 const Duration searchTimeout = Duration(seconds: 15);
 
-/// One request to Groq, for text or for a voice recording.
 const Duration groqTimeout = Duration(seconds: 30);
 
 /// Runs [work], which may send several requests, for at most [limit]. After

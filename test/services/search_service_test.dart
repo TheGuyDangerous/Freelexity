@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/services/google_search_service.dart';
 import 'package:freelexity/services/groq_api_service.dart';
 import 'package:freelexity/services/llm/groq_provider.dart';
@@ -347,28 +348,20 @@ void main() {
       );
     });
 
-    test('getBasicSearchResults turns failures into an empty list', () async {
-      SharedPreferences.setMockInitialValues({});
-      expect(await buildService().getBasicSearchResults('flutter'), isEmpty);
-      expect(braveRequests, isEmpty, reason: 'no key, no request');
-
-      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
-      googlePage = fixture('consent.html');
-      expect(await buildService().getBasicSearchResults('flutter'), isEmpty);
-      expect(await buildService().getBasicSearchResults('   '), isEmpty);
-    });
-
-    test('an unexpected error gives an empty list too', () async {
-      // The loading screen waits for these results: an error that escapes
-      // would leave it loading forever.
+    testWidgets('an unexpected error ends the search and says so', (
+      tester,
+    ) async {
       SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
       final service = SearchService(
         httpClient: MockClient((_) => throw StateError('broken')),
         resultCache: TtlCache(ttl: const Duration(minutes: 10)),
         imageCache: TtlCache(ttl: const Duration(minutes: 10)),
+        showError: errors.add,
       );
+      final context = await openLoadingScreen(tester);
 
-      expect(await service.getBasicSearchResults('flutter'), isEmpty);
+      expect(await service.performSearch(context, 'flutter'), isNull);
+      expect(errors, [L10n.current.searchConnectionError]);
       expect(await service.searchImages('flutter'), isEmpty);
     });
 
@@ -386,7 +379,7 @@ void main() {
 
       final search = service.performSearch(context, 'flutter');
       await tester.pumpWidget(const SizedBox());
-      reply.complete(http.Response('', 500));
+      reply.complete(http.Response('', 404));
 
       expect(await search, isNull);
       expect(errors, isEmpty);
@@ -835,14 +828,14 @@ void main() {
       tester,
     ) async {
       final strings = useLocale('fr');
-      final internet = _FakeInternet(braveStatus: 500);
+      final internet = _FakeInternet(braveStatus: 404);
       final context = await openLoadingScreen(tester);
 
       final result = await search(tester, context, internet);
 
       expect(result, isNull);
-      expect(toasts, [strings.searchHttpError('Brave Search', '500')]);
-      expect(toasts.single, contains('a renvoyé une erreur (500)'));
+      expect(toasts, [strings.searchHttpError('Brave Search', '404')]);
+      expect(toasts.single, contains('a renvoyé une erreur (404)'));
       expectBackHome();
     });
   });

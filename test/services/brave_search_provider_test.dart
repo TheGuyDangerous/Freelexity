@@ -171,16 +171,18 @@ void main() {
       expect(sleeps, [const Duration(seconds: 2), const Duration(seconds: 4)]);
     });
 
-    test('recovers when a retry succeeds', () async {
-      var calls = 0;
-      final provider = brave(
-        (_) async =>
-            calls++ == 0 ? jsonResponse({}, 429) : jsonResponse(webBody),
-      );
+    for (final status in [429, 500]) {
+      test('recovers when a retry after a $status succeeds', () async {
+        var calls = 0;
+        final provider = brave(
+          (_) async =>
+              calls++ == 0 ? jsonResponse({}, status) : jsonResponse(webBody),
+        );
 
-      expect(await provider.search('flutter'), hasLength(2));
-      expect(sleeps, [const Duration(seconds: 2)]);
-    });
+        expect(await provider.search('flutter'), hasLength(2));
+        expect(sleeps, [const Duration(seconds: 2)]);
+      });
+    }
 
     test('other errors, bad JSON and network failures are typed', () async {
       await expectLater(

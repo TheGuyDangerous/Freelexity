@@ -24,11 +24,6 @@ class FakeSearchService extends Fake implements SearchService {
   void fail(String query) => _searches.remove(query)!.complete(null);
 
   @override
-  Future<List<Map<String, dynamic>>> getBasicSearchResults(
-    String query,
-  ) async => [];
-
-  @override
   Future<List<Map<String, String?>>> searchImages(
     String query, {
     int maxResults = 5,

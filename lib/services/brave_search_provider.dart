@@ -31,7 +31,6 @@ class BraveSearchProvider implements SearchProvider {
   /// Brave's `search_lang`: results in the app's language are preferred.
   final String Function() _language;
 
-  /// Attempts before giving up on 429 or network errors.
   final int maxRetries;
 
   @override
@@ -125,7 +124,6 @@ class BraveSearchProvider implements SearchProvider {
     }
   }
 
-  /// Retries 429 and network errors, until [isOver].
   Future<Map<String, dynamic>> _request(Uri url, bool Function() isOver) async {
     for (var attempt = 1; ; attempt++) {
       if (isOver()) throw SearchNetworkException(type);
@@ -146,11 +144,11 @@ class BraveSearchProvider implements SearchProvider {
 
       final status = response.statusCode;
       if (status == 200) return _decode(response);
-      if (status == 429) {
-        if (attempt >= maxRetries) throw SearchRateLimitException(type);
+      if ((status == 429 || status >= 500) && attempt < maxRetries) {
         await _backoff(attempt);
         continue;
       }
+      if (status == 429) throw SearchRateLimitException(type);
       if (status == 401 ||
           status == 403 ||
           (status == 422 && response.body.contains('SUBSCRIPTION_TOKEN'))) {

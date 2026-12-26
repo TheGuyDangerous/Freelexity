@@ -119,7 +119,6 @@ void main() {
           ),
         ),
       );
-      // The ambiguity check runs first; it needs no network without a key.
       await pumpUntil(tester, () => service.queries.isNotEmpty);
       await tester.pump();
     }
@@ -267,6 +266,23 @@ void main() {
 
       expect(find.byType(ThreadScreen), findsNothing);
       expect(toasts(), [stringsFor('en').searchMissingApiKey('Brave Search')]);
+    });
+
+    testWidgets('does not search when it was closed while its file loads', (
+      tester,
+    ) async {
+      final path = await threadFile(tester, 'broken');
+      await openSaved(tester, path: path);
+      await tester.pumpWidget(const SizedBox());
+
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+
+      expect(toasts(), isEmpty);
     });
   });
 }
