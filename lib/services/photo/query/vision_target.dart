@@ -1,5 +1,5 @@
 import '../../llm/llm_settings.dart';
-import '../../llm/local_server/local_server_provider.dart';
+import '../../llm/local_server/local_server_address.dart';
 
 class VisionTarget {
   final Uri url;
@@ -14,9 +14,7 @@ class VisionTarget {
 
   static VisionTarget? localServer(LlmSettings settings) {
     if (settings.provider != SummarizationProviderType.localServer) return null;
-    final base = LocalServerProvider.tryNormalizeEndpoint(
-      settings.serverEndpoint,
-    );
+    final base = tryLocalServerAddress(settings.serverEndpoint);
     final model = settings.serverModel.trim();
     if (base == null || model.isEmpty) return null;
     return VisionTarget(

@@ -15,7 +15,7 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
     searchService: widget.searchService,
   );
 
-  bool get _isOnTop => mounted && (ModalRoute.of(context)?.isCurrent ?? false);
+  bool get _isOnTop => ModalRoute.of(context)?.isCurrent ?? false;
 
   @override
   void initState() {
@@ -38,14 +38,12 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   }
 
   void _showThread(Map<String, dynamic> thread) {
-    if (!_isOnTop) return;
     final results = thread['searchResults'] as List<dynamic>;
     final screen = ThreadScreen(
       query: thread['query'] as String,
       searchResults: List<Map<String, dynamic>>.from(results),
       summary: thread['summary'] as String,
       model: thread['model'] as String?,
-      savedSections: thread['sections'] as List<dynamic>?,
     );
     Navigator.of(context).pushReplacement(fadePageRoute(context, screen));
   }

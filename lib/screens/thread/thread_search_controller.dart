@@ -8,8 +8,9 @@ import '../../models/thread_section.dart';
 import '../../services/search/search_answer_builder.dart';
 import '../../services/search/search_provider_preference.dart';
 import '../../services/search/search_service.dart';
+import '../../utils/safe_change_notifier.dart';
 
-class ThreadSearchController with ChangeNotifier {
+class ThreadSearchController extends SafeChangeNotifier {
   final SearchService _searchService;
 
   SearchStage stage = SearchStage.searching;
@@ -17,7 +18,6 @@ class ThreadSearchController with ChangeNotifier {
   bool isSlow = false;
   ThreadSection? draft;
   Timer? _slowTimer;
-  bool _isClosed = false;
 
   ThreadSearchController({SearchService? searchService})
     : _searchService = searchService ?? SearchService();
@@ -40,14 +40,12 @@ class ThreadSearchController with ChangeNotifier {
   }
 
   void _update(VoidCallback change) {
-    if (_isClosed) return;
     change();
     notifyListeners();
   }
 
   @override
   void dispose() {
-    _isClosed = true;
     _slowTimer?.cancel();
     super.dispose();
   }

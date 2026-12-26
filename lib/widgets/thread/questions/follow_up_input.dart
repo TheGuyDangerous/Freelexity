@@ -7,14 +7,12 @@ class FollowUpInput extends StatelessWidget {
   final Widget? modelButton;
   final TextEditingController controller;
   final ValueChanged<String> onSubmitted;
-  final bool? isDarkMode;
 
   const FollowUpInput({
     super.key,
     this.modelButton,
     required this.controller,
     required this.onSubmitted,
-    this.isDarkMode,
   });
 
   @override
