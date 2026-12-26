@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import '../../models/answer_source.dart';
 import '../llm/summarizer.dart';
+import 'answer_content.dart';
 import 'web_scraper_service.dart';
 
 enum SearchStage { searching, reading, summarizing }
@@ -17,14 +19,19 @@ class SearchAnswerBuilder {
     ValueChanged<SearchStage>? onStage,
     ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
-    onStage?.call(SearchStage.reading);
-    final results = await Future.wait(searchResults.take(5).map(_readPage));
-    final content = results.map((r) => r['scrapedContent'] ?? '').join(' ');
+    final found = searchResults.map(AnswerSource.fromSearchResult).toList();
+    if (found.any((source) => !source.isLinkHidden)) {
+      onStage?.call(SearchStage.reading);
+    }
+    final sources = await Future.wait(found.map(_readPage));
 
     onStage?.call(SearchStage.summarizing);
-    final answer = {'query': query, 'searchResults': results};
+    final answer = <String, dynamic>{
+      'query': query,
+      'searchResults': [for (final source in sources) source.toSearchResult()],
+    };
     answer['summary'] = await summarizer.summarize(
-      content: content,
+      content: answerContent(sources),
       query: query,
       onModel: (model) => answer['model'] = model,
       onText: (text) => onDraft?.call({...answer, 'summary': text}),
@@ -32,17 +39,11 @@ class SearchAnswerBuilder {
     return answer;
   }
 
-  Future<Map<String, dynamic>> _readPage(Map<String, dynamic> result) async {
-    try {
-      final page = await scraper.scrapeContent(result['url'] as String);
-      final text = WebScraperService.isFailure(page)
-          ? '${result['description'] ?? ''}'
-          : page;
-      result['scrapedContent'] = _firstPart(text);
-    } catch (e) {
-      debugPrint('Error processing content for ${result['url']}: $e');
-    }
-    return result;
+  Future<AnswerSource> _readPage(AnswerSource source) async {
+    if (source.isLinkHidden) return source;
+    final page = await scraper.scrapeContent(source.url);
+    if (WebScraperService.isFailure(page)) return source;
+    return source.withContent(_firstPart(page));
   }
 
   String _firstPart(String content) {

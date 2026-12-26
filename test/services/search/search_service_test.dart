@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search/search_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/search/search_service_setup.dart';
@@ -7,61 +6,47 @@ import '../../helpers/search/search_service_setup.dart';
 void main() {
   late SearchServiceSetup setup;
 
-  setUp(() => setup = SearchServiceSetup());
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    setup = SearchServiceSetup();
+  });
 
-  test('uses Brave by default with the saved key', () async {
-    SharedPreferences.setMockInitialValues({'braveApiKey': 'brave-key'});
+  test('needs no key and no choice', () async {
+    final results = await setup.build().search(' flutter ');
 
-    final results = await setup.build().search('flutter');
-
-    expect(setup.braveRequests, hasLength(1));
-    expect(setup.googleRequests, isEmpty);
+    expect(setup.provider.queries, ['flutter']);
     expect(results.map((r) => r['url']), [
-      'https://flutter.dev/',
-      'https://dart.dev/',
+      'https://one.example/a',
+      'https://two.example/a',
     ]);
-    expect(results.first['description'], 'Build apps.');
-    expect(results.first['provider'], 'brave');
+    expect(results.first['description'], 'About one.');
   });
 
-  test('existing useGoogleSearch users get Google and are migrated', () async {
-    SharedPreferences.setMockInitialValues({'useGoogleSearch': true});
-
-    final results = await setup.build().search('flutter framework');
-
-    expect(setup.googleRequests, hasLength(1));
-    expect(setup.braveRequests, isEmpty);
-    expect(results, hasLength(SearchService.resultCount));
-    expect(results.first['provider'], 'google');
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('searchProvider'), 'google');
-  });
-
-  test('both providers return the same result shape', () async {
-    SharedPreferences.setMockInitialValues({
-      'searchProvider': 'brave',
-      'braveApiKey': 'brave-key',
-    });
+  test('repeated queries skip the network', () async {
     final service = setup.build();
-    final brave = await service.search('flutter');
 
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('searchProvider', 'google');
-    final google = await service.search('flutter');
+    await service.search('Flutter framework');
+    await service.search('  flutter   FRAMEWORK ');
 
-    expect(brave.first.keys.toSet(), google.first.keys.toSet());
-    expect(google.first.keys.toSet(), {
-      'title',
-      'url',
-      'description',
-      'date',
-      'favicon',
-      'provider',
-    });
+    expect(setup.provider.queries, hasLength(1));
   });
 
-  test('validateBraveApiKey uses the injected client', () async {
-    expect(await setup.build().validateBraveApiKey('brave-key'), isTrue);
-    expect(setup.braveRequests.single.queryParameters['q'], 'test');
+  test('cached results come back as fresh maps', () async {
+    final service = setup.build();
+
+    final first = await service.search('flutter');
+    first.first['scrapedContent'] = 'added by the caller';
+    final second = await service.search('flutter');
+
+    expect(second.first.containsKey('scrapedContent'), isFalse);
+  });
+
+  test('an empty answer is not kept', () async {
+    setup.provider.results = [];
+    final service = setup.build();
+
+    expect(await service.search('flutter'), isEmpty);
+    expect(await service.search('flutter'), isEmpty);
+    expect(setup.provider.queries, hasLength(2));
   });
 }

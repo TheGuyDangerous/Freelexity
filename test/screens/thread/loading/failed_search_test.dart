@@ -5,20 +5,23 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/services/search/search_service.dart';
+import 'package:freelexity/services/search/shared_search_state.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
+import '../../../helpers/google/fake_google_browser.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 
 void main() {
   late List<MethodCall> toasts;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({'braveApiKey': 'expired'});
+    SharedPreferences.setMockInitialValues({});
     toasts = mockToastChannel();
+    sharedGoogleSearch = offlineGoogle();
     mockTtsChannel();
   });
 

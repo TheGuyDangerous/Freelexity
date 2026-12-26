@@ -21,13 +21,6 @@ class ApiKeysSection extends StatelessWidget {
       icon: Iconsax.key,
       children: [
         const ClaudeKeyCard(),
-        if (!controller.useGoogleSearch)
-          ApiKeyInput(
-            label: l10n.settingsBraveApiKey,
-            controller: controller.braveApiKey,
-            icon: Iconsax.search_normal,
-            onChanged: controller.markChanged,
-          ),
         ApiKeyInput(
           key: const Key('groq-key'),
           label: l10n.settingsGroqApiKey,
