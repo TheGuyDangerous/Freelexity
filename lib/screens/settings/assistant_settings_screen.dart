@@ -112,6 +112,12 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
     unawaited(widget.store.save(settings));
   }
 
+  void _resetPosition() {
+    setState(() =>
+        _settings = _settings?.copyWith(position: AssistantSettings.bottom));
+    unawaited(widget.store.savePosition(AssistantSettings.bottom));
+  }
+
   /// Lists the voices of the ElevenLabs account the key belongs to.
   Future<void> _loadElevenLabsVoices() async {
     final key = _elevenLabsKey.text.trim();
@@ -208,8 +214,7 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                         if (settings.position != AssistantSettings.bottom)
                           TextButton(
                             key: const Key('assistant-position-reset'),
-                            onPressed: () => _update((s) =>
-                                s.copyWith(position: AssistantSettings.bottom)),
+                            onPressed: _resetPosition,
                             child: Text(l10n.assistantSettingsPositionReset),
                           ),
                       ],

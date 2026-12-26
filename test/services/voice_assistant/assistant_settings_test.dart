@@ -110,4 +110,15 @@ void main() {
     await store.savePosition(-7);
     expect((await store.load()).position, AssistantSettings.top);
   });
+
+  test('saving the other settings leaves the position alone', () async {
+    SharedPreferences.setMockInitialValues({});
+    await store.savePosition(-0.4);
+
+    await store.save(const AssistantSettings(hapticFeedback: false));
+
+    final loaded = await store.load();
+    expect(loaded.hapticFeedback, isFalse);
+    expect(loaded.position, -0.4);
+  });
 }

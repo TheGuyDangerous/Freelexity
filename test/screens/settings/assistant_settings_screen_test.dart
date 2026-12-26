@@ -241,6 +241,19 @@ void main() {
     expect(find.byKey(const Key('assistant-position-reset')), findsNothing);
   });
 
+  testWidgets('keeps where the overlay left the circle while the page is open',
+      (tester) async {
+    await showScreen(tester);
+    await const AssistantSettingsStore().savePosition(-0.5);
+
+    await tester.tap(find.byKey(const Key('assistant-haptics')));
+    await tester.pumpAndSettle();
+
+    final settings = await saved();
+    expect(settings.hapticFeedback, isFalse);
+    expect(settings.position, -0.5);
+  });
+
   testWidgets('shows what was saved before', (tester) async {
     await const AssistantSettingsStore().save(const AssistantSettings(
       listenOnOpen: false,

@@ -226,7 +226,6 @@ class AssistantSettingsStore {
       await prefs.setString(voiceLocaleKey, locale);
     }
     await prefs.setDouble(speechRateKey, settings.speechRate);
-    await prefs.setDouble(positionKey, settings.position);
     await prefs.setString(voiceEngineKey, settings.voiceEngine.storageValue);
     await prefs.setString(elevenLabsApiKeyKey, settings.elevenLabsApiKey);
     final elevenVoice = settings.elevenLabsVoiceId;
