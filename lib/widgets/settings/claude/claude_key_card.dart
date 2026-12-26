@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/claude_key_controller.dart';
 import '../../../services/llm/claude/claude_api.dart';
-import '../../../services/llm/claude/claude_key.dart';
 import '../search/api_key_input.dart';
 import 'claude_key_buttons.dart';
 import 'claude_key_message.dart';
@@ -48,9 +47,7 @@ class _ClaudeKeyCardState extends State<ClaudeKeyCard> {
           else
             ApiKeyInput(
               key: const Key('claude-key'),
-              label: allowClaudeAccessToken
-                  ? context.l10n.claudeCredentialLabel
-                  : context.l10n.claudeKeyLabel,
+              label: context.l10n.claudeKeyLabel,
               controller: _controller.field,
               icon: Iconsax.magic_star,
               isHidden: true,

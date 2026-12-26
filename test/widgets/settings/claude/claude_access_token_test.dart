@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/claude/claude_exception.dart';
-import 'package:freelexity/services/llm/claude/claude_key.dart';
 import 'package:freelexity/services/llm/claude/claude_key_store.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,22 +17,6 @@ void main() {
     forgetClaudeKey();
     claude = FakeClaude();
   });
-
-  if (!allowClaudeAccessToken) {
-    testWidgets('a saved token can only be removed', (tester) async {
-      saveClaudeKey(token);
-      await pumpClaudeKeyCard(tester, claude);
-      await expectLater(
-        claude.api.ask(model: 'claude-sonnet-5-5', content: 'Hello'),
-        throwsA(isA<ClaudeException>()),
-      );
-      expect(claude.requests, isEmpty);
-      await tester.tap(find.text('Remove'));
-      await tester.pumpAndSettle();
-      expect(await store.read(), isEmpty);
-    });
-    return;
-  }
 
   testWidgets('uses a checked bearer token until removal', (tester) async {
     await pumpClaudeKeyCard(tester, claude);

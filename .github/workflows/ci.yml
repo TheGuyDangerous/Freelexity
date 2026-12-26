@@ -62,11 +62,6 @@ jobs:
       - name: Run tests
         run: flutter test --coverage --reporter expanded
 
-      - name: Test experimental Claude access tokens
-        run: >-
-          flutter test --dart-define=CLAUDE_ACCESS_TOKEN_ENABLED=true
-          test/widgets/settings/claude test/services/llm/claude
-
       - name: Upload coverage
         if: always()
         uses: actions/upload-artifact@v7
