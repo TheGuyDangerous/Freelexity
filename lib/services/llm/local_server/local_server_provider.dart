@@ -27,9 +27,6 @@ class LocalServerProvider implements SummarizationProvider {
     this.maxTokens = 1000,
   });
 
-  static Uri? tryNormalizeEndpoint(String endpoint) =>
-      tryLocalServerAddress(endpoint);
-
   @override
   String get id =>
       'server:${tryLocalServerAddress(endpoint) ?? endpoint}:$model';
