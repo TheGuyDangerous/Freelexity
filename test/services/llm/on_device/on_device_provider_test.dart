@@ -113,6 +113,26 @@ void main() {
     expect(OnDeviceProvider(modelPath: modelPath, host: host).id,
         'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf');
     expect(OnDeviceProvider(modelPath: null, host: host).id, 'device:none');
+    expect(
+        OnDeviceProvider(modelPath: modelPath, fingerprint: '4-1', host: host)
+            .id,
+        'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf@4-1');
+  });
+
+  test('a different file under the same name gets another fingerprint',
+      () async {
+    final first = await OnDeviceProvider.fingerprintOf(modelPath);
+
+    // Another GGUF imported under the same name.
+    await File(modelPath).writeAsBytes(List.filled(64, 0x47));
+    await File(modelPath)
+        .setLastModified(DateTime.now().add(const Duration(minutes: 1)));
+    final second = await OnDeviceProvider.fingerprintOf(modelPath);
+
+    expect(first, isNotNull);
+    expect(second, isNot(first));
+    expect(await OnDeviceProvider.fingerprintOf('${dir.path}/missing.gguf'),
+        isNull);
   });
 
   test('asks for a model in the app language', () async {

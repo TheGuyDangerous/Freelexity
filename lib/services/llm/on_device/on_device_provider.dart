@@ -11,6 +11,7 @@ import 'on_device_model_host.dart';
 class OnDeviceProvider implements SummarizationProvider {
   OnDeviceProvider({
     required this.modelPath,
+    this.fingerprint,
     OnDeviceModelHost? host,
     this.maxTokens = 512,
     this.maxContentChars = 4000,
@@ -18,6 +19,10 @@ class OnDeviceProvider implements SummarizationProvider {
 
   /// The selected GGUF file, or null when none is selected.
   final String? modelPath;
+
+  /// Tells this copy of the file from another one with the same name, such
+  /// as a different GGUF imported under that name (see [fingerprintOf]).
+  final String? fingerprint;
 
   /// Summary length limit. Small models on phone CPUs write a few tokens a
   /// second, so this also caps how long a search waits.
@@ -31,7 +36,23 @@ class OnDeviceProvider implements SummarizationProvider {
   @override
   String get id {
     final path = modelPath;
-    return 'device:${path == null || path.isEmpty ? 'none' : p.basename(path)}';
+    if (path == null || path.isEmpty) return 'device:none';
+    final stamp = fingerprint;
+    return 'device:${p.basename(path)}${stamp == null ? '' : '@$stamp'}';
+  }
+
+  /// The file's size and modification time: summaries are cached per
+  /// provider [id], and the file name alone would serve the summaries of a
+  /// replaced model. Hashing a model of several gigabytes for every search
+  /// would take too long. Null when the file cannot be read.
+  static Future<String?> fingerprintOf(String path) async {
+    try {
+      final stat = await File(path).stat();
+      if (stat.type == FileSystemEntityType.notFound) return null;
+      return '${stat.size}-${stat.modified.millisecondsSinceEpoch}';
+    } on FileSystemException {
+      return null;
+    }
   }
 
   @override

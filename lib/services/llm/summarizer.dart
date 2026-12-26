@@ -73,9 +73,12 @@ class Summarizer {
         );
       case SummarizationProviderType.onDevice:
         final file = settings.onDeviceModelFile;
+        final path =
+            file == null ? null : await (store ?? ModelStore()).pathFor(file);
         return OnDeviceProvider(
-          modelPath:
-              file == null ? null : await (store ?? ModelStore()).pathFor(file),
+          modelPath: path,
+          fingerprint:
+              path == null ? null : await OnDeviceProvider.fingerprintOf(path),
         );
     }
   }
