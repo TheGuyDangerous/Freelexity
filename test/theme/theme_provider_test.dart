@@ -58,7 +58,6 @@ void main() {
       await Future<void>.delayed(Duration.zero);
 
       final prefs = await SharedPreferences.getInstance();
-      // The format saved by earlier versions, so their choice still loads.
       expect(prefs.getInt('seedColor'), 0xFF9C27B0);
       final reloaded = ThemeProvider();
       await Future<void>.delayed(Duration.zero);

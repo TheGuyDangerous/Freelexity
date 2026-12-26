@@ -5,7 +5,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import '../helpers/l10n.dart';
 
 void main() {
-  // The app loads this data with its localization delegates.
   setUpAll(initializeDateFormatting);
 
   final now = DateTime(2024, 12, 10, 18, 30);
@@ -16,9 +15,7 @@ void main() {
         date.toIso8601String(),
         stringsFor(language),
         now: at ?? now,
-      )
-      // intl puts a narrow no-break space (U+202F) before AM/PM.
-      .replaceAll('\u202F', ' ');
+      ).replaceAll('\u202F', ' ');
 
   group('formatTimestamp', () {
     test('shows the time for something earlier today', () {
@@ -30,7 +27,6 @@ void main() {
     });
 
     test('shows the weekday within the last week', () {
-      // 6 Dec 2024 was a Friday.
       expect(format(DateTime(2024, 12, 6, 12)), 'Fri');
     });
 
@@ -39,19 +35,16 @@ void main() {
     });
 
     test('says Yesterday for late last night, even under 24 hours ago', () {
-      // 19.5 hours before `now`, but on the previous calendar day.
       expect(format(DateTime(2024, 12, 9, 23)), 'Yesterday');
     });
 
     test('shows the weekday for two days ago, even under 48 hours ago', () {
       final morning = DateTime(2024, 12, 10, 8);
-      // 36 hours earlier, on Sunday 8 Dec.
       expect(format(DateTime(2024, 12, 8, 20), at: morning), 'Sun');
     });
 
     test('shows the date for the same weekday a week ago', () {
       final morning = DateTime(2024, 12, 10, 8);
-      // Under seven days earlier, but seven calendar days: "Tue" would be ambiguous.
       expect(format(DateTime(2024, 12, 3, 23), at: morning), 'Dec 3, 2024');
     });
 

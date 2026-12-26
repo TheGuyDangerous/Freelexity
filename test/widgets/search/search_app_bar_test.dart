@@ -26,7 +26,6 @@ void main() {
 
     await tester.tap(find.byIcon(Iconsax.export));
 
-    // The iPad points its share sheet at the button.
     expect(shares, [tester.getRect(find.byType(IconButton))]);
   });
 

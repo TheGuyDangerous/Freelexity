@@ -57,7 +57,6 @@ void main() {
 
       expect(context.l10n.localeName, locale.languageCode);
       expect(L10n.current.localeName, locale.languageCode);
-      // Material's own strings follow too.
       expect(
         MaterialLocalizations.of(context).cancelButtonLabel,
         isNot(const DefaultMaterialLocalizations().cancelButtonLabel),

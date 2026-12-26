@@ -31,7 +31,6 @@ void main() {
     final locale = Localizations.localeOf(
       tester.element(find.byType(SplashScreen)),
     );
-    // Unmount before the splash timer fires and opens onboarding.
     await tester.pumpWidget(const SizedBox());
     return locale;
   }

@@ -23,7 +23,6 @@ void main() {
   }
 
   double scale(WidgetTester tester) {
-    // The x-axis scale; Transform.scale leaves the z axis at 1.
     return tester.widget<Transform>(logoPart(Transform)).transform.storage[0];
   }
 

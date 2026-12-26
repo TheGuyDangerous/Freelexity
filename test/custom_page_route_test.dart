@@ -25,7 +25,6 @@ void main() {
     await tester.pump();
 
     double opacity() {
-      // The first frame of a push is built offstage, so include offstage widgets.
       final fade = find.ancestor(
         of: find.text('Next page', skipOffstage: false),
         matching: find.byType(FadeTransition, skipOffstage: false),
