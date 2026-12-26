@@ -67,6 +67,17 @@ void main() {
     expect((await models.selected())?.name, 'Opus 5.5');
   });
 
+  test('the app still starts when the models cannot be read', () async {
+    models = AnswerModels(
+      modelStore: ModelStore(
+        directory: () async => throw const FileSystemException('no folder'),
+      ),
+    );
+    final prefs = await cleanUp(old);
+
+    expect(prefs.getKeys(), isEmpty);
+  });
+
   test('leaves another choice alone', () async {
     addModel('My.gguf');
     await cleanUp({...chosenModel, 'groqApiKey': 'gsk_old'});

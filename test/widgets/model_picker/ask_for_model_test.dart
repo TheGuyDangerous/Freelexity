@@ -6,6 +6,7 @@ import 'package:freelexity/widgets/model_picker/model_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/app/plugin_mocks.dart';
 import '../../helpers/l10n/l10n.dart';
 import '../../helpers/llm/chosen_model.dart';
 import '../../helpers/llm/fake_claude.dart';
@@ -20,6 +21,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     saveClaudeKey();
     useModelFolder();
+    mockTtsChannel();
     service = FakeSearchService();
   });
 

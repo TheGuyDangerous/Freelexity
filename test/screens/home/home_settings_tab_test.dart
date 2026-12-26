@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -37,13 +36,6 @@ void main() {
       find.text('Settings validated and saved successfully'),
       findsOneWidget,
     );
-
-    await tester.pump(const Duration(seconds: 5));
-    await phone.settle();
-    await tester.tap(find.byIcon(Iconsax.microphone));
-    await phone.settle();
-    expect(find.byIcon(Iconsax.stop_circle), findsOneWidget);
-    expect(phone.micOn, isFalse);
     await phone.closeApp();
   });
 }

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'answer_models.dart';
@@ -12,7 +13,11 @@ Future<void> cleanUpOldSettings({AnswerModels? answerModels}) async {
     await prefs.remove(LlmSettingsStore.providerKey);
   }
   if (!prefs.containsKey(LlmSettingsStore.providerKey)) {
-    await _chooseModel(answerModels ?? AnswerModels());
+    try {
+      await _chooseModel(answerModels ?? AnswerModels());
+    } on Exception catch (e) {
+      debugPrint('Could not choose a model: $e');
+    }
   }
 }
 

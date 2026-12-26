@@ -8,13 +8,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/app/toast_texts.dart';
 import '../../../helpers/l10n/l10n.dart';
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/thread/loading_screen_page.dart';
 
 void main() {
   late List<MethodCall> toastCalls;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(chosenModel);
     toastCalls = mockToastChannel();
   });
   tearDown(() => L10n.current = L10n.fallback);
