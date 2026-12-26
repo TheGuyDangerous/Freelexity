@@ -1,6 +1,6 @@
 # Freelexity
 
-Freelexity is an open-source answer engine built with Flutter. It leverages the power of Brave Search API and Groq API to provide users with comprehensive answers to their queries.
+Freelexity is an open-source answer engine built with Flutter. It searches Google through the phone's own web view and uses the Groq API to provide users with comprehensive answers to their queries.
 
 <div align="center">
 
@@ -40,7 +40,7 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 - Android home screen widgets: a search bar and quick actions for camera, gallery, voice and text
 - Photo search: take or pick a photo and search for what it shows
 - Freelexity as Android's default digital assistant, with a voice overlay over any app
-- Brave or Google as the search provider
+- Google search in the phone's own web view, without an API key. When Google wants to check that you are a person, its page opens in a sheet and your search goes on after it
 - Local LLM summarization through an OpenAI-compatible server (Ollama, LM Studio, llama.cpp) or on-device GGUF models with a model manager
 
 ## Prerequisites
@@ -86,14 +86,7 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 ## API Keys
 
-To use Freelexity, you need to obtain API keys for both Brave Search and Groq. Here's how:
-
-### Brave Search API Key
-
-1. Visit [https://api.search.brave.com/app/keys](https://api.search.brave.com/app/keys)
-2. Sign up or log in to your Brave account
-3. Create a new API key for the Brave Search API
-4. Copy the API key
+Searching needs no key. To have Groq write the answers, get a key for it:
 
 ### Groq API Key
 
@@ -102,17 +95,17 @@ To use Freelexity, you need to obtain API keys for both Brave Search and Groq. H
 3. Generate a new API key
 4. Copy the API key
 
-Once you have both API keys, enter them in the app's Settings screen.
+Then enter it in the app's Settings screen.
 
 ## How It Works
 
 Freelexity combines web search, content scraping, and AI-powered summarization to provide comprehensive answers to user queries. Here's a brief overview of the process:
 
 1. User inputs a query through text or voice
-2. The app sends the query to the Brave Search API
-3. Top search results are retrieved
-4. The app scrapes content from the top results
-5. Scraped content is sent to the Groq API for summarization
+2. The app opens Google's result page in a hidden web view and reads the top results
+3. Google hides most addresses now, so the answer is written from the titles and snippets; a hidden link only opens when you tap its source
+4. Where Google shows the real address, the app also reads the page
+5. That text is sent to the Groq API for summarization
 6. The summary and search results are displayed to the user
 7. Related questions are generated based on the query and summary
 8. The search query and results are saved in the user's local history
@@ -134,7 +127,7 @@ lib/
 │   ├── llm/              Groq, a local server and models on the phone
 │   ├── photo/            photo search
 │   ├── quick_actions/    home screen widgets
-│   ├── search/           Brave, Google and reading web pages
+│   ├── search/           Google and reading web pages
 │   ├── voice_assistant/  the assistant overlay on Android
 │   └── voice_input/      speaking a search
 ├── theme/
