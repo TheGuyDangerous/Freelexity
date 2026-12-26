@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../utils/linked_sources.dart';
 import '../../../utils/writable_markdown.dart';
 import '../sources/source_details_sheet.dart';
+import 'answer_table_width.dart';
 import 'answer_text_style.dart';
 
 class AnswerText extends StatelessWidget {
@@ -35,7 +36,8 @@ class AnswerText extends StatelessWidget {
         isBeingWritten ? writableMarkdown(text) : text,
         sources.length,
       ),
-      styleSheet: answerTextStyle(context),
+      styleSheet: answerTextStyle(context)
+          .copyWith(tableColumnWidth: answerTableWidth(context, text)),
       softLineBreak: true,
       onTapLink: (text, address, title) => _openLink(context, address),
       imageBuilder: (address, title, description) => const SizedBox.shrink(),
