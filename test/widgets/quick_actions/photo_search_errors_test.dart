@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/photo/image_picker_service.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
+import 'package:freelexity/widgets/model_picker/model_sheet.dart';
 
 import '../../helpers/home_widget/quick_action_page.dart';
 import '../../helpers/l10n/l10n.dart';
@@ -12,7 +13,7 @@ final _en = stringsFor('en');
 void main() {
   setUpQuickActionPage();
 
-  testWidgets('asks for a Groq key instead of opening the camera', (
+  testWidgets('shows the way to Claude instead of opening the camera', (
     tester,
   ) async {
     final picker = FakePhotoPicker(image: testPhoto);
@@ -20,16 +21,19 @@ void main() {
       tester,
       imageSearch: fakeImageSearch(
         picker: picker,
-        describer: fakeDescriber(apiKey: null),
+        describer: fakeDescriber(hasModel: false),
       ),
     );
 
     await send(tester, QuickAction.camera);
 
-    expect(find.text(_en.photoSearchNeedsKeyOrServer), findsOneWidget);
+    expect(find.text(_en.photoSearchNeedsModel), findsOneWidget);
     expect(picker.sources, isEmpty);
     expect(queries, isEmpty);
-    await dismissSnackBars(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(_en.modelChoose));
+    await tester.pumpAndSettle();
+    expect(find.byType(ModelSheet), findsOneWidget);
   });
 
   testWidgets('says why the camera could not be opened', (tester) async {
@@ -49,7 +53,7 @@ void main() {
     await dismissSnackBars(tester);
   });
 
-  testWidgets('says why Groq could not read the photo', (tester) async {
+  testWidgets('says why the server could not read the photo', (tester) async {
     await pumpSearch(
       tester,
       imageSearch: fakeImageSearch(describer: fakeDescriber(status: 401)),
@@ -58,10 +62,7 @@ void main() {
     await send(tester, QuickAction.gallery);
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Groq rejected your API key. Check it in Settings.'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('192.168.1.10'), findsOneWidget);
     expect(find.text(_en.photoSearchReading), findsNothing);
     expect(queries, isEmpty);
     await dismissSnackBars(tester);

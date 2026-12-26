@@ -30,7 +30,6 @@ void main() {
 
       startListening(time);
       late.onWords('one two');
-      late.onSpeech();
       late.onError('error_client');
       late.onStopped();
       time.elapse(const Duration(milliseconds: 4900));
@@ -56,15 +55,13 @@ void main() {
     });
   });
 
-  test('disposing closes the microphone, then frees the engines', () {
+  test('disposing closes the microphone', () {
     timed((time) {
       startListening(time);
       voice.dispose();
       time.flushMicrotasks();
 
       expect(device.micOn, isFalse);
-      expect(device.disposed, isTrue);
-      expect(whisper.disposed, isTrue);
       expect(finished, isEmpty);
     });
   });

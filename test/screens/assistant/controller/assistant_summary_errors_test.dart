@@ -9,13 +9,13 @@ void main() {
 
   test('shows why the summary failed', () async {
     engine.summarizeError = const AnswerEngineException(
-      'Groq is rate limiting requests.',
+      'Claude is rate limiting requests.',
     );
 
     await askAndWaitForAnswer('news today');
 
     expect(controller.error!.kind, VoiceAssistantErrorKind.searchFailed);
-    expect(controller.error!.message, 'Groq is rate limiting requests.');
+    expect(controller.error!.message, 'Claude is rate limiting requests.');
     expect(output.spoken, isEmpty);
   });
 
@@ -28,9 +28,9 @@ void main() {
     expect(output.spoken, isEmpty);
   });
 
-  test('reports a missing summary key as not configured', () async {
+  test('reports a missing model as not configured', () async {
     engine.summarizeError = const AnswerEngineNotConfiguredException(
-      'Add a Groq API key.',
+      'Choose a model.',
     );
 
     await askAndWaitForAnswer('news today');

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../screens/thread/thread_controller.dart';
+import '../../model_picker/ask_for_model.dart';
 import '../../model_picker/model_button.dart';
 import 'follow_up_input.dart';
 
@@ -16,9 +19,10 @@ class FollowUpBar extends StatefulWidget {
 class _FollowUpBarState extends State<FollowUpBar> {
   final TextEditingController _textController = TextEditingController();
 
-  void _ask(String question) {
+  Future<void> _ask(String question) async {
     if (question.isEmpty || widget.controller.isLoading) return;
-    widget.controller.ask(context, question);
+    if (!await askForModel(context) || !mounted) return;
+    unawaited(widget.controller.ask(context, question));
     _textController.clear();
   }
 

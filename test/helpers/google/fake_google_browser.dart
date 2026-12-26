@@ -16,6 +16,7 @@ class FakeGoogleBrowser implements GoogleBrowser {
   int timesReset = 0;
   Object? failure;
   bool isSilent = false;
+  Completer<void>? closing;
 
   @override
   bool hasFailed = false;
@@ -48,7 +49,10 @@ class FakeGoogleBrowser implements GoogleBrowser {
   Future<void> goBack() async => timesBack++;
 
   @override
-  Future<void> leave() async => timesLeft++;
+  Future<void> leave() async {
+    timesLeft++;
+    await closing?.future;
+  }
 
   @override
   Future<void> reset() async {

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../models/thread_section.dart';
 import '../../services/history/thread_saver.dart';
+import '../../widgets/model_picker/ask_for_model.dart';
 import '../../widgets/thread/questions/follow_up_bar.dart';
 import '../../widgets/thread/thread_app_bar.dart';
 import '../../widgets/thread/thread_section_list.dart';
@@ -32,11 +33,9 @@ class ThreadScreenState extends State<ThreadScreen>
       _controller.showSaved(widget.savedSections!);
     } else if (widget.summary != null) {
       _controller.showAnswer(
-        ThreadSection(
-          query: widget.query,
-          summary: widget.summary,
-          searchResults: widget.searchResults,
-        ),
+        widget.query,
+        widget.summary!,
+        widget.searchResults,
       );
     } else {
       _controller.sections.add(ThreadSection(query: widget.query)..start());
@@ -46,9 +45,13 @@ class ThreadScreenState extends State<ThreadScreen>
     _saver.addToHistory();
   }
 
-  void _search() => _controller.search(context, _controller.sections.first);
+  Future<void> _search() async {
+    if (!await askForModel(context)) return _close();
+    if (mounted) await _controller.search(context, _controller.sections.first);
+  }
 
   Future<void> _close() async {
+    if (!mounted) return;
     await _fade.reverse();
     if (!mounted) return;
     if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.of(context).pop();

@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/l10n/l10n.dart';
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 import '../../../helpers/thread/live_thread.dart';
 
@@ -12,7 +13,7 @@ void main() {
   late FakeSearchService service;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(chosenModel);
     mockTtsChannel();
     service = FakeSearchService();
   });

@@ -29,11 +29,11 @@ void main() {
           content: content,
         );
 
-    final base = key('groq:m', 'q', 'c');
-    expect(key('groq:m', 'q', 'c'), base);
+    final base = key('claude:m', 'q', 'c');
+    expect(key('claude:m', 'q', 'c'), base);
     expect(key('device:a.gguf', 'q', 'c'), isNot(base));
-    expect(key('groq:m', 'q2', 'c'), isNot(base));
-    expect(key('groq:m', 'q', 'c2'), isNot(base));
+    expect(key('claude:m', 'q2', 'c'), isNot(base));
+    expect(key('claude:m', 'q', 'c2'), isNot(base));
   });
 
   test('entries expire after a week', () async {

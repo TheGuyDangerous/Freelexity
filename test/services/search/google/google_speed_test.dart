@@ -36,6 +36,17 @@ void main() {
     await browser.service.warmUp();
   });
 
+  test('a start page that stays is a slow network', () async {
+    browser.pages.add(
+      googlePage(address: '$googleStartPage/', hasSearchPage: false, links: 12),
+    );
+    await browser.service.warmUp();
+    await expectLater(
+      browser.service.search('jaguar'),
+      throwsA(isA<SearchNetworkException>()),
+    );
+  });
+
   test('pictures do not push back the next question', () async {
     browser.pages.add(resultsPage());
     await browser.service.search('one');

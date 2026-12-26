@@ -17,7 +17,7 @@ void main() {
   );
 
   test('waits for other sites when one fills the first results', () async {
-    google.pages.addAll([page(5, 'loading'), page(6, 'loading')]);
+    google.pages.addAll([page(5, 'loading'), page(7, 'loading')]);
 
     final results = await google.service.search('bees');
     expect(results.map((result) => result.site), [

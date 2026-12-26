@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/app/plugin_mocks.dart';
 import '../../helpers/search/fake_search_provider.dart';
-import '../../helpers/settings/fake_apis.dart';
 import '../../helpers/thread/live_thread.dart';
 import '../../helpers/thread/thread_page.dart';
 
@@ -16,7 +15,7 @@ void main() {
   });
 
   testWidgets('shows the images Google finds', (tester) async {
-    await pumpThreadWithKeys(tester, fakeApis());
+    await pumpThreadWithImages(tester, FakeSearchProvider());
 
     expect(
       shownImages(tester)!.single['url'],
@@ -29,11 +28,7 @@ void main() {
   ) async {
     final provider = FakeSearchProvider()
       ..failure = const SearchLayoutException(SearchProviderType.google);
-    await pumpThreadWithKeys(
-      tester,
-      fakeApis(groq: groqReply({'content': 'How fast?'})),
-      provider,
-    );
+    await pumpThreadWithImages(tester, provider);
 
     expect(provider.imageQueries, ['jaguar']);
     expect(shownImages(tester), isNull);

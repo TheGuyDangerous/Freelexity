@@ -4,30 +4,27 @@ import 'package:material_ui/material_ui.dart';
 import '../../helpers/app/fake_phone.dart';
 
 void main() {
-  testWidgets('the result of the key check is above the open keyboard', (
-    tester,
-  ) async {
+  testWidgets('"Settings saved" is above the open keyboard', (tester) async {
     final phone = FakePhone(tester);
     await phone.openApp();
     await tester.tap(find.text('Settings'));
     await phone.settle();
-    final field = find.widgetWithText(TextField, 'Groq API Key');
-    await phone.openKeyboard(field);
-    await tester.enterText(field, 'x');
-    await tester.enterText(field, '');
+    await tester.ensureVisible(find.text('Incognito Mode'));
+    await tester.tap(find.text('Incognito Mode'));
     await phone.settle();
+    await tester.ensureVisible(find.byKey(const Key('claude-key')));
+    await phone.settle();
+    await phone.openKeyboard(find.byKey(const Key('claude-key')));
 
     tester
-        .widget<ElevatedButton>(
-          find.widgetWithText(ElevatedButton, 'Save & Validate'),
-        )
+        .widget<ElevatedButton>(find.widgetWithText(ElevatedButton, 'Save'))
         .onPressed!();
     await phone.settle();
 
     expect(phone.keyboardOpen, isTrue);
-    expect(phone.isInView(find.text('Groq API key is invalid')), isTrue);
+    expect(phone.isInView(find.text('Settings saved')), isTrue);
     await tester.pump(const Duration(seconds: 2));
-    expect(find.text('Groq API key is invalid'), findsOneWidget);
+    expect(find.text('Settings saved'), findsOneWidget);
     await phone.closeApp();
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 }

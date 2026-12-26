@@ -43,6 +43,8 @@ class GooglePage {
 
   bool get isCheck => isGoogleCheck(address);
 
+  bool get isRobotCheck => isCheck && address.path.startsWith('/sorry');
+
   bool get isLeft => address.scheme == 'about';
 
   bool get isOutsideSearch =>
@@ -52,8 +54,9 @@ class GooglePage {
 
   bool get isFinished => isComplete && hasSearchPage;
 
-  bool get hasUnknownLayout => results.isEmpty && links >= linksOfARealPage;
+  bool get hasUnknownLayout =>
+      state == 'complete' && results.isEmpty && links >= linksOfARealPage;
 
   bool hasEnough(int wanted) =>
-      results.length >= wanted || (results.isNotEmpty && state != 'loading');
+      results.length > wanted || (results.isNotEmpty && state != 'loading');
 }

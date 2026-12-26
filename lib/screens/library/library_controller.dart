@@ -61,6 +61,7 @@ class LibraryController extends SafeChangeNotifier {
     await SummaryCache().clear();
     await ResultCache().clear();
     sharedResultCache.clear();
+    sharedImageCache.clear();
   }
 
   Future<void> _save() async {

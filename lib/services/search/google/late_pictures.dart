@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import '../../../utils/rate_limiter.dart';
@@ -26,10 +24,15 @@ class LatePictures {
 
   void leaveAfter(GooglePage? page, GoogleRequest request) {
     final onPage = request.onPage;
-    if (page == null || page.isComplete || onPage == null) {
-      unawaited(_browser.leave());
-    } else {
-      _watching = _watch(request, onPage);
+    final isDone = page == null || page.isComplete || onPage == null;
+    _watching = isDone ? _leave() : _watch(request, onPage);
+  }
+
+  Future<void> _leave() async {
+    try {
+      await _browser.leave();
+    } on Object catch (e) {
+      debugPrint('Could not close the Google page: $e');
     }
   }
 
@@ -46,6 +49,6 @@ class LatePictures {
       if (page.results.isNotEmpty) onPage(page);
       if (page.isComplete) break;
     }
-    await _browser.leave();
+    await _leave();
   }
 }

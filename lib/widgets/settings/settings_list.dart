@@ -8,7 +8,6 @@ import 'sections/assistant_section.dart';
 import 'sections/language_section.dart';
 import 'sections/privacy_section.dart';
 import 'sections/search_section.dart';
-import 'sections/speech_section.dart';
 import 'sections/summarization_section.dart';
 import 'sections/theme_section.dart';
 import 'settings_header.dart';
@@ -27,12 +26,10 @@ class SettingsList extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SettingsHeader(),
-          ApiKeysSection(controller: controller),
+          const ApiKeysSection(),
           SearchSection(controller: controller),
           PrivacySection(controller: controller),
           SummarizationSection(controller: controller),
-          if (controller.groqApiKey.text.trim().isNotEmpty)
-            SpeechSection(controller: controller),
           if (defaultTargetPlatform == TargetPlatform.android)
             const AssistantSection(),
           const ThemeSection(),

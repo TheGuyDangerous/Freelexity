@@ -2,13 +2,7 @@ import '../../../services/voice_assistant/listening/speech_input.dart';
 
 enum VoiceInputStatus { idle, starting, listening, stopping, processing }
 
-enum VoiceInputProblem {
-  permissionDenied,
-  unavailable,
-  nothingHeard,
-  failed,
-  transcriptionFailed,
-}
+enum VoiceInputProblem { permissionDenied, unavailable, nothingHeard, failed }
 
 VoiceInputProblem? problemFor(SpeechReadiness readiness) => switch (readiness) {
   SpeechReadiness.ready => null,

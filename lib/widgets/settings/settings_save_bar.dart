@@ -4,14 +4,9 @@ import '../../l10n/l10n.dart';
 import 'settings_save_button.dart';
 
 class SettingsSaveBar extends StatelessWidget {
-  final bool isValidating;
   final VoidCallback onSave;
 
-  const SettingsSaveBar({
-    super.key,
-    required this.isValidating,
-    required this.onSave,
-  });
+  const SettingsSaveBar({super.key, required this.onSave});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +34,7 @@ class SettingsSaveBar extends StatelessWidget {
               ),
             ),
           ),
-          SettingsSaveButton(isValidating: isValidating, onPressed: onSave),
+          SettingsSaveButton(onPressed: onSave),
         ],
       ),
     );

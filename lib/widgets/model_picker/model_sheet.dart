@@ -5,11 +5,14 @@ import '../../services/llm/answer_models.dart';
 import '../../services/llm/claude/claude_models.dart';
 import '../../services/llm/llm_changes.dart';
 import '../../services/llm/llm_settings.dart';
+import '../../services/llm/on_device/on_device_support.dart';
 import 'model_group.dart';
 import 'model_sheet_title.dart';
 
 class ModelSheet extends StatefulWidget {
-  const ModelSheet({super.key});
+  final bool? onDeviceSupported;
+
+  const ModelSheet({super.key, this.onDeviceSupported});
 
   static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
     context: context,
@@ -27,6 +30,9 @@ class _ModelSheetState extends State<ModelSheet> {
   final AnswerModels _answerModels = AnswerModels();
   Map<SummarizationProviderType, List<AnswerModel>> _models = const {};
   AnswerModel? _selected;
+
+  bool get _onDeviceSupported =>
+      widget.onDeviceSupported ?? onDeviceInferenceSupported();
 
   @override
   void initState() {
@@ -46,7 +52,9 @@ class _ModelSheetState extends State<ModelSheet> {
     final selected = await _answerModels.selected();
     final models = {
       for (final provider in SummarizationProviderType.values)
-        provider: await _answerModels.usable(provider),
+        if (_onDeviceSupported ||
+            provider != SummarizationProviderType.onDevice)
+          provider: await _answerModels.usable(provider),
     };
     if (!mounted) return;
     setState(() {
@@ -66,7 +74,10 @@ class _ModelSheetState extends State<ModelSheet> {
       shrinkWrap: true,
       padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
       children: [
-        const ModelSheetTitle(),
+        ModelSheetTitle(
+          suggestsPhone:
+              _onDeviceSupported && _models.isNotEmpty && _selected == null,
+        ),
         for (final MapEntry(key: provider, value: models) in _models.entries)
           ModelGroup(
             provider: provider,

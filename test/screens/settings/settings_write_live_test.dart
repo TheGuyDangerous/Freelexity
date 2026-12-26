@@ -15,7 +15,7 @@ void main() {
 
     await tester.tap(find.text('Write the answer live'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Save & Validate'));
+    await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();

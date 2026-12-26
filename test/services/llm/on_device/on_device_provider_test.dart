@@ -79,7 +79,7 @@ void main() {
     phone.runtime.reply = '   ';
 
     await expectLater(
-      phone.provider.summarize(content: 'c', query: 'q'),
+      phone.provider.complete(system: 's', user: 'hii'),
       throwsA(isA<SummarizationException>()),
     );
   });

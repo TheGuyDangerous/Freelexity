@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
 import '../../../models/search_result.dart';
@@ -64,7 +62,7 @@ class GooglePageReader {
     while (_clock().isBefore(end)) {
       if (request.isCancelled()) throw const SearchCancelledException();
       final page = await look();
-      if (page != null && !page.isLeft) {
+      if (page != null && !page.isLeft && !page.isOutsideSearch) {
         shown = page;
         if (page.isCheck) {
           final opened = _clock();
@@ -80,8 +78,9 @@ class GooglePageReader {
       await _sleep(_pause);
     }
     if (shown != null && shown.results.isNotEmpty) return shown;
-    throw shown != null && !_browser.hasFailed
-        ? const SearchLayoutException(SearchProviderType.google)
-        : const SearchNetworkException(SearchProviderType.google);
+    if (_browser.hasFailed || !(shown?.hasUnknownLayout ?? false)) {
+      throw const SearchNetworkException(SearchProviderType.google);
+    }
+    throw const SearchLayoutException(SearchProviderType.google);
   }
 }

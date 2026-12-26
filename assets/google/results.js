@@ -101,12 +101,14 @@
 
   const isNew = !window.freelexitySeen;
   window.freelexitySeen = true;
+  const hasSearchPage = !!document.querySelector('#rso, #search, #topstuff, #botstuff');
+  const list = root || document.querySelector(hasSearchPage ? '#search' : 'body');
   return JSON.stringify({
     address: window.freelexityLeft ? 'about:blank' : location.href,
     state: document.readyState,
     isNew,
-    links: root ? root.querySelectorAll('a[href]').length : 0,
-    hasSearchPage: !!document.querySelector('#rso, #search, #topstuff, #botstuff'),
+    links: list ? list.querySelectorAll('a[href]').length : 0,
+    hasSearchPage,
     results,
     questions: questions.slice(0, 4),
   });

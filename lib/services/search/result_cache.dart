@@ -23,10 +23,14 @@ class ResultCache {
     if (!await _mayKeep(query)) return null;
     final saved = await _disk.get(key);
     if (saved == null) return null;
-    return [
-      for (final row in jsonDecode(saved) as List)
-        SearchResult.fromMap(row as Map<String, dynamic>),
-    ];
+    try {
+      return [
+        for (final row in jsonDecode(saved) as List)
+          SearchResult.fromMap(row as Map<String, dynamic>),
+      ];
+    } on Object {
+      return null;
+    }
   }
 
   Future<void> put(String key, String query, List<SearchResult> found) async {

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 import '../../../helpers/thread/follow_up_thread.dart';
 import '../../../helpers/thread/live_thread.dart';
@@ -12,7 +13,10 @@ void main() {
   late FakeSearchService service;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({'enableImageSearch': false});
+    SharedPreferences.setMockInitialValues({
+      ...chosenModel,
+      'enableImageSearch': false,
+    });
     service = FakeSearchService();
     mockTtsChannel();
   });
@@ -38,7 +42,10 @@ void main() {
   });
 
   testWidgets('with the setting off it appears at once', (tester) async {
-    SharedPreferences.setMockInitialValues({'writeAnswerLive': false});
+    SharedPreferences.setMockInitialValues({
+      ...chosenModel,
+      'writeAnswerLive': false,
+    });
     await openLiveThread(tester, service);
 
     service.onDraft!(draft(summary: 'Jaguars are big'));

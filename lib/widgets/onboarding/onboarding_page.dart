@@ -7,6 +7,7 @@ class OnboardingPage extends StatelessWidget {
   final String title;
   final String text;
   final Color backgroundColor;
+  final Widget? choices;
   final Widget? button;
 
   const OnboardingPage({
@@ -14,6 +15,7 @@ class OnboardingPage extends StatelessWidget {
     required this.title,
     required this.text,
     required this.backgroundColor,
+    this.choices,
     this.button,
   });
 
@@ -41,8 +43,15 @@ class OnboardingPage extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    flex: 2,
-                    child: OnboardingText(title: title, text: text),
+                    flex: choices == null ? 2 : 4,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          OnboardingText(title: title, text: text),
+                          ?choices,
+                        ],
+                      ),
+                    ),
                   ),
                 ],
               ),

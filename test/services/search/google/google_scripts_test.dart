@@ -84,5 +84,9 @@ void main() {
     expect(reply['results'], isEmpty);
     expect(reply['hasSearchPage'], isTrue);
     expect(reply['links'], lessThan(GooglePage.linksOfARealPage));
+
+    final unknown = await readInChrome('unknown_layout', 'results');
+    expect(unknown['results'], isEmpty);
+    expect(unknown['links'], GooglePage.linksOfARealPage);
   }, skip: skip);
 }

@@ -60,7 +60,11 @@ class OnDeviceProvider implements SummarizationProvider {
       grammar: grammar,
       onText: onText,
     );
-    return cleanReply(reply);
+    final text = cleanReply(reply);
+    if (text.isEmpty) {
+      throw SummarizationException(L10n.current.onDeviceEmptySummary);
+    }
+    return text;
   }
 
   @override
@@ -88,9 +92,6 @@ class OnDeviceProvider implements SummarizationProvider {
           : (text) =>
                 onText(checkedDraft(text, question: query, content: content)),
     );
-    if (summary.isEmpty) {
-      throw SummarizationException(L10n.current.onDeviceEmptySummary);
-    }
     final answer = checkedAnswer(summary, question: query, content: content);
     final isNothing = answer.isEmpty && written.isEmpty;
     return isNothing ? L10n.current.answerNotFound : answer;

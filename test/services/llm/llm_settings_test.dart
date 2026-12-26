@@ -5,13 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('defaults to Groq, the app behaviour before local models', () async {
+  test('starts with the phone and no model', () async {
     SharedPreferences.setMockInitialValues({});
 
     final settings = await LlmSettingsStore().load();
 
-    expect(settings.provider, SummarizationProviderType.groq);
-    expect(settings.requiresGroqKey, isTrue);
+    expect(settings.provider, SummarizationProviderType.onDevice);
     expect(settings.serverEndpoint, isEmpty);
     expect(settings.onDeviceModelFile, isNull);
   });
@@ -32,7 +31,6 @@ void main() {
     final loaded = await store.load();
 
     expect(loaded.provider, SummarizationProviderType.localServer);
-    expect(loaded.requiresGroqKey, isFalse);
     expect(loaded.serverEndpoint, 'http://192.168.1.5:11434');
     expect(loaded.serverModel, 'llama3.2:1b');
     expect(loaded.serverApiKey, 'token');
@@ -53,14 +51,14 @@ void main() {
     expect((await store.load()).onDeviceModelFile, isNull);
   });
 
-  test('an unknown stored provider falls back to Groq', () async {
+  test('an unknown stored provider falls back to the phone', () async {
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.providerKey: 'somethingNew',
     });
 
     expect(
       (await LlmSettingsStore().load()).provider,
-      SummarizationProviderType.groq,
+      SummarizationProviderType.onDevice,
     );
   });
 

@@ -7,11 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
 
-Future<void> pumpSettings(
-  WidgetTester tester, {
-  Locale? locale,
-  Widget screen = const SettingsScreen(),
-}) async {
+Future<void> pumpSettings(WidgetTester tester, {Locale? locale}) async {
   tester.view.physicalSize = const Size(1000, 4000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -23,7 +19,7 @@ Future<void> pumpSettings(
       ],
       child: Consumer<LocaleProvider>(
         builder: (context, locales, _) =>
-            localizedApp(locale: locales.locale, home: screen),
+            localizedApp(locale: locales.locale, home: const SettingsScreen()),
       ),
     ),
   );
@@ -40,7 +36,7 @@ List<String?> snackBarTexts(WidgetTester tester) => tester
 Future<void> changeAndSave(WidgetTester tester) async {
   await tester.tap(find.text('Incognito Mode'));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('Save & Validate'));
+  await tester.tap(find.text('Save'));
   await tester.pumpAndSettle();
 }
 

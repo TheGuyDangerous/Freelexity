@@ -32,7 +32,7 @@ void main() {
 
   testWidgets('shows the sources before the summary fails', (tester) async {
     const needsKey = SummarizationException('Groq needs a key.');
-    setup.groq.failure = needsKey;
+    setup.writer.failure = needsKey;
     final context = await openSearchCaller(tester);
     final drafts = <Map<String, dynamic>>[];
 
@@ -52,7 +52,7 @@ void main() {
       setup.build().performSearch(context, 'flutter'),
       throwsA(isA<SearchNothingFoundException>()),
     );
-    expect(setup.groq.query, isNull);
+    expect(setup.writer.query, isNull);
   });
 
   test('names a failure in the app language', () {
@@ -65,8 +65,8 @@ void main() {
       strings.searchNoResults,
     );
     expect(
-      searchErrorMessage(const SummarizationException('Groq needs a key.')),
-      'Groq needs a key.',
+      searchErrorMessage(const SummarizationException('The model is missing.')),
+      'The model is missing.',
     );
     expect(
       searchErrorMessage(StateError('broken')),

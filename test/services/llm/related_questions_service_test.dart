@@ -30,7 +30,7 @@ void main() {
     });
   });
 
-  test('asks the model for four questions, without a Groq key', () async {
+  test('asks the chosen model for four questions', () async {
     expect(await ask(), [
       'How fast can a jaguar run?',
       'Where do jaguars live?',
@@ -67,14 +67,6 @@ void main() {
   test('writes them in the language of the question', () async {
     await ask(query: 'जगुआर कहाँ रहता है');
     expect(provider.user, endsWith('without answers, in Hindi.'));
-  });
-
-  test('asks Groq only with a Groq key', () async {
-    SharedPreferences.setMockInitialValues({});
-    expect(await ask(), isEmpty);
-
-    SharedPreferences.setMockInitialValues({'groqApiKey': 'gsk'});
-    expect(await ask(), hasLength(4));
   });
 
   test('keeps the questions it has when the model fails', () async {
