@@ -105,6 +105,25 @@ void main() {
       expect(await engine.search('q'), isEmpty);
       expect(search.queries, ['q']);
     });
+
+    test('the provider picked in settings wins over the old Google switch',
+        () async {
+      SharedPreferences.setMockInitialValues({
+        'searchProvider': 'google',
+        'useGoogleSearch': false,
+        'groqApiKey': 'groq',
+      });
+      expect(await engine.search('q'), isEmpty);
+      expect(search.queries, ['q']);
+
+      SharedPreferences.setMockInitialValues({
+        'searchProvider': 'brave',
+        'useGoogleSearch': true,
+        'groqApiKey': 'groq',
+      });
+      await expectLater(engine.search('q'),
+          throwsA(isA<AnswerEngineNotConfiguredException>()));
+    });
   });
 
   group('search', () {
@@ -191,8 +210,8 @@ void main() {
       throwsA(isA<AnswerEngineNotConfiguredException>().having(
           (e) => e.message,
           'message',
-          "Ajoutez une clé d'API Brave Search ou activez Google Search dans "
-              'les paramètres de Freelexity.')),
+          "Ajoutez une clé d'API Brave Search ou choisissez Google comme "
+              'moteur de recherche dans les paramètres de Freelexity.')),
     );
 
     SharedPreferences.setMockInitialValues({'braveApiKey': 'brave'});

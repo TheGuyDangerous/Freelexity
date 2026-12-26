@@ -1,25 +1,112 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'dart:convert';
-import 'dart:math';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/l10n.dart';
 import '../services/web_scraper_service.dart';
 import '../services/llm/summarization_provider.dart';
 import '../services/llm/summarizer.dart';
 import '../services/google_search_service.dart';
-import '../utils/timeouts.dart';
+import '../utils/ttl_cache.dart';
+import 'brave_search_provider.dart';
+import 'search_provider.dart';
+import 'search_provider_preference.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
 class SearchService {
-  SearchService({Summarizer? summarizer})
-      : _summarizer = summarizer ?? Summarizer();
+  SearchService({
+    http.Client? httpClient,
+    GoogleSearchService? googleSearchService,
+    WebScraperService? webScraperService,
+    Summarizer? summarizer,
+    TtlCache<String, List<SearchResult>>? resultCache,
+    TtlCache<String, List<ImageResult>>? imageCache,
+    void Function(String message)? showError,
+  })  : _httpClient = httpClient ?? _sharedHttpClient,
+        _googleSearchService = googleSearchService ?? _sharedGoogleSearch,
+        _webScraperService = webScraperService ?? WebScraperService(),
+        _summarizer = summarizer ?? Summarizer(),
+        _resultCache = resultCache ?? _sharedResultCache,
+        _imageCache = imageCache ?? _sharedImageCache,
+        _showError = showError ?? _showToast;
 
-  final WebScraperService _webScraperService = WebScraperService();
+  // Screens create their own SearchService, so the Google rate limit and
+  // the caches are shared app-wide rather than per instance.
+  static final http.Client _sharedHttpClient = http.Client();
+  static final GoogleSearchService _sharedGoogleSearch =
+      GoogleSearchService(client: _sharedHttpClient);
+  static final TtlCache<String, List<SearchResult>> _sharedResultCache =
+      TtlCache(ttl: const Duration(minutes: 10), maxEntries: 30);
+  static final TtlCache<String, List<ImageResult>> _sharedImageCache =
+      TtlCache(ttl: const Duration(minutes: 10), maxEntries: 30);
+
+  /// Results fetched per search; the answer is built from these.
+  static const int resultCount = 5;
+
+  final http.Client _httpClient;
+  final GoogleSearchService _googleSearchService;
+  final WebScraperService _webScraperService;
   final Summarizer _summarizer;
-  final GoogleSearchService _googleSearchService = GoogleSearchService();
-  int _retryCount = 0;
-  static const int _maxRetries = 3;
+  final TtlCache<String, List<SearchResult>> _resultCache;
+  final TtlCache<String, List<ImageResult>> _imageCache;
+  final void Function(String message) _showError;
+
+  /// The provider chosen in Settings (migrating the old Google toggle).
+  Future<SearchProvider> currentProvider() async {
+    final prefs = await SharedPreferences.getInstance();
+    final type = await SearchProviderPreference.migrate(prefs);
+    return switch (type) {
+      SearchProviderType.google => _googleSearchService,
+      SearchProviderType.brave => BraveSearchProvider(
+          apiKey: prefs.getString('braveApiKey') ?? '',
+          client: _httpClient,
+        ),
+    };
+  }
+
+  /// Web results from the current provider, as maps with the same keys for
+  /// every provider (see [SearchResult.toMap]). Repeated queries within a
+  /// few minutes are answered from a cache.
+  ///
+  /// Throws a [SearchException] with a user-facing message on failure.
+  Future<List<Map<String, dynamic>>> search(
+    String query, {
+    int maxResults = resultCount,
+  }) async {
+    final provider = await currentProvider();
+    final key = _cacheKey(provider, query, maxResults);
+    var results = _resultCache.get(key);
+    if (results == null) {
+      results = await provider.search(query.trim(), maxResults: maxResults);
+      if (results.isNotEmpty) _resultCache.set(key, results);
+    }
+    // Fresh maps every time: callers add keys such as scrapedContent.
+    return results.map((result) => result.toMap()).toList();
+  }
+
+  /// Image results from the current provider, or an empty list when the
+  /// provider fails (images are optional).
+  Future<List<Map<String, String?>>> searchImages(
+    String query, {
+    int maxResults = resultCount,
+  }) async {
+    if (query.trim().isEmpty) return [];
+    try {
+      final provider = await currentProvider();
+      final key = _cacheKey(provider, query, maxResults);
+      var images = _imageCache.get(key);
+      if (images == null) {
+        images = await provider.searchImages(
+          query.trim(),
+          maxResults: maxResults,
+        );
+        if (images.isNotEmpty) _imageCache.set(key, images);
+      }
+      return images.map((image) => image.toMap()).toList();
+    } catch (e) {
+      debugPrint('Image search failed: $e');
+      return [];
+    }
+  }
 
   // New method to get basic search results without full processing
   // Used for disambiguation purposes
@@ -28,38 +115,8 @@ class SearchService {
       return [];
     }
 
-    final prefs = await SharedPreferences.getInstance();
-    final useGoogleSearch = prefs.getBool('useGoogleSearch') ?? false;
-    final braveApiKey = prefs.getString('braveApiKey') ?? '';
-
-    if (!useGoogleSearch && braveApiKey.isEmpty) {
-      return [];
-    }
-
     try {
-      if (useGoogleSearch) {
-        try {
-          return await _googleSearchService
-              .search(query)
-              .timeout(searchTimeout);
-        } catch (e) {
-          debugPrint('Error getting basic search results: $e');
-          return [];
-        }
-      } else {
-        final url = Uri.parse(
-            'https://api.search.brave.com/res/v1/web/search?q=$query');
-        final response = await http.get(
-          url,
-          headers: {'X-Subscription-Token': braveApiKey},
-        ).timeout(searchTimeout);
-
-        if (response.statusCode != 200) {
-          return [];
-        }
-
-        return _braveResults(response.body);
-      }
+      return await search(query);
     } catch (e) {
       debugPrint('Error getting basic search results: $e');
       return [];
@@ -77,52 +134,20 @@ class SearchService {
       return null;
     }
 
-    final prefs = await SharedPreferences.getInstance();
-    final useGoogleSearch = prefs.getBool('useGoogleSearch') ?? false;
-    final braveApiKey = prefs.getString('braveApiKey') ?? '';
-
-    if (!useGoogleSearch && braveApiKey.isEmpty) {
-      _showErrorToast(L10n.current.searchNeedsApiKeys);
-      return null;
-    }
-
     try {
-      List<Map<String, dynamic>> searchResults;
-
-      if (useGoogleSearch) {
-        try {
-          searchResults =
-              await _googleSearchService.search(query).timeout(searchTimeout);
-        } catch (e) {
-          if (context.mounted) {
-            _showErrorToast(L10n.current.searchGoogleFailed);
-          }
-          return null;
+      final List<Map<String, dynamic>> searchResults;
+      try {
+        searchResults = await search(query);
+      } on SearchException catch (e) {
+        debugPrint('Search failed: $e');
+        if (context.mounted) {
+          _showErrorToast(e.userMessage);
         }
-      } else {
-        final url = Uri.parse(
-            'https://api.search.brave.com/res/v1/web/search?q=$query');
-        final response = await http.get(
-          url,
-          headers: {'X-Subscription-Token': braveApiKey},
-        ).timeout(searchTimeout);
-
-        if (response.statusCode != 200) {
-          if (response.statusCode == 429 && _retryCount < _maxRetries) {
-            _retryCount++;
-            await Future<void>.delayed(
-                Duration(seconds: pow(2, _retryCount).toInt()));
-            if (!context.mounted) return null;
-            return performSearch(context, query);
-          }
-          if (context.mounted) {
-            _showErrorToast(L10n.current.searchFailed);
-          }
-          return null;
-        }
-
-        searchResults = _braveResults(response.body);
+        return null;
       }
+      // The user left while the search was running or waiting to try again:
+      // do not load the pages and pay for a summary that nobody will see.
+      if (!context.mounted) return null;
 
       final processedResults = await Future.wait(
         searchResults.take(5).map((result) async {
@@ -134,7 +159,6 @@ class SearchService {
             result['scrapedContent'] = _preprocessContent(
                 WebScraperService.isFailure(scrapedContent)
                     ? '${result['description'] ?? ''}'
-                        .replaceAll(RegExp('<[^>]*>'), '')
                     : scrapedContent);
             return result;
           } catch (e) {
@@ -171,44 +195,35 @@ class SearchService {
     }
   }
 
-  /// The `web.results` of a Brave web search response [body]. Throws when
-  /// the body has another shape.
-  static List<Map<String, dynamic>> _braveResults(String body) {
-    final data = json.decode(body) as Map<String, dynamic>;
-    final web = data['web'] as Map<String, dynamic>;
-    return List<Map<String, dynamic>>.from(web['results'] as List<dynamic>);
-  }
-
   String _preprocessContent(String content) {
     final trimmedContent = content.replaceAll(RegExp(r'\s+'), ' ').trim();
     final maxLength = trimmedContent.length < 500 ? trimmedContent.length : 500;
     return trimmedContent.substring(0, maxLength);
   }
 
-  void _showErrorToast(String message) {
+  void _showErrorToast(String message) => _showError(message);
+
+  static void _showToast(String message) {
     Fluttertoast.showToast(
-        msg: message,
-        toastLength: Toast.LENGTH_LONG,
-        gravity: ToastGravity.BOTTOM,
-        // iOS ignores toastLength; four seconds are enough to read a sentence.
-        timeInSecForIosWeb: 4,
-        backgroundColor: Colors.red,
-        textColor: Colors.white,
-        fontSize: 16.0);
+      msg: message,
+      toastLength: Toast.LENGTH_LONG,
+      gravity: ToastGravity.BOTTOM,
+      // iOS ignores toastLength; four seconds are enough to read a sentence.
+      timeInSecForIosWeb: 4,
+      backgroundColor: Colors.red,
+      textColor: Colors.white,
+      fontSize: 16.0,
+    );
   }
 
-  Future<bool> validateBraveApiKey(String apiKey) async {
-    final url =
-        Uri.parse('https://api.search.brave.com/res/v1/web/search?q=test');
-    try {
-      final response = await http.get(
-        url,
-        headers: {'X-Subscription-Token': apiKey},
-      ).timeout(searchTimeout);
-      return response.statusCode == 200;
-    } catch (e) {
-      debugPrint('Error validating Brave API key: $e');
-      return false;
-    }
+  Future<bool> validateBraveApiKey(String apiKey) {
+    return BraveSearchProvider(apiKey: apiKey, client: _httpClient)
+        .validateApiKey();
+  }
+
+  static String _cacheKey(SearchProvider provider, String query, int count) {
+    final normalized =
+        query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    return '${provider.type.name}|$count|$normalized';
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
+import 'package:freelexity/models/search_result.dart';
 import 'package:freelexity/screens/settings/settings_screen.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/theme/theme_provider.dart';
@@ -41,6 +42,13 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  final braveKeyField = find.widgetWithText(TextField, 'Brave API Key');
+
+  Set<SearchProviderType> selectedProvider(WidgetTester tester) => tester
+      .widget<SegmentedButton<SearchProviderType>>(
+          find.byKey(const Key('searchProviderPicker')))
+      .selected;
+
   /// The texts of the snack bars on screen.
   List<String?> messages(WidgetTester tester) => tester
       .widgetList<Text>(find.descendant(
@@ -50,7 +58,7 @@ void main() {
 
   /// Switches to Google search (so no Brave key is needed) and saves.
   Future<void> enableGoogleAndSave(WidgetTester tester) async {
-    await tester.tap(find.text('Use Google Search'));
+    await tester.tap(find.text('Google'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save & Validate'));
     await tester.pumpAndSettle();
@@ -96,6 +104,7 @@ void main() {
 
     expect(messages(tester), ['Settings validated and saved successfully']);
     final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('searchProvider'), 'google');
     expect(prefs.getBool('useGoogleSearch'), isTrue);
   });
 
@@ -109,7 +118,49 @@ void main() {
 
     expect(messages(tester), ['Groq API key is invalid']);
     final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('searchProvider'), isNull);
     expect(prefs.getBool('useGoogleSearch'), isNull);
+  });
+
+  testWidgets('existing useGoogleSearch users see Google selected',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'useGoogleSearch': true});
+    await ignoringListTileInk(() async {
+      await pumpSettings(tester);
+
+      expect(selectedProvider(tester), {SearchProviderType.google});
+      expect(braveKeyField, findsNothing);
+      expect(find.byKey(const Key('googleSlowHint')), findsOneWidget);
+      expect(find.text('Enable Image Search'), findsOneWidget);
+    });
+  });
+
+  testWidgets('the Brave key field only shows while Brave is selected',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({'braveApiKey': 'saved-key'});
+    await ignoringListTileInk(() async {
+      await pumpSettings(tester);
+
+      expect(selectedProvider(tester), {SearchProviderType.brave});
+      expect(braveKeyField, findsOneWidget);
+
+      await tester.ensureVisible(find.text('Google'));
+      await tester.tap(find.text('Google'));
+      await tester.pump();
+
+      expect(selectedProvider(tester), {SearchProviderType.google});
+      expect(braveKeyField, findsNothing);
+      expect(find.text('You have unsaved changes'), findsOneWidget);
+      expect(find.textContaining('Switched to Google Search'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Brave'));
+      await tester.tap(find.text('Brave'));
+      await tester.pump();
+
+      expect(braveKeyField, findsOneWidget);
+      expect(find.text('Switched to Brave Search. Save to apply.'),
+          findsOneWidget);
+    });
   });
 
   testWidgets('saves a copied key without the spaces around it',
@@ -142,7 +193,7 @@ void main() {
         expect(find.text(strings.settingsTitle), findsOneWidget);
         expect(find.text(strings.settingsApiKeysSection), findsOneWidget);
         expect(find.text(strings.settingsBraveApiKey), findsOneWidget);
-        expect(find.text(strings.settingsUseGoogle), findsOneWidget);
+        expect(find.text(strings.settingsSearchProvider), findsOneWidget);
         expect(find.text(strings.settingsIncognito), findsOneWidget);
         expect(find.text(strings.settingsWhisper), findsOneWidget);
         expect(find.text(strings.settingsDarkMode), findsOneWidget);
@@ -158,9 +209,11 @@ void main() {
       SharedPreferences.setMockInitialValues({});
       await ignoringListTileInk(() async {
         await pumpSettings(tester, locale: const Locale('es'));
-        await tester.tap(find.text('Usar Google Search'));
+        await tester.tap(find.text('Google'));
         await tester.pumpAndSettle();
         expect(find.text('Tienes cambios sin guardar'), findsOneWidget);
+        expect(find.text(stringsFor('es').settingsSwitchedToGoogle),
+            findsOneWidget);
         await tester.tap(find.text('Validar y guardar'));
         await tester.pumpAndSettle();
       });
@@ -186,6 +239,24 @@ void main() {
       await tester.tap(find.text('बंद करें'));
       await tester.pumpAndSettle();
       expect(find.byType(AlertDialog), findsNothing);
+    });
+
+    testWidgets('says in Hindi that images come from either provider',
+        (tester) async {
+      SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
+      final strings = stringsFor('hi');
+      await ignoringListTileInk(() async {
+        await pumpSettings(tester, locale: const Locale('hi'));
+        final imageRow = find.ancestor(
+            of: find.text(strings.settingsImageSearch),
+            matching: find.byType(SwitchListTile));
+        await tester.tap(
+            find.descendant(of: imageRow, matching: find.byType(IconButton)));
+        await tester.pumpAndSettle();
+      });
+
+      expect(find.text(strings.settingsImageSearchDialogBody), findsOneWidget);
+      expect(find.textContaining('(Brave या Google)'), findsOneWidget);
     });
 
     testWidgets('writes the ambiguity threshold the French way',

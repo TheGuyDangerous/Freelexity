@@ -146,6 +146,36 @@ void main() {
     expect(find.text('more about first'), findsOneWidget);
   });
 
+  testWidgets('late images stay with the question they are for',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await pumpThread(tester, related: ['first', 'second']);
+    for (final query in ['first', 'second']) {
+      await tester.tap(find.text(query));
+      await tester.pump();
+      service.answer(query);
+      await tester.pumpAndSettle();
+    }
+    List<String?>? images(String query) => tester
+        .widget<ThreadSectionWidget>(section(query))
+        .section
+        .images
+        ?.map((image) => image['url'])
+        .toList();
+
+    service.imageSearches[0].complete([
+      {'url': 'https://example.com/first.png'}
+    ]);
+    await tester.pumpAndSettle();
+    expect(images('first'), ['https://example.com/first.png']);
+    expect(images('second'), isNull);
+
+    service.imageSearches[1].complete([]);
+    await tester.pumpAndSettle();
+    expect(images('first'), ['https://example.com/first.png']);
+    expect(images('second'), isEmpty);
+  });
+
   testWidgets('a saved question without an answer can be tried again',
       (tester) async {
     await pumpThread(tester, sections: [

@@ -15,11 +15,11 @@ class ImageSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
-
     if (images.isEmpty) {
       return const SizedBox.shrink();
     }
+
+    final themeProvider = Provider.of<ThemeProvider>(context);
 
     return SizedBox(
       height: _height,

@@ -6,7 +6,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/screens/thread/thread_screen_state.dart';
+import 'package:freelexity/services/search_service.dart';
 import 'package:freelexity/theme/theme_provider.dart';
+import 'package:freelexity/utils/ttl_cache.dart';
 import 'package:freelexity/widgets/thread/image_section.dart';
 import 'package:freelexity/widgets/thread/related_questions.dart';
 import 'package:http/http.dart' as http;
@@ -31,8 +33,10 @@ http.Response _groqReply(Map<String, dynamic> message) => http.Response(
 
 /// Answers Groq with [groq] and the Brave image search with [braveImages],
 /// as JSON.
-MockClient _fakeApis({http.Response? groq, Object? braveImages}) {
+MockClient _fakeApis(
+    {http.Response? groq, Object? braveImages, List<Uri>? requested}) {
   return MockClient((request) async {
+    requested?.add(request.url);
     if (request.url.host == 'api.groq.com') {
       return groq ?? _groqReply({'content': ''});
     }
@@ -54,7 +58,7 @@ void main() {
   });
 
   Future<void> pumpThread(WidgetTester tester, Locale locale,
-      {List<dynamic>? savedSections}) async {
+      {List<dynamic>? savedSections, SearchService? searchService}) async {
     usePhoneSize(tester);
     await tester.pumpWidget(ChangeNotifierProvider(
       create: (_) => ThemeProvider(),
@@ -67,18 +71,27 @@ void main() {
           ],
           summary: 'Jaguars are big cats.',
           savedSections: savedSections,
+          searchService: searchService,
         ),
       ),
     ));
     await tester.pumpAndSettle();
   }
 
-  /// Shows the thread with both API keys set, answering through [client].
+  /// Shows the thread with both API keys set, answering Groq and Brave
+  /// through [client].
   Future<void> pumpThreadWithKeys(WidgetTester tester, http.Client client) {
     SharedPreferences.setMockInitialValues(
         {'groqApiKey': 'groq-key', 'braveApiKey': 'brave-key'});
+    final searchService = SearchService(
+      httpClient: client,
+      resultCache: TtlCache(ttl: const Duration(minutes: 10)),
+      imageCache: TtlCache(ttl: const Duration(minutes: 10)),
+    );
     return http.runWithClient(
-        () => pumpThread(tester, const Locale('en')), () => client);
+        () => pumpThread(tester, const Locale('en'),
+            searchService: searchService),
+        () => client);
   }
 
   List<String>? relatedQuestions(WidgetTester tester) {
@@ -216,8 +229,12 @@ void main() {
         },
         ['not', 'an', 'object'],
       ]) {
-        await pumpThreadWithKeys(tester, _fakeApis(braveImages: reply));
+        final requested = <Uri>[];
+        await pumpThreadWithKeys(
+            tester, _fakeApis(braveImages: reply, requested: requested));
 
+        expect(requested.map((url) => url.path),
+            contains('/res/v1/images/search'));
         expect(images(tester), isEmpty, reason: '$reply');
         await tester.pumpWidget(const SizedBox());
       }

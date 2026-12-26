@@ -4,6 +4,7 @@ import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
 import '../../utils/constants.dart';
 import '../groq_api_service.dart';
+import '../search_provider_preference.dart';
 import '../search_service.dart';
 import '../web_scraper_service.dart';
 import 'answer_engine.dart';
@@ -39,7 +40,7 @@ class SearchAnswerEngine implements AnswerEngine {
   /// is too slow is summarised from its search snippet instead.
   final Duration pageTimeout;
 
-  /// What the assistant says when no search engine is set up, in the
+  /// What the assistant says when Brave is chosen without a key, in the
   /// app's language.
   static String get missingSearchKeyMessage =>
       L10n.current.assistantNeedsSearchKey(AppConstants.appName);
@@ -51,10 +52,10 @@ class SearchAnswerEngine implements AnswerEngine {
   @override
   Future<List<AnswerSource>> search(String query) async {
     final prefs = await SharedPreferences.getInstance();
-    final useGoogleSearch = prefs.getBool('useGoogleSearch') ?? false;
+    final provider = SearchProviderPreference.read(prefs);
     final braveApiKey = prefs.getString('braveApiKey') ?? '';
     final groqApiKey = prefs.getString('groqApiKey') ?? '';
-    if (!useGoogleSearch && braveApiKey.isEmpty) {
+    if (provider.requiresApiKey && braveApiKey.isEmpty) {
       throw AnswerEngineNotConfiguredException(missingSearchKeyMessage);
     }
     if (groqApiKey.isEmpty) {

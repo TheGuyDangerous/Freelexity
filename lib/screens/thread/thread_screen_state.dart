@@ -197,7 +197,6 @@ class ThreadScreenState extends State<ThreadScreen>
 
   Future<void> _fetchImages(ThreadSection section) async {
     final prefs = await SharedPreferences.getInstance();
-    final braveApiKey = prefs.getString('braveApiKey') ?? '';
     final enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
 
     // Skip image search if it's disabled in settings
@@ -206,49 +205,9 @@ class ThreadScreenState extends State<ThreadScreen>
       return;
     }
 
-    if (braveApiKey.isEmpty) {
-      debugPrint('Brave API key is not set');
-      return;
-    }
-
-    final url = Uri.parse(
-        'https://api.search.brave.com/res/v1/images/search?q=${Uri.encodeComponent(section.query)}&count=5');
-
-    try {
-      final response = await http.get(
-        url,
-        headers: {'X-Subscription-Token': braveApiKey},
-      ).timeout(searchTimeout);
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body) as Map<String, dynamic>;
-        final results =
-            List<Map<String, dynamic>>.from(data['results'] as List<dynamic>);
-        final images = results
-            .map((result) {
-              final thumbnail = result['thumbnail'] as Map<String, dynamic>;
-              final imageUrl = thumbnail['src'] as String?;
-              debugPrint('Image URL: $imageUrl');
-              return {
-                'url': imageUrl,
-                // Null when unknown; the image viewer names it in the app's
-                // language.
-                'websiteName': result['source'] as String?,
-                'favicon': result['favicon'] as String?,
-              };
-            })
-            .where((imageData) =>
-                imageData['url'] != null && imageData['url']!.isNotEmpty)
-            .toList();
-        _showImages(section, images);
-      } else {
-        debugPrint('Failed to fetch images: ${response.statusCode}');
-        _showImages(section, []);
-      }
-    } catch (e) {
-      debugPrint('Error fetching images: $e');
-      _showImages(section, []);
-    }
+    // Images come from the search provider chosen in Settings; failures
+    // give an empty list.
+    _showImages(section, await _searchService.searchImages(section.query));
   }
 
   void _showImages(ThreadSection section, List<Map<String, String?>> images) {

@@ -6,6 +6,9 @@ import 'package:iconsax/iconsax.dart';
 import '../license/license_screen.dart';
 import '../../l10n/l10n.dart';
 import '../../widgets/settings/api_key_input.dart';
+import '../../widgets/settings/search_provider_settings.dart';
+import '../../models/search_result.dart';
+import '../../services/search_provider_preference.dart';
 import '../../widgets/settings/language_settings_tile.dart';
 import '../../widgets/settings/summarization_settings_tile.dart';
 import '../../services/llm/llm_settings.dart';
@@ -22,7 +25,8 @@ class SettingsScreenState extends State<SettingsScreen> {
   final TextEditingController _groqApiController = TextEditingController();
   bool _isIncognitoMode = false;
   bool _useWhisperModel = false;
-  bool _useGoogleSearch = false;
+  SearchProviderType _searchProvider = SearchProviderType.brave;
+  bool get _useGoogleSearch => _searchProvider == SearchProviderType.google;
   bool _enableAmbiguityDetection = true;
   bool _enableImageSearch = true;
   double _ambiguityThreshold = 0.6;
@@ -48,7 +52,7 @@ class SettingsScreenState extends State<SettingsScreen> {
       _groqApiController.text = prefs.getString('groqApiKey') ?? '';
       _isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
       _useWhisperModel = prefs.getBool('useWhisperModel') ?? false;
-      _useGoogleSearch = prefs.getBool('useGoogleSearch') ?? false;
+      _searchProvider = SearchProviderPreference.read(prefs);
       _enableAmbiguityDetection =
           prefs.getBool('enableAmbiguityDetection') ?? true;
       _enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
@@ -62,7 +66,7 @@ class SettingsScreenState extends State<SettingsScreen> {
     await prefs.setString('groqApiKey', _groqApiController.text);
     await prefs.setBool('incognitoMode', _isIncognitoMode);
     await prefs.setBool('useWhisperModel', _useWhisperModel);
-    await prefs.setBool('useGoogleSearch', _useGoogleSearch);
+    await SearchProviderPreference.write(prefs, _searchProvider);
     await prefs.setBool('enableAmbiguityDetection', _enableAmbiguityDetection);
     await prefs.setBool('enableImageSearch', _enableImageSearch);
     await prefs.setDouble('ambiguityThreshold', _ambiguityThreshold);
@@ -192,9 +196,9 @@ class SettingsScreenState extends State<SettingsScreen> {
     });
   }
 
-  void _toggleGoogleSearch(bool value) {
+  void _selectSearchProvider(SearchProviderType provider) {
     setState(() {
-      _useGoogleSearch = value;
+      _searchProvider = provider;
       _hasUnsavedChanges = true;
     });
   }
@@ -300,27 +304,21 @@ class SettingsScreenState extends State<SettingsScreen> {
                 l10n.settingsSearchSection,
                 const Icon(Iconsax.search_normal, size: 20),
                 [
+                  SearchProviderSettings(
+                    provider: _searchProvider,
+                    hasBraveApiKey: _braveApiController.text.trim().isNotEmpty,
+                    onChanged: _selectSearchProvider,
+                  ),
+                  const SizedBox(height: 16),
                   _buildSettingItem(
                     context,
-                    l10n.settingsUseGoogle,
-                    l10n.settingsUseGoogleDescription,
-                    Iconsax.document,
-                    _useGoogleSearch,
-                    _toggleGoogleSearch,
-                    onInfoPressed: () => _showGoogleSearchInfoDialog(),
+                    l10n.settingsImageSearch,
+                    l10n.settingsImageSearchDescription,
+                    Iconsax.image,
+                    _enableImageSearch,
+                    _toggleImageSearch,
+                    onInfoPressed: _showImageSearchInfoDialog,
                   ),
-                  if (!_useGoogleSearch) ...[
-                    const SizedBox(height: 16),
-                    _buildSettingItem(
-                      context,
-                      l10n.settingsImageSearch,
-                      l10n.settingsImageSearchDescription,
-                      Iconsax.image,
-                      _enableImageSearch,
-                      _toggleImageSearch,
-                      onInfoPressed: _showImageSearchInfoDialog,
-                    ),
-                  ],
                 ],
               ),
               const SizedBox(height: 32),
@@ -788,26 +786,6 @@ class SettingsScreenState extends State<SettingsScreen> {
         ),
         onTap: () => _showColorPicker(context),
       ),
-    );
-  }
-
-  void _showGoogleSearchInfoDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Text(context.l10n.settingsGoogleDialogTitle),
-          content: Text(context.l10n.settingsGoogleDialogBody),
-          actions: <Widget>[
-            TextButton(
-              child: Text(context.l10n.dialogClose),
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        );
-      },
     );
   }
 

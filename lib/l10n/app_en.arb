@@ -272,17 +272,99 @@
       }
     }
   },
-  "searchNeedsApiKeys": "Please enter your API keys first or enable Google Search in settings.",
-  "@searchNeedsApiKeys": {
-    "description": "Error when searching without a Brave API key while Google Search is off."
+  "searchMissingApiKey": "Add your {provider} API key in Settings, or choose Google as the search provider.",
+  "@searchMissingApiKey": {
+    "description": "Error when searching without a saved API key; provider is a product name (Brave Search). Google needs no key.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Brave Search"
+      }
+    }
   },
-  "searchGoogleFailed": "Failed to perform Google search. Please try again later.",
-  "@searchGoogleFailed": {
-    "description": "Error when the Google search failed."
+  "searchInvalidApiKey": "{provider} rejected your API key. Check it in Settings.",
+  "@searchInvalidApiKey": {
+    "description": "Error when the search provider does not accept the saved API key; provider is a product name (Brave Search).",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Brave Search"
+      }
+    }
   },
-  "searchFailed": "Failed to perform search. Please try again.",
-  "@searchFailed": {
-    "description": "Error when the Brave search failed."
+  "searchGoogleRateLimited": "Google is limiting searches right now. Wait a minute and try again, or switch to Brave Search in Settings.",
+  "@searchGoogleRateLimited": {
+    "description": "Error when Google refuses more searches for now. Brave Search is the other search provider, a product name."
+  },
+  "searchBraveRateLimited": "Brave Search rate limit reached. Wait a moment and try again.",
+  "@searchBraveRateLimited": {
+    "description": "Error when Brave Search (a product name) refuses more searches for now."
+  },
+  "searchBlockedCaptcha": "Google wants to check that you are not a robot (CAPTCHA), which {appName} cannot do for you. Try again later or switch to Brave Search in Settings.",
+  "@searchBlockedCaptcha": {
+    "description": "Error when Google shows a CAPTCHA instead of results; appName is the app's name. Brave Search is a product name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "searchBlockedUnusualTraffic": "Google has paused searches from your network because of unusual traffic. Try again later or switch to Brave Search in Settings.",
+  "@searchBlockedUnusualTraffic": {
+    "description": "Error when Google blocks the user's network because of unusual traffic. Brave Search is a product name."
+  },
+  "searchBlockedConsent": "Google is asking for cookie consent, which {appName} cannot give for you. Switch to Brave Search in Settings to keep searching.",
+  "@searchBlockedConsent": {
+    "description": "Error when Google shows its cookie consent page instead of results; appName is the app's name. Brave Search is a product name.",
+    "placeholders": {
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
+  },
+  "searchBlockedUnsupportedClient": "Google only shows results to full web browsers right now. Switch to Brave Search in Settings to keep searching.",
+  "@searchBlockedUnsupportedClient": {
+    "description": "Error when Google only answers full web browsers, not apps. Brave Search is a product name."
+  },
+  "searchHttpError": "{provider} returned an error ({status}). Please try again.",
+  "@searchHttpError": {
+    "description": "Error when the search provider answered with an error; provider is a product name (Brave Search or Google Search), status an HTTP status code.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Google Search"
+      },
+      "status": {
+        "type": "String",
+        "example": "503"
+      }
+    }
+  },
+  "searchUnreachable": "Could not reach {provider}. Check your internet connection and try again.",
+  "@searchUnreachable": {
+    "description": "Error when the search provider could not be reached; provider is a product name (Brave Search or Google Search).",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Brave Search"
+      }
+    }
+  },
+  "searchUnreadable": "{provider} sent a response {appName} could not read. Please try again.",
+  "@searchUnreadable": {
+    "description": "Error when the search provider's answer made no sense; provider is a product name (Brave Search or Google Search), appName the app's name.",
+    "placeholders": {
+      "provider": {
+        "type": "String",
+        "example": "Brave Search"
+      },
+      "appName": {
+        "type": "String",
+        "example": "Freelexity"
+      }
+    }
   },
   "searchConnectionError": "An error occurred. Please check your internet connection and try again.",
   "@searchConnectionError": {
@@ -408,37 +490,49 @@
   "@settingsSearchSection": {
     "description": "Settings section about the search engine."
   },
-  "settingsUseGoogle": "Use Google Search",
-  "@settingsUseGoogle": {
-    "description": "Switch: search with Google Search instead of Brave Search. Google Search and Brave Search are product names."
+  "settingsSearchProvider": "Search provider",
+  "@settingsSearchProvider": {
+    "description": "Title of the Brave / Google picker in the search settings."
   },
-  "settingsUseGoogleDescription": "Use Google Search instead of Brave",
-  "@settingsUseGoogleDescription": {
-    "description": "Under the Google Search switch."
+  "settingsBraveDescription": "Fast results from the Brave Search API. Needs a Brave API key (API Keys section above).",
+  "@settingsBraveDescription": {
+    "description": "Under the search provider picker while Brave is chosen. The key goes in the API Keys section (settingsApiKeysSection) further up the screen."
   },
-  "settingsGoogleDialogTitle": "Google Search",
-  "@settingsGoogleDialogTitle": {
-    "description": "Title of the dialog about Google Search (a product name)."
+  "settingsGoogleDescription": "Free, no API key needed. Results are scraped from Google Search.",
+  "@settingsGoogleDescription": {
+    "description": "Under the search provider picker while Google is chosen. Google Search is a product name."
   },
-  "settingsGoogleDialogBody": "The image search functionality is currently being tested and will not be available for now. Other search features will work as expected.",
-  "@settingsGoogleDialogBody": {
-    "description": "Dialog text about Google Search."
+  "settingsGoogleSlowHint": "Google results are read from Google's own pages, so searches take a few seconds longer than with Brave. Google sometimes answers with a CAPTCHA or cookie consent page, or only serves full browsers; you will see a message when that happens and can switch back to Brave.",
+  "@settingsGoogleSlowHint": {
+    "description": "Hint in the search settings while Google is chosen. Google and Brave are the two search providers."
+  },
+  "settingsSwitchedToGoogle": "Switched to Google Search: no API key needed, but results load more slowly. Save to apply.",
+  "@settingsSwitchedToGoogle": {
+    "description": "Snack bar after choosing Google in the search provider picker; the choice counts once the settings are saved."
+  },
+  "settingsSwitchedToBrave": "Switched to Brave Search. Save to apply.",
+  "@settingsSwitchedToBrave": {
+    "description": "Snack bar after choosing Brave in the search provider picker with a Brave key entered; the choice counts once the settings are saved."
+  },
+  "settingsSwitchedToBraveNeedsKey": "Switched to Brave Search. Add your Brave API key above, then save.",
+  "@settingsSwitchedToBraveNeedsKey": {
+    "description": "Snack bar after choosing Brave in the search provider picker without a Brave key; the key field is further up the screen."
   },
   "settingsImageSearch": "Enable Image Search",
   "@settingsImageSearch": {
     "description": "Switch: show images in search results."
   },
-  "settingsImageSearchDescription": "Show images in search results (Brave Search)",
+  "settingsImageSearchDescription": "Show images in search results",
   "@settingsImageSearchDescription": {
-    "description": "Under the image search switch. Brave Search is a product name."
+    "description": "Under the image search switch."
   },
   "settingsImageSearchDialogTitle": "Image Search",
   "@settingsImageSearchDialogTitle": {
     "description": "Title of the dialog about image search."
   },
-  "settingsImageSearchDialogBody": "When enabled, relevant images will be displayed in search results using the Brave Search API.\n\nDisabling this feature will prevent images from being fetched and displayed, which can reduce data usage and improve load times.",
+  "settingsImageSearchDialogBody": "When enabled, relevant images from your search provider (Brave or Google) will be displayed in search results.\n\nDisabling this feature will prevent images from being fetched and displayed, which can reduce data usage and improve load times.",
   "@settingsImageSearchDialogBody": {
-    "description": "Dialog text about image search."
+    "description": "Dialog text about image search. Brave and Google are the two search providers."
   },
   "settingsPrivacySection": "Privacy",
   "@settingsPrivacySection": {
@@ -1547,9 +1641,9 @@
   "@assistantSearchFailed": {
     "description": "Voice assistant error: no answer could be made."
   },
-  "assistantNeedsSearchKey": "Add a Brave Search API key or turn on Google Search in {appName} settings.",
+  "assistantNeedsSearchKey": "Add a Brave Search API key or choose Google as the search provider in {appName} settings.",
   "@assistantNeedsSearchKey": {
-    "description": "Voice assistant error: no Brave Search key and Google Search is off; appName is the app's name. Brave Search and Google Search are product names.",
+    "description": "Voice assistant error: Brave is the search provider but there is no Brave Search key; appName is the app's name. Brave Search is a product name.",
     "placeholders": {
       "appName": {
         "type": "String",
