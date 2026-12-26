@@ -21,24 +21,38 @@ class LlamadartRuntime implements LocalLlmRuntime {
   }
 
   @override
-  Future<String> generate({
+  Future<LocalLlmReply> generate({
     required String system,
     required String user,
     required int maxTokens,
     required double temperature,
-  }) {
+  }) async {
     final engine = _engine;
     if (engine == null) {
       throw StateError('No model is loaded.');
     }
-    return engine.create(
+    final completion = await engine.create(
       [
         LlamaChatMessage.fromText(role: LlamaChatRole.system, text: system),
         LlamaChatMessage.fromText(role: LlamaChatRole.user, text: user),
       ],
       params: GenerationParams(maxTokens: maxTokens, temp: temperature),
       enableThinking: false,
-    ).text();
+    ).collect();
+    final usage = completion.usage;
+    return LocalLlmReply(
+      completion.text,
+      completionTokens: usage?.completionTokens,
+      generationTime: generationTime(usage?.duration, usage?.timeToFirstToken),
+    );
+  }
+
+  /// The time spent writing the reply: the whole request less reading the
+  /// prompt, which ends with the first token.
+  static Duration? generationTime(Duration? total, Duration? firstToken) {
+    if (total == null) return null;
+    if (firstToken == null || firstToken >= total) return total;
+    return total - firstToken;
   }
 
   @override

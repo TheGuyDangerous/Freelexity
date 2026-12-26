@@ -427,7 +427,8 @@ class _StoredActions extends StatelessWidget {
     final inMemory = viewModel.isInMemory(model);
     final busy =
         viewModel.loadState == ModelLoadState.loading || viewModel.isGenerating;
-    return Wrap(
+    final speed = viewModel.speedOf(model);
+    final buttons = Wrap(
       spacing: 8,
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
@@ -469,6 +470,28 @@ class _StoredActions extends StatelessWidget {
           style: TextButton.styleFrom(foregroundColor: theme.colorScheme.error),
           child: Text(l10n.dialogDelete),
         ),
+      ],
+    );
+    if (speed == null) return buttons;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          key: Key('speed-${model.fileName}'),
+          children: [
+            Icon(Iconsax.flash_1,
+                size: 16, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                l10n.modelsSpeed(formatNumber(speed, l10n, decimalDigits: 1)),
+                style: _muted(theme, theme.textTheme.bodySmall),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        buttons,
       ],
     );
   }

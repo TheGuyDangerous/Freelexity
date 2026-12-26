@@ -7,6 +7,7 @@ import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/on_device/gguf_file_picker.dart';
 import 'package:freelexity/services/llm/on_device/model_catalog.dart';
 import 'package:freelexity/services/llm/on_device/model_downloader.dart';
+import 'package:freelexity/services/llm/on_device/model_speed_store.dart';
 import 'package:freelexity/services/llm/on_device/model_store.dart';
 import 'package:freelexity/services/llm/on_device/on_device_model_host.dart';
 import 'package:path/path.dart' as p;
@@ -58,6 +59,19 @@ void main() {
   tearDown(() async {
     vm.dispose();
     await root.delete(recursive: true);
+  });
+
+  test('knows the last speed of each model and forgets deleted ones', () async {
+    await store.directory();
+    await writeTempGguf(modelsDir, 'mine.gguf');
+    await const ModelSpeedStore().record('mine.gguf', 7.5);
+
+    await vm.refresh();
+    final mine = vm.importedModels.single;
+    expect(vm.speedOf(mine), 7.5);
+
+    await vm.delete(mine);
+    expect(await const ModelSpeedStore().all(), isEmpty);
   });
 
   test('refresh reports models, storage, RAM and the selection', () async {

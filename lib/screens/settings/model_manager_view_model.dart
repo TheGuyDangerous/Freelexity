@@ -9,6 +9,7 @@ import '../../services/llm/on_device/device_memory.dart';
 import '../../services/llm/on_device/gguf_file_picker.dart';
 import '../../services/llm/on_device/model_catalog.dart';
 import '../../services/llm/on_device/model_downloader.dart';
+import '../../services/llm/on_device/model_speed_store.dart';
 import '../../services/llm/on_device/model_store.dart';
 import '../../services/llm/on_device/on_device_model_host.dart';
 import '../../services/llm/summarization_provider.dart';
@@ -42,7 +43,9 @@ class ModelManagerViewModel extends ChangeNotifier {
     DeviceMemory? memory,
     LlmSettingsStore? settings,
     GgufFilePicker? picker,
-  })  : _store = store ?? ModelStore(),
+    ModelSpeedStore speeds = const ModelSpeedStore(),
+  })  : _speedStore = speeds,
+        _store = store ?? ModelStore(),
         _host = host ?? OnDeviceModelHost.instance,
         _memory = memory ?? DeviceMemory(),
         _settings = settings ?? LlmSettingsStore(),
@@ -56,7 +59,10 @@ class ModelManagerViewModel extends ChangeNotifier {
   final DeviceMemory _memory;
   final LlmSettingsStore _settings;
   final GgufFilePicker _picker;
+  final ModelSpeedStore _speedStore;
   late final ModelDownloader _downloader;
+  Map<String, double> _speeds = const {};
+  bool _wasGenerating = false;
 
   final Map<String, DownloadState> _downloads = {};
   final Map<String, DownloadCancelToken> _tokens = {};
@@ -111,6 +117,10 @@ class ModelManagerViewModel extends ChangeNotifier {
 
   bool isSelected(StoredModel model) => model.fileName == _selectedFile;
 
+  /// How fast [model] last wrote a reply on this phone, in tokens per
+  /// second, or null before its first one.
+  double? speedOf(StoredModel model) => _speeds[model.fileName];
+
   bool isInMemory(StoredModel model) =>
       hostModelFile == model.fileName && _host.state == ModelLoadState.loaded;
 
@@ -127,6 +137,7 @@ class ModelManagerViewModel extends ChangeNotifier {
     final used = await _store.usedBytes();
     final memory = await _memory.read();
     final settings = await _settings.load();
+    final speeds = await _speedStore.all();
     final partial = <String, int>{};
     for (final model in curatedModels) {
       final bytes = await _store.partialBytes(model.fileName);
@@ -137,6 +148,7 @@ class ModelManagerViewModel extends ChangeNotifier {
     _usedBytes = used;
     _memoryInfo = memory;
     _selectedFile = settings.onDeviceModelFile;
+    _speeds = speeds;
     _partial
       ..clear()
       ..addAll(partial);
@@ -199,6 +211,7 @@ class ModelManagerViewModel extends ChangeNotifier {
   Future<void> delete(StoredModel model) async {
     if (hostModelFile == model.fileName) await _host.unload();
     await _store.delete(model.fileName);
+    await _speedStore.remove(model.fileName);
     if (_selectedFile == model.fileName) {
       final settings = await _settings.load();
       await _settings.save(settings.copyWith(clearOnDeviceModel: true));
@@ -245,7 +258,17 @@ class ModelManagerViewModel extends ChangeNotifier {
     _notify();
   }
 
-  void _onHostChanged() => _notify();
+  void _onHostChanged() {
+    final finished = _wasGenerating && !_host.isGenerating;
+    _wasGenerating = _host.isGenerating;
+    final file = hostModelFile;
+    final speed = _host.lastTokensPerSecond;
+    // A reply was just written: show its speed (the host saves it too).
+    if (finished && file != null && speed != null) {
+      _speeds = {..._speeds, file: speed};
+    }
+    _notify();
+  }
 
   void _notify() {
     if (!_disposed) notifyListeners();
