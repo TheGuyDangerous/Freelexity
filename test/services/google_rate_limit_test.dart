@@ -9,7 +9,7 @@ void main() {
 
   setUp(() => fake = FakeGoogle());
 
-  test('spaces consecutive fake.requests at least two seconds apart', () async {
+  test('spaces consecutive requests at least two seconds apart', () async {
     final google = fake.service((_) async => html(fixture('web_results.html')));
 
     await google.search('first', maxResults: 1);

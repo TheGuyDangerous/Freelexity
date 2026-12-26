@@ -14,7 +14,7 @@ void main() {
 
   setUp(() => setup = SearchServiceSetup());
 
-  test('search throws typed setup.errors', () async {
+  test('search throws typed errors', () async {
     SharedPreferences.setMockInitialValues({'searchProvider': 'brave'});
     await expectLater(
       setup.build().search('flutter'),
