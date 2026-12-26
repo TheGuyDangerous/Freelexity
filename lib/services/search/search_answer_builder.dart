@@ -19,12 +19,11 @@ class SearchAnswerBuilder {
   Future<Map<String, dynamic>> build(
     String query,
     List<Map<String, dynamic>> searchResults, {
-    required AnswerTiming timing,
     ValueChanged<SearchStage>? onStage,
     ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     final found = searchResults.map(AnswerSource.fromSearchResult).toList();
-    timing.mark('results');
+    AnswerTiming.mark('results');
     onDraft?.call(_answer(query, found));
     if (found.any((source) => !source.isLinkHidden)) {
       onStage?.call(SearchStage.reading);
@@ -38,11 +37,11 @@ class SearchAnswerBuilder {
       query: query,
       onModel: (model) => answer['model'] = model,
       onText: (text) {
-        timing.mark('first words');
+        AnswerTiming.mark('first words');
         onDraft?.call({...answer, 'summary': text});
       },
     );
-    timing.mark('last word');
+    AnswerTiming.mark('last word');
     return answer;
   }
 

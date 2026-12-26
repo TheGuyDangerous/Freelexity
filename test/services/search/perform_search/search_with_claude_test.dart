@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/claude/claude_provider.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:freelexity/services/search/search_answer_builder.dart';
-import 'package:freelexity/utils/answer_timing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/llm/fake_claude.dart';
@@ -27,14 +26,9 @@ void main() {
           createProvider: (_) async =>
               ClaudeProvider(model: model, api: claude.api),
         ),
-      ).build(
-        'capital',
-        [
-          {'url': 'https://a.example'},
-        ],
-        timing: AnswerTiming(),
-        onDraft: drafts.add,
-      );
+      ).build('capital', [
+        {'url': 'https://a.example'},
+      ], onDraft: drafts.add);
 
   test('hands the growing answer and its writer to the screen', () async {
     claude.events = claudeEvents(['Par', 'is.']);

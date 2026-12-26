@@ -72,7 +72,7 @@ class SearchService {
     ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     if (query.trim().isEmpty) return null;
-    final timing = AnswerTiming();
+    AnswerTiming.start();
     try {
       unawaited(_answerBuilder.summarizer.warmUp(isNewQuestion: true));
       if (needsNoSearch(query)) return await _answerBuilder.chat(query);
@@ -86,7 +86,6 @@ class SearchService {
       return await _answerBuilder.build(
         query,
         results,
-        timing: timing,
         onStage: onStage,
         onDraft: onDraft,
       );
