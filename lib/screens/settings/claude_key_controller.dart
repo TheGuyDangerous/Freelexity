@@ -46,8 +46,11 @@ class ClaudeKeyController extends SafeChangeNotifier {
   Future<String?> _findProblem() async {
     final typed = field.text.trim();
     final key = hasKey ? await _store.read() : typed;
-    if (isClaudeAppToken(key)) return L10n.current.claudeKeyAppToken;
-    if (!isClaudeApiKey(key)) return L10n.current.claudeKeyUnknown;
+    if (!canUseClaudeKey(key)) {
+      return isClaudeAppToken(key)
+          ? L10n.current.claudeKeyAppToken
+          : L10n.current.claudeKeyUnknown;
+    }
     try {
       final models = await _api.listModels(key);
       await _save(key, models);

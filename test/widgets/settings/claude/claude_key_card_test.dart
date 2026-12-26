@@ -48,19 +48,15 @@ void main() {
     expect(await provider(), SummarizationProviderType.groq);
   });
 
-  for (final token in ['sk-ant-oat01-abc', 'sk-ant-ort01-abc']) {
+  for (final token in ['sk-ant-oat01-', 'sk-ant-ort01-abc']) {
     testWidgets('does not take ${token.substring(0, 10)}', (tester) async {
       await pumpClaudeKeyCard(tester, claude);
       await checkClaudeKey(tester, token);
 
-      expect(find.textContaining("Anthropic's own apps"), findsOneWidget);
+      expect(find.textContaining('valid access token'), findsOneWidget);
       expect(find.text('Get a key'), findsOneWidget);
       expect(claude.requests, isEmpty);
       expect(await const ClaudeKeyStore().read(), isEmpty);
-
-      await checkClaudeKey(tester, testClaudeKey);
-      expect(find.textContaining("Anthropic's own apps"), findsNothing);
-      expect(await const ClaudeKeyStore().read(), testClaudeKey);
     });
   }
 
@@ -68,8 +64,12 @@ void main() {
     await pumpClaudeKeyCard(tester, claude);
     await checkClaudeKey(tester, 'gsk_other');
 
-    expect(find.textContaining('start with sk-ant-api'), findsOneWidget);
+    expect(find.textContaining('sk-ant-api'), findsOneWidget);
     expect(claude.requests, isEmpty);
+
+    await tester.enterText(find.byType(TextField), 'sk');
+    await tester.pump();
+    expect(find.textContaining('sk-ant-api'), findsNothing);
   });
 
   testWidgets('a refused key is not saved', (tester) async {

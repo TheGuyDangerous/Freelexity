@@ -46,8 +46,8 @@ void _walkThrough() {
     await tester.tap(find.byKey(const Key('set-up-claude')));
     await settle(tester);
 
-    await checkKey(tester, 'sk-ant-oat01-test');
-    await show(tester, '3-token-of-another-app');
+    await checkKey(tester, 'sk-ant-ort01-test');
+    await show(tester, '3-refresh-token-rejected');
     await checkKey(tester, testClaudeKey);
     await show(tester, '4-key-saved');
     expect(await const ClaudeKeyStore().read(), testClaudeKey);
