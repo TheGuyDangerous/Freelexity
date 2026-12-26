@@ -25,7 +25,6 @@ class VoiceProblemMessage extends StatelessWidget {
         VoiceInputProblem.unavailable => l10n.voiceProblemUnavailable,
         VoiceInputProblem.nothingHeard => l10n.voiceProblemNothingHeard,
         VoiceInputProblem.failed => l10n.voiceProblemFailed,
-        VoiceInputProblem.transcriptionFailed => l10n.voiceProblemTranscription,
       };
 
   @override

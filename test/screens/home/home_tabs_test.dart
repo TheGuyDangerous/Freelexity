@@ -7,20 +7,21 @@ import '../../helpers/app/fake_phone.dart';
 import '../../helpers/home/home_tabs_page.dart';
 
 void main() {
-  testWidgets('typed API keys and questions are still there', (tester) async {
+  testWidgets('changed settings and typed questions are still there', (
+    tester,
+  ) async {
     final phone = FakePhone(tester);
     await phone.openApp(screen: allSettingsScreen);
     await tester.enterText(find.byType(TextField), 'half a quest');
     await openTab(phone, 'Settings');
-    await tester.enterText(groqKey, 'gsk_new');
+    await tester.tap(find.text('Incognito Mode'));
     await tester.pump();
 
     await openTab(phone, 'Search');
     expect(find.text('half a quest'), findsOneWidget);
 
     await openTab(phone, 'Settings');
-    expect(find.text('gsk_new'), findsOneWidget);
-    expect(find.text('Save & Validate'), findsOneWidget);
+    expect(find.text('Save'), findsOneWidget);
     await phone.closeApp();
   });
 

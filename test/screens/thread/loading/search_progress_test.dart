@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/pump.dart';
 import '../../../helpers/l10n/l10n.dart';
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 import '../../../helpers/thread/loading_screen_page.dart';
 
@@ -13,7 +14,7 @@ void main() {
   late FakeSearchService service;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(chosenModel);
     service = FakeSearchService();
   });
 

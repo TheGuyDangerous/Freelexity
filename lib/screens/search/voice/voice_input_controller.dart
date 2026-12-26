@@ -8,17 +8,14 @@ import 'voice_input_status.dart';
 import 'voice_session.dart';
 
 class VoiceInputController extends VoiceInputProgress {
-  final VoiceEngine deviceEngine;
-  final VoiceEngine whisperEngine;
+  final VoiceEngine engine;
   final ValueChanged<String> onWords;
   final ValueChanged<String> onFinished;
 
-  bool useWhisper = false;
   VoiceSession? _session;
 
   VoiceInputController({
-    required this.deviceEngine,
-    required this.whisperEngine,
+    required this.engine,
     required this.onWords,
     required this.onFinished,
   });
@@ -27,7 +24,7 @@ class VoiceInputController extends VoiceInputProgress {
     if (isDisposed || status != VoiceInputStatus.idle) return;
     _session?.isOver = true;
     final session = _session = VoiceSession(
-      engine: useWhisper ? whisperEngine : deviceEngine,
+      engine: engine,
       onWords: onWords,
       onStopped: () => _finish(automatic: true),
       onFailed: _drop,
@@ -87,11 +84,6 @@ class VoiceInputController extends VoiceInputProgress {
   @override
   void dispose() {
     super.dispose();
-    unawaited(cancel().whenComplete(_freeEngines));
-  }
-
-  Future<void> _freeEngines() async {
-    await deviceEngine.dispose();
-    await whisperEngine.dispose();
+    unawaited(cancel());
   }
 }

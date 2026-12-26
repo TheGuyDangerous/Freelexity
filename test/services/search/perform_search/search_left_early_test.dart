@@ -30,7 +30,7 @@ void main() {
 
         expect(await search, isNull);
         expect(setup.scraper.scraped, isEmpty);
-        expect(setup.groq.query, isNull);
+        expect(setup.writer.query, isNull);
         expect(setup.errors, isEmpty);
       },
     );

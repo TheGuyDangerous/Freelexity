@@ -6,7 +6,6 @@ import 'counting_provider.dart';
 class CountingSummarizer {
   final Map<SummarizationProviderType, CountingProvider> providers = {
     SummarizationProviderType.claude: CountingProvider('claude:test'),
-    SummarizationProviderType.groq: CountingProvider('groq:test'),
     SummarizationProviderType.localServer: CountingProvider('server:test'),
     SummarizationProviderType.onDevice: CountingProvider('device:test'),
   };

@@ -32,7 +32,7 @@ void main() {
     });
   });
 
-  test('asks the local model, without a Groq key', () async {
+  test('asks the chosen model', () async {
     final questions = await service().generate(
       query: 'jaguar',
       summary: 'Big cats.',
@@ -58,16 +58,6 @@ void main() {
     await service().generate(query: 'jaguar', summary: 'Big cats.');
 
     expect(provider.maxTokens, 160);
-  });
-
-  test('asks Groq only with a Groq key', () async {
-    SharedPreferences.setMockInitialValues({});
-    expect(await service().generate(query: 'q', summary: 's'), isEmpty);
-    expect(seen, isEmpty);
-
-    SharedPreferences.setMockInitialValues({'groqApiKey': 'gsk'});
-    expect(await service().generate(query: 'q', summary: 's'), hasLength(4));
-    expect(seen.single.provider, SummarizationProviderType.groq);
   });
 
   test('asks for the questions in the app language', () async {

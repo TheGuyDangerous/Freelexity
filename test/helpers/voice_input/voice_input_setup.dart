@@ -6,7 +6,6 @@ import 'package:freelexity/screens/search/voice/voice_input_status.dart';
 import 'fake_voice_engine.dart';
 
 late FakeVoiceEngine device;
-late FakeVoiceEngine whisper;
 late VoiceInputController voice;
 late List<String> words;
 late List<String> finished;
@@ -14,17 +13,15 @@ late List<String> finished;
 void setUpVoiceInput() {
   setUp(() {
     device = FakeVoiceEngine();
-    whisper = FakeVoiceEngine();
     words = [];
     finished = [];
     voice = VoiceInputController(
-      deviceEngine: device,
-      whisperEngine: whisper,
+      engine: device,
       onWords: words.add,
       onFinished: finished.add,
     );
     voice.addListener(() {
-      if (device.micOn || whisper.micOn) expect(voice.isListening, isTrue);
+      if (device.micOn) expect(voice.isListening, isTrue);
     });
   });
 }

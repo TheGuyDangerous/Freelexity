@@ -85,14 +85,11 @@ class DeviceVoiceEngine implements VoiceEngine {
   }
 
   @override
-  Future<String> result({bool silent = false}) => _events.finalWords();
+  Future<String> result() => _events.finalWords();
 
   @override
   Future<void> cancel() {
     _events.drop();
     return _speech.cancel();
   }
-
-  @override
-  Future<void> dispose() async {}
 }

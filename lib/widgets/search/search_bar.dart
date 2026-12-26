@@ -9,7 +9,6 @@ class CustomSearchBar extends StatelessWidget {
   final TextEditingController controller;
   final bool isListening;
   final bool isProcessingVoice;
-  final bool useWhisperModel;
   final ValueChanged<String> onSubmitted;
   final VoidCallback onListenPressed;
   final FocusNode? focusNode;
@@ -21,7 +20,6 @@ class CustomSearchBar extends StatelessWidget {
     this.modelButton,
     required this.controller,
     required this.isListening,
-    required this.useWhisperModel,
     required this.onSubmitted,
     required this.onListenPressed,
     this.focusNode,
@@ -65,7 +63,6 @@ class CustomSearchBar extends StatelessWidget {
                   hasText: controller.text.isNotEmpty,
                   isListening: isListening,
                   isProcessingVoice: isProcessingVoice,
-                  useWhisperModel: useWhisperModel,
                   onSend: () => onSubmitted(controller.text),
                   onListenPressed: onListenPressed,
                   onPhotoSearch: onPhotoSearch,

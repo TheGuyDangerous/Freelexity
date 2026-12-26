@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/voice_assistant/listening/speech_input.dart';
 import 'package:freelexity/services/voice_input/voice_engine.dart';
 
@@ -8,7 +7,6 @@ class FakeVoiceEngine implements VoiceEngine {
   SpeechReadiness availability = SpeechReadiness.ready;
 
   String words = '';
-  Object? resultError;
   Object? startError;
   Object? stopError;
 
@@ -18,7 +16,6 @@ class FakeVoiceEngine implements VoiceEngine {
   Completer<void>? resultGate;
 
   bool micOn = false;
-  bool disposed = false;
   final calls = <String>[];
   late VoiceEngineEvents events;
 
@@ -47,10 +44,9 @@ class FakeVoiceEngine implements VoiceEngine {
   }
 
   @override
-  Future<String> result({bool silent = false}) async {
-    calls.add(silent ? 'result (silent)' : 'result');
+  Future<String> result() async {
+    calls.add('result');
     await resultGate?.future;
-    if (resultError != null) throw resultError!;
     return words;
   }
 
@@ -58,11 +54,5 @@ class FakeVoiceEngine implements VoiceEngine {
   Future<void> cancel() async {
     calls.add('cancel');
     micOn = false;
-  }
-
-  @override
-  Future<void> dispose() async {
-    expect(micOn, isFalse, reason: 'disposed with the microphone on');
-    disposed = true;
   }
 }

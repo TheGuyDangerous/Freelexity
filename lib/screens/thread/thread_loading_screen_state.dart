@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/custom_page_route.dart';
 import '../../l10n/l10n.dart';
+import '../../widgets/model_picker/ask_for_model.dart';
 import '../../widgets/thread/loading/search_paused.dart';
 import '../../widgets/thread/loading/thread_loading_app_bar.dart';
 import '../../widgets/thread/loading/thread_loading_body.dart';
@@ -24,6 +25,9 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   }
 
   Future<void> _search() async {
+    final hasModel = await askForModel(context);
+    if (!mounted || !_isOnTop) return;
+    if (!hasModel) return Navigator.of(context).pop();
     final results = await _controller.search(context, widget.query);
     if (!mounted || !_isOnTop) return;
     if (results != null) {

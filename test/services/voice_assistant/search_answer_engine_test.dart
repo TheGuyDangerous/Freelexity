@@ -5,12 +5,13 @@ import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/assistant/answer_engine_setup.dart';
+import '../../helpers/llm/chosen_model.dart';
 
 void main() {
   setUpAnswerEngine();
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({'groqApiKey': 'groq'});
+    SharedPreferences.setMockInitialValues(chosenModel);
   });
 
   final failures = <String, SearchException>{
