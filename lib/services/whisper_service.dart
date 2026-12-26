@@ -1,7 +1,6 @@
-import 'package:http/http.dart' as http;
-
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../utils/timeouts.dart';
@@ -10,8 +9,6 @@ class WhisperService {
   static const String _baseUrl =
       'https://api.groq.com/openai/v1/audio/transcriptions';
 
-  /// [_client] lets tests stub the network. Without it the request is sent
-  /// with its own short-lived client, as before.
   WhisperService({this._client});
 
   final http.Client? _client;

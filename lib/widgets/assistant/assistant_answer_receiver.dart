@@ -2,32 +2,21 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../../models/voice_assistant_models.dart';
-import '../../screens/thread/thread_screen.dart';
+import '../../models/voice_answer.dart';
+import '../../screens/assistant/answer_thread.dart';
 import '../../services/voice_assistant/assistant_handoff.dart';
 
-Widget _threadFor(VoiceAnswer answer) => ThreadScreen(
-  query: answer.query,
-  searchResults: [for (final source in answer.sources) source.toSearchResult()],
-  summary: answer.summary,
-);
-
-/// Shows the answer the assistant overlay handed over with "Open in app".
-///
-/// Sits on the home screen. When the app starts or comes back to the
-/// foreground with an answer waiting, it closes the screens on top of the
-/// home screen and opens the answer's thread.
 class AssistantAnswerReceiver extends StatefulWidget {
+  final Widget child;
+  final AssistantHandoff handoff;
+  final Widget Function(VoiceAnswer answer) threadBuilder;
+
   const AssistantAnswerReceiver({
     super.key,
     required this.child,
     this.handoff = const AssistantHandoff(),
-    this.threadBuilder = _threadFor,
+    this.threadBuilder = AnswerThread.new,
   });
-
-  final Widget child;
-  final AssistantHandoff handoff;
-  final Widget Function(VoiceAnswer answer) threadBuilder;
 
   @override
   State<AssistantAnswerReceiver> createState() =>

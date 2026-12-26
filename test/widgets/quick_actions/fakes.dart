@@ -11,7 +11,6 @@ import 'package:freelexity/services/quick_actions/quick_action_source.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
-/// Quick actions the test sends by hand.
 class FakeQuickActionSource implements QuickActionSource {
   final controller = StreamController<QuickAction>();
 
@@ -21,7 +20,6 @@ class FakeQuickActionSource implements QuickActionSource {
   Stream<QuickAction> launches() => controller.stream;
 }
 
-/// A picker that returns [image], or throws [error], and records the sources.
 class FakeImagePicker implements ImagePickerService {
   FakeImagePicker({this.image, this.error});
 
@@ -36,7 +34,6 @@ class FakeImagePicker implements ImagePickerService {
     return image;
   }
 
-  /// What Android kept from before the app was stopped.
   PickedImage? lost;
   int lostReads = 0;
 
@@ -54,8 +51,6 @@ final testPhoto = PickedImage(
   mimeType: 'image/jpeg',
 );
 
-/// Groq on a [MockClient]: answers [query], or [status] without a body.
-/// [hold] keeps the answer back until it completes.
 ImageQueryService fakeGroq({
   String? apiKey = 'test-key',
   String query = 'Golden Gate Bridge history',

@@ -6,10 +6,6 @@ import 'package:flutter_tts/flutter_tts.dart';
 import '../../utils/audio_helpers.dart';
 import 'speech_output.dart';
 
-/// [SpeechOutput] backed by the system text-to-speech engine (`flutter_tts`),
-/// with the same voice settings the thread screen uses, in the app's
-/// language, unless the assistant page in Settings picked a voice or a
-/// speed.
 class TtsSpeechOutput implements SpeechOutput {
   TtsSpeechOutput({
     FlutterTts? tts,
@@ -19,13 +15,8 @@ class TtsSpeechOutput implements SpeechOutput {
   }) : _tts = tts ?? FlutterTts();
 
   final FlutterTts _tts;
-
-  /// A system voice to read with, with its [voiceLocale]; null keeps the
-  /// default voice of the app's language.
   final String? voiceName;
   final String? voiceLocale;
-
-  /// Null keeps the app's usual speed.
   final double? speechRate;
   bool _configured = false;
   Completer<void>? _speaking;
@@ -40,14 +31,11 @@ class TtsSpeechOutput implements SpeechOutput {
       try {
         await _tts.setVoice({'name': voice, 'locale': locale});
       } catch (e) {
-        // An uninstalled voice: keep the default one.
         debugPrint('Could not use the voice $voice: $e');
       }
     }
     final rate = speechRate;
     if (rate != null) await _tts.setSpeechRate(rate);
-    // speak() returns as soon as the text is queued; the handlers below say
-    // when it has actually been spoken.
     await _tts.awaitSpeakCompletion(false);
     _tts.setCompletionHandler(_finish);
     _tts.setCancelHandler(_finish);

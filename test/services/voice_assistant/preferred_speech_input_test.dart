@@ -3,7 +3,7 @@ import 'package:freelexity/services/voice_assistant/preferred_speech_input.dart'
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../helpers/voice_assistant_fakes.dart';
+import '../../helpers/fake_speech_input.dart';
 
 void main() {
   late FakeSpeechInput device;

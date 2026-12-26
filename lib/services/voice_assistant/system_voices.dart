@@ -1,14 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
-/// A text-to-speech voice installed on the phone.
 @immutable
 class SystemVoice {
   const SystemVoice({required this.name, required this.locale});
 
   final String name;
-
-  /// As the engine reports it, for example `es-ES`.
   final String locale;
 
   @override
@@ -22,14 +19,11 @@ class SystemVoice {
   String toString() => '$name ($locale)';
 }
 
-/// Lists the phone's text-to-speech voices for a language.
 class SystemVoices {
   SystemVoices({this._tts});
 
   FlutterTts? _tts;
 
-  /// The voices for [languageCode] (such as `fr`), sorted by locale and
-  /// name, or an empty list when the engine lists none.
   Future<List<SystemVoice>> forLanguage(String languageCode) async {
     final Object? raw;
     try {

@@ -39,10 +39,8 @@ void main() {
   });
 
   test('reads an answer the overlay engine wrote meanwhile', () async {
-    // The app's engine has its preferences loaded already...
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString(AssistantHandoff.prefsKey), isNull);
-    // ...when the overlay's engine writes the answer to the store.
     await SharedPreferencesStorePlatform.instance.setValue(
       'String',
       'flutter.${AssistantHandoff.prefsKey}',

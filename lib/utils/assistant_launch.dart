@@ -1,18 +1,5 @@
-/// What opened the assistant overlay.
-enum AssistantTrigger {
-  /// The system assist gesture (long-press home, corner swipe, power button)
-  /// with Freelexity as the default digital assistant app.
-  assist,
+enum AssistantTrigger { assist, voiceCommand, unknown }
 
-  /// A voice command button, for example on a headset.
-  voiceCommand,
-
-  unknown,
-}
-
-/// How the overlay was launched, read from the initial route that
-/// `AssistantActivity` (Android) builds from its intent, for example
-/// `/assistant?source=assist&input=keyboard`.
 class AssistantLaunch {
   const AssistantLaunch({
     this.trigger = AssistantTrigger.unknown,
@@ -22,10 +9,6 @@ class AssistantLaunch {
   static const String path = '/assistant';
 
   final AssistantTrigger trigger;
-
-  /// False when the system says the user prefers typing
-  /// (`EXTRA_ASSIST_INPUT_HINT_KEYBOARD`); then the overlay waits for a tap
-  /// instead of opening the microphone straight away.
   final bool autoListen;
 
   static bool isAssistantRoute(String? route) {
@@ -34,7 +17,6 @@ class AssistantLaunch {
     return uri != null && uri.path == path;
   }
 
-  /// Reads a route; anything unexpected falls back to a plain voice launch.
   factory AssistantLaunch.fromRoute(String? route) {
     final uri = route == null ? null : Uri.tryParse(route);
     if (uri == null || uri.path != path) return const AssistantLaunch();

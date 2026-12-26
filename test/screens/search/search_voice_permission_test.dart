@@ -1,5 +1,3 @@
-// In a file of its own: once the speech plugin was allowed to start, it does not
-// ask again for as long as the test process lives.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:iconsax/iconsax.dart';
 

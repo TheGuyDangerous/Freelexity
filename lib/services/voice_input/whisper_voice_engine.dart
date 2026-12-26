@@ -9,7 +9,6 @@ import '../whisper_service.dart';
 import 'speech_level_detector.dart';
 import 'voice_engine.dart';
 
-/// [VoiceEngine] that records the question and has Whisper transcribe it.
 class WhisperVoiceEngine implements VoiceEngine {
   WhisperVoiceEngine({
     AudioRecorder? recorder,
@@ -31,7 +30,6 @@ class WhisperVoiceEngine implements VoiceEngine {
 
   @override
   Future<SpeechReadiness> prepare() async {
-    // Asks for the permission when the user has not decided yet.
     return await _recorder.hasPermission()
         ? SpeechReadiness.ready
         : SpeechReadiness.permissionDenied;
@@ -44,7 +42,6 @@ class WhisperVoiceEngine implements VoiceEngine {
       '${directory.path}/'
       'audio_${DateTime.now().microsecondsSinceEpoch}.m4a',
     );
-    // Set first: if start() fails half way, cancel() still closes the recorder.
     _recording = true;
     await _recorder.start(const RecordConfig(), path: file.path);
 

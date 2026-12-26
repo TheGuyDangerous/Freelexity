@@ -1,0 +1,39 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/services/quick_actions/quick_action_router.dart';
+
+import '../../helpers/quick_action_page.dart';
+import 'fakes.dart';
+
+void main() {
+  setUpQuickActionPage();
+
+  testWidgets('searches for a photo Android kept while the app was stopped', (
+    tester,
+  ) async {
+    final picker = FakeImagePicker()..lost = testPhoto;
+    await pumpSearch(
+      tester,
+      imageSearch: fakeImageSearch(
+        picker: picker,
+        groq: fakeGroq(query: 'Golden Gate Bridge'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+
+    expect(queries, ['Golden Gate Bridge']);
+    expect(picker.sources, isEmpty, reason: 'no camera is opened again');
+    await dismissSnackBars(tester);
+  });
+
+  testWidgets('looks for a kept photo once', (tester) async {
+    final picker = FakeImagePicker();
+    await pumpSearch(tester, imageSearch: fakeImageSearch(picker: picker));
+    await tester.pump();
+    await send(tester, QuickAction.voice);
+
+    expect(picker.lostReads, 1);
+    expect(queries, isEmpty);
+  });
+}
