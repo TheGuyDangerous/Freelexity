@@ -2056,5 +2056,9 @@
   "assistantSettingsElevenLabsHint": "Answers are read by your ElevenLabs voice, and by the phone's voice when ElevenLabs cannot be reached.",
   "@assistantSettingsElevenLabsHint": {
     "description": "Voice assistant settings: explains the ElevenLabs voice and its fallback."
+  },
+  "onDeviceTooHot": "Your phone is too warm to run the on-device model now. Let it cool down, or use Groq or a local server for summaries.",
+  "@onDeviceTooHot": {
+    "description": "Message when Android reports severe thermal throttling and the on-device model is not run."
   }
 }

@@ -15,6 +15,7 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        DeviceConditionsChannel.register(flutterEngine, this)
         // The voice assistant page in Settings (lib/services/voice_assistant/assistant_setup.dart).
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, ASSISTANT_SETUP_CHANNEL)
             .setMethodCallHandler { call, result ->

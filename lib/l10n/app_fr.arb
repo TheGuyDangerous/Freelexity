@@ -380,5 +380,6 @@
   "assistantSettingsElevenLabsVoice": "Voix ElevenLabs",
   "assistantSettingsElevenLabsLoad": "Charger mes voix",
   "assistantSettingsElevenLabsPick": "Chargez vos voix, puis choisissez-en une",
-  "assistantSettingsElevenLabsHint": "Les réponses sont lues par votre voix ElevenLabs, et par la voix du téléphone quand ElevenLabs est injoignable."
+  "assistantSettingsElevenLabsHint": "Les réponses sont lues par votre voix ElevenLabs, et par la voix du téléphone quand ElevenLabs est injoignable.",
+  "onDeviceTooHot": "Votre téléphone est trop chaud pour exécuter le modèle sur l'appareil maintenant. Laissez-le refroidir, ou utilisez Groq ou un serveur local pour les résumés."
 }

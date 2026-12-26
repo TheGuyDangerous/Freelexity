@@ -4,6 +4,7 @@ import 'package:path/path.dart' as p;
 
 import '../../../l10n/l10n.dart';
 import '../summarization_provider.dart';
+import 'device_conditions.dart';
 import 'on_device_model_host.dart';
 import 'on_device_support.dart';
 
@@ -17,8 +18,10 @@ class OnDeviceProvider implements SummarizationProvider {
     this.maxTokens = 512,
     this.maxContentChars = 4000,
     bool? supported,
+    DeviceConditionsReader? conditions,
   })  : _host = host ?? OnDeviceModelHost.instance,
-        _supported = supported ?? onDeviceInferenceSupported();
+        _supported = supported ?? onDeviceInferenceSupported(),
+        _conditions = conditions ?? DeviceConditionsReader();
 
   /// The selected GGUF file, or null when none is selected.
   final String? modelPath;
@@ -38,6 +41,20 @@ class OnDeviceProvider implements SummarizationProvider {
 
   /// False on a CPU the app has no llama.cpp for (32-bit phones).
   final bool _supported;
+
+  /// The phone's temperature and battery.
+  final DeviceConditionsReader _conditions;
+
+  /// How many tokens the model may write now: none on a phone that is
+  /// already throttling hard for heat, half of [limit] on a warm phone, in
+  /// battery saver or on a low battery that is not charging.
+  Future<int> _tokenBudget(int limit) async {
+    final now = await _conditions.read();
+    if (now.tooHot) {
+      throw SummarizationException(L10n.current.onDeviceTooHot);
+    }
+    return now.shouldSave ? limit ~/ 2 : limit;
+  }
 
   @override
   String get id {
@@ -93,7 +110,7 @@ class OnDeviceProvider implements SummarizationProvider {
       modelPath: path,
       system: system,
       user: user,
-      maxTokens: maxTokens,
+      maxTokens: await _tokenBudget(maxTokens),
       temperature: temperature,
     );
     return SummarizationPrompt.cleanReply(reply);
@@ -114,7 +131,7 @@ class OnDeviceProvider implements SummarizationProvider {
         content: content,
         maxContentChars: maxContentChars,
       ),
-      maxTokens: maxTokens,
+      maxTokens: await _tokenBudget(maxTokens),
     );
 
     final summary = SummarizationPrompt.cleanReply(reply);
