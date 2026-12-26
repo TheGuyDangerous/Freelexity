@@ -1,3 +1,5 @@
+import 'search_result.dart';
+
 class AnswerSource {
   final String title;
   final String url;
@@ -20,10 +22,7 @@ class AnswerSource {
     );
   }
 
-  String get host {
-    final host = Uri.tryParse(url)?.host ?? '';
-    return host.startsWith('www.') ? host.substring(4) : host;
-  }
+  String get host => hostWithoutWww(url);
 
   Map<String, dynamic> toSearchResult() => {
     'title': title,
