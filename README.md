@@ -36,6 +36,12 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 - Related questions suggestion
 - Search history with local storage
 - Image search results
+- The app in English, Spanish, French and Hindi, with a language picker in Settings
+- Android home screen widgets: a search bar and quick actions for camera, gallery, voice and text
+- Photo search: take or pick a photo and search for what it shows
+- Freelexity as Android's default digital assistant, with a voice overlay over any app
+- Brave or Google as the search provider
+- Local LLM summarization through an OpenAI-compatible server (Ollama, LM Studio, llama.cpp) or on-device GGUF models with a model manager
 
 ## Prerequisites
 
