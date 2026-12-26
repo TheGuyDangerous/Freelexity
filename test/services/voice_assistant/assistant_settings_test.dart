@@ -71,4 +71,32 @@ void main() {
     expect(settings.animation, AssistantAnimation.normal);
     expect(settings.speechRate, AssistantSettings.maxSpeechRate);
   });
+
+  test('keeps the ElevenLabs voice and uses it once it is complete', () async {
+    SharedPreferences.setMockInitialValues({});
+    expect((await store.load()).voiceEngine, AssistantVoiceEngine.system);
+
+    const settings = AssistantSettings(
+      voiceEngine: AssistantVoiceEngine.elevenLabs,
+      elevenLabsApiKey: 'sk_test',
+      elevenLabsVoiceId: 'voice-1',
+      elevenLabsVoiceName: 'Rachel',
+    );
+    await store.save(settings);
+    final loaded = await store.load();
+
+    expect(loaded.voiceEngine, AssistantVoiceEngine.elevenLabs);
+    expect(loaded.elevenLabsApiKey, 'sk_test');
+    expect(loaded.elevenLabsVoiceId, 'voice-1');
+    expect(loaded.elevenLabsVoiceName, 'Rachel');
+    expect(loaded.usesElevenLabs, isTrue);
+    expect(settings.copyWith(elevenLabsApiKey: ' ').usesElevenLabs, isFalse);
+    expect(
+        const AssistantSettings(
+                voiceEngine: AssistantVoiceEngine.elevenLabs,
+                elevenLabsApiKey: 'sk_test')
+            .usesElevenLabs,
+        isFalse,
+        reason: 'no voice picked yet');
+  });
 }

@@ -12,8 +12,10 @@ import '../../services/voice_assistant/assistant_handoff.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
 import '../../services/voice_assistant/assistant_settings.dart';
 import '../../services/voice_assistant/device_speech_input.dart';
+import '../../services/voice_assistant/elevenlabs_speech_output.dart';
 import '../../services/voice_assistant/preferred_speech_input.dart';
 import '../../services/voice_assistant/search_answer_engine.dart';
+import '../../services/voice_assistant/speech_output.dart';
 import '../../services/voice_assistant/tts_speech_output.dart';
 import '../../services/voice_assistant/whisper_speech_input.dart';
 import '../../theme/theme_provider.dart';
@@ -54,17 +56,32 @@ Future<void> runAssistant() async {
             whisper: WhisperSpeechInput(),
           ),
           answerEngine: SearchAnswerEngine(),
-          speechOutput: TtsSpeechOutput(
-            voiceName: settings.voiceName,
-            voiceLocale: settings.voiceLocale,
-            speechRate: settings.speechRate,
-          ),
+          speechOutput: speechOutputFor(settings),
           // The Library lists the assistant's answers with the app's searches
           // (unless incognito mode is on).
           saveAnswer: _saveToHistory,
         ),
       ),
     ),
+  );
+}
+
+/// How the overlay reads answers out loud: with the ElevenLabs voice picked
+/// on the assistant page (and the phone's voice when ElevenLabs fails), or
+/// with the phone's voice.
+SpeechOutput speechOutputFor(AssistantSettings settings) {
+  final system = TtsSpeechOutput(
+    voiceName: settings.voiceName,
+    voiceLocale: settings.voiceLocale,
+    speechRate: settings.speechRate,
+  );
+  if (!settings.usesElevenLabs) return system;
+  return FallbackSpeechOutput(
+    primary: ElevenLabsSpeechOutput(
+      api: ElevenLabsApi(apiKey: settings.elevenLabsApiKey),
+      voiceId: settings.elevenLabsVoiceId!,
+    ),
+    fallback: system,
   );
 }
 

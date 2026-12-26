@@ -2006,5 +2006,55 @@
         "example": "llama3.2:1b"
       }
     }
+  },
+  "elevenLabsUnreachable": "Could not reach ElevenLabs. Check your internet connection.",
+  "@elevenLabsUnreachable": {
+    "description": "Voice assistant settings and voice: ElevenLabs could not be reached."
+  },
+  "elevenLabsKeyRejected": "ElevenLabs did not accept the API key.",
+  "@elevenLabsKeyRejected": {
+    "description": "Voice assistant settings and voice: the ElevenLabs API key was rejected."
+  },
+  "elevenLabsRateLimited": "ElevenLabs is limiting requests right now. Try again in a moment.",
+  "@elevenLabsRateLimited": {
+    "description": "Voice assistant settings and voice: ElevenLabs rate limit or quota."
+  },
+  "elevenLabsFailed": "ElevenLabs could not read the answer (error {status}).",
+  "@elevenLabsFailed": {
+    "description": "Voice assistant settings and voice: another ElevenLabs error; status is the HTTP status code.",
+    "placeholders": {
+      "status": {
+        "type": "String",
+        "example": "500"
+      }
+    }
+  },
+  "assistantSettingsVoiceEngine": "Who reads the answers",
+  "@assistantSettingsVoiceEngine": {
+    "description": "Voice assistant settings: title of the choice between the phone's voice and ElevenLabs."
+  },
+  "assistantSettingsVoiceSystem": "Phone",
+  "@assistantSettingsVoiceSystem": {
+    "description": "Voice assistant settings: the phone's own text-to-speech voices."
+  },
+  "assistantSettingsElevenLabsKey": "ElevenLabs API key",
+  "@assistantSettingsElevenLabsKey": {
+    "description": "Voice assistant settings: label of the ElevenLabs API key field."
+  },
+  "assistantSettingsElevenLabsVoice": "ElevenLabs voice",
+  "@assistantSettingsElevenLabsVoice": {
+    "description": "Voice assistant settings: title of the ElevenLabs voice picker."
+  },
+  "assistantSettingsElevenLabsLoad": "Load my voices",
+  "@assistantSettingsElevenLabsLoad": {
+    "description": "Voice assistant settings: button that lists the voices of the user's ElevenLabs account."
+  },
+  "assistantSettingsElevenLabsPick": "Load your voices, then pick one",
+  "@assistantSettingsElevenLabsPick": {
+    "description": "Voice assistant settings: shown in the ElevenLabs voice picker before a voice is chosen."
+  },
+  "assistantSettingsElevenLabsHint": "Answers are read by your ElevenLabs voice, and by the phone's voice when ElevenLabs cannot be reached.",
+  "@assistantSettingsElevenLabsHint": {
+    "description": "Voice assistant settings: explains the ElevenLabs voice and its fallback."
   }
 }

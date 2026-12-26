@@ -48,6 +48,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   webview_flutter: ^4.14.1
+  audioplayers: ^6.8.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

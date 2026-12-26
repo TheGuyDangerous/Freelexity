@@ -40,6 +40,24 @@ enum AssistantAnimation {
           orElse: () => AssistantAnimation.normal);
 }
 
+/// Who reads the assistant's answers out loud.
+enum AssistantVoiceEngine {
+  /// The phone's text-to-speech engine.
+  system('system'),
+
+  /// An ElevenLabs voice, with the phone's voice as the fallback.
+  elevenLabs('elevenLabs');
+
+  const AssistantVoiceEngine(this.storageValue);
+
+  /// The value kept in SharedPreferences.
+  final String storageValue;
+
+  static AssistantVoiceEngine fromStorage(String? value) =>
+      values.firstWhere((engine) => engine.storageValue == value,
+          orElse: () => AssistantVoiceEngine.system);
+}
+
 /// The user's voice assistant choices, set on the assistant page in
 /// Settings and read by the overlay each time it opens.
 class AssistantSettings {
@@ -51,6 +69,10 @@ class AssistantSettings {
     this.voiceName,
     this.voiceLocale,
     this.speechRate = defaultSpeechRate,
+    this.voiceEngine = AssistantVoiceEngine.system,
+    this.elevenLabsApiKey = '',
+    this.elevenLabsVoiceId,
+    this.elevenLabsVoiceName,
   });
 
   /// The rate the app's text-to-speech uses everywhere else.
@@ -79,6 +101,20 @@ class AssistantSettings {
   /// Text-to-speech speed, from [minSpeechRate] to [maxSpeechRate].
   final double speechRate;
 
+  final AssistantVoiceEngine voiceEngine;
+  final String elevenLabsApiKey;
+
+  /// The ElevenLabs voice picked, with its name for the settings page.
+  final String? elevenLabsVoiceId;
+  final String? elevenLabsVoiceName;
+
+  /// Whether answers are read by ElevenLabs: it is picked, with a key and a
+  /// voice.
+  bool get usesElevenLabs =>
+      voiceEngine == AssistantVoiceEngine.elevenLabs &&
+      elevenLabsApiKey.trim().isNotEmpty &&
+      (elevenLabsVoiceId ?? '').isNotEmpty;
+
   AssistantSettings copyWith({
     bool? listenOnOpen,
     bool? hapticFeedback,
@@ -88,6 +124,10 @@ class AssistantSettings {
     String? voiceLocale,
     bool clearVoice = false,
     double? speechRate,
+    AssistantVoiceEngine? voiceEngine,
+    String? elevenLabsApiKey,
+    String? elevenLabsVoiceId,
+    String? elevenLabsVoiceName,
   }) {
     return AssistantSettings(
       listenOnOpen: listenOnOpen ?? this.listenOnOpen,
@@ -97,6 +137,10 @@ class AssistantSettings {
       voiceName: clearVoice ? null : (voiceName ?? this.voiceName),
       voiceLocale: clearVoice ? null : (voiceLocale ?? this.voiceLocale),
       speechRate: speechRate ?? this.speechRate,
+      voiceEngine: voiceEngine ?? this.voiceEngine,
+      elevenLabsApiKey: elevenLabsApiKey ?? this.elevenLabsApiKey,
+      elevenLabsVoiceId: elevenLabsVoiceId ?? this.elevenLabsVoiceId,
+      elevenLabsVoiceName: elevenLabsVoiceName ?? this.elevenLabsVoiceName,
     );
   }
 }
@@ -112,6 +156,10 @@ class AssistantSettingsStore {
   static const String voiceNameKey = 'assistantVoiceName';
   static const String voiceLocaleKey = 'assistantVoiceLocale';
   static const String speechRateKey = 'assistantSpeechRate';
+  static const String voiceEngineKey = 'assistantVoiceEngine';
+  static const String elevenLabsApiKeyKey = 'elevenLabsApiKey';
+  static const String elevenLabsVoiceIdKey = 'elevenLabsVoiceId';
+  static const String elevenLabsVoiceNameKey = 'elevenLabsVoiceName';
 
   Future<AssistantSettings> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -131,6 +179,11 @@ class AssistantSettingsStore {
           ? AssistantSettings.defaultSpeechRate
           : rate.clamp(
               AssistantSettings.minSpeechRate, AssistantSettings.maxSpeechRate),
+      voiceEngine:
+          AssistantVoiceEngine.fromStorage(prefs.getString(voiceEngineKey)),
+      elevenLabsApiKey: prefs.getString(elevenLabsApiKeyKey) ?? '',
+      elevenLabsVoiceId: prefs.getString(elevenLabsVoiceIdKey),
+      elevenLabsVoiceName: prefs.getString(elevenLabsVoiceNameKey),
     );
   }
 
@@ -150,5 +203,16 @@ class AssistantSettingsStore {
       await prefs.setString(voiceLocaleKey, locale);
     }
     await prefs.setDouble(speechRateKey, settings.speechRate);
+    await prefs.setString(voiceEngineKey, settings.voiceEngine.storageValue);
+    await prefs.setString(elevenLabsApiKeyKey, settings.elevenLabsApiKey);
+    final elevenVoice = settings.elevenLabsVoiceId;
+    if (elevenVoice == null) {
+      await prefs.remove(elevenLabsVoiceIdKey);
+      await prefs.remove(elevenLabsVoiceNameKey);
+    } else {
+      await prefs.setString(elevenLabsVoiceIdKey, elevenVoice);
+      await prefs.setString(
+          elevenLabsVoiceNameKey, settings.elevenLabsVoiceName ?? elevenVoice);
+    }
   }
 }

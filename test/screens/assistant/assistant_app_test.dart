@@ -14,6 +14,8 @@ import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/assistant_handoff.dart';
 import 'package:freelexity/services/voice_assistant/assistant_platform_bridge.dart';
 import 'package:freelexity/services/voice_assistant/assistant_settings.dart';
+import 'package:freelexity/services/voice_assistant/elevenlabs_speech_output.dart';
+import 'package:freelexity/services/voice_assistant/tts_speech_output.dart';
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/widgets/assistant/voice_circle.dart';
@@ -132,6 +134,27 @@ void main() {
     await tester.tap(find.byType(VoiceCircle));
     await tester.pump();
     expect(controller.status, VoiceAssistantStatus.listening);
+  });
+
+  test('reads with ElevenLabs only when it is fully set up', () {
+    expect(speechOutputFor(const AssistantSettings()), isA<TtsSpeechOutput>());
+    expect(
+        speechOutputFor(const AssistantSettings(
+          voiceEngine: AssistantVoiceEngine.elevenLabs,
+          elevenLabsApiKey: 'sk_test',
+        )),
+        isA<TtsSpeechOutput>(),
+        reason: 'no voice picked yet');
+
+    final eleven = speechOutputFor(const AssistantSettings(
+      voiceEngine: AssistantVoiceEngine.elevenLabs,
+      elevenLabsApiKey: 'sk_test',
+      elevenLabsVoiceId: 'voice-1',
+    ));
+    expect(eleven, isA<FallbackSpeechOutput>());
+    eleven as FallbackSpeechOutput;
+    expect(eleven.primary, isA<ElevenLabsSpeechOutput>());
+    expect(eleven.fallback, isA<TtsSpeechOutput>());
   });
 
   testWidgets('closing the overlay finishes the activity', (tester) async {

@@ -369,5 +369,16 @@
   "photoSearchGallery": "Buscar con una foto",
   "searchTypeQuestion": "Escribir una pregunta",
   "photoSearchNeedsKeyOrServer": "Para buscar con una foto, añade tu clave de API de Groq en Ajustes o elige para los resúmenes un servidor local con un modelo que entienda imágenes.",
-  "photoSearchLocalFailed": "Tu servidor local no pudo leer la foto con {model}. Elige un modelo que entienda imágenes, como llava o qwen2.5vl, o añade una clave de API de Groq."
+  "photoSearchLocalFailed": "Tu servidor local no pudo leer la foto con {model}. Elige un modelo que entienda imágenes, como llava o qwen2.5vl, o añade una clave de API de Groq.",
+  "elevenLabsUnreachable": "No se pudo conectar con ElevenLabs. Comprueba tu conexión a Internet.",
+  "elevenLabsKeyRejected": "ElevenLabs no aceptó la clave de API.",
+  "elevenLabsRateLimited": "ElevenLabs está limitando las solicitudes. Inténtalo de nuevo en un momento.",
+  "elevenLabsFailed": "ElevenLabs no pudo leer la respuesta (error {status}).",
+  "assistantSettingsVoiceEngine": "Quién lee las respuestas",
+  "assistantSettingsVoiceSystem": "Teléfono",
+  "assistantSettingsElevenLabsKey": "Clave de API de ElevenLabs",
+  "assistantSettingsElevenLabsVoice": "Voz de ElevenLabs",
+  "assistantSettingsElevenLabsLoad": "Cargar mis voces",
+  "assistantSettingsElevenLabsPick": "Carga tus voces y elige una",
+  "assistantSettingsElevenLabsHint": "Las respuestas las lee tu voz de ElevenLabs, y la voz del teléfono cuando no se puede conectar con ElevenLabs."
 }

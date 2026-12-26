@@ -1,9 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/settings/assistant_settings_screen.dart';
 import 'package:freelexity/services/voice_assistant/assistant_settings.dart';
 import 'package:freelexity/services/voice_assistant/assistant_setup.dart';
+import 'package:freelexity/services/voice_assistant/elevenlabs_speech_output.dart';
 import 'package:freelexity/services/voice_assistant/system_voices.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/l10n.dart';
@@ -46,6 +51,22 @@ void main() {
     voices = _FakeVoices();
   });
 
+  /// What the fake ElevenLabs account answers for its voices.
+  late http.Response elevenLabsVoices;
+  late List<http.Request> elevenLabsRequests;
+
+  setUp(() {
+    elevenLabsVoices = http.Response(
+        jsonEncode({
+          'voices': [
+            {'voice_id': 'v-rachel', 'name': 'Rachel'},
+            {'voice_id': 'v-adam', 'name': 'Adam'},
+          ],
+        }),
+        200);
+    elevenLabsRequests = [];
+  });
+
   Future<void> showScreen(WidgetTester tester,
       {Locale locale = const Locale('en')}) async {
     // A 360 dp wide phone, tall enough to show the whole page.
@@ -54,7 +75,17 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(localizedApp(
       locale: locale,
-      home: AssistantSettingsScreen(setup: setup, voices: voices),
+      home: AssistantSettingsScreen(
+        setup: setup,
+        voices: voices,
+        elevenLabs: (key) => ElevenLabsApi(
+          apiKey: key,
+          client: MockClient((request) async {
+            elevenLabsRequests.add(request);
+            return elevenLabsVoices;
+          }),
+        ),
+      ),
     ));
     await tester.pumpAndSettle();
   }
@@ -155,6 +186,48 @@ void main() {
 
     settings = await saved();
     expect(settings.voiceName, isNull);
+  });
+
+  testWidgets('reads answers with an ElevenLabs voice of the account',
+      (tester) async {
+    await showScreen(tester);
+    expect(find.byKey(const Key('elevenlabs-key')), findsNothing);
+
+    await tester.tap(find.text('ElevenLabs'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+        find.descendant(
+            of: find.byKey(const Key('elevenlabs-key')),
+            matching: find.byType(TextField)),
+        ' sk_test ');
+    await tester.tap(find.byKey(const Key('elevenlabs-load')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('elevenlabs-voice')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Rachel').last);
+    await tester.pumpAndSettle();
+
+    expect(elevenLabsRequests.single.headers['xi-api-key'], 'sk_test');
+    final settings = await saved();
+    expect(settings.voiceEngine, AssistantVoiceEngine.elevenLabs);
+    expect(settings.elevenLabsApiKey, 'sk_test');
+    expect(settings.elevenLabsVoiceId, 'v-rachel');
+    expect(settings.elevenLabsVoiceName, 'Rachel');
+    expect(settings.usesElevenLabs, isTrue);
+  });
+
+  testWidgets('says why the ElevenLabs voices could not be loaded',
+      (tester) async {
+    elevenLabsVoices = http.Response('', 401);
+    await const AssistantSettingsStore().save(const AssistantSettings(
+        voiceEngine: AssistantVoiceEngine.elevenLabs,
+        elevenLabsApiKey: 'sk_old'));
+    await showScreen(tester, locale: const Locale('es'));
+
+    await tester.tap(find.byKey(const Key('elevenlabs-load')));
+    await tester.pumpAndSettle();
+
+    expect(find.text(stringsFor('es').elevenLabsKeyRejected), findsOneWidget);
   });
 
   testWidgets('shows what was saved before', (tester) async {

@@ -14,6 +14,8 @@ const _allowed = {
   // Example values in the local server fields.
   "hintText: 'http://192.168.1.10:11434'",
   "hintText: 'llama3.2:1b'",
+  // A product name.
+  "Text('ElevenLabs'",
 };
 
 final _textLiterals = [

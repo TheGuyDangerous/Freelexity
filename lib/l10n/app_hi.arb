@@ -369,5 +369,16 @@
   "photoSearchGallery": "फ़ोटो से खोजें",
   "searchTypeQuestion": "सवाल टाइप करें",
   "photoSearchNeedsKeyOrServer": "फ़ोटो से खोजने के लिए, सेटिंग में अपनी Groq API कुंजी जोड़ें, या सारांश के लिए ऐसा लोकल सर्वर चुनें जिसका मॉडल तस्वीरें समझता हो।",
-  "photoSearchLocalFailed": "आपका लोकल सर्वर {model} से फ़ोटो नहीं पढ़ सका। तस्वीरें समझने वाला मॉडल चुनें, जैसे llava या qwen2.5vl, या Groq API कुंजी जोड़ें।"
+  "photoSearchLocalFailed": "आपका लोकल सर्वर {model} से फ़ोटो नहीं पढ़ सका। तस्वीरें समझने वाला मॉडल चुनें, जैसे llava या qwen2.5vl, या Groq API कुंजी जोड़ें।",
+  "elevenLabsUnreachable": "ElevenLabs से कनेक्ट नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें।",
+  "elevenLabsKeyRejected": "ElevenLabs ने API कुंजी स्वीकार नहीं की।",
+  "elevenLabsRateLimited": "ElevenLabs अभी अनुरोध सीमित कर रहा है। थोड़ी देर बाद फिर कोशिश करें।",
+  "elevenLabsFailed": "ElevenLabs जवाब नहीं पढ़ सका (त्रुटि {status})।",
+  "assistantSettingsVoiceEngine": "जवाब कौन पढ़े",
+  "assistantSettingsVoiceSystem": "फ़ोन",
+  "assistantSettingsElevenLabsKey": "ElevenLabs API कुंजी",
+  "assistantSettingsElevenLabsVoice": "ElevenLabs की आवाज़",
+  "assistantSettingsElevenLabsLoad": "मेरी आवाज़ें लाएँ",
+  "assistantSettingsElevenLabsPick": "अपनी आवाज़ें लाएँ, फिर एक चुनें",
+  "assistantSettingsElevenLabsHint": "जवाब आपकी ElevenLabs आवाज़ पढ़ती है, और ElevenLabs न मिलने पर फ़ोन की आवाज़।"
 }
