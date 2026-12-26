@@ -10,7 +10,6 @@ class SearchBarButtons extends StatelessWidget {
   final bool hasText;
   final bool isListening;
   final bool isProcessingVoice;
-  final bool useWhisperModel;
   final VoidCallback onSend;
   final VoidCallback onListenPressed;
   final ValueChanged<ImagePickSource>? onPhotoSearch;
@@ -20,7 +19,6 @@ class SearchBarButtons extends StatelessWidget {
     required this.hasText,
     required this.isListening,
     required this.isProcessingVoice,
-    required this.useWhisperModel,
     required this.onSend,
     required this.onListenPressed,
     required this.onPhotoSearch,
@@ -53,10 +51,7 @@ class SearchBarButtons extends StatelessWidget {
         if (isEmpty)
           IconButton(
             tooltip: l10n.searchByVoice,
-            icon: Icon(
-              useWhisperModel ? Iconsax.microphone_2 : Iconsax.microphone,
-              color: theme.colorScheme.onSurface,
-            ),
+            icon: Icon(Iconsax.microphone, color: theme.colorScheme.onSurface),
             onPressed: onListenPressed,
           ),
       ],

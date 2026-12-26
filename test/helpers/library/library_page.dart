@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/route_recorder.dart';
 import '../l10n/l10n.dart';
+import '../llm/chosen_model.dart';
 
 const savedTimestamp = '2024-12-10T10:00:00.000';
 
@@ -24,6 +25,7 @@ String entry(String query, String timestamp, {String? path}) {
 
 void fillLibrary() {
   SharedPreferences.setMockInitialValues({
+    ...chosenModel,
     'saved_threads': [
       entry('Saved jaguar', savedTimestamp, path: '/missing/thread.json'),
     ],

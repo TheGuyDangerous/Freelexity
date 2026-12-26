@@ -33,7 +33,6 @@ void main() {
   test('each provider offers its models once it is set up', () async {
     saveClaudeKey();
     SharedPreferences.setMockInitialValues({
-      'groqApiKey': 'gsk',
       LlmSettingsStore.serverEndpointKey: 'http://10.0.0.2:1234',
       LlmSettingsStore.serverModelKey: 'qwen',
     });
@@ -45,10 +44,9 @@ void main() {
     }
 
     expect(names, [
-      ['Opus 5.5', 'Sonnet 5.5', 'Haiku 5.5', 'Fable 5.2'],
-      ['Llama 3.3 70B'],
-      ['qwen'],
       ['My.gguf'],
+      ['Opus 5.5', 'Sonnet 5.5', 'Haiku 5.5', 'Fable 5.2'],
+      ['qwen'],
     ]);
   });
 

@@ -18,7 +18,7 @@ void main() {
 
   testWidgets('turns a camera photo into a search', (tester) async {
     final picker = FakePhotoPicker(image: testPhoto);
-    final groqAnswer = Completer<void>();
+    final answer = Completer<void>();
     final requests = <http.Request>[];
     await pumpSearch(
       tester,
@@ -26,7 +26,7 @@ void main() {
         picker: picker,
         describer: fakeDescriber(
           query: '"Golden Gate Bridge history"',
-          hold: groqAnswer.future,
+          hold: answer.future,
           requests: requests,
         ),
       ),
@@ -38,7 +38,7 @@ void main() {
     expect(find.text(_en.photoSearchReading), findsOneWidget);
     expect(queries, isEmpty);
 
-    groqAnswer.complete();
+    answer.complete();
     await tester.pump();
     await tester.pump();
 

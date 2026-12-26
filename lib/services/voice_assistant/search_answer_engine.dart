@@ -1,5 +1,7 @@
+import '../../l10n/l10n.dart';
 import '../../models/answer_source.dart';
-import '../llm/llm_settings.dart';
+import '../../utils/constants.dart';
+import '../llm/answer_models.dart';
 import '../llm/summarization_provider.dart';
 import '../llm/summarizer.dart';
 import '../search/answer_content.dart';
@@ -8,39 +10,40 @@ import '../search/search_provider.dart';
 import '../search/search_service.dart';
 import '../search/web_scraper_service.dart';
 import 'answer_engine.dart';
-import 'missing_model_key.dart';
 import 'page_excerpt.dart';
 
 class SearchAnswerEngine implements AnswerEngine {
   final SearchService _searchService;
   final PageExcerpt _excerpt;
   final Summarizer _summarizer;
-  final LlmSettingsStore _llmSettings;
   final int maxSources;
 
   SearchAnswerEngine({
     SearchService? searchService,
     WebScraperService? scraper,
     Summarizer? summarizer,
-    LlmSettingsStore? llmSettings,
     this.maxSources = 5,
     int maxContentLength = 500,
     Duration pageTimeout = const Duration(seconds: 6),
   }) : _searchService = searchService ?? SearchService(),
        _summarizer = summarizer ?? Summarizer(),
-       _llmSettings = llmSettings ?? LlmSettingsStore(),
        _excerpt = PageExcerpt(
          scraper ?? WebScraperService(),
          maxLength: maxContentLength,
          timeout: pageTimeout,
        );
 
+  static String get missingModelMessage =>
+      L10n.current.assistantNeedsModel(AppConstants.appName);
+
   @override
   Future<List<AnswerSource>> search(
     String query, {
     IsCancelled isCancelled = neverCancelled,
   }) async {
-    await _checkKeys();
+    if (await AnswerModels().selected() == null) {
+      throw AnswerEngineNotConfiguredException(missingModelMessage);
+    }
     final List<Map<String, dynamic>> results;
     try {
       results = await _searchService.search(query, isCancelled: isCancelled);
@@ -56,13 +59,6 @@ class SearchAnswerEngine implements AnswerEngine {
           .take(maxSources)
           .map(_readPage),
     );
-  }
-
-  Future<void> _checkKeys() async {
-    final missingKey = await missingModelKey(await _llmSettings.load());
-    if (missingKey != null) {
-      throw AnswerEngineNotConfiguredException(missingKey);
-    }
   }
 
   Future<AnswerSource> _readPage(AnswerSource source) async =>

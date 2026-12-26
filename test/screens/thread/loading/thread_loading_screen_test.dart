@@ -10,13 +10,14 @@ import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/app/toast_texts.dart';
 import '../../../helpers/google/fake_google_browser.dart';
 import '../../../helpers/l10n/l10n.dart';
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/thread/loading_screen_page.dart';
 
 void main() {
   late List<MethodCall> toastCalls;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(chosenModel);
     toastCalls = mockToastChannel();
     sharedGoogleSearch = offlineGoogle();
   });

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/app/themed_app.dart';
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 import '../../../helpers/thread/follow_up_thread.dart';
 
@@ -20,7 +21,10 @@ void main() {
   late FakeSearchService service;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({'enableImageSearch': false});
+    SharedPreferences.setMockInitialValues({
+      ...chosenModel,
+      'enableImageSearch': false,
+    });
     service = FakeSearchService();
     mockTtsChannel();
   });

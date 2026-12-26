@@ -51,7 +51,6 @@ class SearchInput extends StatelessWidget {
               focusNode: focusNode,
               isListening: voice.isListening,
               isProcessingVoice: voice.isProcessing,
-              useWhisperModel: voice.useWhisper,
               onChanged: (_) => _stopVoice(),
               onSubmitted: (_) => onSearch(),
               onListenPressed: onListenPressed,

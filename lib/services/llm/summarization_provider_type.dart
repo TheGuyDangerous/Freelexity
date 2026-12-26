@@ -1,8 +1,7 @@
 enum SummarizationProviderType {
+  onDevice('onDevice'),
   claude('claude'),
-  groq('groq'),
-  localServer('localServer'),
-  onDevice('onDevice');
+  localServer('localServer');
 
   const SummarizationProviderType(this.storageValue);
 
@@ -11,6 +10,6 @@ enum SummarizationProviderType {
   static SummarizationProviderType fromStorage(String? value) =>
       values.firstWhere(
         (type) => type.storageValue == value,
-        orElse: () => SummarizationProviderType.groq,
+        orElse: () => SummarizationProviderType.onDevice,
       );
 }
