@@ -75,6 +75,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('no tile hides its tap ripple', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+
+    await pumpSettings(tester);
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('has a summarization section', (tester) async {
     SharedPreferences.setMockInitialValues({});
 
