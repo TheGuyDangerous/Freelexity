@@ -20,9 +20,8 @@ class OnDeviceModelHost extends ChangeNotifier {
   OnDeviceModelHost({
     LocalLlmRuntime Function()? createRuntime,
     this.contextSize = defaultContextSize,
-    ModelSpeedStore speeds = const ModelSpeedStore(),
-  })  : _createRuntime = createRuntime ?? LlamadartRuntime.new,
-        _speeds = speeds;
+    this._speeds = const ModelSpeedStore(),
+  })  : _createRuntime = createRuntime ?? LlamadartRuntime.new;
 
   /// 2048 tokens hold the prompt (about 1000 tokens of page text) and a
   /// 512-token summary while keeping the KV cache small on phones.

@@ -1,7 +1,7 @@
 // What the user typed in one tab survives a look at another one.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/widgets/settings/api_key_input.dart';

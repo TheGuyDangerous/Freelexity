@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
 import 'dart:convert';
@@ -314,6 +315,13 @@ class LibraryScreenState extends State<LibraryScreen> {
             Expanded(
               child: SmartRefresher(
                 controller: _refreshController,
+                header: defaultTargetPlatform == TargetPlatform.iOS
+                    ? null
+                    : MaterialClassicHeader(
+                        color: theme.primaryColor,
+                        semanticsLabel: MaterialLocalizations.of(context)
+                            .refreshIndicatorSemanticLabel,
+                      ),
                 onRefresh: _onRefresh,
                 child: _isIncognitoMode
                     ? _fillOrScroll(const IncognitoMessage())

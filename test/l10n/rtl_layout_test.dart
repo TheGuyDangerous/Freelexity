@@ -3,7 +3,7 @@
 // paddings, alignments and offsets pointing the wrong way.
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/theme/theme_provider.dart';

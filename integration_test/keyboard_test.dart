@@ -5,7 +5,7 @@
 //
 // With --dart-define=PAUSE_SECONDS=3 it waits at every step that prints
 // "SHOW", long enough to take a screenshot.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/main.dart' as app;
 import 'package:freelexity/screens/library/library_screen.dart';

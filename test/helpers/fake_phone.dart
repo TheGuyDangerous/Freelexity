@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
@@ -28,7 +28,7 @@ class FakePhone {
     _mock(const MethodChannel('PonnamKarthik/fluttertoast'), (_) => true);
     _messenger.setMockStreamHandler(
       const EventChannel('home_widget/updates'),
-      MockStreamHandler.inline(onListen: (_, __) {}),
+      MockStreamHandler.inline(onListen: (_, _) {}),
     );
   }
 
@@ -97,7 +97,7 @@ class FakePhone {
             'confidence': 0.9,
           },
         ],
-        'finalResult': isFinal,
+        'resultType': isFinal ? 2 : 0,
       }),
     );
     await tester.pump();

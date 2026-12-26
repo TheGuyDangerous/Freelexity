@@ -24,7 +24,7 @@ abstract interface class AudioClipPlayer {
 /// An [AudioClipPlayer] on `audioplayers`, through a temporary file, which
 /// every platform plays.
 class AudioplayersClipPlayer implements AudioClipPlayer {
-  AudioplayersClipPlayer({AudioPlayer? player}) : _player = player;
+  AudioplayersClipPlayer({this._player});
 
   AudioPlayer? _player;
   Completer<void>? _playing;
@@ -92,7 +92,7 @@ class ElevenLabsVoice {
 /// The ElevenLabs text-to-speech API: the voices of an account and the
 /// spoken answer.
 class ElevenLabsApi {
-  ElevenLabsApi({required this.apiKey, http.Client? client}) : _client = client;
+  ElevenLabsApi({required this.apiKey, this._client});
 
   static const String _host = 'api.elevenlabs.io';
 
@@ -182,11 +182,10 @@ class ElevenLabsApi {
 /// [SpeechOutput] that reads answers with an ElevenLabs voice.
 class ElevenLabsSpeechOutput implements SpeechOutput {
   ElevenLabsSpeechOutput({
-    required ElevenLabsApi api,
+    required this._api,
     required this.voiceId,
     AudioClipPlayer? player,
-  })  : _api = api,
-        _player = player ?? AudioplayersClipPlayer();
+  })  : _player = player ?? AudioplayersClipPlayer();
 
   final ElevenLabsApi _api;
   final String voiceId;

@@ -66,15 +66,13 @@ Future<String> sha256OfFile(String path) => Isolate.run(() async {
 /// the catalog size and SHA-256 before it replaces the `.part` file.
 class ModelDownloader {
   ModelDownloader({
-    required ModelStore store,
-    http.Client? client,
+    required this._store,
+    this._client,
     FileHasher? hasher,
     PartFileOpener? openPart,
     this.connectTimeout = const Duration(seconds: 30),
     this.stallTimeout = const Duration(seconds: 60),
-  })  : _store = store,
-        _client = client,
-        _hasher = hasher ?? sha256OfFile,
+  })  : _hasher = hasher ?? sha256OfFile,
         _openPart = openPart ?? _openForWriting;
 
   final ModelStore _store;

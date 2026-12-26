@@ -1,6 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/ambiguity_detection_model.dart';
 import 'llm/chat_completion.dart';
@@ -11,9 +11,9 @@ class DeterminerAgentService {
       'https://api.groq.com/openai/v1/chat/completions';
   static const double _defaultAmbiguityThreshold = 0.45;
 
-  /// [client] lets tests stub the network. Without it each request goes
+  /// [_client] lets tests stub the network. Without it each request goes
   /// through the top-level `http` functions, as before.
-  DeterminerAgentService({http.Client? client}) : _client = client;
+  DeterminerAgentService({this._client});
 
   final http.Client? _client;
 

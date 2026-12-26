@@ -71,15 +71,16 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
     Object? sampleRate = 0,
     stt.SpeechListenOptions? listenOptions,
   }) async {
-    listenedIn.add(localeId);
-    if (localeId != null && localeId == broken) {
-      throw stt.ListenFailedException('no recogniser for $localeId');
+    final locale = listenOptions?.localeId;
+    listenedIn.add(locale);
+    if (locale != null && locale == broken) {
+      throw stt.ListenFailedException('no recogniser for $locale');
     }
     resultListener = onResult;
     levelListener = onSoundLevelChange;
     usedOptions = listenOptions;
-    usedPauseFor = pauseFor;
-    usedListenFor = listenFor;
+    usedPauseFor = listenOptions?.pauseFor;
+    usedListenFor = listenOptions?.listenFor;
     listening = true;
   }
 
@@ -100,8 +101,9 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
   }
 
   void result(String words, {bool isFinal = false}) =>
-      resultListener!(SpeechRecognitionResult(
-          [SpeechRecognitionWords(words, null, 0.9)], isFinal));
+      resultListener!(SpeechRecognitionResult.init(
+          [SpeechRecognitionWords(words, null, 0.9)],
+          isFinal ? ResultType.finalResult : ResultType.partial));
   void status(String status) => statusCallback!(status);
   void error(String message) =>
       errorCallback!(SpeechRecognitionError(message, true));

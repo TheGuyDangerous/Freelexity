@@ -35,7 +35,7 @@ class FakeFlutterTts extends Fake implements FlutterTts {
   }
 
   @override
-  Future<dynamic> speak(String text) async => calls.add('speak $text');
+  Future<dynamic> speak(String text, {bool focus = false}) async => calls.add('speak $text');
 }
 
 void main() {

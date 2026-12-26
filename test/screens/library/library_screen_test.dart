@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
@@ -27,7 +27,7 @@ String entry(String query, String timestamp, {String? path}) {
     'query': query,
     'summary': 'Summary of $query',
     'timestamp': timestamp,
-    if (path != null) 'path': path,
+    'path': ?path,
   });
 }
 
@@ -59,7 +59,7 @@ Future<void> pumpLibrary(WidgetTester tester,
       supportedLocales: L10n.supportedLocales,
       builder: L10n.sync,
       home: const LibraryScreen(),
-      navigatorObservers: [if (routes != null) routes],
+      navigatorObservers: [?routes],
     ),
   ));
   // Let the screen and ThemeProvider finish reading preferences.

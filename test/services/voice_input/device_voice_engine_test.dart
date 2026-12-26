@@ -69,8 +69,9 @@ class FakeSpeechToText extends Fake implements SpeechToText {
     dynamic sampleRate = 0,
     SpeechListenOptions? listenOptions,
   }) async {
-    listenedIn.add(localeId);
-    if (localeId != null && localeId == missing) {
+    final locale = listenOptions?.localeId;
+    listenedIn.add(locale);
+    if (locale != null && locale == missing) {
       throw ListenFailedException('No recognizer');
     }
     this.onResult = onResult;
@@ -89,8 +90,9 @@ class FakeSpeechToText extends Fake implements SpeechToText {
   Future<void> cancel() async => micOn = false;
 
   void words(String words, {bool isFinal = false}) =>
-      onResult!(SpeechRecognitionResult(
-          [SpeechRecognitionWords(words, null, 1)], isFinal));
+      onResult!(SpeechRecognitionResult.init(
+          [SpeechRecognitionWords(words, null, 1)],
+          isFinal ? ResultType.finalResult : ResultType.partial));
 
   void error(String message) =>
       errorListener!(SpeechRecognitionError(message, true));

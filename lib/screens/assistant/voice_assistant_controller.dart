@@ -22,14 +22,11 @@ import '../../utils/spoken_text.dart';
 /// run are dropped instead of changing the state.
 class VoiceAssistantController extends ChangeNotifier {
   VoiceAssistantController({
-    required SpeechInput speechInput,
-    required AnswerEngine answerEngine,
-    required SpeechOutput speechOutput,
-    Future<void> Function(VoiceAnswer answer)? saveAnswer,
-  })  : _speechInput = speechInput,
-        _answerEngine = answerEngine,
-        _speechOutput = speechOutput,
-        _saveAnswer = saveAnswer;
+    required this._speechInput,
+    required this._answerEngine,
+    required this._speechOutput,
+    this._saveAnswer,
+  });
 
   final SpeechInput _speechInput;
   final AnswerEngine _answerEngine;

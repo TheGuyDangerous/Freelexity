@@ -143,7 +143,7 @@ void main() {
     final downloader = ModelDownloader(
       store: store,
       client: MockClient.streaming(
-          (_, __) async => http.StreamedResponse(_chunks(_payload), 200)),
+          (_, _) async => http.StreamedResponse(_chunks(_payload), 200)),
     );
 
     await downloader.download(_model());
@@ -178,7 +178,7 @@ void main() {
     final downloader = ModelDownloader(
       store: store,
       client: MockClient.streaming(
-          (_, __) async => http.StreamedResponse(body.stream, 200)),
+          (_, _) async => http.StreamedResponse(body.stream, 200)),
     );
 
     final download = downloader.download(
@@ -201,7 +201,7 @@ void main() {
     var calls = 0;
     final downloader = ModelDownloader(
       store: store,
-      client: MockClient.streaming((_, __) async {
+      client: MockClient.streaming((_, _) async {
         calls++;
         return http.StreamedResponse(_chunks(_payload), 200);
       }),
@@ -219,7 +219,7 @@ void main() {
     final downloader = ModelDownloader(
       store: store,
       client: MockClient.streaming(
-          (_, __) async => http.StreamedResponse(_chunks(_payload), 200)),
+          (_, _) async => http.StreamedResponse(_chunks(_payload), 200)),
     );
 
     await expectLater(
@@ -234,7 +234,7 @@ void main() {
   test('keeps a download that ended early so it can resume', () async {
     final downloader = ModelDownloader(
       store: store,
-      client: MockClient.streaming((_, __) async =>
+      client: MockClient.streaming((_, _) async =>
           http.StreamedResponse(_chunks(_payload.sublist(0, 2000)), 200)),
     );
 
@@ -255,7 +255,7 @@ void main() {
     final downloader = ModelDownloader(
       store: store,
       client: MockClient.streaming(
-          (_, __) async => http.StreamedResponse(broken(), 200)),
+          (_, _) async => http.StreamedResponse(broken(), 200)),
     );
 
     await expectLater(
@@ -280,7 +280,7 @@ void main() {
     final downloader = ModelDownloader(
       store: store,
       client: MockClient.streaming(
-          (_, __) async => http.StreamedResponse(body(), 200)),
+          (_, _) async => http.StreamedResponse(body(), 200)),
       openPart: (file, mode) async =>
           opened = _FillingFile(await file.open(mode: mode), 1200),
     );
@@ -304,7 +304,7 @@ void main() {
     final downloader = ModelDownloader(
       store: store,
       client: MockClient.streaming(
-          (_, __) async => http.StreamedResponse(_chunks(_payload), 200)),
+          (_, _) async => http.StreamedResponse(_chunks(_payload), 200)),
       openPart: (file, _) async => throw FileSystemException('Cannot open file',
           file.path, const OSError('Read-only file system', 30)),
     );
@@ -319,7 +319,7 @@ void main() {
   test('reports HTTP errors', () async {
     final downloader = ModelDownloader(
       store: store,
-      client: MockClient.streaming((_, __) async =>
+      client: MockClient.streaming((_, _) async =>
           http.StreamedResponse(Stream.value('gone'.codeUnits), 404)),
     );
 
@@ -335,7 +335,7 @@ void main() {
     var calls = 0;
     final downloader = ModelDownloader(
       store: store,
-      client: MockClient.streaming((_, __) async {
+      client: MockClient.streaming((_, _) async {
         calls++;
         return http.StreamedResponse(_chunks(_payload), 200);
       }),
@@ -358,7 +358,7 @@ void main() {
     useLocale('fr');
     final downloader = ModelDownloader(
       store: store,
-      client: MockClient.streaming((_, __) async =>
+      client: MockClient.streaming((_, _) async =>
           http.StreamedResponse(_chunks(_payload.sublist(0, 2000)), 200)),
     );
 

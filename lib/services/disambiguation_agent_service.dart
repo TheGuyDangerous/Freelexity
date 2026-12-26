@@ -1,6 +1,6 @@
 import 'package:http/http.dart' as http;
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../models/disambiguation_option_model.dart';
@@ -14,9 +14,9 @@ class DisambiguationAgentService {
       'https://api.groq.com/openai/v1/chat/completions';
   final _uuid = const Uuid();
 
-  /// [client] lets tests stub the network. Without it each request goes
+  /// [_client] lets tests stub the network. Without it each request goes
   /// through the top-level `http` functions, as before.
-  DisambiguationAgentService({http.Client? client}) : _client = client;
+  DisambiguationAgentService({this._client});
 
   final http.Client? _client;
 

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/voice_assistant_models.dart';
 import '../../screens/thread/thread_screen.dart';

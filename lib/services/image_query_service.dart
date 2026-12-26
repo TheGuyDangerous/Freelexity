@@ -35,13 +35,12 @@ class ImageQueryException implements Exception {
 /// Uses the same `groqApiKey` preference as the rest of the app.
 class ImageQueryService {
   ImageQueryService({
-    http.Client? client,
+    this._client,
     Future<String?> Function()? readApiKey,
     Future<LlmSettings> Function()? readLlmSettings,
     this.model = defaultModel,
     this.timeout = defaultTimeout,
-  })  : _client = client,
-        _readApiKey = readApiKey ?? _apiKeyFromPreferences,
+  })  : _readApiKey = readApiKey ?? _apiKeyFromPreferences,
         _readLlmSettings = readLlmSettings ?? LlmSettingsStore().load;
 
   static const String defaultModel = 'qwen/qwen3.8-27b';

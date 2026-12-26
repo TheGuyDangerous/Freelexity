@@ -26,7 +26,7 @@ class FakeRecorder extends Fake implements AudioRecorder {
   Completer<void>? startGate;
 
   @override
-  Future<bool> hasPermission() async => permission;
+  Future<bool> hasPermission({bool request = true}) async => permission;
 
   @override
   Future<void> start(RecordConfig config, {required String path}) async {

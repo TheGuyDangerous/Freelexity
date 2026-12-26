@@ -2,7 +2,7 @@
 // and a fake phone behind it.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';

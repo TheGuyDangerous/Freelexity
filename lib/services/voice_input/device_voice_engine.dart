@@ -108,7 +108,10 @@ class DeviceVoiceEngine implements VoiceEngine {
     final localeId = _localeId;
     if (localeId != null) {
       try {
-        await _speech.listen(onResult: _onResult, localeId: localeId);
+        await _speech.listen(
+          onResult: _onResult,
+          listenOptions: SpeechListenOptions(localeId: localeId),
+        );
         return;
       } on ListenFailedException catch (error) {
         // The list of languages can name one that has no recogniser.

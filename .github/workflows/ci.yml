@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 env:
-  FLUTTER_VERSION: '3.44.8'
+  FLUTTER_VERSION: '3.50.4'
   # One of the versions on the macos-26 image, see
   # https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md
   XCODE_VERSION: '26.6'

@@ -32,11 +32,11 @@ class LocalServerProvider implements SummarizationProvider {
     required this.endpoint,
     required this.model,
     this.apiKey = '',
-    http.Client? client,
+    this._client,
     this.connectTimeout = const Duration(seconds: 8),
     this.requestTimeout = const Duration(minutes: 3),
     this.maxTokens = 1000,
-  }) : _client = client;
+  });
 
   /// The server address as the user typed it, for example
   /// `http://192.168.1.10:11434` or `http://192.168.1.10:1234/v1`.

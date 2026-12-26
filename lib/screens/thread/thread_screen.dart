@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../services/related_questions_service.dart';
 import '../../services/search_service.dart';
 import 'thread_screen_state.dart';

@@ -24,7 +24,7 @@ class SystemVoice {
 
 /// Lists the phone's text-to-speech voices for a language.
 class SystemVoices {
-  SystemVoices({FlutterTts? tts}) : _tts = tts;
+  SystemVoices({this._tts});
 
   FlutterTts? _tts;
 

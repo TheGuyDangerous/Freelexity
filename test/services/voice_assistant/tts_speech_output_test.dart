@@ -52,7 +52,7 @@ class FakeFlutterTts extends Fake implements FlutterTts {
   void setErrorHandler(ErrorHandler handler) => onError = handler;
 
   @override
-  Future<dynamic> speak(String text) async {
+  Future<dynamic> speak(String text, {bool focus = false}) async {
     spoken.add(text);
     return speakResult;
   }

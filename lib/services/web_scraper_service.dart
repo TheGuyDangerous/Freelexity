@@ -7,9 +7,9 @@ import 'package:html/dom.dart';
 import '../utils/timeouts.dart';
 
 class WebScraperService {
-  /// [client] lets tests stub the network. Without it each request goes
+  /// [_client] lets tests stub the network. Without it each request goes
   /// through the top-level `http` functions, as before.
-  WebScraperService({http.Client? client}) : _client = client;
+  WebScraperService({this._client});
 
   final http.Client? _client;
 

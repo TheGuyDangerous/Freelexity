@@ -14,8 +14,8 @@ import '../../models/voice_assistant_models.dart';
 class AssistantHandoff {
   const AssistantHandoff({
     this.maxAge = const Duration(minutes: 10),
-    DateTime Function()? clock,
-  }) : _clock = clock;
+    this._clock,
+  });
 
   static const String prefsKey = 'assistantHandoff';
 

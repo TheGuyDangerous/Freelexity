@@ -107,10 +107,10 @@ class DeviceSpeechInput implements SpeechInput {
   Future<void> _listen(String? localeId) => _speech.listen(
         onResult: _handleResult,
         onSoundLevelChange: _handleLevel,
-        listenFor: listenFor,
-        pauseFor: pauseFor,
-        localeId: localeId,
         listenOptions: stt.SpeechListenOptions(
+          listenFor: listenFor,
+          pauseFor: pauseFor,
+          localeId: localeId,
           partialResults: true,
           cancelOnError: true,
           listenMode: stt.ListenMode.search,

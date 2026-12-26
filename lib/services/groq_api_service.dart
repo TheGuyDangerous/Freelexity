@@ -11,9 +11,9 @@ import 'llm/summarization_provider.dart';
 
 class GroqApiService {
   GroqApiService({
-    http.Client? client,
+    this._client,
     this.timeout = const Duration(seconds: 60),
-  }) : _client = client;
+  });
 
   static const String model = 'llama-3.3-70b-versatile';
   static const String _baseUrl =

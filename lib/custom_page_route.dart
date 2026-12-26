@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A route that fades [page] in, or the standard route on iOS. Only that one
 /// can be left by swiping from the left edge, and an iPhone has no back button.

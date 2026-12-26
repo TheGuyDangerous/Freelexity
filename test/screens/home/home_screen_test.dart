@@ -1,7 +1,7 @@
 // HomeScreen and SearchScreen with home screen widget launches, end to end
 // on the Dart side: home_widget, speech_to_text, flutter_tts and record are
 // faked at their platform channels.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/home/home_screen.dart';
