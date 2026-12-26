@@ -33,6 +33,7 @@ class QuickActionListener extends StatefulWidget {
 class _QuickActionListenerState extends State<QuickActionListener> {
   QuickActionScope? _scope;
   bool _searchingPhoto = false;
+  bool _checkedLostPhoto = false;
 
   @override
   void didChangeDependencies() {
@@ -44,6 +45,21 @@ class _QuickActionListenerState extends State<QuickActionListener> {
     previous?.dispatcher.removeListener(_takePending);
     scope?.dispatcher.addListener(_takePending);
     _takePending();
+    if (scope != null && !_checkedLostPhoto) {
+      _checkedLostPhoto = true;
+      // Android may have stopped the app while the camera was open; the
+      // photo then arrives with the next start.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _searchWithLostPhoto();
+      });
+    }
+  }
+
+  Future<void> _searchWithLostPhoto() async {
+    final imageSearch = _scope?.imageSearch;
+    if (imageSearch == null) return;
+    await _runPhotoSearch(
+        (onPicked) => imageSearch.queryFromLostImage(onPicked: onPicked));
   }
 
   void _takePending() {
@@ -72,14 +88,22 @@ class _QuickActionListenerState extends State<QuickActionListener> {
 
   Future<void> _searchWithPhoto(ImagePickSource source) async {
     final imageSearch = _scope?.imageSearch;
-    if (imageSearch == null || _searchingPhoto) return;
+    if (imageSearch == null) return;
+    await _runPhotoSearch(
+        (onPicked) => imageSearch.queryFromImage(source, onPicked: onPicked));
+  }
+
+  /// Runs one photo search at a time and turns its outcome into a query or
+  /// a snack bar.
+  Future<void> _runPhotoSearch(
+      Future<String?> Function(void Function() onPicked) search) async {
+    if (_searchingPhoto) return;
     _searchingPhoto = true;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = context.l10n;
     try {
-      final query = await imageSearch.queryFromImage(
-        source,
-        onPicked: () => messenger?.showSnackBar(SnackBar(
+      final query = await search(
+        () => messenger?.showSnackBar(SnackBar(
           content: Text(l10n.photoSearchReading),
           duration: const Duration(minutes: 1),
         )),

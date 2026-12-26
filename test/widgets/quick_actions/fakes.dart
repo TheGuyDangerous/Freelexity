@@ -34,6 +34,18 @@ class FakeImagePicker implements ImagePickerService {
     if (error != null) throw error!;
     return image;
   }
+
+  /// What Android kept from before the app was stopped.
+  PickedImage? lost;
+  int lostReads = 0;
+
+  @override
+  Future<PickedImage?> retrieveLost() async {
+    lostReads++;
+    final image = lost;
+    lost = null;
+    return image;
+  }
 }
 
 final testPhoto = PickedImage(

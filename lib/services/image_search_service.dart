@@ -33,4 +33,18 @@ class ImageSearchService {
     onPicked?.call();
     return _describer.describe(image.bytes, mimeType: image.mimeType);
   }
+
+  /// A search query for the photo Android kept when it stopped the app
+  /// while the camera or gallery was open, or `null` when there is none.
+  ///
+  /// Throws like [queryFromImage] once there is a photo.
+  Future<String?> queryFromLostImage({void Function()? onPicked}) async {
+    final image = await _picker.retrieveLost();
+    if (image == null) return null;
+    if (!await _describer.hasApiKey()) {
+      throw const MissingGroqApiKeyException();
+    }
+    onPicked?.call();
+    return _describer.describe(image.bytes, mimeType: image.mimeType);
+  }
 }

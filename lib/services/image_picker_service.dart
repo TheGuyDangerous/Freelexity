@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -34,6 +35,10 @@ abstract interface class ImagePickerService {
   ///
   /// Throws [ImagePickException] when the camera or gallery cannot be used.
   Future<PickedImage?> pick(ImagePickSource source);
+
+  /// The photo a camera or gallery returned while Android had stopped the
+  /// app to free memory, or `null`. Android only; once read it is gone.
+  Future<PickedImage?> retrieveLost();
 }
 
 /// Takes or picks photos with `image_picker`.
@@ -67,6 +72,29 @@ class PluginImagePickerService implements ImagePickerService {
       throw ImagePickException(_messageFor(error, source));
     }
     if (file == null) return null;
+    return _read(file);
+  }
+
+  @override
+  Future<PickedImage?> retrieveLost() async {
+    // Only Android stops the app while the camera is open and keeps the
+    // result for the next start.
+    if (defaultTargetPlatform != TargetPlatform.android) return null;
+    final LostDataResponse lost;
+    try {
+      lost = await _picker.retrieveLostData();
+    } on PlatformException {
+      return null;
+    } on UnimplementedError {
+      return null;
+    }
+    if (lost.isEmpty || lost.type == RetrieveType.video) return null;
+    final file = lost.file ?? lost.files?.firstOrNull;
+    if (file == null) return null;
+    return _read(file);
+  }
+
+  static Future<PickedImage> _read(XFile file) async {
     final bytes = await file.readAsBytes();
     return PickedImage(
       bytes: bytes,

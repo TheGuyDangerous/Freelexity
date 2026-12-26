@@ -9,9 +9,10 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 class FakePicker implements ImagePickerService {
-  FakePicker(this.image);
+  FakePicker(this.image, {this.lost});
 
   final PickedImage? image;
+  final PickedImage? lost;
   final sources = <ImagePickSource>[];
 
   @override
@@ -19,6 +20,9 @@ class FakePicker implements ImagePickerService {
     sources.add(source);
     return image;
   }
+
+  @override
+  Future<PickedImage?> retrieveLost() async => lost;
 }
 
 ImageQueryService _describer({
@@ -100,6 +104,44 @@ void main() {
       await expectLater(service.queryFromImage(ImagePickSource.camera),
           throwsA(isA<MissingGroqApiKeyException>()));
       expect(picker.sources, isEmpty);
+    });
+  });
+
+  group('ImageSearchService.queryFromLostImage', () {
+    test('searches for the photo Android kept for the app', () async {
+      var requests = 0;
+      final service = ImageSearchService(
+        picker: FakePicker(null, lost: photo),
+        describer: _describer(onRequest: (_) => requests++),
+      );
+      var picked = 0;
+
+      final query = await service.queryFromLostImage(onPicked: () => picked++);
+
+      expect(query, 'Eiffel Tower history');
+      expect(picked, 1);
+      expect(requests, 1);
+    });
+
+    test('does nothing without a kept photo', () async {
+      var requests = 0;
+      final service = ImageSearchService(
+        picker: FakePicker(null),
+        describer: _describer(onRequest: (_) => requests++),
+      );
+
+      expect(await service.queryFromLostImage(), isNull);
+      expect(requests, 0);
+    });
+
+    test('asks for a Groq key for a kept photo', () async {
+      final service = ImageSearchService(
+        picker: FakePicker(null, lost: photo),
+        describer: _describer(apiKey: null),
+      );
+
+      await expectLater(service.queryFromLostImage(),
+          throwsA(isA<MissingGroqApiKeyException>()));
     });
   });
 }
