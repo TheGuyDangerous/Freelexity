@@ -19,7 +19,7 @@ void main() {
     expect(engine.summarized, ['capital of France']);
     expect(controller.answer!.query, 'capital of France');
     expect(controller.answer!.summary, '**Paris** is the capital of France.');
-    expect(controller.answer!.sources.single.host, 'en.wikipedia.org');
+    expect(controller.answer!.sources.single.title, 'Paris - Wikipedia');
     expect(output.spoken, ['Paris is the capital of France.']);
     expect(controller.level, 0);
 

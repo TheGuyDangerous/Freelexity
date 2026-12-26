@@ -48,7 +48,8 @@ void main() {
     final result = await internet.search(tester, context);
 
     final results = result!['searchResults'] as List<Map<String, dynamic>>;
-    expect(results.first['scrapedContent'], 'About one.');
+    expect(results.first['scrapedContent'], isEmpty);
+    expect(results.first['description'], 'About one.');
     expect(internet.chatRequests.single.body, contains('About one.'));
     expect(internet.chatRequests.single.body, isNot(contains('503')));
   });

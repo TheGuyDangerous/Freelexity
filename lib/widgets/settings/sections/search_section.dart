@@ -6,7 +6,7 @@ import '../../../screens/settings/settings_controller.dart';
 import '../common/settings_info_dialog.dart';
 import '../common/settings_section.dart';
 import '../common/settings_switch_tile.dart';
-import '../search/search_provider_settings.dart';
+import '../search/reset_google_tile.dart';
 
 class SearchSection extends StatelessWidget {
   final SettingsController controller;
@@ -21,13 +21,6 @@ class SearchSection extends StatelessWidget {
       title: l10n.settingsSearchSection,
       icon: Iconsax.search_normal,
       children: [
-        SearchProviderSettings(
-          provider: controller.searchProvider,
-          hasBraveApiKey: controller.braveApiKey.text.trim().isNotEmpty,
-          onChanged: (provider) =>
-              controller.change(() => controller.searchProvider = provider),
-        ),
-        const SizedBox(height: 16),
         SettingsSwitchTile(
           title: l10n.settingsImageSearch,
           description: l10n.settingsImageSearchDescription,
@@ -41,6 +34,8 @@ class SearchSection extends StatelessWidget {
             text: l10n.settingsImageSearchDialogBody,
           ),
         ),
+        const SizedBox(height: 16),
+        const ResetGoogleTile(),
       ],
     );
   }

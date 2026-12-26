@@ -17,8 +17,7 @@ void main() {
 
       expect(find.text(strings.settingsTitle), findsOneWidget);
       expect(find.text(strings.settingsApiKeysSection), findsOneWidget);
-      expect(find.text(strings.settingsBraveApiKey), findsOneWidget);
-      expect(find.text(strings.settingsSearchProvider), findsOneWidget);
+      expect(find.text(strings.settingsGoogleReset), findsOneWidget);
       expect(find.text(strings.settingsIncognito), findsOneWidget);
       expect(find.text(strings.settingsWhisper), findsOneWidget);
       expect(find.text(strings.settingsDarkMode), findsOneWidget);
@@ -31,13 +30,9 @@ void main() {
   testWidgets('validates and reports in Spanish', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await pumpSettings(tester, locale: const Locale('es'));
-    await tester.tap(find.text('Google'));
+    await tester.tap(find.text(stringsFor('es').settingsIncognito));
     await tester.pumpAndSettle();
     expect(find.text('Tienes cambios sin guardar'), findsOneWidget);
-    expect(
-      find.text(stringsFor('es').settingsSwitchedToGoogle),
-      findsOneWidget,
-    );
     await tester.tap(find.text('Validar y guardar'));
     await tester.pumpAndSettle();
 

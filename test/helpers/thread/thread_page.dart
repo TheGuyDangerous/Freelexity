@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/themed_app.dart';
 import '../l10n/l10n.dart';
+import '../search/fake_search_provider.dart';
 
 Future<void> pumpThread(
   WidgetTester tester,
@@ -38,13 +39,14 @@ Future<void> pumpThread(
   await tester.pumpAndSettle();
 }
 
-Future<void> pumpThreadWithKeys(WidgetTester tester, http.Client client) {
-  SharedPreferences.setMockInitialValues({
-    'groqApiKey': 'groq-key',
-    'braveApiKey': 'brave-key',
-  });
+Future<void> pumpThreadWithKeys(
+  WidgetTester tester,
+  http.Client client, [
+  FakeSearchProvider? provider,
+]) {
+  SharedPreferences.setMockInitialValues({'groqApiKey': 'groq-key'});
   final searchService = SearchService(
-    httpClient: client,
+    provider: provider ?? FakeSearchProvider(),
     resultCache: TtlCache(ttl: const Duration(minutes: 10)),
     imageCache: TtlCache(ttl: const Duration(minutes: 10)),
   );

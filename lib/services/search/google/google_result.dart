@@ -1,0 +1,33 @@
+import '../../../models/search_result.dart';
+
+SearchResult googleSearchResult(Map<String, dynamic> row) {
+  final url = row['url'] as String;
+  final isLinkHidden = row['hidden'] as bool;
+  return SearchResult(
+    title: row['title'] as String,
+    url: url,
+    description: row['snippet'] as String,
+    site: isLinkHidden
+        ? _shownSite((row['site'] as List).cast<String>())
+        : hostWithoutWww(url),
+    isLinkHidden: isLinkHidden,
+    provider: SearchProviderType.google,
+  );
+}
+
+String _shownSite(List<String> texts) {
+  for (final text in texts) {
+    final host = hostWithoutWww(text.split(' ').first);
+    if (host.isNotEmpty) return host;
+  }
+  return texts.isEmpty ? '' : texts.first.split(' · ').first;
+}
+
+ImageResult googleImageResult(Map<String, dynamic> row) {
+  final site = hostWithoutWww(row['page'] as String);
+  return ImageResult(
+    url: row['url'] as String,
+    websiteName: site,
+    favicon: faviconFor(site),
+  );
+}

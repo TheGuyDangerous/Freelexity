@@ -1,87 +1,88 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart';
-import 'package:http/http.dart' as http;
-
 import '../../../models/search_result.dart';
+import '../../../utils/one_at_a_time.dart';
 import '../../../utils/rate_limiter.dart';
-import '../../../utils/timeouts.dart';
 import '../search_exceptions.dart';
 import '../search_provider.dart';
 import 'google_browser.dart';
-import 'google_browser_loader.dart';
-import 'google_cooldown.dart';
-import 'google_page_loader.dart';
-import 'google_result_pages.dart';
-import 'parsing/google_links.dart';
-import 'parsing/google_search_parser.dart';
-import 'user_agent_rotator.dart';
+import 'google_checks.dart';
+import 'google_links.dart';
+import 'google_page.dart';
+import 'google_page_reader.dart';
+import 'google_result.dart';
+import 'web_view_google_browser.dart';
 
 class GoogleSearchService implements SearchProvider {
-  final GooglePageLoader _loader;
+  final GoogleBrowser browser;
+  late final GoogleChecks checks = GoogleChecks(browser);
+  late final GooglePageReader _reader;
+  final RateLimiter _rateLimiter;
+  final OneAtATime _queue = OneAtATime();
 
-  GoogleSearchService._(this._loader);
-
-  factory GoogleSearchService({
-    http.Client? client,
-    Clock? clock,
+  GoogleSearchService({
+    GoogleBrowser? browser,
+    Clock clock = DateTime.now,
     Random? random,
-    Sleep? sleep,
-    GoogleBrowser browser = const WebViewGoogleBrowser(),
-  }) {
-    final cooldown = GoogleCooldown(clock ?? DateTime.now);
-    return GoogleSearchService._(
-      GooglePageLoader(
-        client: client ?? http.Client(),
-        sleep: sleep ?? Future<void>.delayed,
-        rateLimiter: RateLimiter(
-          minInterval: const Duration(seconds: 2),
-          maxJitter: const Duration(milliseconds: 1500),
-          clock: clock,
-          random: random,
-          sleep: sleep,
-        ),
-        cooldown: cooldown,
-        browser: GoogleBrowserLoader(browser: browser, cooldown: cooldown),
-        userAgents: UserAgentRotator(random: random),
-      ),
-    );
+    Sleep sleep = Future<void>.delayed,
+  }) : browser = browser ?? WebViewGoogleBrowser(),
+       _rateLimiter = RateLimiter(
+         minInterval: const Duration(seconds: 2),
+         maxJitter: const Duration(milliseconds: 1500),
+         clock: clock,
+         random: random,
+         sleep: sleep,
+       ) {
+    _reader = GooglePageReader(this.browser, checks, clock, sleep);
   }
 
   @override
   SearchProviderType get type => SearchProviderType.google;
 
   @override
-  Future<List<SearchResult>> search(String query, {int maxResults = 5}) async {
-    final results = <SearchResult>[];
-    try {
-      await withTimeLimit(
-        searchTimeout,
-        (isOver) =>
-            readGooglePages(_loader, query, maxResults, results, isOver),
-      );
-    } on TimeoutException catch (e) {
-      if (results.isEmpty) throw SearchNetworkException(type, e);
-    }
-    debugPrint('Google search found ${results.length} results');
-    return List.of(results);
+  Future<List<SearchResult>> search(
+    String query, {
+    int maxResults = 5,
+    IsCancelled isCancelled = neverCancelled,
+  }) async {
+    final address = googleSearchUrl(query);
+    final page = await _read(address, 'results', maxResults, isCancelled);
+    return page.results.take(maxResults).map(googleSearchResult).toList();
   }
 
   @override
   Future<List<ImageResult>> searchImages(
     String query, {
     int maxResults = 5,
+    IsCancelled isCancelled = neverCancelled,
   }) async {
-    final url = googleSearchUrl(query, {'udm': '2'});
-    try {
-      final page = await withTimeLimit(
-        searchTimeout,
-        (isOver) => _loader.load(url, parseGoogleImagePage, isOver),
+    final address = googleSearchUrl(query, forImages: true);
+    final page = await _read(address, 'images', maxResults, isCancelled);
+    return page.results.take(maxResults).map(googleImageResult).toList();
+  }
+
+  Future<GooglePage> _read(
+    Uri address,
+    String scriptName,
+    int wanted,
+    IsCancelled isCancelled,
+  ) {
+    final timesLeft = checks.timesLeft;
+    return _queue.run(() async {
+      if (checks.timesLeft != timesLeft) {
+        throw SearchCheckLeftException(type);
+      }
+      if (isCancelled()) throw const SearchCancelledException();
+      await _rateLimiter.acquire();
+      final page = await _reader.read(
+        address,
+        scriptName,
+        wanted: wanted,
+        isCancelled: isCancelled,
       );
-      return page.results.take(maxResults).toList();
-    } on TimeoutException catch (e) {
-      throw SearchNetworkException(type, e);
-    }
+      if (page.hasUnknownLayout) throw SearchLayoutException(type);
+      return page;
+    });
   }
 }
