@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utils/search_language.dart';
+import 'claude/claude_provider.dart';
 import 'groq/groq_provider.dart';
 import 'llm_settings.dart';
 import 'local_server/local_server_provider.dart';
@@ -30,8 +32,12 @@ class Summarizer {
   Future<String> summarize({
     required String content,
     required String query,
+    ValueChanged<String>? onText,
+    ValueChanged<String>? onModel,
   }) async {
     final provider = await _createProvider(await _settings.load());
+    final model = provider.displayName;
+    onModel?.call(model);
     final prefs = await SharedPreferences.getInstance();
     final useCache = !(prefs.getBool('incognitoMode') ?? false);
     final key = SummaryCache.keyFor(
@@ -45,8 +51,17 @@ class Summarizer {
       if (cached != null) return cached;
     }
 
-    final summary = await provider.summarize(content: content, query: query);
-    if (useCache) await _cache.put(key, summary);
+    final summary = await provider.summarize(
+      content: content,
+      query: query,
+      onText: onText,
+    );
+    final writer = provider.displayName;
+    if (writer != model) {
+      onModel?.call(writer);
+    } else if (useCache) {
+      await _cache.put(key, summary);
+    }
     return summary;
   }
 
@@ -55,6 +70,8 @@ class Summarizer {
     ModelStore? store,
   }) async {
     switch (settings.provider) {
+      case SummarizationProviderType.claude:
+        return ClaudeProvider(model: settings.claudeModel);
       case SummarizationProviderType.groq:
         return GroqProvider();
       case SummarizationProviderType.localServer:

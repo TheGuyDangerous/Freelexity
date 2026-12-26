@@ -7,7 +7,7 @@ import '../../helpers/settings/settings_page.dart';
 
 void main() {
   testWidgets('explains Whisper in a Hindi dialog', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({'groqApiKey': 'gsk'});
     await pumpSettings(tester, locale: const Locale('hi'));
     await openInfoOf(tester, 'OpenAI Whisper मॉडल इस्तेमाल करें');
 

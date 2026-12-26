@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/thread_section.dart';
 import 'images/image_section.dart';
 import 'questions/question_failed.dart';
+import 'questions/question_title.dart';
 import 'questions/related_questions.dart';
 import 'sources/sources_section.dart';
 import 'summary_card.dart';
@@ -28,17 +29,7 @@ class ThreadSectionWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 16, 16, 8),
-          child: Text(
-            section.query,
-            style: const TextStyle(
-              fontFamily: 'Raleway',
-              fontSize: 24,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
+        QuestionTitle(section.query),
         if (section.failed) QuestionFailed(onRetry: onRetry),
         if (section.searchResults != null)
           SourcesSection(searchResults: section.searchResults!),
@@ -46,6 +37,7 @@ class ThreadSectionWidget extends StatelessWidget {
         if (section.summary != null)
           SummaryCard(
             summary: section.summary!,
+            model: section.model,
             onSpeakPressed: onSpeakPressed,
             isSpeaking: isSpeaking,
           ),

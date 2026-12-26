@@ -37,6 +37,7 @@ class ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
       query: thread['query'] as String,
       searchResults: List<Map<String, dynamic>>.from(results),
       summary: thread['summary'] as String,
+      model: thread['model'] as String?,
     );
     Navigator.of(context).pushReplacement(fadePageRoute(context, screen));
   }

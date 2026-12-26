@@ -1,6 +1,6 @@
 # Freelexity
 
-Freelexity is an open-source answer engine built with Flutter. It leverages the power of Brave Search API and Groq API to provide users with comprehensive answers to their queries.
+Freelexity is an open-source answer engine built with Flutter. It leverages the power of Brave Search API and Claude or Groq to provide users with comprehensive answers to their queries.
 
 <div align="center">
 
@@ -32,7 +32,7 @@ Every [release](https://github.com/TheGuyDangerous/Freelexity/releases/latest) a
 - Dark-themed UI for comfortable viewing
 - Voice search capability
 - Web scraping for comprehensive answers
-- AI-powered summarization of search results
+- AI-powered summarization of search results with Claude, Groq, a local server or a model on the phone, picked right at the question field
 - Related questions suggestion
 - Search history with local storage
 - Image search results
@@ -86,7 +86,7 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 ## API Keys
 
-To use Freelexity, you need to obtain API keys for both Brave Search and Groq. Here's how:
+To use Freelexity, you need to obtain API keys for Brave Search and for either Claude or Groq. Here's how:
 
 ### Brave Search API Key
 
@@ -94,6 +94,14 @@ To use Freelexity, you need to obtain API keys for both Brave Search and Groq. H
 2. Sign up or log in to your Brave account
 3. Create a new API key for the Brave Search API
 4. Copy the API key
+
+### Claude API Key
+
+1. Go to [https://platform.claude.com/keys/api-keys](https://platform.claude.com/keys/api-keys)
+2. Make a key; it starts with `sk-ant-api` (sign-in tokens of claude.ai or Claude Code do not work here)
+3. Paste it in the app's Settings and tap "Check key"
+
+The key stays in the phone's secure storage. With Claude no Groq key is needed.
 
 ### Groq API Key
 
@@ -112,7 +120,7 @@ Freelexity combines web search, content scraping, and AI-powered summarization t
 2. The app sends the query to the Brave Search API
 3. Top search results are retrieved
 4. The app scrapes content from the top results
-5. Scraped content is sent to the Groq API for summarization
+5. Scraped content is sent to the chosen model for summarization
 6. The summary and search results are displayed to the user
 7. Related questions are generated based on the query and summary
 8. The search query and results are saved in the user's local history
@@ -131,7 +139,7 @@ lib/
 ├── screens/<feature>/    a screen, its state and its controllers
 ├── services/
 │   ├── history/          searches and saved threads
-│   ├── llm/              Groq, a local server and models on the phone
+│   ├── llm/              Claude, Groq, a local server and models on the phone
 │   ├── photo/            photo search
 │   ├── quick_actions/    home screen widgets
 │   ├── search/           Brave, Google and reading web pages

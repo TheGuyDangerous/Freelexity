@@ -8,7 +8,7 @@ import '../../helpers/settings/settings_page.dart';
 void main() {
   for (final locale in translatedLocales) {
     testWidgets('fits a phone in ${locale.languageCode}', (tester) async {
-      SharedPreferences.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({'groqApiKey': 'gsk'});
       final strings = stringsFor(locale.languageCode);
       await pumpSettings(tester, locale: locale);
       tester.view.physicalSize = const Size(1080, 12000);

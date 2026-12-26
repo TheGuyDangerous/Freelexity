@@ -68,6 +68,55 @@
   "@searchHint": {
     "description": "Placeholder text in the search field."
   },
+  "modelChoose": "Choose a model",
+  "@modelChoose": {
+    "description": "Button at the question field when no model can be used yet."
+  },
+  "modelButtonLabel": "Answers by {model}. Change model",
+  "@modelButtonLabel": {
+    "description": "Read out by screen readers for the model button; model is the name of the chosen model.",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "modelSheetTitle": "Who writes the answer?",
+  "@modelSheetTitle": {
+    "description": "Title of the sheet where the model is chosen."
+  },
+  "modelSheetHint": "Your choice counts from the next question on.",
+  "@modelSheetHint": {
+    "description": "Under the title of the model sheet."
+  },
+  "modelAddKey": "Add key",
+  "@modelAddKey": {
+    "description": "Button next to a provider that needs an API key."
+  },
+  "modelSetUp": "Set up",
+  "@modelSetUp": {
+    "description": "Button next to a provider that has to be set up first."
+  },
+  "modelMoreClaude": "More Claude models",
+  "@modelMoreClaude": {
+    "description": "Shows the older Claude models in the model sheet."
+  },
+  "modelHintOpus": "Strong at almost everything",
+  "@modelHintOpus": {
+    "description": "Short hint for the Opus models."
+  },
+  "modelHintSonnet": "Quicker, and costs less",
+  "@modelHintSonnet": {
+    "description": "Short hint for the Sonnet models."
+  },
+  "modelHintHaiku": "The fastest and cheapest",
+  "@modelHintHaiku": {
+    "description": "Short hint for the Haiku models."
+  },
+  "modelHintFable": "The most capable, slower and the most expensive",
+  "@modelHintFable": {
+    "description": "Short hint for the Fable models."
+  },
   "shareAppText": "Try {appName}:\n{url}",
   "@shareAppText": {
     "description": "Text copied when the user shares the app; appName is the app's name and url its download page.",
@@ -185,6 +234,15 @@
   "threadAnswer": "Answer",
   "@threadAnswer": {
     "description": "Heading of the card with the summarized answer."
+  },
+  "threadWrittenBy": "Written by {model}",
+  "@threadWrittenBy": {
+    "description": "Under the Answer title; model is the AI model that wrote it, such as Opus 5.5.",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
   },
   "threadSources": "Sources",
   "@threadSources": {
@@ -428,6 +486,42 @@
   "@settingsGroqApiKey": {
     "description": "Label of the field for the Groq API key."
   },
+  "claudeKeyLabel": "Claude API Key",
+  "@claudeKeyLabel": {
+    "description": "Label of the field for the Claude API key."
+  },
+  "claudeKeySaved": "Saved in this phone's secure storage",
+  "@claudeKeySaved": {
+    "description": "Under the label when a Claude key is saved."
+  },
+  "claudeKeyCheck": "Check key",
+  "@claudeKeyCheck": {
+    "description": "Button: ask Claude whether the key works, and save it."
+  },
+  "claudeKeyRemove": "Remove",
+  "@claudeKeyRemove": {
+    "description": "Button: delete the saved Claude key."
+  },
+  "claudeKeyGet": "Get a key",
+  "@claudeKeyGet": {
+    "description": "Button that opens the web page where a Claude key is made."
+  },
+  "claudeKeyWorks": "This key works. Claude is ready.",
+  "@claudeKeyWorks": {
+    "description": "Message after a check: the key is good and saved."
+  },
+  "claudeKeyAppToken": "This token only works in Anthropic's own apps, so please make an API key with \"Get a key\" and paste that one.",
+  "@claudeKeyAppToken": {
+    "description": "Message when someone pastes a sign-in token of Claude Code or claude.ai; the button Get a key is next to it."
+  },
+  "claudeKeyUnknown": "This is not a Claude API key. Those start with sk-ant-api.",
+  "@claudeKeyUnknown": {
+    "description": "Message when the pasted text is not a Claude API key; sk-ant-api stays as it is."
+  },
+  "claudeKeyNotSaved": "The key works, but this phone could not save it.",
+  "@claudeKeyNotSaved": {
+    "description": "Message when the phone's secure storage failed."
+  },
   "settingsSearchSection": "Search",
   "@settingsSearchSection": {
     "description": "Settings section about the search engine."
@@ -598,13 +692,13 @@
   "@onboardingWelcomeBody": {
     "description": "Under the first onboarding title."
   },
-  "onboardingKeysTitle": "Setup your API keys",
+  "onboardingKeysTitle": "Choose who answers",
   "@onboardingKeysTitle": {
-    "description": "Second onboarding page: the user has to add API keys first."
+    "description": "Second onboarding page: the user picks the AI that writes the answers."
   },
-  "onboardingKeysBody": "In the settings page, and start searching",
+  "onboardingKeysBody": "Add a Claude API key in Settings, or use a model on your phone",
   "@onboardingKeysBody": {
-    "description": "Under the second onboarding title: where to add the keys."
+    "description": "Under the second onboarding title: how to get a model."
   },
   "onboardingAiTitle": "Powered by AI",
   "@onboardingAiTitle": {
@@ -720,11 +814,19 @@
   "@summarizationProviderOnDevice": {
     "description": "Summary provider option: a model that runs on the phone."
   },
+  "summarizationProviderClaude": "Claude (cloud)",
+  "@summarizationProviderClaude": {
+    "description": "Claude as the writer of answers; a product name."
+  },
+  "summarizationProviderClaudeDescription": "Careful, well-written answers from Anthropic's models. Needs a Claude API key and an internet connection.",
+  "@summarizationProviderClaudeDescription": {
+    "description": "Explains Claude in the list of summary providers."
+  },
   "summarizationProviderGroqDescription": "Fast and accurate. Needs a Groq API key and an internet connection.",
   "@summarizationProviderGroqDescription": {
     "description": "Under the Groq option."
   },
-  "summarizationProviderLocalServerDescription": "Ollama, LM Studio or a llama.cpp server on your network. No Groq key needed.",
+  "summarizationProviderLocalServerDescription": "Ollama, LM Studio or a llama.cpp server on your network. No API key needed.",
   "@summarizationProviderLocalServerDescription": {
     "description": "Under the local server option. Ollama, LM Studio and llama.cpp are product names."
   },
@@ -1323,6 +1425,63 @@
   "@groqUnreadable": {
     "description": "Error: Groq's answer could not be read."
   },
+  "claudeNoKey": "Add your Claude API key in Settings to use Claude.",
+  "@claudeNoKey": {
+    "description": "Error: Claude is chosen but no Claude API key is saved."
+  },
+  "claudeWrongKey": "Claude did not accept this API key. Check it in Settings or make a new one.",
+  "@claudeWrongKey": {
+    "description": "Error: Claude refused the API key."
+  },
+  "claudeNoCredit": "Your Claude account has no credit left or has reached its spending limit. Check billing in the Claude Console.",
+  "@claudeNoCredit": {
+    "description": "Error: the Claude account has no credit or reached its spending limit."
+  },
+  "claudeModelMissing": "Your Claude account cannot use this model. Choose another one.",
+  "@claudeModelMissing": {
+    "description": "Error: the chosen Claude model does not exist for this account."
+  },
+  "claudeTooLarge": "That was too much for Claude to read at once.",
+  "@claudeTooLarge": {
+    "description": "Error: the text or photo sent to Claude was too big."
+  },
+  "claudeRateLimited": "Too many questions for Claude at once. Wait a moment and try again.",
+  "@claudeRateLimited": {
+    "description": "Error: too many requests to Claude."
+  },
+  "claudeBusy": "Claude is very busy right now. Try again in a moment or choose another model.",
+  "@claudeBusy": {
+    "description": "Error: Claude's service is overloaded or has a problem."
+  },
+  "claudeOffline": "Could not reach Claude. Check your internet connection.",
+  "@claudeOffline": {
+    "description": "Error: Claude could not be reached or the connection was lost."
+  },
+  "claudeTimeout": "Claude took too long to answer. Please try again.",
+  "@claudeTimeout": {
+    "description": "Error: Claude did not answer in time."
+  },
+  "claudeRefused": "Claude declined to answer this. Ask it in another way or choose another model.",
+  "@claudeRefused": {
+    "description": "Error: Claude's safety rules made it decline the question."
+  },
+  "claudeEmpty": "Claude wrote no answer. Please try again.",
+  "@claudeEmpty": {
+    "description": "Error: Claude wrote nothing."
+  },
+  "claudeFailed": "Claude could not answer: {details}",
+  "@claudeFailed": {
+    "description": "Error: any other failure; details is the reason Claude gave.",
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "claudeCutOff": "(The answer got too long and was cut off here.)",
+  "@claudeCutOff": {
+    "description": "Added at the end of an answer that stopped at the length limit."
+  },
   "onDeviceNoModel": "No on-device model is selected. Download or import one in Settings > Summarization.",
   "@onDeviceNoModel": {
     "description": "Error: no on-device model is chosen. Settings > Summarization must match those screens' names."
@@ -1554,6 +1713,15 @@
       "appName": {
         "type": "String",
         "example": "Freelexity"
+      }
+    }
+  },
+  "assistantNeedsClaudeKey": "Add a Claude API key in {appName} settings to get spoken answers.",
+  "@assistantNeedsClaudeKey": {
+    "description": "Voice assistant error: Claude is chosen but has no key; appName is the app's name.",
+    "placeholders": {
+      "appName": {
+        "type": "String"
       }
     }
   },
@@ -1855,7 +2023,7 @@
   "@threadTakingLong": {
     "description": "Loading screen: note shown when a search has been running for a while."
   },
-  "onDeviceUnsupportedCpu": "This phone runs 32-bit apps, which cannot run on-device models. Use Groq or a local server for summaries.",
+  "onDeviceUnsupportedCpu": "This phone runs 32-bit apps, which cannot run on-device models. Use Claude or a local server for summaries.",
   "@onDeviceUnsupportedCpu": {
     "description": "Message when on-device models are chosen on a phone whose CPU (32-bit ARM or x86) has no llama.cpp build."
   },
@@ -1893,11 +2061,11 @@
   "@searchTypeQuestion": {
     "description": "Home screen widget action that opens search with the keyboard."
   },
-  "photoSearchNeedsKeyOrServer": "To search with a photo, add your Groq API key in Settings, or choose a local server with a model that understands images for summaries.",
+  "photoSearchNeedsKeyOrServer": "To search with a photo, add a Claude or Groq API key in Settings, or choose a local server with a model that understands images for summaries.",
   "@photoSearchNeedsKeyOrServer": {
-    "description": "Snack bar when a photo search has no Groq key and no local server to read the photo."
+    "description": "Snack bar when a photo search has no Claude or Groq key and no local server to read the photo."
   },
-  "photoSearchLocalFailed": "Your local server could not read the photo with {model}. Pick a model that understands images, such as llava or qwen2.5vl, or add a Groq API key.",
+  "photoSearchLocalFailed": "Your local server could not read the photo with {model}. Pick a model that understands images, such as llava or qwen2.5vl, or add a Claude API key.",
   "@photoSearchLocalFailed": {
     "description": "Snack bar when the local server fails to describe a photo; model is the server model name.",
     "placeholders": {
@@ -1953,7 +2121,7 @@
   "@assistantSettingsElevenLabsHint": {
     "description": "Voice assistant settings: explains the ElevenLabs voice and its fallback."
   },
-  "onDeviceTooHot": "Your phone is too warm to run the on-device model now. Let it cool down, or use Groq or a local server for summaries.",
+  "onDeviceTooHot": "Your phone is too warm to run the on-device model now. Let it cool down, or use Claude or a local server for summaries.",
   "@onDeviceTooHot": {
     "description": "Message when Android reports severe thermal throttling and the on-device model is not run."
   },

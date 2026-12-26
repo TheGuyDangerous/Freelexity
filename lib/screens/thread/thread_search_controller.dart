@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/search_result.dart';
+import '../../models/thread_section.dart';
 import '../../services/search/search_answer_builder.dart';
 import '../../services/search/search_provider_preference.dart';
 import '../../services/search/search_service.dart';
@@ -15,6 +16,7 @@ class ThreadSearchController extends SafeChangeNotifier {
   SearchStage stage = SearchStage.searching;
   SearchProviderType? provider;
   bool isSlow = false;
+  ThreadSection? draft;
   Timer? _slowTimer;
 
   ThreadSearchController({SearchService? searchService})
@@ -31,6 +33,9 @@ class ThreadSearchController extends SafeChangeNotifier {
       context,
       query,
       onStage: (newStage) => _update(() => stage = newStage),
+      onDraft: (answer) => _update(
+        () => draft = ThreadSection(query: query)..showAnswer(answer),
+      ),
     );
   }
 

@@ -19,8 +19,12 @@ void main() {
     final groq = Completer<http.Response>();
     await http.runWithClient(() async {
       await openTab(phone, 'Settings');
-      await tester.enterText(find.byType(TextField).first, '');
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Brave API Key'),
+        '',
+      );
       await tester.enterText(groqKey, 'gsk_new');
+      await tester.pump();
       await tester.tap(find.text('Use OpenAI Whisper Model'));
       await tester.pump();
       await tester.tap(find.text('Save & Validate'));

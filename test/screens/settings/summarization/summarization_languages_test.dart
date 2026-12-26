@@ -20,6 +20,7 @@ void main() {
       tester,
     ) async {
       usePhoneSize(tester);
+      tester.view.physicalSize = const Size(1080, 3000);
       final strings = stringsFor(locale.languageCode);
       await page.show(tester, locale: locale);
 

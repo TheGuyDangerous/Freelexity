@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../summarization_provider.dart';
 import 'groq_api_service.dart';
 
@@ -10,11 +12,14 @@ class GroqProvider implements SummarizationProvider {
   String get id => 'groq:${GroqApiService.model}';
 
   @override
-  String get displayName => 'Groq';
+  String get displayName => GroqApiService.modelName;
 
   @override
-  Future<String> summarize({required String content, required String query}) =>
-      _api.summarizeContent(content, query);
+  Future<String> summarize({
+    required String content,
+    required String query,
+    ValueChanged<String>? onText,
+  }) => _api.summarizeContent(content, query);
 
   @override
   Future<String> complete({

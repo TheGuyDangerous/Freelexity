@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 import '../../utils/search_language.dart';
 
 abstract interface class SummarizationProvider {
@@ -5,7 +7,11 @@ abstract interface class SummarizationProvider {
 
   String get displayName;
 
-  Future<String> summarize({required String content, required String query});
+  Future<String> summarize({
+    required String content,
+    required String query,
+    ValueChanged<String>? onText,
+  });
 
   Future<String> complete({
     required String system,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../l10n/l10n.dart';
@@ -32,7 +33,7 @@ class LocalServerProvider implements SummarizationProvider {
       'server:${tryLocalServerAddress(endpoint) ?? endpoint}:$model';
 
   @override
-  String get displayName => 'Local server';
+  String get displayName => model;
 
   Future<List<String>> listModels() async =>
       loadServerModels(_api(), connectTimeout);
@@ -53,13 +54,16 @@ class LocalServerProvider implements SummarizationProvider {
   }
 
   @override
-  Future<String> summarize({required String content, required String query}) =>
-      complete(
-        system: SummarizationPrompt.system,
-        user: SummarizationPrompt.user(query: query, content: content),
-        maxTokens: maxTokens,
-        temperature: 0.2,
-      );
+  Future<String> summarize({
+    required String content,
+    required String query,
+    ValueChanged<String>? onText,
+  }) => complete(
+    system: SummarizationPrompt.system,
+    user: SummarizationPrompt.user(query: query, content: content),
+    maxTokens: maxTokens,
+    temperature: 0.2,
+  );
 
   @override
   Future<String> complete({
