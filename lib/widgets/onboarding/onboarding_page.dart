@@ -43,7 +43,7 @@ class OnboardingPage extends StatelessWidget {
                     ),
                   ),
                   Expanded(
-                    flex: 2,
+                    flex: choices == null ? 2 : 4,
                     child: SingleChildScrollView(
                       child: Column(
                         children: [

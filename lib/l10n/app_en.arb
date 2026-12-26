@@ -650,7 +650,7 @@
   "@onboardingKeysTitle": {
     "description": "Second onboarding page: the user picks the AI that writes the answers."
   },
-  "onboardingKeysBody": "No key is needed to start, and you can change this at any time",
+  "onboardingKeysBody": "No key is needed to start",
   "@onboardingKeysBody": {
     "description": "Under the second onboarding title: how to get a model."
   },

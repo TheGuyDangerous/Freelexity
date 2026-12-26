@@ -141,7 +141,7 @@
   "onboardingWelcomeTitle": "{appName} में आपका स्वागत है",
   "onboardingWelcomeBody": "खोजने का एक नया तरीका आज़माएँ",
   "onboardingKeysTitle": "चुनें कि जवाब कौन दे",
-  "onboardingKeysBody": "शुरू करने के लिए किसी कुंजी की ज़रूरत नहीं है, और आप इसे कभी भी बदल सकते हैं",
+  "onboardingKeysBody": "शुरू करने के लिए किसी कुंजी की ज़रूरत नहीं है",
   "onboardingOnPhone": "इसी फ़ोन पर",
   "onboardingOnPhoneHint": "मुफ़्त और निजी",
   "onboardingClaude": "Claude",

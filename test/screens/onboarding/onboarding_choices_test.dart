@@ -69,6 +69,7 @@ void main() {
           '${strings.onboardingClaude}: ${strings.onboardingClaudeHint}',
         ],
       );
+      expectInSafeArea(tester, find.byType(OnboardingChoice).last, small);
       expect(tester.takeException(), isNull);
     });
   }

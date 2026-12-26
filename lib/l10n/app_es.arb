@@ -141,7 +141,7 @@
   "onboardingWelcomeTitle": "Te damos la bienvenida a {appName}",
   "onboardingWelcomeBody": "Descubre una nueva forma de buscar",
   "onboardingKeysTitle": "Elige quién responde",
-  "onboardingKeysBody": "No necesitas ninguna clave para empezar y puedes cambiarlo cuando quieras",
+  "onboardingKeysBody": "No necesitas ninguna clave para empezar",
   "onboardingOnPhone": "En este teléfono",
   "onboardingOnPhoneHint": "Gratis y privado",
   "onboardingClaude": "Claude",
