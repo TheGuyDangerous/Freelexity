@@ -1,7 +1,6 @@
 import '../groq_api_service.dart';
 import 'summarization_provider.dart';
 
-/// Summarizes through Groq's hosted API: the app's original behaviour.
 class GroqProvider implements SummarizationProvider {
   GroqProvider({GroqApiService? api}) : _api = api ?? GroqApiService();
 

@@ -2,20 +2,16 @@ import 'dart:async';
 
 import 'package:freelexity/services/llm/on_device/local_llm_runtime.dart';
 
-/// Records what the app asks of the native runtime and answers from a
-/// script instead of running llama.cpp.
 class FakeLocalLlmRuntime implements LocalLlmRuntime {
   FakeLocalLlmRuntime({this.reply = 'On-device summary.'});
 
   String reply;
 
-  /// What the engine reports about the reply's speed.
   int? replyTokens;
   Duration? replyTime;
   Object? loadError;
   Object? generateError;
 
-  /// When set, `load` waits for it, so tests can observe the loading state.
   Completer<void>? loadGate;
 
   final List<String> events = [];

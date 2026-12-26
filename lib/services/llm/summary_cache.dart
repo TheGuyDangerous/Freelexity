@@ -3,13 +3,6 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Remembers recent summaries so the same query over the same page text
-/// does not run the model again. That matters most for on-device models,
-/// which take tens of seconds per summary.
-///
-/// Entries are keyed by provider, query and content, so a changed page or
-/// a different model never gets a stale answer. Only the newest
-/// [maxEntries] are kept, each for at most [maxAge].
 class SummaryCache {
   SummaryCache({
     this.maxEntries = 50,
@@ -79,7 +72,6 @@ class SummaryCache {
       });
       return entries;
     } on Object {
-      // A damaged cache is only a cache: start over.
       return {};
     }
   }

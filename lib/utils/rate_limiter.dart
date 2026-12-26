@@ -1,19 +1,9 @@
 import 'dart:math';
 
-/// Returns the current time. Injected so tests can control it.
 typedef Clock = DateTime Function();
 
-/// Waits for [duration]. Injected so tests do not really wait.
 typedef Sleep = Future<void> Function(Duration duration);
 
-Future<void> _realSleep(Duration duration) => Future<void>.delayed(duration);
-
-/// Spaces out requests: each turn starts at least [minInterval] after the
-/// previous one, plus a random extra of up to [maxJitter] so the timing is
-/// not perfectly regular.
-///
-/// Callers that arrive at the same time are queued, each getting its own
-/// slot, so concurrent searches cannot burst past the limit.
 class RateLimiter {
   RateLimiter({
     required this.minInterval,
@@ -23,7 +13,7 @@ class RateLimiter {
     Sleep? sleep,
   }) : _clock = clock ?? DateTime.now,
        _random = random ?? Random(),
-       _sleep = sleep ?? _realSleep;
+       _sleep = sleep ?? Future<void>.delayed;
 
   final Duration minInterval;
   final Duration maxJitter;
@@ -33,7 +23,6 @@ class RateLimiter {
 
   DateTime? _nextSlot;
 
-  /// Completes when the caller may send its request.
   Future<void> acquire() async {
     final now = _clock();
     final nextSlot = _nextSlot;

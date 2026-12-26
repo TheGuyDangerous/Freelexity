@@ -2,14 +2,11 @@ import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Remembers how fast each on-device model last wrote on this phone, in
-/// tokens per second, for the model manager.
 class ModelSpeedStore {
   const ModelSpeedStore();
 
   static const String prefsKey = 'onDeviceModelSpeeds';
 
-  /// The last speeds, by model file name.
   Future<Map<String, double>> all() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(prefsKey);
@@ -33,7 +30,6 @@ class ModelSpeedStore {
     await prefs.setString(prefsKey, jsonEncode(speeds));
   }
 
-  /// Forgets [fileName], for example when the model is deleted.
   Future<void> remove(String fileName) async {
     final speeds = await all();
     if (speeds.remove(fileName) == null) return;

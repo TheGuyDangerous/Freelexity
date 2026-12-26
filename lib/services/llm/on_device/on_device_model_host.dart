@@ -1,72 +1,57 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:path/path.dart' as p;
 
 import '../../../l10n/l10n.dart';
 import '../summarization_provider.dart';
 import 'llamadart_runtime.dart';
 import 'local_llm_runtime.dart';
+import 'model_loader.dart';
+import 'model_speed_recorder.dart';
 import 'model_speed_store.dart';
 
-enum ModelLoadState { unloaded, loading, loaded, failed }
+export 'model_loader.dart' show ModelLoadState;
 
-/// Owns the one on-device model the app keeps in memory.
-///
-/// Searches and the model manager share [instance], so a model loaded from
-/// the settings stays loaded for the next search and is unloaded in one
-/// place. Loads, unloads and generations run one at a time, in call order.
 class OnDeviceModelHost extends ChangeNotifier {
-  OnDeviceModelHost({
-    LocalLlmRuntime Function()? createRuntime,
-    this.contextSize = defaultContextSize,
-    this._speeds = const ModelSpeedStore(),
-  }) : _createRuntime = createRuntime ?? LlamadartRuntime.new;
-
-  /// 2048 tokens hold the prompt (about 1000 tokens of page text) and a
-  /// 512-token summary while keeping the KV cache small on phones.
   static const int defaultContextSize = 2048;
 
   static final OnDeviceModelHost instance = OnDeviceModelHost();
 
   final LocalLlmRuntime Function() _createRuntime;
   final int contextSize;
-  final ModelSpeedStore _speeds;
+  final ModelSpeedRecorder _speed;
 
-  LocalLlmRuntime? _runtime;
+  late final ModelLoader _loader = ModelLoader(
+    createRuntime: _createRuntime,
+    contextSize: contextSize,
+    onChanged: notifyListeners,
+  );
   Future<void> _queue = Future<void>.value();
-
-  ModelLoadState _state = ModelLoadState.unloaded;
-  String? _modelPath;
-  String? _error;
   bool _generating = false;
 
-  ModelLoadState get state => _state;
+  OnDeviceModelHost({
+    this._createRuntime = LlamadartRuntime.new,
+    this.contextSize = defaultContextSize,
+    ModelSpeedStore speeds = const ModelSpeedStore(),
+  }) : _speed = ModelSpeedRecorder(speeds);
 
-  /// The model that is loaded, loading, or failed to load.
-  String? get modelPath => _modelPath;
+  ModelLoadState get state => _loader.state;
 
-  /// Why the last load failed, when [state] is [ModelLoadState.failed].
-  String? get error => _error;
+  String? get modelPath => _loader.modelPath;
+
+  String? get error => _loader.error;
 
   bool get isGenerating => _generating;
 
-  /// How fast the last reply was written, in tokens per second, or null
-  /// before the first reply or when the engine does not say.
-  double? get lastTokensPerSecond => _lastTokensPerSecond;
-  double? _lastTokensPerSecond;
+  double? get lastTokensPerSecond => _speed.lastTokensPerSecond;
 
-  bool isLoaded(String modelPath) =>
-      _state == ModelLoadState.loaded && _modelPath == modelPath;
+  bool isLoaded(String modelPath) => _loader.isLoaded(modelPath);
 
-  /// Loads [modelPath], replacing the loaded model. Throws a
-  /// [SummarizationException] when the model cannot be loaded.
-  Future<void> load(String modelPath) => _serialized(() => _load(modelPath));
+  Future<void> load(String modelPath) =>
+      _oneAtATime(() => _loader.load(modelPath));
 
-  /// Frees the loaded model's memory.
-  Future<void> unload() => _serialized(_unload);
+  Future<void> unload() => _oneAtATime(_loader.unload);
 
-  /// Generates a reply with [modelPath], loading it first if needed.
   Future<String> generate({
     required String modelPath,
     required String system,
@@ -74,84 +59,36 @@ class OnDeviceModelHost extends ChangeNotifier {
     required int maxTokens,
     double temperature = 0.2,
   }) {
-    return _serialized(() async {
-      await _load(modelPath);
-      _generating = true;
-      notifyListeners();
+    return _oneAtATime(() async {
+      final runtime = await _loader.load(modelPath);
+      _setGenerating(true);
       try {
         final stopwatch = Stopwatch()..start();
-        final reply = await _runtime!.generate(
+        final reply = await runtime.generate(
           system: system,
           user: user,
           maxTokens: maxTokens,
           temperature: temperature,
         );
-        _recordSpeed(modelPath, reply, stopwatch.elapsed);
+        unawaited(_speed.record(modelPath, reply, stopwatch.elapsed));
         return reply.text;
       } catch (e) {
-        throw SummarizationException(L10n.current.onDeviceFailed(_describe(e)));
+        final reason = describeRuntimeError(e);
+        throw SummarizationException(L10n.current.onDeviceFailed(reason));
       } finally {
-        _generating = false;
-        notifyListeners();
+        _setGenerating(false);
       }
     });
   }
 
-  /// Keeps the reply's speed for the model manager. Without the engine's
-  /// own timing, the whole call (prompt included) is the measure.
-  void _recordSpeed(String modelPath, LocalLlmReply reply, Duration elapsed) {
-    final tokens = reply.completionTokens;
-    final time = reply.generationTime ?? elapsed;
-    if (tokens == null || tokens <= 0 || time <= Duration.zero) return;
-    final speed =
-        tokens / (time.inMicroseconds / Duration.microsecondsPerSecond);
-    _lastTokensPerSecond = speed;
-    unawaited(
-      _speeds
-          .record(p.basename(modelPath), speed)
-          .catchError((Object e) => debugPrint('Could not save the speed: $e')),
-    );
-  }
-
-  Future<void> _load(String modelPath) async {
-    if (isLoaded(modelPath)) return;
-
-    _state = ModelLoadState.loading;
-    _modelPath = modelPath;
-    _error = null;
-    notifyListeners();
-    try {
-      final runtime = _runtime ??= _createRuntime();
-      await runtime.unload();
-      await runtime.load(modelPath, contextSize: contextSize);
-      _state = ModelLoadState.loaded;
-    } catch (e) {
-      _state = ModelLoadState.failed;
-      _error = _describe(e);
-      throw SummarizationException(
-        L10n.current.modelLoadFailed(p.basename(modelPath), '$_error'),
-      );
-    } finally {
-      notifyListeners();
-    }
-  }
-
-  Future<void> _unload() async {
-    await _runtime?.unload();
-    _state = ModelLoadState.unloaded;
-    _modelPath = null;
-    _error = null;
+  void _setGenerating(bool generating) {
+    _generating = generating;
     notifyListeners();
   }
 
-  Future<T> _serialized<T>(Future<T> Function() operation) {
+  Future<T> _oneAtATime<T>(Future<T> Function() operation) {
     final result = _queue.then((_) => operation());
     _queue = result.then<void>((_) {}, onError: (Object _) {});
     return result;
-  }
-
-  static String _describe(Object error) {
-    final text = error is StateError ? error.message : error.toString();
-    return text.replaceFirst(RegExp(r'^\w*Exception: '), '');
   }
 }

@@ -5,42 +5,10 @@ import 'package:freelexity/services/related_questions_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/l10n.dart';
-
-class _Provider implements SummarizationProvider {
-  _Provider(this.reply);
-
-  final Object reply;
-  String? system;
-  String? user;
-  int? maxTokens;
-
-  @override
-  String get id => 'test';
-
-  @override
-  String get displayName => 'Test';
-
-  @override
-  Future<String> summarize({required String content, required String query}) =>
-      throw UnimplementedError();
-
-  @override
-  Future<String> complete({
-    required String system,
-    required String user,
-    int maxTokens = 350,
-    double temperature = 0.7,
-  }) async {
-    this.system = system;
-    this.user = user;
-    this.maxTokens = maxTokens;
-    if (reply is Exception) throw reply;
-    return reply as String;
-  }
-}
+import '../helpers/replying_provider.dart';
 
 void main() {
-  late _Provider provider;
+  late ReplyingProvider provider;
   late List<LlmSettings> seen;
 
   RelatedQuestionsService service() => RelatedQuestionsService(
@@ -51,7 +19,7 @@ void main() {
   );
 
   setUp(() {
-    provider = _Provider(
+    provider = ReplyingProvider(
       '1. How fast can a jaguar run?\n'
       '2. Where do jaguars live?\n\n'
       '- **What do jaguars eat?**\n'
@@ -59,13 +27,12 @@ void main() {
       '5. One too many?',
     );
     seen = [];
-  });
-
-  test('asks the local model, without a Groq key', () async {
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.providerKey: 'localServer',
     });
+  });
 
+  test('asks the local model, without a Groq key', () async {
     final questions = await service().generate(
       query: 'jaguar',
       summary: 'Big cats.',
@@ -104,9 +71,6 @@ void main() {
   });
 
   test('asks for the questions in the app language', () async {
-    SharedPreferences.setMockInitialValues({
-      LlmSettingsStore.providerKey: 'localServer',
-    });
     useLocale('es');
 
     await service().generate(query: 'jaguar', summary: 'Felinos.');
@@ -115,10 +79,7 @@ void main() {
   });
 
   test('has no questions when the model fails', () async {
-    SharedPreferences.setMockInitialValues({
-      LlmSettingsStore.providerKey: 'localServer',
-    });
-    provider = _Provider(const SummarizationException('server offline'));
+    provider = ReplyingProvider(const SummarizationException('server offline'));
 
     expect(await service().generate(query: 'q', summary: 's'), isEmpty);
   });
