@@ -7,7 +7,7 @@ List<SearchResult> googleSearchResults(GooglePage page, int count) =>
 
 bool hasEnoughSites(GooglePage page, int wanted) {
   final found = page.results.map(_searchResult).toList();
-  return withoutRepeatedSites(found).length >= wanted;
+  return withoutRepeatedSites(found).length > wanted;
 }
 
 SearchResult _searchResult(Map<String, dynamic> row) {

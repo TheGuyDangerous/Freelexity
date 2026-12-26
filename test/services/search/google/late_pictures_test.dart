@@ -25,7 +25,7 @@ void main() {
   test('shows the sources one by one and their pictures later', () async {
     google.pages.addAll([
       page(2, 'loading'),
-      page(5, 'loading'),
+      page(6, 'loading'),
       page(5, 'complete', picture: 'https://img.example/1.jpg'),
     ]);
 
@@ -41,7 +41,7 @@ void main() {
   });
 
   test('the next search does not wait for pictures', () async {
-    google.pages.add(page(5, 'loading'));
+    google.pages.add(page(6, 'loading'));
     await google.service.search('bees', onFound: found.add);
     await google.service.search('wasps', onFound: found.add);
 

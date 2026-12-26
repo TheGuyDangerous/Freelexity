@@ -42,10 +42,11 @@ class GoogleChecks {
   ) async {
     final page = await readPage();
     if (page == null) return false;
+    final wasAside = check.isAside;
     check.showAddress(page.address, isAside: page.isOutsideSearch);
     if (page.isCheck && page.isNew) {
       await _browser.run('fit_to_screen');
-      check.startNextRound();
+      if (page.isRobotCheck && !wasAside) check.startNextRound();
     }
     return !page.isCheck && (page.results.isNotEmpty || page.isFinished);
   }

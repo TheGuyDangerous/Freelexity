@@ -24,6 +24,7 @@ void main() {
     '12 + 7 + 3',
     'what is 12',
     '+91 98765',
+    '1.000 + 2',
   ]) {
     test('"$question" is searched', () => expect(solveSum(question), isNull));
   }
