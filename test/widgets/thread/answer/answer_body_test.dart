@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/thread_part.dart';
 import 'package:freelexity/models/thread_section.dart';
+import 'package:freelexity/widgets/common/skeleton/skeleton_line.dart';
 import 'package:freelexity/widgets/thread/answer/answer_body.dart';
 import 'package:freelexity/widgets/thread/sources/source_details_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import '../../../helpers/l10n/l10n.dart';
 
 void main() {
   var continued = 0;
+  setUp(() => continued = 0);
 
   Future<void> show(WidgetTester tester, ThreadSection section) =>
       tester.pumpWidget(
@@ -55,7 +57,21 @@ void main() {
     expect(continued, 1);
 
     section.loading.add(ThreadPart.answer);
+    section.cutOffSummary = section.summary;
     await show(tester, section);
     expect(find.text('Continue'), findsNothing);
+    expect(find.byType(SkeletonLine), findsNWidgets(2));
+  });
+
+  testWidgets('says why it could not go on', (tester) async {
+    await show(
+      tester,
+      ThreadSection(query: 'q', summary: 'Half of it. …')..problem = 'Busy.',
+    );
+
+    expect(find.text('Half of it. …'), findsOneWidget);
+    expect(find.text('Busy.'), findsOneWidget);
+    await tester.tap(find.text('Try again'));
+    expect(continued, 1);
   });
 }

@@ -29,6 +29,7 @@ void main() {
     expect(joinAnswer('One.', 'Two.'), 'One. Two.');
     expect(joinAnswer('- One.', '- Two.'), '- One.\n- Two.');
     expect(joinAnswer('1. One.', '2. Two.'), '1. One.\n2. Two.');
+    expect(joinAnswer('One.', ''), 'One.');
     expect(joinAnswer('One.', '## Two'), 'One.\n\n## Two');
   });
 }

@@ -35,6 +35,7 @@ final RegExp _listLine = RegExp(r'^\s*([-*•|]|\d{1,2}[.)])\s');
 
 String joinAnswer(String written, String rest) {
   if (written.isEmpty) return rest;
+  if (rest.isEmpty) return written;
   if (rest.startsWith('#')) return '$written\n\n$rest';
   if (_listLine.hasMatch(rest)) return '$written\n$rest';
   return '$written $rest';

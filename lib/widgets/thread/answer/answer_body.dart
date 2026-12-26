@@ -3,12 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/thread_part.dart';
 import '../../../models/thread_section.dart';
-import '../../../services/llm/prompt/cut_off_answer.dart';
 import '../../common/skeleton/soft_swap.dart';
 import '../part_failed.dart';
 import 'answer_skeleton.dart';
 import 'answer_text.dart';
-import 'continue_answer_button.dart';
+import 'rest_of_answer.dart';
 import 'slow_answer_hint.dart';
 
 class AnswerBody extends StatelessWidget {
@@ -53,8 +52,7 @@ class AnswerBody extends StatelessWidget {
         ),
         if (isLoading && summary == null && section.isSlow)
           const SlowAnswerHint(),
-        if (section.isAnswered && isCutOff(summary!))
-          ContinueAnswerButton(onPressed: onContinue),
+        RestOfAnswer(section: section, onContinue: onContinue),
       ],
     );
   }

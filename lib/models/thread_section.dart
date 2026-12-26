@@ -8,6 +8,7 @@ class ThreadSection {
   final Set<ThreadPart> loading = {};
   final Set<ThreadPart> failed = {};
   String? summary;
+  String? cutOffSummary;
   String? model;
   List<Map<String, dynamic>>? searchResults;
   List<String>? relatedQuestions;
@@ -88,7 +89,7 @@ class ThreadSection {
 
   Map<String, dynamic> toJson() => {
     'query': query,
-    'summary': isAnswered ? summary : null,
+    'summary': isAnswered ? summary : cutOffSummary,
     'model': model,
     'searchResults': searchResults,
     'relatedQuestions': relatedQuestions,

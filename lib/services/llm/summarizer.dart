@@ -45,12 +45,13 @@ class Summarizer {
     if (sum != null) return sum;
     final provider = await _createProvider(await _settings.load());
     onModel?.call(provider.displayName);
-    return provider.complete(
+    final reply = await provider.complete(
       system: chatPrompt(),
       user: text,
       maxTokens: 100,
       temperature: 0.3,
     );
+    return withoutCutOffMark(reply);
   }
 
   Future<String> summarize({

@@ -20,7 +20,7 @@ class ContinuingProvider extends Fake implements SummarizationProvider {
     ValueChanged<String>? onText,
   }) async {
     this.written.add(written);
-    final text = written.isEmpty ? 'One.' : 'Two.';
+    final text = written.isEmpty ? 'One.' : 'Two. Three.';
     onText?.call(text);
     return written.isEmpty ? '$text …' : text;
   }
