@@ -7,6 +7,7 @@ class FakeModelDownloader extends ModelDownloader {
   final List<String> calls = [];
   final Map<String, TaskRecord> records = {};
   bool accepts = true;
+  void Function()? onEnqueue;
 
   void remember(
     CuratedModel model,
@@ -35,6 +36,7 @@ class FakeModelDownloader extends ModelDownloader {
   @override
   Future<bool> enqueue(CuratedModel model, {required bool requiresWifi}) async {
     calls.add('enqueue ${model.id}${requiresWifi ? ' on Wi-Fi' : ''}');
+    onEnqueue?.call();
     if (accepts) remember(model, TaskStatus.running);
     return accepts;
   }

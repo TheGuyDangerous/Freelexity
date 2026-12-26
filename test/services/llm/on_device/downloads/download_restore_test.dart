@@ -10,6 +10,7 @@ import '../../../../helpers/llm/model_manager_fakes.dart';
 
 void main() {
   final model = fakeCuratedModel();
+  final other = fakeCuratedModel(id: 'small');
   late ModelFolder folder;
   late FakeDownloads fakes;
   late ModelDownloads downloads;
@@ -38,13 +39,15 @@ void main() {
     expect(fakes.downloader.calls, ['start']);
   });
 
-  test('starts again what a restart of the phone stopped', () async {
+  test('starts everything again that a restart of the phone stopped', () async {
     fakes.downloader.remember(model, TaskStatus.running);
+    fakes.downloader.remember(other, TaskStatus.running);
     fakes.device.lostDownloads = true;
+    fakes.downloader.onEnqueue = () => fakes.device.lostDownloads = false;
 
     await downloads.restore();
 
-    expect(fakes.downloader.calls, ['start', 'enqueue tiny']);
+    expect(fakes.downloader.calls, ['start', 'enqueue tiny', 'enqueue small']);
   });
 
   test('a paused download stays paused', () async {

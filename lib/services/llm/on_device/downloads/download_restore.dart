@@ -11,12 +11,13 @@ extension DownloadRestore on ModelDownloads {
   Future<void> restore() async {
     await network.start();
     await downloader.start(onStatus: onStatus, onProgress: onProgress);
+    final isLost = await device.hasLostDownloads();
     for (final model in models) {
-      await _restoreModel(model);
+      await _restoreModel(model, isLost: isLost);
     }
   }
 
-  Future<void> _restoreModel(CuratedModel model) async {
+  Future<void> _restoreModel(CuratedModel model, {required bool isLost}) async {
     final record = await downloader.activeRecord(model);
     final parts = await installer.store.partsOf(model);
     if (record == null) {
@@ -38,7 +39,7 @@ extension DownloadRestore on ModelDownloads {
       ),
     );
     if (isPaused) return;
-    if (parts.isComplete || await device.hasLostDownloads()) {
+    if (parts.isComplete || isLost) {
       await downloader.enqueue(model, requiresWifi: requiresWifi);
     }
   }
