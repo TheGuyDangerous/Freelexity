@@ -1,11 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 
-const _arbDir = 'lib/l10n';
-const _template = 'en';
+import '../helpers/arb_files.dart';
 
 const _sameAsEnglish = <String, Set<String>>{
   'es': {'byteSize', 'licenseCopyright', 'assistantSettingsAnimationNormal'},
@@ -13,31 +9,12 @@ const _sameAsEnglish = <String, Set<String>>{
   'hi': {'byteSize'},
 };
 
-Map<String, dynamic> _readArb(String locale) =>
-    jsonDecode(File('$_arbDir/app_$locale.arb').readAsStringSync())
-        as Map<String, dynamic>;
-
-Map<String, String> _messages(Map<String, dynamic> arb) => {
-  for (final entry in arb.entries)
-    if (!entry.key.startsWith('@')) entry.key: entry.value as String,
-};
-
 void main() {
-  final locales =
-      Directory(_arbDir)
-          .listSync()
-          .map(
-            (file) =>
-                RegExp(r'app_(\w+)\.arb$').firstMatch(file.path)?.group(1),
-          )
-          .whereType<String>()
-          .toList()
-        ..sort();
-  final template = _readArb(_template);
-  final english = _messages(template);
+  final template = readArb(templateLocale);
+  final english = messagesOf(template);
 
   test('there is an ARB file for every supported language and no other', () {
-    expect(locales, ['en', 'es', 'fr', 'hi']);
+    expect(arbLocales, ['en', 'es', 'fr', 'hi']);
     expect(L10n.supportedLocales.map((locale) => locale.languageCode), [
       'en',
       'es',
@@ -55,19 +32,10 @@ void main() {
     }
   });
 
-  test('the English placeholders are all declared, and declared ones used', () {
-    for (final MapEntry(:key, :value) in english.entries) {
-      final declared =
-          ((template['@$key'] as Map)['placeholders'] as Map?)?.keys.toSet() ??
-          <String>{};
-      expect(placeholdersOf(value), declared, reason: key);
-    }
-  });
-
-  for (final locale in locales.where((locale) => locale != _template)) {
+  for (final locale in arbLocales.where((locale) => locale != templateLocale)) {
     group('app_$locale.arb', () {
-      final arb = _readArb(locale);
-      final messages = _messages(arb);
+      final arb = readArb(locale);
+      final messages = messagesOf(arb);
 
       test('names its locale', () {
         expect(arb['@@locale'], locale);
@@ -86,18 +54,6 @@ void main() {
         );
       });
 
-      test('uses the same placeholders as English in every message', () {
-        for (final MapEntry(:key, :value) in messages.entries) {
-          final englishMessage = english[key];
-          if (englishMessage == null) continue;
-          expect(
-            placeholdersOf(value),
-            placeholdersOf(englishMessage),
-            reason: '$key in app_$locale.arb',
-          );
-        }
-      });
-
       test('translates every message', () {
         for (final MapEntry(:key, :value) in messages.entries) {
           expect(value.trim(), isNotEmpty, reason: key);
@@ -113,97 +69,5 @@ void main() {
         );
       });
     });
-  }
-
-  group('placeholdersOf', () {
-    test('finds simple and plural placeholders, not plural case texts', () {
-      expect(placeholdersOf('Hello {name}'), {'name'});
-      expect(
-        placeholdersOf(
-          '{count, plural, =1{one model at {host}} other{{count} models}}',
-        ),
-        {'count', 'host'},
-      );
-      expect(placeholdersOf('{kind, select, a{text} other{more text}}'), {
-        'kind',
-      });
-      expect(placeholdersOf('No placeholders here'), isEmpty);
-    });
-  });
-}
-
-Set<String> placeholdersOf(String message) {
-  final reader = _IcuReader(message)..readMessage();
-  expect(
-    reader.position,
-    message.length,
-    reason: 'unbalanced braces in "$message"',
-  );
-  return reader.names;
-}
-
-class _IcuReader {
-  _IcuReader(this.text);
-
-  final String text;
-  final names = <String>{};
-  int position = 0;
-
-  String get _char => text[position];
-  bool get _atEnd => position >= text.length;
-
-  void readMessage() {
-    while (!_atEnd && _char != '}') {
-      if (_char == '{') {
-        position++;
-        _readArgument();
-      } else {
-        position++;
-      }
-    }
-  }
-
-  void _readArgument() {
-    final name = _readWord();
-    expect(name, isNotEmpty, reason: 'empty argument in "$text"');
-    names.add(name);
-    _skipSpaces();
-    if (_take('}')) return;
-    expect(_take(','), isTrue, reason: 'bad argument "$name" in "$text"');
-    _readWord();
-    _skipSpaces();
-    expect(_take(','), isTrue, reason: 'bad argument "$name" in "$text"');
-    while (true) {
-      _skipSpaces();
-      if (_take('}')) return;
-      expect(_atEnd, isFalse, reason: 'unclosed "$name" in "$text"');
-      while (!_atEnd && _char != '{') {
-        position++;
-      }
-      expect(_take('{'), isTrue, reason: 'case without text in "$text"');
-      readMessage();
-      expect(_take('}'), isTrue, reason: 'unclosed case in "$text"');
-    }
-  }
-
-  String _readWord() {
-    _skipSpaces();
-    final start = position;
-    while (!_atEnd && RegExp(r'\w').hasMatch(_char)) {
-      position++;
-    }
-    return text.substring(start, position);
-  }
-
-  void _skipSpaces() {
-    while (!_atEnd && _char.trim().isEmpty) {
-      position++;
-    }
-  }
-
-  bool _take(String char) {
-    if (_atEnd || _char != char) return false;
-    position++;
-    return true;
   }
 }
