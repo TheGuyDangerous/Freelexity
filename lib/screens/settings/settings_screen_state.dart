@@ -12,7 +12,6 @@ class SettingsScreenState extends State<SettingsScreen> {
   bool _isValidating = false;
 
   late final ApiKeyCheck _apiKeyCheck = ApiKeyCheck(
-    searchService: widget.searchService,
     groqApiService: widget.groqApiService,
   );
 

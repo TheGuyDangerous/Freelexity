@@ -1,0 +1,63 @@
+import 'dart:async';
+
+import 'package:freelexity/models/search_result.dart';
+import 'package:freelexity/services/search/search_provider.dart';
+
+class FakeSearchProvider implements SearchProvider {
+  final List<String> queries = [];
+  final List<String> imageQueries = [];
+  List<SearchResult> results = [
+    resultFrom('one.example', 'One', 'About one.'),
+    resultFrom('two.example', 'Two', ''),
+  ];
+  List<ImageResult> images = const [
+    ImageResult(url: 'https://img.example/jaguar.jpg', websiteName: 'img'),
+  ];
+  Object? failure;
+  Completer<void>? gate;
+  IsCancelled isCancelled = neverCancelled;
+
+  @override
+  SearchProviderType get type => SearchProviderType.google;
+
+  @override
+  Future<List<SearchResult>> search(
+    String query, {
+    int maxResults = 5,
+    IsCancelled isCancelled = neverCancelled,
+  }) async {
+    queries.add(query);
+    this.isCancelled = isCancelled;
+    await gate?.future;
+    if (failure != null) throw failure!;
+    return results;
+  }
+
+  @override
+  Future<List<ImageResult>> searchImages(
+    String query, {
+    int maxResults = 5,
+    IsCancelled isCancelled = neverCancelled,
+  }) async {
+    imageQueries.add(query);
+    this.isCancelled = isCancelled;
+    if (failure != null) throw failure!;
+    return images;
+  }
+}
+
+SearchResult resultFrom(
+  String site,
+  String title,
+  String description, {
+  bool isLinkHidden = false,
+}) => SearchResult(
+  title: title,
+  url: isLinkHidden
+      ? 'https://www.google.com/goto?url=$title'
+      : 'https://$site/a',
+  site: site,
+  description: description,
+  isLinkHidden: isLinkHidden,
+  provider: SearchProviderType.google,
+);

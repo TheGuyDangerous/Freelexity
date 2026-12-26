@@ -7,24 +7,11 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fake_search_provider.dart';
 import 'json_replies.dart';
 import 'search_caller_page.dart';
 
-const _braveResults = {
-  'web': {
-    'results': [
-      {
-        'title': 'One',
-        'url': 'https://one.example/a',
-        'description': 'About <strong>one</strong>.',
-      },
-      {'title': 'Two', 'url': 'https://two.example/b'},
-    ],
-  },
-};
-
 void chooseLocalModel() => SharedPreferences.setMockInitialValues({
-  'braveApiKey': 'brave-key',
   LlmSettingsStore.providerKey: 'localServer',
   LlmSettingsStore.serverEndpointKey: 'http://192.168.1.5:11434',
   LlmSettingsStore.serverModelKey: 'llama3.2:1b',
@@ -32,17 +19,13 @@ void chooseLocalModel() => SharedPreferences.setMockInitialValues({
 
 class FakeInternet {
   final int chatStatus;
-  final int braveStatus;
   final int pageStatus;
   final List<http.Request> requests = [];
+  final FakeSearchProvider provider = FakeSearchProvider();
 
   late final MockClient client = MockClient(_answer);
 
-  FakeInternet({
-    this.chatStatus = 200,
-    this.braveStatus = 200,
-    this.pageStatus = 200,
-  });
+  FakeInternet({this.chatStatus = 200, this.pageStatus = 200});
 
   Iterable<http.Request> get chatRequests =>
       requests.where((r) => r.url.path == '/v1/chat/completions');
@@ -53,7 +36,7 @@ class FakeInternet {
   ) => searchFromCaller(
     tester,
     SearchService(
-      httpClient: client,
+      provider: provider,
       resultCache: TtlCache(ttl: const Duration(minutes: 10)),
     ),
     context,
@@ -64,10 +47,6 @@ class FakeInternet {
   Future<http.Response> _answer(http.Request request) async {
     requests.add(request);
     final host = request.url.host;
-    if (host == 'api.search.brave.com') {
-      if (braveStatus != 200) return http.Response('', braveStatus);
-      return jsonReply(_braveResults);
-    }
     if (host == '192.168.1.5') {
       if (chatStatus == 200) return chatReply('Summary from the local model.');
       return jsonReply({'error': 'model "llama3.2:1b" not found'}, chatStatus);

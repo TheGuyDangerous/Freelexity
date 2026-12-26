@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 
 class QuestionFailed extends StatelessWidget {
+  final String? problem;
   final VoidCallback onRetry;
 
-  const QuestionFailed({super.key, required this.onRetry});
+  const QuestionFailed({super.key, this.problem, required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -14,7 +15,7 @@ class QuestionFailed extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(context.l10n.threadQuestionFailed),
+          Text(problem ?? context.l10n.threadQuestionFailed),
           const SizedBox(height: 8),
           FilledButton.tonal(
             onPressed: onRetry,

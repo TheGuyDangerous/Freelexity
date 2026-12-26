@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
 import 'package:freelexity/services/search/search_exceptions.dart';
+import 'package:freelexity/services/search/search_provider.dart';
 import 'package:freelexity/services/search/search_service.dart';
 
 class FakeResultSearch extends Fake implements SearchService {
@@ -12,6 +13,7 @@ class FakeResultSearch extends Fake implements SearchService {
   Future<List<Map<String, dynamic>>> search(
     String query, {
     int maxResults = SearchService.resultCount,
+    IsCancelled isCancelled = neverCancelled,
   }) async {
     queries.add(query);
     if (error case final error?) throw error;

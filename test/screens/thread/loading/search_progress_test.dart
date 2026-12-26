@@ -17,13 +17,9 @@ void main() {
     service = FakeSearchService();
   });
 
-  Future<void> search(
-    WidgetTester tester, {
-    Locale locale = const Locale('en'),
-  }) async {
+  Future<void> search(WidgetTester tester) async {
     await tester.pumpWidget(
       localizedApp(
-        locale: locale,
         home: ThreadLoadingScreen(
           query: 'jaguar',
           searchService: service,
@@ -32,6 +28,7 @@ void main() {
       ),
     );
     await pumpUntil(tester, () => service.queries.isNotEmpty);
+    service.onStage!(SearchStage.searching);
     await tester.pump();
   }
 
@@ -40,8 +37,7 @@ void main() {
 
   testWidgets('names each step of the search', (tester) async {
     await search(tester);
-    expect(stage(tester), 'Searching Brave...');
-    expect(find.byKey(const Key('googleSlowSearchHint')), findsNothing);
+    expect(stage(tester), 'Searching Google...');
 
     service.onStage!(SearchStage.reading);
     await tester.pump();
@@ -55,25 +51,6 @@ void main() {
     await finishLoading(tester);
   });
 
-  testWidgets('says that Google takes a little longer', (tester) async {
-    SharedPreferences.setMockInitialValues({'searchProvider': 'google'});
-    await search(tester, locale: const Locale('fr'));
-
-    expect(stage(tester), 'Recherche sur Google...');
-    expect(find.text(stringsFor('fr').threadGoogleSlowHint), findsOneWidget);
-
-    service.onStage!(SearchStage.reading);
-    await tester.pump();
-    expect(
-      find.byKey(const Key('googleSlowSearchHint')),
-      findsNothing,
-      reason: 'Google is done once the pages are read',
-    );
-
-    service.fail('jaguar');
-    await finishLoading(tester);
-  });
-
   testWidgets('says when a search takes a while', (tester) async {
     await search(tester);
     expect(find.byKey(const Key('slowSearchHint')), findsNothing);
@@ -81,6 +58,14 @@ void main() {
     await tester.pump(const Duration(seconds: 13));
 
     expect(find.text(stringsFor('en').threadTakingLong), findsOneWidget);
+
+    service.onStage!(SearchStage.summarizing);
+    await tester.pump();
+    expect(
+      find.byKey(const Key('slowSearchHint')),
+      findsNothing,
+      reason: 'each step has its own time',
+    );
     service.fail('jaguar');
     await finishLoading(tester);
   });

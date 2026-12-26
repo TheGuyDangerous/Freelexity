@@ -49,6 +49,11 @@ class AssistantAppState extends State<AssistantApp> {
     );
   }
 
+  Future<void> _askInApp(String question) async {
+    await widget.questionHandoff.save(question);
+    await widget.bridge.openApp();
+  }
+
   Route<void> _assistantRoute(RouteSettings settings) => MaterialPageRoute(
     settings: settings,
     builder: (context) => AssistantScreen(
@@ -60,6 +65,7 @@ class AssistantAppState extends State<AssistantApp> {
       onOpenSource: (source) => widget.openUrl(source.url),
       onOpenPermissionSettings: widget.bridge.openAppSettings,
       onOpenApp: widget.bridge.openApp,
+      onAskInApp: _askInApp,
       onPositionChanged: widget.settingsStore.savePosition,
     ),
   );

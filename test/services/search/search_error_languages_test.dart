@@ -28,7 +28,7 @@ void main() {
         );
         expect(
           translated[i],
-          contains(searchFailures[i].provider.shortLabel),
+          contains(searchFailures[i].provider.label),
           reason: '${searchFailures[i].runtimeType} in ${locale.languageCode}',
         );
       }
@@ -36,16 +36,10 @@ void main() {
   });
 
   test('a message follows the language chosen after the failure', () {
-    const failure = SearchHttpException(SearchProviderType.google, 503);
+    const failure = SearchLayoutException(SearchProviderType.google);
     useLocale('es');
-    expect(
-      failure.userMessage,
-      'Google Search devolvió un error (503). Inténtalo de nuevo.',
-    );
+    expect(failure.userMessage, startsWith('Google ha cambiado'));
     useLocale('fr');
-    expect(
-      failure.userMessage,
-      'Google Search a renvoyé une erreur (503). Réessayez.',
-    );
+    expect(failure.userMessage, startsWith('Google a changé'));
   });
 }

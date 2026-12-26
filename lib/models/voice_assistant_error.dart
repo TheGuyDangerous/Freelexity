@@ -7,6 +7,7 @@ enum VoiceAssistantErrorKind {
   noSpeech,
   speechFailed,
   notConfigured,
+  checkNeeded,
   noResults,
   searchFailed,
 }
@@ -30,6 +31,8 @@ class VoiceAssistantError {
         return l10n.assistantSpeechFailed;
       case VoiceAssistantErrorKind.notConfigured:
         return l10n.assistantNotConfigured(AppConstants.appName);
+      case VoiceAssistantErrorKind.checkNeeded:
+        return l10n.searchCheckNeeded('Google', AppConstants.appName);
       case VoiceAssistantErrorKind.noResults:
         return l10n.assistantNoResults;
       case VoiceAssistantErrorKind.searchFailed:

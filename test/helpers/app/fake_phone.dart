@@ -20,7 +20,6 @@ class FakePhone {
   FakePhone(this.tester, {Map<String, Object> settings = const {}}) {
     SharedPreferences.setMockInitialValues({
       'first_launch': false,
-      'braveApiKey': 'test-key',
       ...settings,
     });
     useSilentNetwork();

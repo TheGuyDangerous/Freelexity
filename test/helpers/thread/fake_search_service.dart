@@ -2,7 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/models/search_result.dart';
 import 'package:freelexity/services/search/search_answer_builder.dart';
+import 'package:freelexity/services/search/search_exceptions.dart';
+import 'package:freelexity/services/search/search_provider.dart';
 import 'package:freelexity/services/search/search_service.dart';
 
 class FakeSearchService extends Fake implements SearchService {
@@ -20,10 +23,15 @@ class FakeSearchService extends Fake implements SearchService {
 
   void fail(String query) => _searches.remove(query)!.complete(null);
 
+  void leaveCheck(String query) => _searches
+      .remove(query)!
+      .completeError(const SearchCheckLeftException(SearchProviderType.google));
+
   @override
   Future<List<Map<String, String?>>> searchImages(
     String query, {
     int maxResults = 5,
+    IsCancelled isCancelled = neverCancelled,
   }) {
     imageSearches.add(Completer());
     return imageSearches.last.future;

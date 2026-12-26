@@ -19,7 +19,13 @@ class QuestionAnswerer {
       step: ProcessingStep.searching,
       transcript: question,
     );
-    final sources = await _run(session, () => _engine.search(question));
+    final sources = await _run(
+      session,
+      () => _engine.search(
+        question,
+        isCancelled: () => !_progress.isCurrent(session),
+      ),
+    );
     if (sources == null) return null;
     if (sources.isEmpty) {
       _progress.showError(VoiceAssistantErrorKind.noResults);
@@ -57,6 +63,8 @@ class QuestionAnswerer {
       if (_progress.isCurrent(session)) return result;
     } on AnswerEngineNotConfiguredException catch (e) {
       fail(VoiceAssistantErrorKind.notConfigured, e.message);
+    } on AnswerEngineCheckException catch (e) {
+      fail(VoiceAssistantErrorKind.checkNeeded, e.message);
     } on AnswerEngineException catch (e) {
       fail(VoiceAssistantErrorKind.searchFailed, e.message);
     } catch (e) {

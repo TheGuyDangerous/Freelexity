@@ -4,6 +4,7 @@ import '../../widgets/assistant/assistant_answer_receiver.dart';
 import '../../widgets/home/home_navigation_bar.dart';
 import '../../widgets/home/home_tabs.dart';
 import '../../widgets/quick_actions/quick_action_host.dart';
+import '../../widgets/search/check/google_check_host.dart';
 import 'home_screen.dart';
 
 class HomeScreenState extends State<HomeScreen> {
@@ -21,16 +22,18 @@ class HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return AssistantAnswerReceiver(
-      child: QuickActionHost(
-        onAction: (_) => setCurrentIndex(HomeTabs.search),
-        child: Scaffold(
-          body: HomeTabs(
-            currentIndex: _currentIndex,
-            settingsOpened: _settingsOpened,
-          ),
-          bottomNavigationBar: HomeNavigationBar(
-            currentIndex: _currentIndex,
-            onTabSelected: setCurrentIndex,
+      child: GoogleCheckHost(
+        child: QuickActionHost(
+          onAction: (_) => setCurrentIndex(HomeTabs.search),
+          child: Scaffold(
+            body: HomeTabs(
+              currentIndex: _currentIndex,
+              settingsOpened: _settingsOpened,
+            ),
+            bottomNavigationBar: HomeNavigationBar(
+              currentIndex: _currentIndex,
+              onTabSelected: setCurrentIndex,
+            ),
           ),
         ),
       ),

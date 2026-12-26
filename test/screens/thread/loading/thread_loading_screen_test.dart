@@ -2,11 +2,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/services/search/shared_search_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/app/toast_texts.dart';
+import '../../../helpers/google/fake_google_browser.dart';
 import '../../../helpers/l10n/l10n.dart';
 import '../../../helpers/thread/loading_screen_page.dart';
 
@@ -16,6 +18,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     toastCalls = mockToastChannel();
+    sharedGoogleSearch = offlineGoogle();
   });
   tearDown(() => L10n.current = L10n.fallback);
 
@@ -37,15 +40,13 @@ void main() {
     });
   }
 
-  testWidgets('without API keys it says why in the app language and closes', (
-    tester,
-  ) async {
+  testWidgets('without a connection it says why and closes', (tester) async {
     await openLoadingScreen(tester, const Locale('es'));
     await finishLoading(tester);
 
     expect(find.text('home'), findsOneWidget);
     expect(toastTexts(toastCalls), [
-      stringsFor('es').searchMissingApiKey('Brave Search'),
+      stringsFor('es').searchUnreachable('Google'),
     ]);
   });
 }

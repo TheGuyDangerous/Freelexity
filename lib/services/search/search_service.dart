@@ -1,14 +1,14 @@
 import 'package:flutter/widgets.dart';
-import 'package:http/http.dart' as http;
 
+import '../../l10n/l10n.dart';
 import '../../models/search_result.dart';
 import '../../utils/ttl_cache.dart';
 import '../llm/summarizer.dart';
-import 'brave/brave_search_provider.dart';
 import 'cached_search.dart';
-import 'google/google_search_service.dart';
 import 'search_answer_builder.dart';
 import 'search_error.dart';
+import 'search_exceptions.dart';
+import 'search_provider.dart';
 import 'shared_search_state.dart';
 import 'web_scraper_service.dart';
 
@@ -20,16 +20,14 @@ class SearchService {
   final void Function(String message) _showError;
 
   SearchService({
-    http.Client? httpClient,
-    GoogleSearchService? googleSearchService,
+    SearchProvider? provider,
     WebScraperService? webScraperService,
     Summarizer? summarizer,
     TtlCache<String, List<SearchResult>>? resultCache,
     TtlCache<String, List<ImageResult>>? imageCache,
     this._showError = showSearchErrorToast,
   }) : _search = CachedSearch(
-         httpClient: httpClient ?? sharedHttpClient,
-         google: googleSearchService ?? sharedGoogleSearch,
+         provider: provider ?? sharedGoogleSearch,
          resultCache: resultCache ?? sharedResultCache,
          imageCache: imageCache ?? sharedImageCache,
        ),
@@ -38,26 +36,23 @@ class SearchService {
          summarizer: summarizer ?? Summarizer(),
        );
 
-  Future<bool> validateBraveApiKey(String apiKey) => BraveSearchProvider(
-    apiKey: apiKey,
-    client: _search.httpClient,
-  ).validateApiKey();
-
   Future<List<Map<String, dynamic>>> search(
     String query, {
     int maxResults = resultCount,
+    IsCancelled isCancelled = neverCancelled,
   }) async {
-    final results = await _search.results(query, maxResults);
+    final results = await _search.results(query, maxResults, isCancelled);
     return results.map((result) => result.toMap()).toList();
   }
 
   Future<List<Map<String, String?>>> searchImages(
     String query, {
     int maxResults = resultCount,
+    IsCancelled isCancelled = neverCancelled,
   }) async {
     if (query.trim().isEmpty) return [];
     try {
-      final images = await _search.images(query, maxResults);
+      final images = await _search.images(query, maxResults, isCancelled);
       return images.map((image) => image.toMap()).toList();
     } catch (e) {
       debugPrint('Image search failed: $e');
@@ -74,9 +69,15 @@ class SearchService {
 
     try {
       onStage?.call(SearchStage.searching);
-      final results = await search(query);
+      final results = await search(query, isCancelled: () => !context.mounted);
       if (!context.mounted) return null;
+      if (results.isEmpty) {
+        _showError(L10n.current.searchNoResults);
+        return null;
+      }
       return await _answerBuilder.build(query, results, onStage: onStage);
+    } on SearchCheckLeftException {
+      rethrow;
     } catch (e) {
       debugPrint('Search failed: $e');
       if (context.mounted) _showError(searchErrorMessage(e));

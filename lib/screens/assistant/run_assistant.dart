@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/locale_provider.dart';
 import '../../models/voice_answer.dart';
 import '../../services/history/search_history.dart';
+import '../../services/search/remove_brave_settings.dart';
 import '../../services/voice_assistant/assistant_launch.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
 import '../../services/voice_assistant/listening/device_speech_input.dart';
@@ -21,6 +22,7 @@ Future<void> runAssistant() async {
   final launch = AssistantLaunch.fromRoute(
     binding.platformDispatcher.defaultRouteName,
   );
+  await removeBraveSettings();
   final localeProvider = await LocaleProvider.load();
   final settings = await const AssistantSettingsStore().load();
   runApp(

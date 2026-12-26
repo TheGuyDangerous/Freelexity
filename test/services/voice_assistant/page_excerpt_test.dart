@@ -8,10 +8,7 @@ void main() {
   setUpAnswerEngine();
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({
-      'braveApiKey': 'brave',
-      'groqApiKey': 'groq',
-    });
+    SharedPreferences.setMockInitialValues({'groqApiKey': 'groq'});
   });
 
   test('drops scraper error text instead of summarising it', () async {
