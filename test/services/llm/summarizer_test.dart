@@ -11,7 +11,7 @@ void main() {
 
   setUp(() => summarizer = CountingSummarizer());
 
-  test('uses the provider chosen in settings, with no Groq key', () async {
+  test('uses the provider chosen in settings', () async {
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.providerKey: 'onDevice',
       LlmSettingsStore.onDeviceModelKey: 'model.gguf',
@@ -24,12 +24,12 @@ void main() {
 
     expect(summary, 'device:test summary #1 of "offline?"');
     expect(summarizer.seen.single.onDeviceModelFile, 'model.gguf');
-    expect(summarizer.providers[SummarizationProviderType.groq]!.calls, 0);
+    expect(summarizer.providers[SummarizationProviderType.claude]!.calls, 0);
   });
 
   test('switching provider does not reuse another model\'s summary', () async {
     SharedPreferences.setMockInitialValues({
-      LlmSettingsStore.providerKey: 'groq',
+      LlmSettingsStore.providerKey: 'claude',
     });
     await summarizer.summarize(content: 'page', query: 'q');
 

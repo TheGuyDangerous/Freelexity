@@ -8,14 +8,17 @@ import 'fake_photo_picker.dart';
 import 'image_query.dart';
 
 ImageQueryService fakeDescriber({
-  String? apiKey = 'test-key',
+  bool hasModel = true,
   String query = 'Golden Gate Bridge history',
   int status = 200,
   Future<void>? hold,
   List<http.Request>? requests,
 }) => ImageQueryService(
-  readApiKey: () async => apiKey,
-  readLlmSettings: () async => const LlmSettings(),
+  readLlmSettings: () async => LlmSettings(
+    provider: SummarizationProviderType.localServer,
+    serverEndpoint: 'http://192.168.1.10:11434',
+    serverModel: hasModel ? 'llava:7b' : '',
+  ),
   client: MockClient((request) async {
     requests?.add(request);
     if (hold != null) await hold;

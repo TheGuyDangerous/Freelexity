@@ -32,16 +32,16 @@ void main() {
     expect(engine.searched, isEmpty);
   });
 
-  test('asks for API keys when search is not configured', () async {
+  test('asks for a model when none is chosen', () async {
     engine.searchError = const AnswerEngineNotConfiguredException(
-      'Add a Groq API key.',
+      'Choose a model.',
     );
 
     await askAndWaitForAnswer('news today');
 
     expect(controller.status, VoiceAssistantStatus.error);
     expect(controller.error!.kind, VoiceAssistantErrorKind.notConfigured);
-    expect(controller.error!.message, 'Add a Groq API key.');
+    expect(controller.error!.message, 'Choose a model.');
     expect(output.spoken, isEmpty);
   });
 

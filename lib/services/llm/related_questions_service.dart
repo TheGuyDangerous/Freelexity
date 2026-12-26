@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utils/search_language.dart';
 import 'llm_settings.dart';
@@ -31,10 +30,6 @@ class RelatedQuestionsService {
   }) async {
     try {
       final settings = await _settings.load();
-      if (settings.requiresGroqKey) {
-        final prefs = await SharedPreferences.getInstance();
-        if ((prefs.getString('groqApiKey') ?? '').isEmpty) return const [];
-      }
       final provider = await _createProvider(settings);
       final reply = await provider.complete(
         system: systemPrompt,

@@ -25,12 +25,12 @@ void main() {
       await page.show(tester, locale: locale);
 
       expect(find.text(strings.summarizationTitle), findsOneWidget);
-      expect(find.text(strings.summarizationProviderGroq), findsOneWidget);
+      expect(find.text(strings.summarizationProviderOnDevice), findsOneWidget);
       expect(
         find.text(strings.summarizationProviderOnDeviceDescription),
         findsOneWidget,
       );
-      expect(find.text('Groq (cloud)'), findsNothing);
+      expect(find.text('On this device'), findsNothing);
       expect(tester.takeException(), isNull);
     });
   }

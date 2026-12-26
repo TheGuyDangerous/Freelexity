@@ -33,15 +33,15 @@ void main() {
     expect(requests, isEmpty);
   });
 
-  test('asks for a Groq key for a kept photo', () async {
+  test('needs a model that sees photos for a kept photo', () async {
     final service = ImageSearchService(
       picker: FakePhotoPicker(lost: testPhoto),
-      describer: fakeDescriber(apiKey: null),
+      describer: fakeDescriber(hasModel: false),
     );
 
     await expectLater(
       service.queryFromLostImage(),
-      throwsA(isA<MissingGroqApiKeyException>()),
+      throwsA(isA<NoPhotoModelException>()),
     );
   });
 }

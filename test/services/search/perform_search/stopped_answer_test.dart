@@ -11,7 +11,7 @@ void main() {
   ) async {
     SharedPreferences.setMockInitialValues({});
     final setup = SearchServiceSetup()
-      ..groq.failure = const AnswerStoppedException();
+      ..writer.failure = const AnswerStoppedException();
     final context = await openSearchCaller(tester);
 
     final answer = await tester.runAsync(

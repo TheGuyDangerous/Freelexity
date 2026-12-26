@@ -13,13 +13,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
 import '../../../helpers/google/fake_google_browser.dart';
+import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 
 void main() {
   late List<MethodCall> toasts;
 
   setUp(() {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues(chosenModel);
     toasts = mockToastChannel();
     sharedGoogleSearch = offlineGoogle();
     mockTtsChannel();

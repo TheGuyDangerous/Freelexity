@@ -1,5 +1,4 @@
 import 'claude/claude_provider.dart';
-import 'groq/groq_provider.dart';
 import 'llm_settings.dart';
 import 'local_server/local_server_provider.dart';
 import 'on_device/on_device_provider.dart';
@@ -14,8 +13,6 @@ Future<SummarizationProvider> providerFor(
   switch (settings.provider) {
     case SummarizationProviderType.claude:
       return ClaudeProvider(model: settings.claudeModel);
-    case SummarizationProviderType.groq:
-      return GroqProvider();
     case SummarizationProviderType.localServer:
       return LocalServerProvider(
         endpoint: settings.serverEndpoint,

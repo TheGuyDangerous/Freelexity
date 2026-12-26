@@ -18,7 +18,7 @@ void main() {
       MaterialApp(
         home: Scaffold(
           body: ApiKeyInput(
-            label: 'Groq API Key',
+            label: 'Claude API Key',
             controller: controller,
             icon: Icons.key,
             onChanged: () => changes++,
@@ -31,7 +31,7 @@ void main() {
   testWidgets('shows its label, icon and current value', (tester) async {
     await pumpInput(tester);
 
-    expect(find.text('Groq API Key'), findsOneWidget);
+    expect(find.text('Claude API Key'), findsOneWidget);
     expect(find.byIcon(Icons.key), findsOneWidget);
     expect(find.text('saved-key'), findsOneWidget);
   });
@@ -41,10 +41,10 @@ void main() {
   ) async {
     await pumpInput(tester);
 
-    await tester.enterText(find.byType(TextField), 'gsk_new');
-    await tester.enterText(find.byType(TextField), 'gsk_newer');
+    await tester.enterText(find.byType(TextField), 'sk_new');
+    await tester.enterText(find.byType(TextField), 'sk_newer');
 
-    expect(controller.text, 'gsk_newer');
+    expect(controller.text, 'sk_newer');
     expect(changes, 2);
   });
 

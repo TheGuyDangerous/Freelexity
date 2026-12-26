@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../screens/thread/answer_reader.dart';
 import '../../screens/thread/thread_controller.dart';
+import '../model_picker/ask_for_model.dart';
 import 'thread_section_widget.dart';
 
 class ThreadSectionList extends StatelessWidget {
@@ -13,6 +14,10 @@ class ThreadSectionList extends StatelessWidget {
     required this.controller,
     required this.reader,
   });
+
+  Future<void> _withModel(BuildContext context, VoidCallback ask) async {
+    if (await askForModel(context) && context.mounted) ask();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,9 +35,14 @@ class ThreadSectionList extends StatelessWidget {
               children: [
                 ThreadSectionWidget(
                   section: section,
-                  onFollowUpSelected: (question) =>
-                      controller.ask(context, question),
-                  onRetry: () => controller.search(context, section),
+                  onFollowUpSelected: (question) => _withModel(
+                    context,
+                    () => controller.ask(context, question),
+                  ),
+                  onRetry: () => _withModel(
+                    context,
+                    () => controller.search(context, section),
+                  ),
                   onSpeakPressed: reader.toggle,
                   isSpeaking: reader.isSpeaking,
                 ),
