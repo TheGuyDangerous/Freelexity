@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
@@ -50,38 +50,44 @@ void main() {
 
   tearDown(() => output.finish());
 
-  Future<void> showApp(WidgetTester tester, AssistantLaunch launch,
-      {Locale? locale,
-      AssistantSettings settings = const AssistantSettings(),
-      bool appOpens = true}) async {
+  Future<void> showApp(
+    WidgetTester tester,
+    AssistantLaunch launch, {
+    Locale? locale,
+    AssistantSettings settings = const AssistantSettings(),
+    bool appOpens = true,
+  }) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
-      platformCalls.add(call.method);
-      // Like a harness without AssistantActivity behind the overlay.
-      if (!appOpens && call.method == 'openApp') {
-        throw MissingPluginException();
-      }
-      return null;
-    });
-    addTearDown(() => TestDefaultBinaryMessengerBinding
-        .instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, null));
+          platformCalls.add(call.method);
+          // Like a harness without AssistantActivity behind the overlay.
+          if (!appOpens && call.method == 'openApp') {
+            throw MissingPluginException();
+          }
+          return null;
+        });
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
 
-    await tester.pumpWidget(MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider(create: (_) => LocaleProvider(locale)),
-      ],
-      child: AssistantApp(
-        launch: launch,
-        settings: settings,
-        controller: controller,
-        bridge: AssistantPlatformBridge(),
-        openUrl: (url) async => openedUrls.add(url),
-        threadBuilder: (answer) =>
-            Scaffold(body: Text('Thread: ${answer.query}')),
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => LocaleProvider(locale)),
+        ],
+        child: AssistantApp(
+          launch: launch,
+          settings: settings,
+          controller: controller,
+          bridge: AssistantPlatformBridge(),
+          openUrl: (url) async => openedUrls.add(url),
+          threadBuilder: (answer) =>
+              Scaffold(body: Text('Thread: ${answer.query}')),
+        ),
       ),
-    ));
+    );
     await tester.pump();
     await tester.pump();
   }
@@ -89,11 +95,12 @@ void main() {
   Future<void> relaunch(WidgetTester tester, String route) async {
     await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .handlePlatformMessage(
-      AssistantPlatformBridge.channelName,
-      const StandardMethodCodec()
-          .encodeMethodCall(MethodCall('relaunch', route)),
-      (_) {},
-    );
+          AssistantPlatformBridge.channelName,
+          const StandardMethodCodec().encodeMethodCall(
+            MethodCall('relaunch', route),
+          ),
+          (_) {},
+        );
     await tester.pump();
     await tester.pump();
   }
@@ -116,17 +123,23 @@ void main() {
 
   testWidgets('a keyboard preference waits for a tap', (tester) async {
     await showApp(
-        tester,
-        const AssistantLaunch(
-            trigger: AssistantTrigger.assist, autoListen: false));
+      tester,
+      const AssistantLaunch(
+        trigger: AssistantTrigger.assist,
+        autoListen: false,
+      ),
+    );
 
     expect(controller.status, VoiceAssistantStatus.idle);
     expect(input.startCalls, 0);
   });
 
   testWidgets('waits for a tap when Settings say so', (tester) async {
-    await showApp(tester, assist,
-        settings: const AssistantSettings(listenOnOpen: false));
+    await showApp(
+      tester,
+      assist,
+      settings: const AssistantSettings(listenOnOpen: false),
+    );
 
     expect(controller.status, VoiceAssistantStatus.idle);
     expect(input.startCalls, 0);
@@ -139,18 +152,23 @@ void main() {
   test('reads with ElevenLabs only when it is fully set up', () {
     expect(speechOutputFor(const AssistantSettings()), isA<TtsSpeechOutput>());
     expect(
-        speechOutputFor(const AssistantSettings(
+      speechOutputFor(
+        const AssistantSettings(
           voiceEngine: AssistantVoiceEngine.elevenLabs,
           elevenLabsApiKey: 'sk_test',
-        )),
-        isA<TtsSpeechOutput>(),
-        reason: 'no voice picked yet');
+        ),
+      ),
+      isA<TtsSpeechOutput>(),
+      reason: 'no voice picked yet',
+    );
 
-    final eleven = speechOutputFor(const AssistantSettings(
-      voiceEngine: AssistantVoiceEngine.elevenLabs,
-      elevenLabsApiKey: 'sk_test',
-      elevenLabsVoiceId: 'voice-1',
-    ));
+    final eleven = speechOutputFor(
+      const AssistantSettings(
+        voiceEngine: AssistantVoiceEngine.elevenLabs,
+        elevenLabsApiKey: 'sk_test',
+        elevenLabsVoiceId: 'voice-1',
+      ),
+    );
     expect(eleven, isA<FallbackSpeechOutput>());
     eleven as FallbackSpeechOutput;
     expect(eleven.primary, isA<ElevenLabsSpeechOutput>());
@@ -161,7 +179,9 @@ void main() {
     await showApp(tester, assist);
 
     await tester.drag(
-        find.byKey(const ValueKey('assistant-drag')), const Offset(0, -150));
+      find.byKey(const ValueKey('assistant-drag')),
+      const Offset(0, -150),
+    );
     await tester.pump();
 
     final position = await const AssistantSettingsStore().load();
@@ -188,16 +208,20 @@ void main() {
 
     expect(platformCalls, contains('openApp'));
     expect(output.stopCalls, 1, reason: 'the voice stops');
-    expect(find.text('Thread: capital of France'), findsNothing,
-        reason: 'the thread opens in the app, not in the overlay');
+    expect(
+      find.text('Thread: capital of France'),
+      findsNothing,
+      reason: 'the thread opens in the app, not in the overlay',
+    );
     final handed = await const AssistantHandoff().take();
     expect(handed!.query, 'capital of France');
     expect(handed.summary, '**Paris** is the capital of France.');
     expect(handed.sources.single.url, 'https://en.wikipedia.org/wiki/Paris');
   });
 
-  testWidgets('"Open in app" shows the thread in the overlay without an app',
-      (tester) async {
+  testWidgets('"Open in app" shows the thread in the overlay without an app', (
+    tester,
+  ) async {
     await showApp(tester, assist, appOpens: false);
     await getAnswer(tester);
 
@@ -206,12 +230,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Thread: capital of France'), findsOneWidget);
-    expect(await const AssistantHandoff().take(), isNull,
-        reason: 'nothing is left waiting for the app');
+    expect(
+      await const AssistantHandoff().take(),
+      isNull,
+      reason: 'nothing is left waiting for the app',
+    );
   });
 
-  testWidgets('another assist gesture goes back to the circle and listens',
-      (tester) async {
+  testWidgets('another assist gesture goes back to the circle and listens', (
+    tester,
+  ) async {
     await showApp(tester, assist, appOpens: false);
     await getAnswer(tester);
     await tester.tap(find.text('Open in app'));
@@ -248,8 +276,9 @@ void main() {
   });
 
   testWidgets('missing keys open the app', (tester) async {
-    engine.searchError =
-        const AnswerEngineNotConfiguredException('Add your keys.');
+    engine.searchError = const AnswerEngineNotConfiguredException(
+      'Add your keys.',
+    );
     await showApp(tester, assist);
     await getAnswer(tester);
 
@@ -265,12 +294,16 @@ void main() {
     await tester.pumpWidget(const SizedBox());
 
     expect(input.cancelCalls, 1);
-    expect(() => controller.addListener(() {}), throwsFlutterError,
-        reason: 'disposed');
+    expect(
+      () => controller.addListener(() {}),
+      throwsFlutterError,
+      reason: 'disposed',
+    );
   });
 
-  testWidgets('assistantMain boots the overlay from the platform route',
-      (tester) async {
+  testWidgets('assistantMain boots the overlay from the platform route', (
+    tester,
+  ) async {
     tester.platformDispatcher.defaultRouteNameTestValue =
         '/assistant?source=assist&input=keyboard';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
@@ -284,8 +317,9 @@ void main() {
     expect(screen.controller.status, VoiceAssistantStatus.idle);
   });
 
-  testWidgets('the overlay is shown in the language picked in the app',
-      (tester) async {
+  testWidgets('the overlay is shown in the language picked in the app', (
+    tester,
+  ) async {
     addTearDown(() => L10n.current = L10n.fallback);
     await showApp(tester, assist, locale: const Locale('es'));
 

@@ -54,24 +54,29 @@ class WebViewGoogleBrowser implements GoogleBrowser {
     final loaded = Completer<void>();
     final controller = WebViewController();
     await controller.setJavaScriptMode(JavaScriptMode.unrestricted);
-    await controller.setNavigationDelegate(NavigationDelegate(
-      onPageFinished: (_) {
-        if (!loaded.isCompleted) loaded.complete();
-      },
-      onWebResourceError: (error) {
-        if ((error.isForMainFrame ?? true) && !loaded.isCompleted) {
-          loaded.completeError(StateError(error.description));
-        }
-      },
-    ));
-    await controller
-        .loadRequest(url, headers: {'Accept-Language': acceptLanguage});
+    await controller.setNavigationDelegate(
+      NavigationDelegate(
+        onPageFinished: (_) {
+          if (!loaded.isCompleted) loaded.complete();
+        },
+        onWebResourceError: (error) {
+          if ((error.isForMainFrame ?? true) && !loaded.isCompleted) {
+            loaded.completeError(StateError(error.description));
+          }
+        },
+      ),
+    );
+    await controller.loadRequest(
+      url,
+      headers: {'Accept-Language': acceptLanguage},
+    );
     await loaded.future;
 
     String? html;
     for (var read = 0; read < _reads; read++) {
       html = decodeResult(
-          await controller.runJavaScriptReturningResult(_readPage));
+        await controller.runJavaScriptReturningResult(_readPage),
+      );
       if (html != null && hasResults(html)) break;
       await Future<void>.delayed(_settle);
     }

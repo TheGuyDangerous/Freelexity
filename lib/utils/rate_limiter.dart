@@ -21,9 +21,9 @@ class RateLimiter {
     Clock? clock,
     Random? random,
     Sleep? sleep,
-  })  : _clock = clock ?? DateTime.now,
-        _random = random ?? Random(),
-        _sleep = sleep ?? _realSleep;
+  }) : _clock = clock ?? DateTime.now,
+       _random = random ?? Random(),
+       _sleep = sleep ?? _realSleep;
 
   final Duration minInterval;
   final Duration maxJitter;

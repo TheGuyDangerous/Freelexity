@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/utils/clipboard_helper.dart';
@@ -21,8 +21,9 @@ void main() {
       if (call.method == 'Clipboard.setData') clipboard.add(call.arguments);
       return null;
     });
-    addTearDown(() =>
-        messenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
   });
 
   group('copyToClipboard', () {

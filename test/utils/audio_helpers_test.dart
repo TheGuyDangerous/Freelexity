@@ -26,16 +26,19 @@ class FakeFlutterTts extends Fake implements FlutterTts {
   Future<dynamic> setSpeechRate(double rate) async => calls.add('rate $rate');
 
   @override
-  Future<dynamic> setIosAudioCategory(IosTextToSpeechAudioCategory category,
-      List<IosTextToSpeechAudioCategoryOptions> options,
-      [IosTextToSpeechAudioMode mode =
-          IosTextToSpeechAudioMode.defaultMode]) async {
+  Future<dynamic> setIosAudioCategory(
+    IosTextToSpeechAudioCategory category,
+    List<IosTextToSpeechAudioCategoryOptions> options, [
+    IosTextToSpeechAudioMode mode = IosTextToSpeechAudioMode.defaultMode,
+  ]) async {
     calls.add(
-        '${category.name} ${options.map((option) => option.name).join(' ')}');
+      '${category.name} ${options.map((option) => option.name).join(' ')}',
+    );
   }
 
   @override
-  Future<dynamic> speak(String text) async => calls.add('speak $text');
+  Future<dynamic> speak(String text, {bool focus = false}) async =>
+      calls.add('speak $text');
 }
 
 void main() {
@@ -76,8 +79,12 @@ void main() {
 
       await initializeTts(tts, strings: stringsFor('hi'));
 
-      expect(tts.calls,
-          ['language hi-IN', 'language en-US', 'pitch 1.0', 'rate 0.5']);
+      expect(tts.calls, [
+        'language hi-IN',
+        'language en-US',
+        'pitch 1.0',
+        'rate 0.5',
+      ]);
     });
   });
 

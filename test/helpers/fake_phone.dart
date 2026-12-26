@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/locale_provider.dart';
@@ -16,8 +16,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// keyboard. The network never answers, so a started search stays on screen.
 class FakePhone {
   FakePhone(this.tester, {Map<String, Object> settings = const {}}) {
-    SharedPreferences.setMockInitialValues(
-        {'first_launch': false, 'braveApiKey': 'test-key', ...settings});
+    SharedPreferences.setMockInitialValues({
+      'first_launch': false,
+      'braveApiKey': 'test-key',
+      ...settings,
+    });
     final overrides = HttpOverrides.current;
     HttpOverrides.global = _SilentNetwork();
     addTearDown(() => HttpOverrides.global = overrides);
@@ -28,7 +31,7 @@ class FakePhone {
     _mock(const MethodChannel('PonnamKarthik/fluttertoast'), (_) => true);
     _messenger.setMockStreamHandler(
       const EventChannel('home_widget/updates'),
-      MockStreamHandler.inline(onListen: (_, __) {}),
+      MockStreamHandler.inline(onListen: (_, _) {}),
     );
   }
 
@@ -97,7 +100,7 @@ class FakePhone {
             'confidence': 0.9,
           },
         ],
-        'finalResult': isFinal,
+        'resultType': isFinal ? 2 : 0,
       }),
     );
     await tester.pump();
@@ -115,13 +118,15 @@ class FakePhone {
       ..devicePixelRatio = 1
       ..physicalSize = screen;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-        ChangeNotifierProvider(create: (_) => LocaleProvider()),
-      ],
-      child: const MyApp(),
-    ));
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => ThemeProvider()),
+          ChangeNotifierProvider(create: (_) => LocaleProvider()),
+        ],
+        child: const MyApp(),
+      ),
+    );
     await tester.pump(const Duration(milliseconds: 1500));
     await settle();
   }
@@ -130,8 +135,9 @@ class FakePhone {
   /// suggestions scroll forever, so `pumpAndSettle` would never return.
   Future<void> settle() async {
     await tester.pump(const Duration(milliseconds: 300));
-    tester.view.viewInsets =
-        FakeViewPadding(bottom: tester.testTextInput.isVisible ? _keyboard : 0);
+    tester.view.viewInsets = FakeViewPadding(
+      bottom: tester.testTextInput.isVisible ? _keyboard : 0,
+    );
     for (var i = 0; i < 7; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }

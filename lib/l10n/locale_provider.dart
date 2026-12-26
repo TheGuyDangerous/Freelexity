@@ -12,8 +12,8 @@ import 'l10n.dart';
 /// picked there is taken over the next time the app starts.
 class LocaleProvider extends ChangeNotifier {
   LocaleProvider([Locale? locale, AndroidAppLocale? android])
-      : _locale = _supported(locale?.languageCode),
-        _android = android ?? AndroidAppLocale();
+    : _locale = _supported(locale?.languageCode),
+      _android = android ?? AndroidAppLocale();
 
   final AndroidAppLocale _android;
 

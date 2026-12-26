@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/services/quick_actions/home_widget_sync.dart';
@@ -22,21 +22,24 @@ void main() {
     required Brightness brightness,
     Locale locale = const Locale('en'),
     bool? enabled = true,
-  }) =>
-      MaterialApp(
-        locale: locale,
-        theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-                seedColor: Colors.blue, brightness: brightness)),
-        localizationsDelegates: L10n.delegates,
-        supportedLocales: L10n.supportedLocales,
-        builder: (context, child) =>
-            HomeWidgetSyncer(sync: sync, enabled: enabled, child: child!),
-        home: const Text('home'),
-      );
+  }) => MaterialApp(
+    locale: locale,
+    theme: ThemeData(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: Colors.blue,
+        brightness: brightness,
+      ),
+    ),
+    localizationsDelegates: L10n.delegates,
+    supportedLocales: L10n.supportedLocales,
+    builder: (context, child) =>
+        HomeWidgetSyncer(sync: sync, enabled: enabled, child: child!),
+    home: const Text('home'),
+  );
 
-  testWidgets('hands the theme and the language to the widgets',
-      (tester) async {
+  testWidgets('hands the theme and the language to the widgets', (
+    tester,
+  ) async {
     await tester.pumpWidget(app(brightness: Brightness.dark));
     await tester.pumpAndSettle();
 
@@ -54,7 +57,8 @@ void main() {
     expect(sync.applied.last.dark, isFalse);
 
     await tester.pumpWidget(
-        app(brightness: Brightness.light, locale: const Locale('fr')));
+      app(brightness: Brightness.light, locale: const Locale('fr')),
+    );
     await tester.pumpAndSettle();
     expect(sync.applied.last.searchHint, 'Posez votre question...');
   });

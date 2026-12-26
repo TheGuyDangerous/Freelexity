@@ -1,5 +1,5 @@
 // Whether saved API keys work is said where the user can read it.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/fake_phone.dart';
@@ -20,13 +20,16 @@ void main() {
       // As VoiceOver does it: without a touch, which closes the keyboard.
       tester
           .widget<ElevatedButton>(
-              find.widgetWithText(ElevatedButton, 'Save & Validate'))
+            find.widgetWithText(ElevatedButton, 'Save & Validate'),
+          )
           .onPressed!();
       await phone.settle();
 
       expect(phone.keyboardOpen, isTrue);
-      expect(phone.isInView(find.text('One or more API keys are invalid')),
-          isTrue);
+      expect(
+        phone.isInView(find.text('One or more API keys are invalid')),
+        isTrue,
+      );
       // Long enough to read.
       await tester.pump(const Duration(seconds: 2));
       expect(find.text('One or more API keys are invalid'), findsOneWidget);

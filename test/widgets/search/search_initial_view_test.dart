@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/custom_page_route.dart';
@@ -32,14 +32,16 @@ void main() {
   });
 
   Future<void> pumpView(WidgetTester tester, {Locale? locale}) {
-    return tester.pumpWidget(MaterialApp(
-      locale: locale,
-      localizationsDelegates: L10n.delegates,
-      supportedLocales: L10n.supportedLocales,
-      builder: L10n.sync,
-      navigatorObservers: [routes],
-      home: const Scaffold(body: SearchInitialView()),
-    ));
+    return tester.pumpWidget(
+      MaterialApp(
+        locale: locale,
+        localizationsDelegates: L10n.delegates,
+        supportedLocales: L10n.supportedLocales,
+        builder: L10n.sync,
+        navigatorObservers: [routes],
+        home: const Scaffold(body: SearchInitialView()),
+      ),
+    );
   }
 
   /// The scroll controllers of the two scrolling suggestion rows.
@@ -69,8 +71,9 @@ void main() {
     expect(rows(tester), hasLength(2));
   });
 
-  testWidgets('scrolls the first row left and the second row right',
-      (tester) async {
+  testWidgets('scrolls the first row left and the second row right', (
+    tester,
+  ) async {
     await pumpView(tester);
     final [first, second] = rows(tester);
     expect(first.offset, 0);
@@ -149,8 +152,9 @@ void main() {
     expect(first.offset, lessThan(covered + 10));
   });
 
-  testWidgets('can be scrolled by hand when the phone reduces motion',
-      (tester) async {
+  testWidgets('can be scrolled by hand when the phone reduces motion', (
+    tester,
+  ) async {
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(reduceMotion: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
@@ -166,8 +170,9 @@ void main() {
   });
 
   for (final locale in translatedLocales) {
-    testWidgets('shows the tagline and suggestions in ${locale.languageCode}',
-        (tester) async {
+    testWidgets('shows the tagline and suggestions in ${locale.languageCode}', (
+      tester,
+    ) async {
       usePhoneSize(tester);
       final strings = stringsFor(locale.languageCode);
       await pumpView(tester, locale: locale);
@@ -182,8 +187,9 @@ void main() {
     });
   }
 
-  testWidgets('searches for the suggestion in the language it is shown in',
-      (tester) async {
+  testWidgets('searches for the suggestion in the language it is shown in', (
+    tester,
+  ) async {
     mockToastChannel();
     await pumpView(tester, locale: const Locale('es'));
 

@@ -5,8 +5,7 @@ import 'package:xml/xml.dart';
 
 /// The top level keys of a property list with their raw value elements.
 Map<String, XmlElement> readPlist(String path) {
-  final dict = XmlDocument.parse(File(path).readAsStringSync())
-      .rootElement
+  final dict = XmlDocument.parse(File(path).readAsStringSync()).rootElement
       .getElement('dict')!;
   final children = dict.childElements.toList();
   return {
@@ -40,8 +39,10 @@ void main() {
   });
 
   test('takes the version from pubspec.yaml or --build-name', () {
-    expect(plist['CFBundleShortVersionString']!.innerText,
-        r'$(FLUTTER_BUILD_NAME)');
+    expect(
+      plist['CFBundleShortVersionString']!.innerText,
+      r'$(FLUTTER_BUILD_NAME)',
+    );
     expect(plist['CFBundleVersion']!.innerText, r'$(FLUTTER_BUILD_NUMBER)');
   });
 

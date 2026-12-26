@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// so the assistant's answers are not lost when the overlay closes. The
 /// storage stays the preference list the Library already reads.
 class SearchHistory {
-  const SearchHistory({DateTime Function()? clock}) : _clock = clock;
+  const SearchHistory({this._clock});
 
   static const String prefsKey = 'search_history';
 

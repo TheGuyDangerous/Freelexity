@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/thread/follow_up_input.dart';
 
@@ -16,11 +16,16 @@ void main() {
   tearDown(() => controller.dispose());
 
   Future<void> pumpInput(WidgetTester tester) {
-    return tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: FollowUpInput(controller: controller, onSubmitted: submitted.add),
+    return tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: FollowUpInput(
+            controller: controller,
+            onSubmitted: submitted.add,
+          ),
+        ),
       ),
-    ));
+    );
   }
 
   testWidgets('shows the follow-up hint', (tester) async {
@@ -49,12 +54,17 @@ void main() {
   });
 
   testWidgets('shows the follow-up hint in Hindi', (tester) async {
-    await tester.pumpWidget(localizedApp(
-      locale: const Locale('hi'),
-      home: Scaffold(
-        body: FollowUpInput(controller: controller, onSubmitted: submitted.add),
+    await tester.pumpWidget(
+      localizedApp(
+        locale: const Locale('hi'),
+        home: Scaffold(
+          body: FollowUpInput(
+            controller: controller,
+            onSubmitted: submitted.add,
+          ),
+        ),
       ),
-    ));
+    );
 
     expect(find.text('आगे कुछ और पूछें...'), findsOneWidget);
   });

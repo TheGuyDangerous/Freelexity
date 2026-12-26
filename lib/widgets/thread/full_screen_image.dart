@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -57,8 +57,9 @@ class _FullScreenImageState extends State<FullScreenImage> {
   Widget build(BuildContext context) {
     return Scaffold(
       // The page below shows through while the image is pulled away.
-      backgroundColor:
-          Colors.black.withValues(alpha: max(0.4, 1 - _drag / 400)),
+      backgroundColor: Colors.black.withValues(
+        alpha: max(0.4, 1 - _drag / 400),
+      ),
       body: Stack(
         children: [
           GestureDetector(
@@ -67,8 +68,9 @@ class _FullScreenImageState extends State<FullScreenImage> {
             onVerticalDragEnd: _onDragEnd,
             onVerticalDragCancel: _onDragCancel,
             child: AnimatedContainer(
-              duration:
-                  _dragging ? Duration.zero : const Duration(milliseconds: 200),
+              duration: _dragging
+                  ? Duration.zero
+                  : const Duration(milliseconds: 200),
               transform: Matrix4.translationValues(0, _drag, 0),
               child: Hero(
                 tag: widget.imageUrl,

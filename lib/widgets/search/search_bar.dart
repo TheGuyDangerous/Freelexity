@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../l10n/l10n.dart';
 import '../../services/image_picker_service.dart';
 
@@ -132,10 +133,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
           if (widget.isListening)
             IconButton(
               tooltip: context.l10n.searchStopListening,
-              icon: Icon(
-                Iconsax.stop_circle,
-                color: theme.colorScheme.error,
-              ),
+              icon: Icon(Iconsax.stop_circle, color: theme.colorScheme.error),
               onPressed: widget.onListenPressed,
             )
           else if (widget.isProcessingVoice)
@@ -153,10 +151,7 @@ class _CustomSearchBarState extends State<CustomSearchBar> {
           if (_hasText)
             IconButton(
               tooltip: context.l10n.searchSend,
-              icon: Icon(
-                Iconsax.send_1,
-                color: theme.colorScheme.primary,
-              ),
+              icon: Icon(Iconsax.send_1, color: theme.colorScheme.primary),
               onPressed: () => widget.onSubmitted(widget.controller.text),
             )
           else if (!widget.isListening && !widget.isProcessingVoice)

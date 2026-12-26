@@ -9,10 +9,10 @@ import 'package:http/testing.dart';
 import '../helpers/l10n.dart';
 
 http.Response jsonResponse(Object body, [int status = 200]) => http.Response(
-      jsonEncode(body),
-      status,
-      headers: {'content-type': 'application/json; charset=utf-8'},
-    );
+  jsonEncode(body),
+  status,
+  headers: {'content-type': 'application/json; charset=utf-8'},
+);
 
 const webBody = {
   'type': 'search',
@@ -22,8 +22,7 @@ const webBody = {
       {
         'title': 'Flutter - Build apps for any screen',
         'url': 'https://flutter.dev/',
-        'description':
-            '<strong>Flutter</strong> transforms the app development process &amp; more.',
+        'description': '<strong>Flutter</strong> transforms the app development process &amp; more.',
         'age': 'November 12, 2026',
         'meta_url': {'hostname': 'flutter.dev'},
       },
@@ -83,31 +82,39 @@ void main() {
   }
 
   group('search', () {
-    test('sends the key and an encoded query, returns plain-text results',
-        () async {
-      final provider = brave((_) async => jsonResponse(webBody));
+    test(
+      'sends the key and an encoded query, returns plain-text results',
+      () async {
+        final provider = brave((_) async => jsonResponse(webBody));
 
-      final results = await provider.search('flutter & dart?', maxResults: 5);
+        final results = await provider.search('flutter & dart?', maxResults: 5);
 
-      final request = requests.single;
-      expect(request.url.host, 'api.search.brave.com');
-      expect(request.url.path, '/res/v1/web/search');
-      expect(request.url.queryParameters,
-          {'q': 'flutter & dart?', 'count': '5', 'search_lang': 'en'});
-      expect(request.headers['X-Subscription-Token'], 'test-key');
+        final request = requests.single;
+        expect(request.url.host, 'api.search.brave.com');
+        expect(request.url.path, '/res/v1/web/search');
+        expect(request.url.queryParameters, {
+          'q': 'flutter & dart?',
+          'count': '5',
+          'search_lang': 'en',
+        });
+        expect(request.headers['X-Subscription-Token'], 'test-key');
 
-      expect(results.map((r) => r.toMap()).first, {
-        'title': 'Flutter - Build apps for any screen',
-        'url': 'https://flutter.dev/',
-        'description': 'Flutter transforms the app development process & more.',
-        'date': 'November 12, 2026',
-        'favicon':
-            'https://www.google.com/s2/favicons?domain=flutter.dev&sz=64',
-        'provider': 'brave',
-      });
-      expect(results.map((r) => r.url),
-          ['https://flutter.dev/', 'https://dart.dev/']);
-    });
+        expect(results.map((r) => r.toMap()).first, {
+          'title': 'Flutter - Build apps for any screen',
+          'url': 'https://flutter.dev/',
+          'description':
+              'Flutter transforms the app development process & more.',
+          'date': 'November 12, 2026',
+          'favicon':
+              'https://www.google.com/s2/favicons?domain=flutter.dev&sz=64',
+          'provider': 'brave',
+        });
+        expect(results.map((r) => r.url), [
+          'https://flutter.dev/',
+          'https://dart.dev/',
+        ]);
+      },
+    );
 
     test('asks for results in the app language', () async {
       useLocale('hi');
@@ -116,8 +123,10 @@ void main() {
       await provider.search('ताज महल');
       await provider.searchImages('ताज महल');
 
-      expect(requests.map((r) => r.url.queryParameters['search_lang']),
-          ['hi', 'hi']);
+      expect(requests.map((r) => r.url.queryParameters['search_lang']), [
+        'hi',
+        'hi',
+      ]);
     });
 
     test('a response without web results is an empty list', () async {
@@ -164,8 +173,10 @@ void main() {
 
     test('recovers when a retry succeeds', () async {
       var calls = 0;
-      final provider = brave((_) async =>
-          calls++ == 0 ? jsonResponse({}, 429) : jsonResponse(webBody));
+      final provider = brave(
+        (_) async =>
+            calls++ == 0 ? jsonResponse({}, 429) : jsonResponse(webBody),
+      );
 
       expect(await provider.search('flutter'), hasLength(2));
       expect(sleeps, [const Duration(seconds: 2)]);
@@ -174,8 +185,13 @@ void main() {
     test('other errors, bad JSON and network failures are typed', () async {
       await expectLater(
         brave((_) async => jsonResponse({}, 500)).search('q'),
-        throwsA(isA<SearchHttpException>()
-            .having((e) => e.statusCode, 'statusCode', 500)),
+        throwsA(
+          isA<SearchHttpException>().having(
+            (e) => e.statusCode,
+            'statusCode',
+            500,
+          ),
+        ),
       );
       await expectLater(
         brave((_) async => http.Response('<html>oops</html>', 200)).search('q'),
@@ -189,39 +205,48 @@ void main() {
   });
 
   group('searchImages', () {
-    test('maps thumbnails, sources and favicons like the thread screen did',
-        () async {
-      final provider = brave((_) async => jsonResponse(imagesBody));
+    test(
+      'maps thumbnails, sources and favicons like the thread screen did',
+      () async {
+        final provider = brave((_) async => jsonResponse(imagesBody));
 
-      final images = await provider.searchImages('flutter logo');
+        final images = await provider.searchImages('flutter logo');
 
-      expect(requests.single.url.path, '/res/v1/images/search');
-      expect(images.map((i) => i.toMap()), [
-        {
-          'url': 'https://imgs.search.brave.com/flutter.png',
-          'websiteName': 'docs.flutter.dev',
-          'favicon': 'https://imgs.search.brave.com/favicon.png',
-        },
-        {
-          'url': 'https://imgs.search.brave.com/dart.png',
-          // The image viewer names it, in the app's language.
-          'websiteName': null,
-          'favicon': 'https://dart.dev/favicon.ico',
-        },
-      ]);
-    });
+        expect(requests.single.url.path, '/res/v1/images/search');
+        expect(images.map((i) => i.toMap()), [
+          {
+            'url': 'https://imgs.search.brave.com/flutter.png',
+            'websiteName': 'docs.flutter.dev',
+            'favicon': 'https://imgs.search.brave.com/favicon.png',
+          },
+          {
+            'url': 'https://imgs.search.brave.com/dart.png',
+            // The image viewer names it, in the app's language.
+            'websiteName': null,
+            'favicon': 'https://dart.dev/favicon.ico',
+          },
+        ]);
+      },
+    );
   });
 
   group('validateApiKey', () {
     test('true only when Brave answers 200', () async {
-      expect(await brave((_) async => jsonResponse(webBody)).validateApiKey(),
-          isTrue);
-      expect(await brave((_) async => jsonResponse({}, 401)).validateApiKey(),
-          isFalse);
       expect(
-          await brave((_) async => jsonResponse(webBody), apiKey: '')
-              .validateApiKey(),
-          isFalse);
+        await brave((_) async => jsonResponse(webBody)).validateApiKey(),
+        isTrue,
+      );
+      expect(
+        await brave((_) async => jsonResponse({}, 401)).validateApiKey(),
+        isFalse,
+      );
+      expect(
+        await brave(
+          (_) async => jsonResponse(webBody),
+          apiKey: '',
+        ).validateApiKey(),
+        isFalse,
+      );
     });
   });
 }

@@ -28,10 +28,10 @@ class SearchAnswerEngine implements AnswerEngine {
     this.maxSources = 5,
     this.maxContentLength = 500,
     this.pageTimeout = const Duration(seconds: 6),
-  })  : _searchService = searchService ?? SearchService(),
-        _scraper = scraper ?? WebScraperService(),
-        _summarizer = summarizer ?? Summarizer(),
-        _llmSettings = llmSettings ?? LlmSettingsStore();
+  }) : _searchService = searchService ?? SearchService(),
+       _scraper = scraper ?? WebScraperService(),
+       _summarizer = summarizer ?? Summarizer(),
+       _llmSettings = llmSettings ?? LlmSettingsStore();
 
   final SearchService _searchService;
   final WebScraperService _scraper;
@@ -84,22 +84,26 @@ class SearchAnswerEngine implements AnswerEngine {
     final top = results
         .where((result) => (result['url'] ?? '').toString().isNotEmpty)
         .take(maxSources);
-    return Future.wait(top.map((result) async {
-      final source = AnswerSource.fromSearchResult(result);
-      return AnswerSource(
-        title: source.title,
-        url: source.url,
-        snippet: source.snippet,
-        content: await _readPage(source.url),
-      );
-    }));
+    return Future.wait(
+      top.map((result) async {
+        final source = AnswerSource.fromSearchResult(result);
+        return AnswerSource(
+          title: source.title,
+          url: source.url,
+          snippet: source.snippet,
+          content: await _readPage(source.url),
+        );
+      }),
+    );
   }
 
   @override
   Future<String> summarize(String query, List<AnswerSource> sources) async {
     final content = sources
-        .map((source) =>
-            source.content.isNotEmpty ? source.content : source.snippet)
+        .map(
+          (source) =>
+              source.content.isNotEmpty ? source.content : source.snippet,
+        )
         .where((text) => text.isNotEmpty)
         .join(' ');
     try {

@@ -15,9 +15,9 @@ class DeviceVoiceEngine implements VoiceEngine {
     SpeechToText? speech,
     Future<bool> Function()? askForMicrophone,
     List<Locale> Function()? languages,
-  })  : _speech = speech ?? SpeechToText(),
-        _askForMicrophone = askForMicrophone ?? _askWithRecorder,
-        _languages = languages ?? (() => PlatformDispatcher.instance.locales);
+  }) : _speech = speech ?? SpeechToText(),
+       _askForMicrophone = askForMicrophone ?? _askWithRecorder,
+       _languages = languages ?? (() => PlatformDispatcher.instance.locales);
 
   final SpeechToText _speech;
 
@@ -108,7 +108,10 @@ class DeviceVoiceEngine implements VoiceEngine {
     final localeId = _localeId;
     if (localeId != null) {
       try {
-        await _speech.listen(onResult: _onResult, localeId: localeId);
+        await _speech.listen(
+          onResult: _onResult,
+          listenOptions: SpeechListenOptions(localeId: localeId),
+        );
         return;
       } on ListenFailedException catch (error) {
         // The list of languages can name one that has no recogniser.
@@ -127,8 +130,9 @@ class DeviceVoiceEngine implements VoiceEngine {
         for (final locale in await _speech.locales()) locale.localeId,
       ];
       for (final wanted in _languages()) {
-        final sameLanguage = available
-            .where((id) => id.split(_separator).first == wanted.languageCode);
+        final sameLanguage = available.where(
+          (id) => id.split(_separator).first == wanted.languageCode,
+        );
         if (sameLanguage.isEmpty) continue;
         return sameLanguage.firstWhere(
           (id) => id.split(_separator).last == wanted.countryCode,

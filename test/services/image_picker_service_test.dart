@@ -55,8 +55,10 @@ void main() {
       await service.pick(ImagePickSource.camera);
       await service.pick(ImagePickSource.gallery);
 
-      expect(picker.calls.map((call) => call['source']),
-          [ImageSource.camera, ImageSource.gallery]);
+      expect(picker.calls.map((call) => call['source']), [
+        ImageSource.camera,
+        ImageSource.gallery,
+      ]);
     });
 
     test('asks for a scaled down photo without metadata', () async {
@@ -101,8 +103,11 @@ void main() {
       // the original name.
       final jpeg = Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0, 0, 0x10]);
       final picker = FakeImagePicker(
-        result: XFile.fromData(jpeg,
-            mimeType: 'image/heic', path: '/cache/scaled_IMG_1.heic'),
+        result: XFile.fromData(
+          jpeg,
+          mimeType: 'image/heic',
+          path: '/cache/scaled_IMG_1.heic',
+        ),
       );
 
       final image = await PluginImagePickerService(picker: picker)
@@ -120,12 +125,18 @@ void main() {
 
     test('turns a denied camera into a message for the user', () async {
       final picker = FakeImagePicker(
-          error: PlatformException(code: 'camera_access_denied'));
+        error: PlatformException(code: 'camera_access_denied'),
+      );
 
       await expectLater(
         PluginImagePickerService(picker: picker).pick(ImagePickSource.camera),
-        throwsA(isA<ImagePickException>().having((e) => e.message, 'message',
-            contains('allowed to use the camera'))),
+        throwsA(
+          isA<ImagePickException>().having(
+            (e) => e.message,
+            'message',
+            contains('allowed to use the camera'),
+          ),
+        ),
       );
     });
 
@@ -134,8 +145,13 @@ void main() {
 
       await expectLater(
         PluginImagePickerService(picker: picker).pick(ImagePickSource.gallery),
-        throwsA(isA<ImagePickException>().having(
-            (e) => e.message, 'message', 'Could not open your photos.')),
+        throwsA(
+          isA<ImagePickException>().having(
+            (e) => e.message,
+            'message',
+            'Could not open your photos.',
+          ),
+        ),
       );
     });
   });
@@ -145,19 +161,40 @@ void main() {
         Uint8List.fromList([...prefix, ...text.codeUnits]);
 
     test('knows the image formats by their signature', () {
-      expect(mimeTypeForBytes(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xDB])),
-          'image/jpeg');
       expect(
-          mimeTypeForBytes(Uint8List.fromList(
-              [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0])),
-          'image/png');
+        mimeTypeForBytes(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xDB])),
+        'image/jpeg',
+      );
+      expect(
+        mimeTypeForBytes(
+          Uint8List.fromList([
+            0x89,
+            0x50,
+            0x4E,
+            0x47,
+            0x0D,
+            0x0A,
+            0x1A,
+            0x0A,
+            0,
+            0,
+          ]),
+        ),
+        'image/png',
+      );
       expect(mimeTypeForBytes(ascii('GIF89a')), 'image/gif');
-      expect(mimeTypeForBytes(ascii('RIFF\x00\x00\x00\x00WEBPVP8 ')),
-          'image/webp');
       expect(
-          mimeTypeForBytes(ascii('ftypheic', [0, 0, 0, 0x18])), 'image/heic');
+        mimeTypeForBytes(ascii('RIFF\x00\x00\x00\x00WEBPVP8 ')),
+        'image/webp',
+      );
       expect(
-          mimeTypeForBytes(ascii('ftypmif1', [0, 0, 0, 0x18])), 'image/heif');
+        mimeTypeForBytes(ascii('ftypheic', [0, 0, 0, 0x18])),
+        'image/heic',
+      );
+      expect(
+        mimeTypeForBytes(ascii('ftypmif1', [0, 0, 0, 0x18])),
+        'image/heif',
+      );
     });
 
     test('returns null for other or too short bytes', () {
@@ -199,22 +236,28 @@ void main() {
     test('explains a denied camera in Spanish', () async {
       useLocale('es');
 
-      expect(await messageFor('camera_access_denied', ImagePickSource.camera),
-          'Freelexity no tiene permiso para usar la cámara. Permítelo en los ajustes del teléfono e inténtalo de nuevo.');
+      expect(
+        await messageFor('camera_access_denied', ImagePickSource.camera),
+        'Freelexity no tiene permiso para usar la cámara. Permítelo en los ajustes del teléfono e inténtalo de nuevo.',
+      );
     });
 
     test('explains a missing camera in French', () async {
       useLocale('fr');
 
-      expect(await messageFor('no_available_camera', ImagePickSource.camera),
-          "Cet appareil n'a pas d'appareil photo utilisable par Freelexity.");
+      expect(
+        await messageFor('no_available_camera', ImagePickSource.camera),
+        "Cet appareil n'a pas d'appareil photo utilisable par Freelexity.",
+      );
     });
 
     test('says the photos could not be opened in Hindi', () async {
       useLocale('hi');
 
-      expect(await messageFor('boom', ImagePickSource.gallery),
-          'आपकी फ़ोटो नहीं खुल सकीं।');
+      expect(
+        await messageFor('boom', ImagePickSource.gallery),
+        'आपकी फ़ोटो नहीं खुल सकीं।',
+      );
     });
   });
 
@@ -222,13 +265,15 @@ void main() {
     test('reads the photo Android kept while the app was stopped', () async {
       final picker = FakeImagePicker()
         ..lost = LostDataResponse(
-          file: XFile.fromData(Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0]),
-              path: 'IMG_1.heic'),
+          file: XFile.fromData(
+            Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xE0]),
+            path: 'IMG_1.heic',
+          ),
           type: RetrieveType.image,
         );
 
-      final image =
-          await PluginImagePickerService(picker: picker).retrieveLost();
+      final image = await PluginImagePickerService(picker: picker)
+          .retrieveLost();
 
       expect(image!.bytes, [0xFF, 0xD8, 0xFF, 0xE0]);
       expect(image.mimeType, 'image/jpeg');
@@ -236,21 +281,28 @@ void main() {
 
     test('has nothing when Android kept nothing or a video', () async {
       final picker = FakeImagePicker();
-      expect(await PluginImagePickerService(picker: picker).retrieveLost(),
-          isNull);
+      expect(
+        await PluginImagePickerService(picker: picker).retrieveLost(),
+        isNull,
+      );
 
       picker.lost = LostDataResponse(
-          file: XFile.fromData(Uint8List.fromList([1]), path: 'clip.mp4'),
-          type: RetrieveType.video);
-      expect(await PluginImagePickerService(picker: picker).retrieveLost(),
-          isNull);
+        file: XFile.fromData(Uint8List.fromList([1]), path: 'clip.mp4'),
+        type: RetrieveType.video,
+      );
+      expect(
+        await PluginImagePickerService(picker: picker).retrieveLost(),
+        isNull,
+      );
     });
 
     test('a kept photo that cannot be read is no error', () async {
       final picker = FakeImagePicker()..lostError = MissingPluginException();
 
-      expect(await PluginImagePickerService(picker: picker).retrieveLost(),
-          isNull);
+      expect(
+        await PluginImagePickerService(picker: picker).retrieveLost(),
+        isNull,
+      );
     });
 
     test('only Android keeps photos for a stopped app', () async {
@@ -258,11 +310,14 @@ void main() {
       addTearDown(() => debugDefaultTargetPlatformOverride = null);
       final picker = FakeImagePicker()
         ..lost = LostDataResponse(
-            file: XFile.fromData(Uint8List.fromList([1]), path: 'a.jpg'),
-            type: RetrieveType.image);
+          file: XFile.fromData(Uint8List.fromList([1]), path: 'a.jpg'),
+          type: RetrieveType.image,
+        );
 
-      expect(await PluginImagePickerService(picker: picker).retrieveLost(),
-          isNull);
+      expect(
+        await PluginImagePickerService(picker: picker).retrieveLost(),
+        isNull,
+      );
     });
   });
 }

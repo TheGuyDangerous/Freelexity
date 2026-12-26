@@ -75,9 +75,9 @@ final class SearchRateLimitException extends SearchException {
 
   @override
   String get userMessage => switch (provider) {
-        SearchProviderType.google => L10n.current.searchGoogleRateLimited,
-        SearchProviderType.brave => L10n.current.searchBraveRateLimited,
-      };
+    SearchProviderType.google => L10n.current.searchGoogleRateLimited,
+    SearchProviderType.brave => L10n.current.searchBraveRateLimited,
+  };
 }
 
 /// Google served a CAPTCHA, consent or other interstitial page.
@@ -88,15 +88,17 @@ final class SearchBlockedException extends SearchException {
 
   @override
   String get userMessage => switch (reason) {
-        SearchBlockReason.captcha =>
-          L10n.current.searchBlockedCaptcha(AppConstants.appName),
-        SearchBlockReason.unusualTraffic =>
-          L10n.current.searchBlockedUnusualTraffic,
-        SearchBlockReason.consent =>
-          L10n.current.searchBlockedConsent(AppConstants.appName),
-        SearchBlockReason.unsupportedClient =>
-          L10n.current.searchBlockedUnsupportedClient,
-      };
+    SearchBlockReason.captcha => L10n.current.searchBlockedCaptcha(
+      AppConstants.appName,
+    ),
+    SearchBlockReason.unusualTraffic =>
+      L10n.current.searchBlockedUnusualTraffic,
+    SearchBlockReason.consent => L10n.current.searchBlockedConsent(
+      AppConstants.appName,
+    ),
+    SearchBlockReason.unsupportedClient =>
+      L10n.current.searchBlockedUnsupportedClient,
+  };
 }
 
 /// The provider answered with an unexpected HTTP status.

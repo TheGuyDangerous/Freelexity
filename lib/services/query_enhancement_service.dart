@@ -2,7 +2,9 @@ import '../models/disambiguation_option_model.dart';
 
 class QueryEnhancementService {
   String enhanceQuery(
-      String originalQuery, DisambiguationOption selectedOption) {
+    String originalQuery,
+    DisambiguationOption selectedOption,
+  ) {
     // If the enhanced query is empty or the same as the original, use fallback logic
     if (selectedOption.enhancedQuery.isEmpty ||
         selectedOption.enhancedQuery == originalQuery) {
@@ -13,7 +15,9 @@ class QueryEnhancementService {
   }
 
   String _fallbackEnhancement(
-      String originalQuery, DisambiguationOption option) {
+    String originalQuery,
+    DisambiguationOption option,
+  ) {
     final String context = option.context.trim();
 
     // If context is empty, simply append the display text

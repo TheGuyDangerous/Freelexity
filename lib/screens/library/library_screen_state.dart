@@ -1,13 +1,18 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:iconsax/iconsax.dart';
+
 import 'dart:convert';
+
 import '../../widgets/library/history_list.dart';
 import '../../widgets/library/empty_state.dart';
 import '../../widgets/library/incognito_message.dart';
+
 import 'package:pull_to_refresh/pull_to_refresh.dart';
+
 import 'library_screen.dart';
 import '../thread/thread_screen.dart';
 import '../thread/thread_loading_screen.dart';
@@ -24,8 +29,9 @@ class LibraryScreenState extends State<LibraryScreen> {
   bool _isIncognitoMode = false;
   bool _showSearch = false;
   final TextEditingController _searchController = TextEditingController();
-  final RefreshController _refreshController =
-      RefreshController(initialRefresh: false);
+  final RefreshController _refreshController = RefreshController(
+    initialRefresh: false,
+  );
 
   late final AppLifecycleListener _lifecycle;
 
@@ -62,7 +68,8 @@ class LibraryScreenState extends State<LibraryScreen> {
       final searchHistory = prefs.getStringList('search_history') ?? [];
       debugPrint('Loaded saved_threads from SharedPreferences: $savedThreads');
       debugPrint(
-          'Loaded search_history from SharedPreferences: $searchHistory');
+        'Loaded search_history from SharedPreferences: $searchHistory',
+      );
 
       setState(() {
         _searchHistory = [
@@ -91,19 +98,26 @@ class LibraryScreenState extends State<LibraryScreen> {
         ];
 
         // Remove duplicates based on query and timestamp
-        _searchHistory =
-            _searchHistory.fold<List<Map<String, dynamic>>>([], (list, item) {
-          if (!list.any((element) =>
-              element['query'] == item['query'] &&
-              element['timestamp'] == item['timestamp'])) {
+        _searchHistory = _searchHistory.fold<List<Map<String, dynamic>>>([], (
+          list,
+          item,
+        ) {
+          if (!list.any(
+            (element) =>
+                element['query'] == item['query'] &&
+                element['timestamp'] == item['timestamp'],
+          )) {
             list.add(item);
           }
           return list;
         });
 
         // Sort the combined list by timestamp
-        _searchHistory.sort((a, b) => DateTime.parse(b['timestamp'] as String)
-            .compareTo(DateTime.parse(a['timestamp'] as String)));
+        _searchHistory.sort(
+          (a, b) =>
+              DateTime.parse(b['timestamp'] as String)
+                  .compareTo(DateTime.parse(a['timestamp'] as String)),
+        );
 
         _filteredHistory = List.from(_searchHistory);
       });
@@ -125,19 +139,22 @@ class LibraryScreenState extends State<LibraryScreen> {
 
     setState(() {
       _filteredHistory = _searchHistory
-          .where((item) => item['query']
-              .toString()
-              .toLowerCase()
-              .contains(query.toLowerCase()))
+          .where(
+            (item) => item['query'].toString().toLowerCase().contains(
+              query.toLowerCase(),
+            ),
+          )
           .toList();
     });
   }
 
   Future<void> _onDeleteItem(int index) async {
     final item = _filteredHistory[index];
-    final originalIndex = _searchHistory.indexWhere((original) =>
-        original['query'] == item['query'] &&
-        original['timestamp'] == item['timestamp']);
+    final originalIndex = _searchHistory.indexWhere(
+      (original) =>
+          original['query'] == item['query'] &&
+          original['timestamp'] == item['timestamp'],
+    );
 
     if (originalIndex != -1) {
       setState(() {
@@ -163,15 +180,21 @@ class LibraryScreenState extends State<LibraryScreen> {
     if (_searchHistory.length > maxHistoryItems) {
       _searchHistory = _searchHistory.sublist(0, maxHistoryItems);
     }
-    final savedThreads =
-        _searchHistory.where((item) => item['isSaved'] == true).toList();
-    final searchHistory =
-        _searchHistory.where((item) => item['isSaved'] != true).toList();
+    final savedThreads = _searchHistory
+        .where((item) => item['isSaved'] == true)
+        .toList();
+    final searchHistory = _searchHistory
+        .where((item) => item['isSaved'] != true)
+        .toList();
 
-    await prefs.setStringList('saved_threads',
-        savedThreads.map((item) => json.encode(item)).toList());
-    await prefs.setStringList('search_history',
-        searchHistory.map((item) => json.encode(item)).toList());
+    await prefs.setStringList(
+      'saved_threads',
+      savedThreads.map((item) => json.encode(item)).toList(),
+    );
+    await prefs.setStringList(
+      'search_history',
+      searchHistory.map((item) => json.encode(item)).toList(),
+    );
   }
 
   Future<void> _onRefresh() async {
@@ -181,23 +204,22 @@ class LibraryScreenState extends State<LibraryScreen> {
 
   void _showFilterOptions() {
     // Placeholder for filter functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.libraryFilterSoon)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.libraryFilterSoon)));
   }
 
   void _showExportImportOptions() {
     // Placeholder for export/import functionality
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.libraryExportSoon)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.l10n.libraryExportSoon)));
   }
 
   void _showStats() {
     // Placeholder for stats functionality
     final l10n = context.l10n;
-    final totalSaved =
-        _searchHistory.where((item) => item['isSaved'] == true).length;
+    final totalSaved = _searchHistory
+        .where((item) => item['isSaved'] == true)
+        .length;
     final totalHistory = _searchHistory.length - totalSaved;
 
     showModalBottomSheet<void>(
@@ -208,15 +230,23 @@ class LibraryScreenState extends State<LibraryScreen> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.libraryStatsTitle,
-                style: Theme.of(context).textTheme.titleLarge),
+            Text(
+              l10n.libraryStatsTitle,
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
             const SizedBox(height: 20),
-            _buildStatRow(l10n.libraryStatsTotal,
-                formatNumber(_searchHistory.length, l10n)),
             _buildStatRow(
-                l10n.libraryStatsSaved, formatNumber(totalSaved, l10n)),
+              l10n.libraryStatsTotal,
+              formatNumber(_searchHistory.length, l10n),
+            ),
             _buildStatRow(
-                l10n.libraryStatsHistory, formatNumber(totalHistory, l10n)),
+              l10n.libraryStatsSaved,
+              formatNumber(totalSaved, l10n),
+            ),
+            _buildStatRow(
+              l10n.libraryStatsHistory,
+              formatNumber(totalHistory, l10n),
+            ),
           ],
         ),
       ),
@@ -226,8 +256,8 @@ class LibraryScreenState extends State<LibraryScreen> {
   /// Centers [message], and lets it scroll where it does not fit, as on an
   /// iPhone in landscape.
   Widget _fillOrScroll(Widget message) => CustomScrollView(
-        slivers: [SliverFillRemaining(hasScrollBody: false, child: message)],
-      );
+    slivers: [SliverFillRemaining(hasScrollBody: false, child: message)],
+  );
 
   Widget _buildStatRow(String label, String value) {
     return Padding(
@@ -314,17 +344,24 @@ class LibraryScreenState extends State<LibraryScreen> {
             Expanded(
               child: SmartRefresher(
                 controller: _refreshController,
+                header: defaultTargetPlatform == TargetPlatform.iOS
+                    ? null
+                    : MaterialClassicHeader(
+                        color: theme.primaryColor,
+                        semanticsLabel: MaterialLocalizations.of(context)
+                            .refreshIndicatorSemanticLabel,
+                      ),
                 onRefresh: _onRefresh,
                 child: _isIncognitoMode
                     ? _fillOrScroll(const IncognitoMessage())
                     : _filteredHistory.isEmpty
-                        ? _fillOrScroll(const EmptyState())
-                        : HistoryList(
-                            searchHistory: _filteredHistory,
-                            onDeleteItem: _onDeleteItem,
-                            onClearAll: _onClearAll,
-                            onItemTap: _handleItemTap,
-                          ),
+                    ? _fillOrScroll(const EmptyState())
+                    : HistoryList(
+                        searchHistory: _filteredHistory,
+                        onDeleteItem: _onDeleteItem,
+                        onClearAll: _onClearAll,
+                        onItemTap: _handleItemTap,
+                      ),
               ),
             ),
           ],
@@ -357,8 +394,10 @@ class LibraryScreenState extends State<LibraryScreen> {
       return;
     }
     if (!mounted) return;
-    unawaited(Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => thread)));
+    unawaited(
+      Navigator.of(context)
+          .push(MaterialPageRoute<void>(builder: (_) => thread)),
+    );
   }
 
   /// A new search gives another answer and needs the network, so the user
@@ -367,15 +406,17 @@ class LibraryScreenState extends State<LibraryScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(context.l10n.librarySavedThreadFailed),
-        action: SnackBarAction(
-          label: context.l10n.librarySearchAgain,
-          onPressed: () {
-            if (mounted) _performNewSearch(query);
-          },
+      ..showSnackBar(
+        SnackBar(
+          content: Text(context.l10n.librarySavedThreadFailed),
+          action: SnackBarAction(
+            label: context.l10n.librarySearchAgain,
+            onPressed: () {
+              if (mounted) _performNewSearch(query);
+            },
+          ),
         ),
-      ));
+      );
   }
 
   /// The thread saved in a file, from the file's decoded JSON.
@@ -384,10 +425,12 @@ class LibraryScreenState extends State<LibraryScreen> {
     return ThreadScreen(
       query: threadData['query'] as String,
       searchResults: List<Map<String, dynamic>>.from(
-          threadData['searchResults'] as List<dynamic>),
+        threadData['searchResults'] as List<dynamic>,
+      ),
       summary: threadData['summary'] as String,
-      savedSections:
-          sections != null ? List<Map<String, dynamic>>.from(sections) : null,
+      savedSections: sections != null
+          ? List<Map<String, dynamic>>.from(sections)
+          : null,
     );
   }
 

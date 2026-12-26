@@ -3,13 +3,17 @@ import 'package:freelexity/services/google_browser.dart';
 
 void main() {
   test('reads the page Android hands back JSON-encoded', () {
-    expect(WebViewGoogleBrowser.decodeResult('"<html lang=\\"en\\">\\u003Cp>"'),
-        '<html lang="en"><p>');
+    expect(
+      WebViewGoogleBrowser.decodeResult('"<html lang=\\"en\\">\\u003Cp>"'),
+      '<html lang="en"><p>',
+    );
   });
 
   test('reads the page iOS hands back as it is', () {
-    expect(WebViewGoogleBrowser.decodeResult('<html><body></body></html>'),
-        '<html><body></body></html>');
+    expect(
+      WebViewGoogleBrowser.decodeResult('<html><body></body></html>'),
+      '<html><body></body></html>',
+    );
   });
 
   test('has no page for empty or odd results', () {
@@ -26,10 +30,12 @@ void main() {
 
   test('loads nothing without a WebView', () async {
     expect(
-        await const WebViewGoogleBrowser().load(
-            Uri.parse('https://www.google.com/search?q=flutter'),
-            acceptLanguage: 'en-US',
-            timeout: const Duration(seconds: 1)),
-        isNull);
+      await const WebViewGoogleBrowser().load(
+        Uri.parse('https://www.google.com/search?q=flutter'),
+        acceptLanguage: 'en-US',
+        timeout: const Duration(seconds: 1),
+      ),
+      isNull,
+    );
   });
 }

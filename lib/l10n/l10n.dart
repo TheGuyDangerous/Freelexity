@@ -1,5 +1,4 @@
-import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'app_localizations.dart';
 
@@ -16,8 +15,9 @@ abstract final class L10n {
   /// and in widget tests that pump a bare MaterialApp.
   static const Locale fallbackLocale = Locale('en');
 
-  static final AppLocalizations fallback =
-      lookupAppLocalizations(fallbackLocale);
+  static final AppLocalizations fallback = lookupAppLocalizations(
+    fallbackLocale,
+  );
 
   /// The app's strings plus Material's own (dialog buttons, tooltips, date
   /// pickers) and the text direction for each language.

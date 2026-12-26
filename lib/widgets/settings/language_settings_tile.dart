@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 
@@ -18,9 +18,8 @@ class LanguageSettingsTile extends StatelessWidget {
   Future<void> _pick(BuildContext context, LocaleProvider provider) async {
     final picked = await showDialog<String>(
       context: context,
-      builder: (context) => _LanguageDialog(
-        selected: provider.locale?.languageCode ?? _system,
-      ),
+      builder: (context) =>
+          _LanguageDialog(selected: provider.locale?.languageCode ?? _system),
     );
     if (picked == null) return;
     await provider.setLocale(picked == _system ? null : Locale(picked));
@@ -52,8 +51,9 @@ class LanguageSettingsTile extends StatelessWidget {
           chosen == null
               ? l10n.settingsLanguageSystemCurrent(l10n.languageName)
               : lookupAppLocalizations(chosen).languageName,
-          style: theme.textTheme.bodyMedium
-              ?.copyWith(color: scheme.onSurface.withValues(alpha: 0.7)),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurface.withValues(alpha: 0.7),
+          ),
         ),
         leading: Container(
           padding: const EdgeInsets.all(8),

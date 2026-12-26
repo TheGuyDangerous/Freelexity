@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/settings/assistant_settings_screen.dart';
 import 'package:freelexity/services/voice_assistant/assistant_settings.dart';
@@ -57,50 +57,60 @@ void main() {
 
   setUp(() {
     elevenLabsVoices = http.Response(
-        jsonEncode({
-          'voices': [
-            {'voice_id': 'v-rachel', 'name': 'Rachel'},
-            {'voice_id': 'v-adam', 'name': 'Adam'},
-          ],
-        }),
-        200);
+      jsonEncode({
+        'voices': [
+          {'voice_id': 'v-rachel', 'name': 'Rachel'},
+          {'voice_id': 'v-adam', 'name': 'Adam'},
+        ],
+      }),
+      200,
+    );
     elevenLabsRequests = [];
   });
 
-  Future<void> showScreen(WidgetTester tester,
-      {Locale locale = const Locale('en')}) async {
+  Future<void> showScreen(
+    WidgetTester tester, {
+    Locale locale = const Locale('en'),
+  }) async {
     // A 360 dp wide phone, tall enough to show the whole page.
     tester.view.physicalSize = const Size(1080, 6000);
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(localizedApp(
-      locale: locale,
-      home: AssistantSettingsScreen(
-        setup: setup,
-        voices: voices,
-        elevenLabs: (key) => ElevenLabsApi(
-          apiKey: key,
-          client: MockClient((request) async {
-            elevenLabsRequests.add(request);
-            return elevenLabsVoices;
-          }),
+    await tester.pumpWidget(
+      localizedApp(
+        locale: locale,
+        home: AssistantSettingsScreen(
+          setup: setup,
+          voices: voices,
+          elevenLabs: (key) => ElevenLabsApi(
+            apiKey: key,
+            client: MockClient((request) async {
+              elevenLabsRequests.add(request);
+              return elevenLabsVoices;
+            }),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
   Future<AssistantSettings> saved() => const AssistantSettingsStore().load();
 
-  testWidgets('explains the assistant and how to make it the default',
-      (tester) async {
+  testWidgets('explains the assistant and how to make it the default', (
+    tester,
+  ) async {
     await showScreen(tester);
 
     expect(find.text('Voice assistant'), findsOneWidget);
-    expect(find.textContaining('can be your phone\'s digital assistant'),
-        findsOneWidget);
-    expect(find.text('Freelexity is not your digital assistant yet.'),
-        findsOneWidget);
+    expect(
+      find.textContaining('can be your phone\'s digital assistant'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Freelexity is not your digital assistant yet.'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Set as digital assistant'));
     await tester.pump();
@@ -117,8 +127,9 @@ void main() {
     expect(find.text('Open Android settings'), findsOneWidget);
   });
 
-  testWidgets('checks again after coming back from Android settings',
-      (tester) async {
+  testWidgets('checks again after coming back from Android settings', (
+    tester,
+  ) async {
     await showScreen(tester);
     setup.isDefault = true;
 
@@ -133,16 +144,19 @@ void main() {
     expect(find.text('Freelexity is your digital assistant.'), findsOneWidget);
   });
 
-  testWidgets('points to the settings app when Android cannot open them',
-      (tester) async {
+  testWidgets('points to the settings app when Android cannot open them', (
+    tester,
+  ) async {
     setup.opens = false;
     await showScreen(tester);
 
     await tester.tap(find.byKey(const Key('assistant-open-system-settings')));
     await tester.pump();
 
-    expect(find.textContaining('Default apps > Digital assistant app'),
-        findsOneWidget);
+    expect(
+      find.textContaining('Default apps > Digital assistant app'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('saves every choice straight away', (tester) async {
@@ -161,8 +175,9 @@ void main() {
     expect(settings.animation, AssistantAnimation.off);
   });
 
-  testWidgets('picks a system voice of the app language and a speed',
-      (tester) async {
+  testWidgets('picks a system voice of the app language and a speed', (
+    tester,
+  ) async {
     await showScreen(tester);
 
     await tester.tap(find.byKey(const Key('assistant-voice')));
@@ -170,7 +185,9 @@ void main() {
     await tester.tap(find.text('en-x-two (en)').last);
     await tester.pumpAndSettle();
     await tester.drag(
-        find.byKey(const Key('assistant-speech-rate')), const Offset(500, 0));
+      find.byKey(const Key('assistant-speech-rate')),
+      const Offset(500, 0),
+    );
     await tester.pumpAndSettle();
 
     var settings = await saved();
@@ -188,18 +205,21 @@ void main() {
     expect(settings.voiceName, isNull);
   });
 
-  testWidgets('reads answers with an ElevenLabs voice of the account',
-      (tester) async {
+  testWidgets('reads answers with an ElevenLabs voice of the account', (
+    tester,
+  ) async {
     await showScreen(tester);
     expect(find.byKey(const Key('elevenlabs-key')), findsNothing);
 
     await tester.tap(find.text('ElevenLabs'));
     await tester.pumpAndSettle();
     await tester.enterText(
-        find.descendant(
-            of: find.byKey(const Key('elevenlabs-key')),
-            matching: find.byType(TextField)),
-        ' sk_test ');
+      find.descendant(
+        of: find.byKey(const Key('elevenlabs-key')),
+        matching: find.byType(TextField),
+      ),
+      ' sk_test ',
+    );
     await tester.tap(find.byKey(const Key('elevenlabs-load')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('elevenlabs-voice')));
@@ -216,12 +236,16 @@ void main() {
     expect(settings.usesElevenLabs, isTrue);
   });
 
-  testWidgets('says why the ElevenLabs voices could not be loaded',
-      (tester) async {
+  testWidgets('says why the ElevenLabs voices could not be loaded', (
+    tester,
+  ) async {
     elevenLabsVoices = http.Response('', 401);
-    await const AssistantSettingsStore().save(const AssistantSettings(
+    await const AssistantSettingsStore().save(
+      const AssistantSettings(
         voiceEngine: AssistantVoiceEngine.elevenLabs,
-        elevenLabsApiKey: 'sk_old'));
+        elevenLabsApiKey: 'sk_old',
+      ),
+    );
     await showScreen(tester, locale: const Locale('es'));
 
     await tester.tap(find.byKey(const Key('elevenlabs-load')));
@@ -241,38 +265,46 @@ void main() {
     expect(find.byKey(const Key('assistant-position-reset')), findsNothing);
   });
 
-  testWidgets('keeps where the overlay left the circle while the page is open',
-      (tester) async {
-    await showScreen(tester);
-    await const AssistantSettingsStore().savePosition(-0.5);
+  testWidgets(
+    'keeps where the overlay left the circle while the page is open',
+    (tester) async {
+      await showScreen(tester);
+      await const AssistantSettingsStore().savePosition(-0.5);
 
-    await tester.tap(find.byKey(const Key('assistant-haptics')));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('assistant-haptics')));
+      await tester.pumpAndSettle();
 
-    final settings = await saved();
-    expect(settings.hapticFeedback, isFalse);
-    expect(settings.position, -0.5);
-  });
+      final settings = await saved();
+      expect(settings.hapticFeedback, isFalse);
+      expect(settings.position, -0.5);
+    },
+  );
 
   testWidgets('shows what was saved before', (tester) async {
-    await const AssistantSettingsStore().save(const AssistantSettings(
-      listenOnOpen: false,
-      circleSize: AssistantCircleSize.small,
-    ));
+    await const AssistantSettingsStore().save(
+      const AssistantSettings(
+        listenOnOpen: false,
+        circleSize: AssistantCircleSize.small,
+      ),
+    );
     await showScreen(tester);
 
     expect(
-        tester
-            .widget<SwitchListTile>(
-                find.byKey(const Key('assistant-listen-on-open')))
-            .value,
-        isFalse);
+      tester
+          .widget<SwitchListTile>(
+            find.byKey(const Key('assistant-listen-on-open')),
+          )
+          .value,
+      isFalse,
+    );
     expect(
-        tester
-            .widget<SegmentedButton<AssistantCircleSize>>(
-                find.byKey(const Key('assistant-circle-size')))
-            .selected,
-        {AssistantCircleSize.small});
+      tester
+          .widget<SegmentedButton<AssistantCircleSize>>(
+            find.byKey(const Key('assistant-circle-size')),
+          )
+          .selected,
+      {AssistantCircleSize.small},
+    );
   });
 
   for (final locale in translatedLocales) {

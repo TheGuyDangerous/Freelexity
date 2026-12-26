@@ -2,47 +2,20 @@ PODS:
   - Flutter (1.0.0)
   - flutter_tts (0.0.1):
     - Flutter
-  - package_info_plus (0.4.5):
-    - Flutter
-  - record_darwin (1.0.0):
-    - Flutter
-    - FlutterMacOS
-  - speech_to_text (0.0.1):
-    - Flutter
-    - FlutterMacOS
-    - Try
-  - Try (2.1.1)
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
   - flutter_tts (from `.symlinks/plugins/flutter_tts/ios`)
-  - package_info_plus (from `.symlinks/plugins/package_info_plus/ios`)
-  - record_darwin (from `.symlinks/plugins/record_darwin/ios`)
-  - speech_to_text (from `.symlinks/plugins/speech_to_text/darwin`)
-
-SPEC REPOS:
-  trunk:
-    - Try
 
 EXTERNAL SOURCES:
   Flutter:
     :path: Flutter
   flutter_tts:
     :path: ".symlinks/plugins/flutter_tts/ios"
-  package_info_plus:
-    :path: ".symlinks/plugins/package_info_plus/ios"
-  record_darwin:
-    :path: ".symlinks/plugins/record_darwin/ios"
-  speech_to_text:
-    :path: ".symlinks/plugins/speech_to_text/darwin"
 
 SPEC CHECKSUMS:
-  Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
-  flutter_tts: b88dbc8655d3dc961bc4a796e4e16a4cc1795833
-  package_info_plus: 566e1b7a2f3900e4b0020914ad3fc051dcc95596
-  record_darwin: 1630616226de4038fa17cec21b11403ca510ec3e
-  speech_to_text: 9dc43a5df3cbc2813f8c7cc9bd0fbf94268ed7ac
-  Try: 5ef669ae832617b3cee58cb2c6f99fb767a4ff96
+  Flutter: 71a624a5bc0c04062bf19101d501e466baf2fb47
+  flutter_tts: 35ac3c7d42412733e795ea96ad2d7e05d0a75113
 
 PODFILE CHECKSUM: 1a19f1bd04c8f744ea2c59471cd968de789f26d6
 

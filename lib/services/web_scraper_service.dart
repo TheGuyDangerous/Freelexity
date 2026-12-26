@@ -7,9 +7,9 @@ import 'package:html/dom.dart';
 import '../utils/timeouts.dart';
 
 class WebScraperService {
-  /// [client] lets tests stub the network. Without it each request goes
+  /// [_client] lets tests stub the network. Without it each request goes
   /// through the top-level `http` functions, as before.
-  WebScraperService({http.Client? client}) : _client = client;
+  WebScraperService({this._client});
 
   final http.Client? _client;
 
@@ -19,8 +19,9 @@ class WebScraperService {
   /// scraped text put a message in the app's language in their place.
   static bool isFailure(String text) => _failure.hasMatch(text.trimLeft());
 
-  static final _failure =
-      RegExp(r'^(Failed to load page|Error scraping content|No content found)');
+  static final _failure = RegExp(
+    r'^(Failed to load page|Error scraping content|No content found)',
+  );
 
   Future<String> scrapeContent(String url) async {
     try {
@@ -61,7 +62,8 @@ class WebScraperService {
         .querySelectorAll('script, style, nav, footer, header')
         .forEach((element) => element.remove());
 
-    final mainContent = body.querySelector('main') ??
+    final mainContent =
+        body.querySelector('main') ??
         body.querySelector('article') ??
         body.querySelector('#content') ??
         body;

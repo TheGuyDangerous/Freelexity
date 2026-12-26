@@ -17,24 +17,26 @@ void main() {
 
     test('returns null when the message has no content', () {
       expect(
-          chatCompletionContent({
-            'choices': [
-              {'message': <String, dynamic>{}},
-            ],
-          }),
-          isNull);
+        chatCompletionContent({
+          'choices': [
+            {'message': <String, dynamic>{}},
+          ],
+        }),
+        isNull,
+      );
     });
 
     test('returns content that is not a string as it is', () {
       expect(
-          chatCompletionContent({
-            'choices': [
-              {
-                'message': {'content': 42},
-              },
-            ],
-          }),
-          42);
+        chatCompletionContent({
+          'choices': [
+            {
+              'message': {'content': 42},
+            },
+          ],
+        }),
+        42,
+      );
     });
 
     test('throws a FormatException for anything else', () {
@@ -57,8 +59,11 @@ void main() {
           ],
         },
       ]) {
-        expect(() => chatCompletionContent(response), throwsFormatException,
-            reason: '$response');
+        expect(
+          () => chatCompletionContent(response),
+          throwsFormatException,
+          reason: '$response',
+        );
       }
     });
   });

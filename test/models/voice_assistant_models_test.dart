@@ -45,12 +45,17 @@ void main() {
     useLocale('hi');
 
     expect(
-        VoiceAssistantError.defaultMessage(
-            VoiceAssistantErrorKind.permissionDenied),
-        'आपकी बात सुनने के लिए Freelexity को माइक्रोफ़ोन की अनुमति चाहिए।');
+      VoiceAssistantError.defaultMessage(
+        VoiceAssistantErrorKind.permissionDenied,
+      ),
+      'आपकी बात सुनने के लिए Freelexity को माइक्रोफ़ोन की अनुमति चाहिए।',
+    );
     for (final kind in VoiceAssistantErrorKind.values) {
-      expect(VoiceAssistantError.defaultMessage(kind), isNot(contains('the')),
-          reason: '$kind is still in English');
+      expect(
+        VoiceAssistantError.defaultMessage(kind),
+        isNot(contains('the')),
+        reason: '$kind is still in English',
+      );
     }
   });
 }

@@ -4,13 +4,18 @@
 String toSpokenText(String markdown, {int maxChars = 450}) {
   var text = markdown.replaceAll(RegExp(r'```[\s\S]*?```'), ' ');
   text = text.replaceAllMapped(
-      RegExp(r'!?\[([^\]]*)\]\([^)]*\)'), (m) => m.group(1) ?? '');
+    RegExp(r'!?\[([^\]]*)\]\([^)]*\)'),
+    (m) => m.group(1) ?? '',
+  );
   text = text.replaceAll(RegExp(r'\s*\[\d+(?:\s*[,-]\s*\d+)*\]'), '');
   text = text.replaceAllMapped(
-      RegExp(r'(\*\*|__)(.+?)\1'), (m) => m.group(2) ?? '');
+    RegExp(r'(\*\*|__)(.+?)\1'),
+    (m) => m.group(2) ?? '',
+  );
   text = text.replaceAllMapped(
-      RegExp(r'(?<![\w*])[*_](\S(?:.*?\S)?)[*_](?![\w*])'),
-      (m) => m.group(1) ?? '');
+    RegExp(r'(?<![\w*])[*_](\S(?:.*?\S)?)[*_](?![\w*])'),
+    (m) => m.group(1) ?? '',
+  );
   text = text.replaceAll('`', '').replaceAll('*', '');
 
   final lines = <String>[];

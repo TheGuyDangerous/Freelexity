@@ -35,8 +35,9 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
   String? broken;
 
   @override
-  Future<List<stt.LocaleName>> locales() async =>
-      [for (final id in languages) stt.LocaleName(id, id)];
+  Future<List<stt.LocaleName>> locales() async => [
+    for (final id in languages) stt.LocaleName(id, id),
+  ];
 
   @override
   Future<bool> initialize({
@@ -71,15 +72,16 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
     Object? sampleRate = 0,
     stt.SpeechListenOptions? listenOptions,
   }) async {
-    listenedIn.add(localeId);
-    if (localeId != null && localeId == broken) {
-      throw stt.ListenFailedException('no recogniser for $localeId');
+    final locale = listenOptions?.localeId;
+    listenedIn.add(locale);
+    if (locale != null && locale == broken) {
+      throw stt.ListenFailedException('no recogniser for $locale');
     }
     resultListener = onResult;
     levelListener = onSoundLevelChange;
     usedOptions = listenOptions;
-    usedPauseFor = pauseFor;
-    usedListenFor = listenFor;
+    usedPauseFor = listenOptions?.pauseFor;
+    usedListenFor = listenOptions?.listenFor;
     listening = true;
   }
 
@@ -99,9 +101,11 @@ class FakeSpeechToText extends Fake implements stt.SpeechToText {
     listening = false;
   }
 
-  void result(String words, {bool isFinal = false}) =>
-      resultListener!(SpeechRecognitionResult(
-          [SpeechRecognitionWords(words, null, 0.9)], isFinal));
+  void result(String words, {bool isFinal = false}) => resultListener!(
+    SpeechRecognitionResult.init([
+      SpeechRecognitionWords(words, null, 0.9),
+    ], isFinal ? ResultType.finalResult : ResultType.partial),
+  );
   void status(String status) => statusCallback!(status);
   void error(String message) =>
       errorCallback!(SpeechRecognitionError(message, true));
@@ -129,12 +133,14 @@ void main() {
 
   Future<void> start() async {
     expect(await input.prepare(), SpeechReadiness.ready);
-    await input.start(SpeechInputCallbacks(
-      onWords: words.add,
-      onLevel: levels.add,
-      onEnd: () => ends++,
-      onError: errors.add,
-    ));
+    await input.start(
+      SpeechInputCallbacks(
+        onWords: words.add,
+        onLevel: levels.add,
+        onEnd: () => ends++,
+        onError: errors.add,
+      ),
+    );
   }
 
   group('prepare', () {
@@ -167,12 +173,14 @@ void main() {
 
     Future<void> listenWith(DeviceSpeechInput input) async {
       expect(await input.prepare(), SpeechReadiness.ready);
-      await input.start(SpeechInputCallbacks(
-        onWords: (_) {},
-        onLevel: (_) {},
-        onEnd: () {},
-        onError: (_) {},
-      ));
+      await input.start(
+        SpeechInputCallbacks(
+          onWords: (_) {},
+          onLevel: (_) {},
+          onEnd: () {},
+          onError: (_) {},
+        ),
+      );
     }
 
     test('listens in the app language, in the phone region for it', () async {
@@ -192,14 +200,16 @@ void main() {
       expect(speech.listenedIn, ['fr_CA']);
     });
 
-    test('follows a language picked in the app over the phone language',
-        () async {
-      speech.languages = ['en-IN', 'hi-IN'];
+    test(
+      'follows a language picked in the app over the phone language',
+      () async {
+        speech.languages = ['en-IN', 'hi-IN'];
 
-      await listenWith(inputIn('hi', const [Locale('en', 'IN')]));
+        await listenWith(inputIn('hi', const [Locale('en', 'IN')]));
 
-      expect(speech.listenedIn, ['hi-IN']);
-    });
+        expect(speech.listenedIn, ['hi-IN']);
+      },
+    );
 
     test('follows the recogniser when the app follows the phone', () async {
       // A German phone: the app falls back to English, the user speaks German.
@@ -218,20 +228,22 @@ void main() {
       expect(speech.listenedIn, [null]);
     });
 
-    test('falls back to the default when the language fails to start',
-        () async {
-      speech
-        ..languages = ['es-ES']
-        ..broken = 'es-ES';
-      final input = inputIn('es', const [Locale('es', 'ES')]);
+    test(
+      'falls back to the default when the language fails to start',
+      () async {
+        speech
+          ..languages = ['es-ES']
+          ..broken = 'es-ES';
+        final input = inputIn('es', const [Locale('es', 'ES')]);
 
-      await listenWith(input);
-      await input.cancel();
-      await listenWith(input);
+        await listenWith(input);
+        await input.cancel();
+        await listenWith(input);
 
-      expect(speech.listenedIn, ['es-ES', null, null]);
-      expect(speech.listening, isTrue);
-    });
+        expect(speech.listenedIn, ['es-ES', null, null]);
+        expect(speech.listening, isTrue);
+      },
+    );
   });
 
   test('listens with partial results and a pause timeout', () async {
@@ -266,13 +278,15 @@ void main() {
     expect(result, 'how far is the moon');
   });
 
-  test('stop settles for the partial words when no final result comes',
-      () async {
-    await start();
-    speech.result('half a question');
+  test(
+    'stop settles for the partial words when no final result comes',
+    () async {
+      await start();
+      speech.result('half a question');
 
-    expect(await input.stop(), 'half a question');
-  });
+      expect(await input.stop(), 'half a question');
+    },
+  );
 
   test('maps the Android RMS level to 0..1', () async {
     await start();

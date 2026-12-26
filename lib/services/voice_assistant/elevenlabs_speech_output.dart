@@ -24,7 +24,7 @@ abstract interface class AudioClipPlayer {
 /// An [AudioClipPlayer] on `audioplayers`, through a temporary file, which
 /// every platform plays.
 class AudioplayersClipPlayer implements AudioClipPlayer {
-  AudioplayersClipPlayer({AudioPlayer? player}) : _player = player;
+  AudioplayersClipPlayer({this._player});
 
   AudioPlayer? _player;
   Completer<void>? _playing;
@@ -34,8 +34,12 @@ class AudioplayersClipPlayer implements AudioClipPlayer {
   Future<void> play(Uint8List bytes) async {
     await stop();
     final player = _player ??= AudioPlayer();
-    final file = File(p.join((await getTemporaryDirectory()).path,
-        'freelexity_answer_${DateTime.now().microsecondsSinceEpoch}.mp3'));
+    final file = File(
+      p.join(
+        (await getTemporaryDirectory()).path,
+        'freelexity_answer_${DateTime.now().microsecondsSinceEpoch}.mp3',
+      ),
+    );
     await file.writeAsBytes(bytes, flush: true);
     final playing = _playing = Completer<void>();
     await _completion?.cancel();
@@ -92,7 +96,7 @@ class ElevenLabsVoice {
 /// The ElevenLabs text-to-speech API: the voices of an account and the
 /// spoken answer.
 class ElevenLabsApi {
-  ElevenLabsApi({required this.apiKey, http.Client? client}) : _client = client;
+  ElevenLabsApi({required this.apiKey, this._client});
 
   static const String _host = 'api.elevenlabs.io';
 
@@ -103,9 +107,9 @@ class ElevenLabsApi {
   final http.Client? _client;
 
   Map<String, String> get _headers => {
-        'xi-api-key': apiKey.trim(),
-        'Content-Type': 'application/json',
-      };
+    'xi-api-key': apiKey.trim(),
+    'Content-Type': 'application/json',
+  };
 
   Future<http.Response> _send(
     Future<http.Response> Function(http.Client client) send,
@@ -133,7 +137,8 @@ class ElevenLabsApi {
         throw ElevenLabsException(L10n.current.elevenLabsRateLimited);
       default:
         throw ElevenLabsException(
-            L10n.current.elevenLabsFailed('${response.statusCode}'));
+          L10n.current.elevenLabsFailed('${response.statusCode}'),
+        );
     }
   }
 
@@ -154,8 +159,10 @@ class ElevenLabsApi {
     return [
       if (list is List)
         for (final voice in list)
-          if (voice
-              case {'voice_id': final String id, 'name': final String name})
+          if (voice case {
+            'voice_id': final String id,
+            'name': final String name,
+          })
             ElevenLabsVoice(id: id, name: name),
     ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
@@ -164,8 +171,9 @@ class ElevenLabsApi {
   Future<Uint8List> speech(String text, {required String voiceId}) async {
     final response = await _send(
       (client) => client.post(
-        Uri.https(_host, '/v1/text-to-speech/$voiceId',
-            {'output_format': 'mp3_44100_128'}),
+        Uri.https(_host, '/v1/text-to-speech/$voiceId', {
+          'output_format': 'mp3_44100_128',
+        }),
         headers: {..._headers, 'Accept': 'audio/mpeg'},
         body: jsonEncode({'text': text, 'model_id': model}),
       ),
@@ -182,11 +190,10 @@ class ElevenLabsApi {
 /// [SpeechOutput] that reads answers with an ElevenLabs voice.
 class ElevenLabsSpeechOutput implements SpeechOutput {
   ElevenLabsSpeechOutput({
-    required ElevenLabsApi api,
+    required this._api,
     required this.voiceId,
     AudioClipPlayer? player,
-  })  : _api = api,
-        _player = player ?? AudioplayersClipPlayer();
+  }) : _player = player ?? AudioplayersClipPlayer();
 
   final ElevenLabsApi _api;
   final String voiceId;

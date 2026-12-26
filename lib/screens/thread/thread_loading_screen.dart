@@ -1,8 +1,10 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'dart:convert';
+
 import '../../l10n/l10n.dart';
 import '../../custom_page_route.dart';
 import '../../widgets/thread/loading_shimmer.dart';
@@ -125,12 +127,14 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
 
   Future<void> _checkAmbiguity() async {
     // Get preliminary search results to help with disambiguation
-    _preliminarySearchResults =
-        await _searchService.getBasicSearchResults(widget.query);
+    _preliminarySearchResults = await _searchService.getBasicSearchResults(
+      widget.query,
+    );
 
     // Check if query is ambiguous
-    final ambiguityResult =
-        await _determinerAgentService.detectAmbiguity(widget.query);
+    final ambiguityResult = await _determinerAgentService.detectAmbiguity(
+      widget.query,
+    );
 
     if (!mounted) return;
 
@@ -146,10 +150,13 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   }
 
   Future<void> _handleAmbiguousQuery(
-      AmbiguityDetectionResult ambiguityResult) async {
+    AmbiguityDetectionResult ambiguityResult,
+  ) async {
     // Generate disambiguation options
     final options = await _disambiguationAgentService.generateOptions(
-        ambiguityResult, _preliminarySearchResults);
+      ambiguityResult,
+      _preliminarySearchResults,
+    );
 
     if (!mounted) return;
 
@@ -168,8 +175,10 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   }
 
   void _onDisambiguationOptionSelected(DisambiguationOption option) {
-    final enhancedQuery =
-        _queryEnhancementService.enhanceQuery(widget.query, option);
+    final enhancedQuery = _queryEnhancementService.enhanceQuery(
+      widget.query,
+      option,
+    );
 
     setState(() {
       _isDisambiguating = false;
@@ -187,8 +196,11 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
   }
 
   Future<void> _performSearch(String query) async {
-    final results =
-        await _searchService.performSearch(context, query, onStage: _onStage);
+    final results = await _searchService.performSearch(
+      context,
+      query,
+      onStage: _onStage,
+    );
     // _isOnTop checks mounted too, but the analyzer only sees this check.
     if (!mounted || !_isOnTop) return;
     if (results != null) {
@@ -210,7 +222,8 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
         ThreadScreen(
           query: data['query'] as String,
           searchResults: List<Map<String, dynamic>>.from(
-              data['searchResults'] as List<dynamic>),
+            data['searchResults'] as List<dynamic>,
+          ),
           summary: data['summary'] as String,
           savedSections: data['sections'] as List<dynamic>?,
           disambiguationInfo: _ambiguityResult?.isAmbiguous ?? false
@@ -232,31 +245,41 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
     final provider = _provider;
     final stage = switch (_stage) {
       SearchStage.searching => l10n.threadStageSearching(
-          (provider ?? SearchProviderType.brave).shortLabel),
+        (provider ?? SearchProviderType.brave).shortLabel,
+      ),
       SearchStage.reading => l10n.threadStageReading,
       SearchStage.summarizing => l10n.threadStageSummarizing,
     };
-    final note = theme.textTheme.bodySmall
-        ?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final note = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(20, 8, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (provider != null)
-            Text(stage,
-                key: const Key('searchStage'),
-                style: theme.textTheme.titleSmall),
+            Text(
+              stage,
+              key: const Key('searchStage'),
+              style: theme.textTheme.titleSmall,
+            ),
           if (provider == SearchProviderType.google &&
               _stage == SearchStage.searching) ...[
             const SizedBox(height: 4),
-            Text(l10n.threadGoogleSlowHint,
-                key: const Key('googleSlowSearchHint'), style: note),
+            Text(
+              l10n.threadGoogleSlowHint,
+              key: const Key('googleSlowSearchHint'),
+              style: note,
+            ),
           ],
           if (_isSlow) ...[
             const SizedBox(height: 4),
-            Text(l10n.threadTakingLong,
-                key: const Key('slowSearchHint'), style: note),
+            Text(
+              l10n.threadTakingLong,
+              key: const Key('slowSearchHint'),
+              style: note,
+            ),
           ],
         ],
       ),
@@ -277,9 +300,9 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
           _isDisambiguating
               ? context.l10n.threadClarifyTitle
               : (widget.savedThreadPath != null ||
-                      widget.savedThreadData != null
-                  ? context.l10n.threadLoadingSaved
-                  : context.l10n.threadSearching),
+                        widget.savedThreadData != null
+                    ? context.l10n.threadLoadingSaved
+                    : context.l10n.threadSearching),
           style: theme.textTheme.titleLarge,
         ),
         leading: IconButton(
@@ -305,7 +328,8 @@ class _ThreadLoadingScreenState extends State<ThreadLoadingScreen> {
                 children: [
                   if (_isSearching) _buildProgress(context),
                   LoadingShimmer(
-                      isDarkMode: theme.brightness == Brightness.dark),
+                    isDarkMode: theme.brightness == Brightness.dark,
+                  ),
                 ],
               ),
             ),

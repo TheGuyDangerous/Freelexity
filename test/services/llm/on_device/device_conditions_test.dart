@@ -43,7 +43,9 @@ void main() {
 
   test('ignores odd values', () async {
     messenger.setMockMethodCallHandler(
-        channel, (_) async => {'thermal': 99, 'batteryLevel': -1});
+      channel,
+      (_) async => {'thermal': 99, 'batteryLevel': -1},
+    );
 
     final now = await DeviceConditionsReader().read();
 
@@ -54,17 +56,21 @@ void main() {
 
   test('both activities answer on the same channel', () {
     const kotlin = 'android/app/src/main/kotlin/com/sannidhya/freelexity';
-    final channelSource =
-        File('$kotlin/DeviceConditionsChannel.kt').readAsStringSync();
+    final channelSource = File('$kotlin/DeviceConditionsChannel.kt')
+        .readAsStringSync();
 
-    expect(channelSource,
-        contains('const val NAME = "${DeviceConditionsReader.channelName}"'));
+    expect(
+      channelSource,
+      contains('const val NAME = "${DeviceConditionsReader.channelName}"'),
+    );
     expect(channelSource, contains('currentThermalStatus'));
     expect(channelSource, contains('isPowerSaveMode'));
     for (final activity in ['MainActivity.kt', 'AssistantActivity.kt']) {
-      expect(File('$kotlin/$activity').readAsStringSync(),
-          contains('DeviceConditionsChannel.register(flutterEngine, this)'),
-          reason: activity);
+      expect(
+        File('$kotlin/$activity').readAsStringSync(),
+        contains('DeviceConditionsChannel.register(flutterEngine, this)'),
+        reason: activity,
+      );
     }
   });
 }

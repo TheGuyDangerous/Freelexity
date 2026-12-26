@@ -11,19 +11,23 @@ void main() {
 
   test('offers the small models in more than one quantization', () {
     Set<String> quantizations(String id) => {
-          for (final model in curatedModels)
-            if (model.id.startsWith(id)) model.quantization,
-        };
+      for (final model in curatedModels)
+        if (model.id.startsWith(id)) model.quantization,
+    };
 
     expect(quantizations('qwen2.5-0.5b'), {'Q4_K_M', 'Q8_0'});
     expect(quantizations('llama-3.2-1b'), {'Q4_0', 'Q4_K_M', 'Q8_0'});
     // The recommended default stays the balanced one.
-    expect(curatedModels.singleWhere((m) => m.recommended).id,
-        'llama-3.2-1b-instruct-q4_k_m');
+    expect(
+      curatedModels.singleWhere((m) => m.recommended).id,
+      'llama-3.2-1b-instruct-q4_k_m',
+    );
     for (final model in curatedModels) {
-      expect(model.fileName.toLowerCase(),
-          contains(model.quantization.toLowerCase()),
-          reason: model.id);
+      expect(
+        model.fileName.toLowerCase(),
+        contains(model.quantization.toLowerCase()),
+        reason: model.id,
+      );
     }
   });
 
@@ -45,18 +49,23 @@ void main() {
   });
 
   test('ids and file names are unique, smallest model first', () {
-    expect(curatedModels.map((m) => m.id).toSet(),
-        hasLength(curatedModels.length));
-    expect(curatedModels.map((m) => m.fileName).toSet(),
-        hasLength(curatedModels.length));
+    expect(
+      curatedModels.map((m) => m.id).toSet(),
+      hasLength(curatedModels.length),
+    );
+    expect(
+      curatedModels.map((m) => m.fileName).toSet(),
+      hasLength(curatedModels.length),
+    );
     final sizes = curatedModels.map((m) => m.sizeBytes).toList();
     expect(sizes, orderedEquals([...sizes]..sort()));
     expect(curatedModels.where((m) => m.recommended), hasLength(1));
   });
 
   test('finds the catalog entry for a stored file name', () {
-    final llama =
-        curatedModels.firstWhere((m) => m.id.startsWith('llama-3.2-1b'));
+    final llama = curatedModels.firstWhere(
+      (m) => m.id.startsWith('llama-3.2-1b'),
+    );
 
     expect(curatedModelForFile(llama.fileName), same(llama));
     expect(curatedModelForFile('my-own-model.gguf'), isNull);

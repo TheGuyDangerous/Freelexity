@@ -15,8 +15,8 @@ class RelatedQuestionsService {
   RelatedQuestionsService({
     LlmSettingsStore? settings,
     ProviderFactory? createProvider,
-  })  : _settings = settings ?? LlmSettingsStore(),
-        _createProvider = createProvider ?? Summarizer.providerFor;
+  }) : _settings = settings ?? LlmSettingsStore(),
+       _createProvider = createProvider ?? Summarizer.providerFor;
 
   final LlmSettingsStore _settings;
   final ProviderFactory _createProvider;
@@ -47,13 +47,15 @@ class RelatedQuestionsService {
       final provider = await _createProvider(settings);
       final reply = await provider.complete(
         system: systemPrompt,
-        user: 'Query: $query\n\nSummary: $summary\n\nGenerate 4 thoughtful, '
+        user:
+            'Query: $query\n\nSummary: $summary\n\nGenerate 4 thoughtful, '
             'diverse follow-up questions that would naturally continue this '
             'conversation:',
         // A phone CPU writes a few tokens a second, and the model is busy
         // for the next question meanwhile.
-        maxTokens:
-            settings.provider == SummarizationProviderType.onDevice ? 160 : 350,
+        maxTokens: settings.provider == SummarizationProviderType.onDevice
+            ? 160
+            : 350,
         temperature: 0.7,
       );
       return parseQuestions(reply);
@@ -70,8 +72,10 @@ class RelatedQuestionsService {
   static List<String> parseQuestions(String reply) =>
       SummarizationPrompt.cleanReply(reply)
           .split('\n')
-          .map((line) =>
-              line.replaceFirst(_numbering, '').replaceAll('**', '').trim())
+          .map(
+            (line) =>
+                line.replaceFirst(_numbering, '').replaceAll('**', '').trim(),
+          )
           .where((line) => line.isNotEmpty)
           .take(maxQuestions)
           .toList();

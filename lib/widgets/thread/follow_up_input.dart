@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../l10n/l10n.dart';
 
 class FollowUpInput extends StatelessWidget {
@@ -33,19 +34,14 @@ class FollowUpInput extends StatelessWidget {
               style: TextStyle(color: theme.colorScheme.onSurface),
               decoration: InputDecoration(
                 hintText: context.l10n.threadFollowUpHint,
-                hintStyle: TextStyle(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
                 border: InputBorder.none,
               ),
               onSubmitted: (_) => onSubmitted(controller.text),
             ),
           ),
           IconButton(
-            icon: Icon(
-              Iconsax.send_1,
-              color: theme.colorScheme.primary,
-            ),
+            icon: Icon(Iconsax.send_1, color: theme.colorScheme.primary),
             onPressed: () => onSubmitted(controller.text),
           ),
         ],

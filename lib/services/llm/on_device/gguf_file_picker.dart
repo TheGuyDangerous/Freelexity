@@ -31,14 +31,14 @@ class PlatformGgufFilePicker implements GgufFilePicker {
   Future<PickedFile?> pick({void Function(bool copying)? onCopying}) async {
     // GGUF has no registered MIME type, so filtering by extension does not
     // work on Android; the model store checks the file header instead.
-    final result = await FilePicker.pickFiles(
+    final file = await FilePicker.pickFile(
       dialogTitle: L10n.current.modelsPickerTitle,
       type: FileType.any,
       onFileLoading: (status) =>
           onCopying?.call(status == FilePickerStatus.picking),
     );
     onCopying?.call(false);
-    final path = result?.files.single.path;
+    final path = file?.path;
     if (path == null) return null;
     return PickedFile(
       path: path,

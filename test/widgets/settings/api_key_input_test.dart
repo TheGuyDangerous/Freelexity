@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/settings/api_key_input.dart';
 
@@ -14,16 +14,18 @@ void main() {
   tearDown(() => controller.dispose());
 
   Future<void> pumpInput(WidgetTester tester) {
-    return tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: ApiKeyInput(
-          label: 'Groq API Key',
-          controller: controller,
-          icon: Icons.key,
-          onChanged: () => changes++,
+    return tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ApiKeyInput(
+            label: 'Groq API Key',
+            controller: controller,
+            icon: Icons.key,
+            onChanged: () => changes++,
+          ),
         ),
       ),
-    ));
+    );
   }
 
   testWidgets('shows its label, icon and current value', (tester) async {
@@ -34,8 +36,9 @@ void main() {
     expect(find.text('saved-key'), findsOneWidget);
   });
 
-  testWidgets('writes typed text to the controller and reports each change',
-      (tester) async {
+  testWidgets('writes typed text to the controller and reports each change', (
+    tester,
+  ) async {
     await pumpInput(tester);
 
     await tester.enterText(find.byType(TextField), 'gsk_new');

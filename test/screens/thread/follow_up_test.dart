@@ -3,7 +3,7 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/screens/thread/thread_screen_state.dart';
@@ -26,46 +26,53 @@ void main() {
     mockTtsChannel();
   });
 
-  Future<void> pumpThread(WidgetTester tester,
-      {List<String> related = const [],
-      List<dynamic>? sections,
-      Locale locale = const Locale('en')}) async {
+  Future<void> pumpThread(
+    WidgetTester tester, {
+    List<String> related = const [],
+    List<dynamic>? sections,
+    Locale locale = const Locale('en'),
+  }) async {
     tester.view
       ..devicePixelRatio = 1
       ..physicalSize = const Size(430, 2000);
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
-      child: localizedApp(
-        locale: locale,
-        home: ThreadScreen(
-          query: 'jaguar',
-          summary: 'Answer to jaguar',
-          searchResults: const [],
-          searchService: service,
-          savedSections: sections ??
-              [
-                {
-                  'query': 'jaguar',
-                  'summary': 'Answer to jaguar',
-                  'relatedQuestions': related,
-                },
-              ],
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => ThemeProvider(),
+        child: localizedApp(
+          locale: locale,
+          home: ThreadScreen(
+            query: 'jaguar',
+            summary: 'Answer to jaguar',
+            searchResults: const [],
+            searchService: service,
+            savedSections:
+                sections ??
+                [
+                  {
+                    'query': 'jaguar',
+                    'summary': 'Answer to jaguar',
+                    'relatedQuestions': related,
+                  },
+                ],
+          ),
         ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
   }
 
   /// The section on screen for [query].
-  Finder section(String query) => find.byWidgetPredicate((widget) =>
-      widget is ThreadSectionWidget && widget.section.query == query);
+  Finder section(String query) => find.byWidgetPredicate(
+    (widget) => widget is ThreadSectionWidget && widget.section.query == query,
+  );
 
   Finder inSection(String query, String text) =>
       find.descendant(of: section(query), matching: find.text(text));
 
-  testWidgets('a failed follow-up keeps the thread and can be tried again',
-      (tester) async {
+  testWidgets('a failed follow-up keeps the thread and can be tried again', (
+    tester,
+  ) async {
     await pumpThread(tester);
     await tester.enterText(find.byType(TextField), 'where do they live');
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -84,13 +91,16 @@ void main() {
     service.answer('where do they live');
     await tester.pumpAndSettle();
 
-    expect(inSection('where do they live', 'Answer to where do they live'),
-        findsOneWidget);
+    expect(
+      inSection('where do they live', 'Answer to where do they live'),
+      findsOneWidget,
+    );
     expect(section('where do they live'), findsOneWidget);
   });
 
-  testWidgets('related questions wait until the running search is done',
-      (tester) async {
+  testWidgets('related questions wait until the running search is done', (
+    tester,
+  ) async {
     await pumpThread(tester, related: ['first', 'second']);
 
     await tester.tap(find.text('first'));
@@ -109,24 +119,28 @@ void main() {
     expect(inSection('second', 'Answer to second'), findsOneWidget);
   });
 
-  testWidgets('late related questions stay with the question they are for',
-      (tester) async {
-    SharedPreferences.setMockInitialValues(
-        {'enableImageSearch': false, 'groqApiKey': 'key'});
+  testWidgets('late related questions stay with the question they are for', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'enableImageSearch': false,
+      'groqApiKey': 'key',
+    });
     final replies = <Completer<http.Response>>[];
     final client = MockClient((_) {
       replies.add(Completer());
       return replies.last.future;
     });
     http.Response reply(String question) => http.Response(
-        jsonEncode({
-          'choices': [
-            {
-              'message': {'content': question}
-            }
-          ]
-        }),
-        200);
+      jsonEncode({
+        'choices': [
+          {
+            'message': {'content': question},
+          },
+        ],
+      }),
+      200,
+    );
 
     await http.runWithClient(() async {
       await pumpThread(tester, related: ['first', 'second']);
@@ -146,8 +160,9 @@ void main() {
     expect(find.text('more about first'), findsOneWidget);
   });
 
-  testWidgets('late images stay with the question they are for',
-      (tester) async {
+  testWidgets('late images stay with the question they are for', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({});
     await pumpThread(tester, related: ['first', 'second']);
     for (final query in ['first', 'second']) {
@@ -164,7 +179,7 @@ void main() {
         .toList();
 
     service.imageSearches[0].complete([
-      {'url': 'https://example.com/first.png'}
+      {'url': 'https://example.com/first.png'},
     ]);
     await tester.pumpAndSettle();
     expect(images('first'), ['https://example.com/first.png']);
@@ -176,24 +191,33 @@ void main() {
     expect(images('second'), isEmpty);
   });
 
-  testWidgets('a saved question without an answer can be tried again',
-      (tester) async {
-    await pumpThread(tester, sections: [
-      {'query': 'jaguar', 'summary': 'Answer to jaguar'},
-      {'query': 'puma', 'summary': null},
-    ]);
+  testWidgets('a saved question without an answer can be tried again', (
+    tester,
+  ) async {
+    await pumpThread(
+      tester,
+      sections: [
+        {'query': 'jaguar', 'summary': 'Answer to jaguar'},
+        {'query': 'puma', 'summary': null},
+      ],
+    );
 
     await tester.tap(find.text('Try again'));
     await tester.pump();
     expect(service.queries, ['puma']);
   });
 
-  testWidgets('says in the app language that a question failed',
-      (tester) async {
-    await pumpThread(tester, locale: const Locale('hi'), sections: [
-      {'query': 'jaguar', 'summary': 'Answer to jaguar'},
-      {'query': 'puma', 'summary': null},
-    ]);
+  testWidgets('says in the app language that a question failed', (
+    tester,
+  ) async {
+    await pumpThread(
+      tester,
+      locale: const Locale('hi'),
+      sections: [
+        {'query': 'jaguar', 'summary': 'Answer to jaguar'},
+        {'query': 'puma', 'summary': null},
+      ],
+    );
 
     expect(find.text('इस सवाल का जवाब नहीं मिल सका।'), findsOneWidget);
     expect(find.text('फिर से कोशिश करें'), findsOneWidget);

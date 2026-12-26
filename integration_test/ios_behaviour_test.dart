@@ -7,7 +7,7 @@
 // "SHOW", long enough to take a screenshot.
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -28,24 +28,25 @@ const _pause = Duration(seconds: int.fromEnvironment('PAUSE_SECONDS'));
 class _InstantSearch extends Fake implements SearchService {
   @override
   Future<List<Map<String, dynamic>>> getBasicSearchResults(
-          String query) async =>
-      [];
+    String query,
+  ) async => [];
 
   @override
   Future<Map<String, dynamic>?> performSearch(
-          BuildContext context, String query,
-          {ValueChanged<SearchStage>? onStage}) async =>
+    BuildContext context,
+    String query, {
+    ValueChanged<SearchStage>? onStage,
+  }) async => {
+    'query': query,
+    'summary': 'The jaguar is a large cat. ' * 20,
+    'searchResults': [
       {
-        'query': query,
-        'summary': 'The jaguar is a large cat. ' * 20,
-        'searchResults': [
-          {
-            'title': 'Jaguar, the largest cat of the Americas and its habitat',
-            'url': 'https://example.com/jaguar',
-            'scrapedContent': 'The jaguar is a large cat species. ' * 20,
-          },
-        ],
-      };
+        'title': 'Jaguar, the largest cat of the Americas and its habitat',
+        'url': 'https://example.com/jaguar',
+        'scrapedContent': 'The jaguar is a large cat species. ' * 20,
+      },
+    ],
+  };
 }
 
 void main() {
@@ -107,12 +108,18 @@ void main() {
     expect(find.byType(NavigationBar), findsOneWidget);
     await show(tester, 'home after a failed search');
 
-    unawaited(tester
-        .state<NavigatorState>(find.byType(Navigator).first)
-        .push(MaterialPageRoute<void>(
-          builder: (_) => ThreadLoadingScreen(
-              query: 'jaguar', searchService: _InstantSearch()),
-        )));
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator).first)
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => ThreadLoadingScreen(
+                query: 'jaguar',
+                searchService: _InstantSearch(),
+              ),
+            ),
+          ),
+    );
     await settle(tester);
     expect(find.byType(ThreadScreen), findsOneWidget);
     await tester.tap(find.text('Sources'));

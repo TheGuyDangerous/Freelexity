@@ -1,21 +1,25 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/search/sparkle_logo.dart';
 
 void main() {
   Future<void> pumpLogo(WidgetTester tester, {double? size}) {
-    return tester.pumpWidget(MaterialApp(
-      home: Center(
-        child: size == null
-            ? const SparkleLogo(color: Colors.amber)
-            : SparkleLogo(size: size, color: Colors.amber),
+    return tester.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: size == null
+              ? const SparkleLogo(color: Colors.amber)
+              : SparkleLogo(size: size, color: Colors.amber),
+        ),
       ),
-    ));
+    );
   }
 
   Finder logoPart(Type type) {
     return find.descendant(
-        of: find.byType(SparkleLogo), matching: find.byType(type));
+      of: find.byType(SparkleLogo),
+      matching: find.byType(type),
+    );
   }
 
   double scale(WidgetTester tester) {
@@ -28,12 +32,16 @@ void main() {
 
   testWidgets('is 48 pixels square unless told otherwise', (tester) async {
     await pumpLogo(tester);
-    expect(tester.widget<CustomPaint>(logoPart(CustomPaint)).size,
-        const Size(48, 48));
+    expect(
+      tester.widget<CustomPaint>(logoPart(CustomPaint)).size,
+      const Size(48, 48),
+    );
 
     await pumpLogo(tester, size: 64);
-    expect(tester.widget<CustomPaint>(logoPart(CustomPaint)).size,
-        const Size(64, 64));
+    expect(
+      tester.widget<CustomPaint>(logoPart(CustomPaint)).size,
+      const Size(64, 64),
+    );
   });
 
   testWidgets('paints three sparkles in the given color', (tester) async {

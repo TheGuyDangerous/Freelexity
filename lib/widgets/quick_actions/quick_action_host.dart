@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../services/image_search_service.dart';
 import '../../services/quick_actions/quick_action_router.dart';
@@ -85,10 +85,10 @@ class _QuickActionHostState extends State<QuickActionHost> {
   void initState() {
     super.initState();
     _launches = widget.source.launches().listen(
-          _onLaunch,
-          onError: (Object error) =>
-              debugPrint('Could not read a home screen widget launch: $error'),
-        );
+      _onLaunch,
+      onError: (Object error) =>
+          debugPrint('Could not read a home screen widget launch: $error'),
+    );
   }
 
   void _onLaunch(QuickAction action) {
@@ -110,8 +110,8 @@ class _QuickActionHostState extends State<QuickActionHost> {
 
   @override
   Widget build(BuildContext context) => QuickActionScope(
-        dispatcher: _dispatcher,
-        imageSearch: _imageSearch,
-        child: widget.child,
-      );
+    dispatcher: _dispatcher,
+    imageSearch: _imageSearch,
+    child: widget.child,
+  );
 }

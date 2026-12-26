@@ -45,14 +45,18 @@ class FakeModelServer {
     if (controlled != null) {
       return http.StreamedResponse(controlled.stream, 200);
     }
-    return http.StreamedResponse(_chunks(), 200,
-        contentLength: fakeGgufBytes.length);
+    return http.StreamedResponse(
+      _chunks(),
+      200,
+      contentLength: fakeGgufBytes.length,
+    );
   });
 
   Stream<List<int>> _chunks() async* {
     for (var i = 0; i < fakeGgufBytes.length; i += 500) {
-      final end =
-          i + 500 > fakeGgufBytes.length ? fakeGgufBytes.length : i + 500;
+      final end = i + 500 > fakeGgufBytes.length
+          ? fakeGgufBytes.length
+          : i + 500;
       yield fakeGgufBytes.sublist(i, end);
     }
   }
@@ -70,11 +74,13 @@ class FakeGgufFilePicker implements GgufFilePicker {
   }
 }
 
-DeviceMemory fakeMemory({required int total, required int available}) =>
-    DeviceMemory(
-      readMeminfo: () async =>
-          'MemTotal: ${total ~/ 1024} kB\nMemAvailable: ${available ~/ 1024} kB\n',
-    );
+DeviceMemory fakeMemory({
+  required int total,
+  required int available,
+}) => DeviceMemory(
+  readMeminfo: () async =>
+      'MemTotal: ${total ~/ 1024} kB\nMemAvailable: ${available ~/ 1024} kB\n',
+);
 
 Future<String> writeTempGguf(Directory dir, String name) async {
   final file = File('${dir.path}/$name');

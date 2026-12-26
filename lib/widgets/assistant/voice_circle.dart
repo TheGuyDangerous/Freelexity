@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../utils/constants.dart';
@@ -61,8 +61,11 @@ class VoiceCircle extends StatefulWidget {
 
   /// How much the circle is scaled at pulse progress [t] (0..1), with the
   /// pulse [intensity] (see [VoiceCircle.intensity]).
-  static double pulseScale(VoiceCircleMode mode, double t,
-      {double intensity = 1}) {
+  static double pulseScale(
+    VoiceCircleMode mode,
+    double t, {
+    double intensity = 1,
+  }) {
     final eased = Curves.easeInOut.transform(t.clamp(0.0, 1.0));
     switch (mode) {
       case VoiceCircleMode.idle:
@@ -86,9 +89,13 @@ class _VoiceCircleState extends State<VoiceCircle>
 
   late final AnimationController _pulse = AnimationController(vsync: this);
   late final AnimationController _wave = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 1600));
+    vsync: this,
+    duration: const Duration(milliseconds: 1600),
+  );
   late final AnimationController _rise = AnimationController(
-      vsync: this, duration: const Duration(milliseconds: 600));
+    vsync: this,
+    duration: const Duration(milliseconds: 600),
+  );
 
   @override
   void initState() {
@@ -120,8 +127,9 @@ class _VoiceCircleState extends State<VoiceCircle>
     switch (widget.mode) {
       case VoiceCircleMode.idle:
       case VoiceCircleMode.responding:
-        _pulse.duration =
-            widget.mode == VoiceCircleMode.idle ? _idlePulse : _respondingPulse;
+        _pulse.duration = widget.mode == VoiceCircleMode.idle
+            ? _idlePulse
+            : _respondingPulse;
         _pulse.repeat(reverse: true);
         _wave.repeat();
         _rise.value = 0;
@@ -165,9 +173,10 @@ class _VoiceCircleState extends State<VoiceCircle>
           // Smooths the raw level a little so the ripple does not jitter.
           child: TweenAnimationBuilder<double>(
             tween: Tween(
-                end: mode == VoiceCircleMode.listening
-                    ? (widget.level * widget.intensity).clamp(0.0, 1.0)
-                    : 0),
+              end: mode == VoiceCircleMode.listening
+                  ? (widget.level * widget.intensity).clamp(0.0, 1.0)
+                  : 0,
+            ),
             duration: const Duration(milliseconds: 50),
             builder: (context, level, _) => AnimatedBuilder(
               animation: Listenable.merge([_pulse, _wave, _rise]),
@@ -180,12 +189,17 @@ class _VoiceCircleState extends State<VoiceCircle>
                       key: const ValueKey('voice-circle-ripple'),
                       size: Size.square(size),
                       painter: VoiceRipplePainter(
-                          level: level, progress: _wave.value),
+                        level: level,
+                        progress: _wave.value,
+                      ),
                     ),
                   Transform.scale(
                     key: const ValueKey('voice-circle-pulse'),
-                    scale: VoiceCircle.pulseScale(mode, _pulse.value,
-                        intensity: widget.intensity),
+                    scale: VoiceCircle.pulseScale(
+                      mode,
+                      _pulse.value,
+                      intensity: widget.intensity,
+                    ),
                     child: Container(
                       key: const ValueKey('voice-circle-ring'),
                       width: size,
@@ -273,7 +287,8 @@ class VoiceOrbPainter extends CustomPainter {
     final center = rect.center;
     canvas.save();
     canvas.clipPath(
-        Path()..addOval(Rect.fromCircle(center: center, radius: radius)));
+      Path()..addOval(Rect.fromCircle(center: center, radius: radius)),
+    );
 
     if (mode == VoiceCircleMode.listening) {
       canvas.drawRect(rect, Paint()..color = waveBackground);
@@ -291,7 +306,7 @@ class VoiceOrbPainter extends CustomPainter {
             colors: const [
               Colors.white,
               Color(0xFF66A3FF),
-              VoiceCircle.deepBlue
+              VoiceCircle.deepBlue,
             ],
             stops: const [0, 0.45, 1],
           ).createShader(rect),
@@ -300,13 +315,19 @@ class VoiceOrbPainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _paintWave(Canvas canvas, Size size, double radius, double wavePhase,
-      {required double opacity}) {
+  void _paintWave(
+    Canvas canvas,
+    Size size,
+    double radius,
+    double wavePhase, {
+    required double opacity,
+  }) {
     final surface = size.height * (1 - waterLevel);
     final amplitude = radius * waveAmplitude;
     final path = Path()..moveTo(0, size.height);
     for (double x = 0; x <= size.width; x += 2) {
-      final y = surface +
+      final y =
+          surface +
           amplitude *
               math.sin(2 * math.pi * (x / size.width * 1.5 + wavePhase));
       path.lineTo(x, y);
@@ -314,8 +335,12 @@ class VoiceOrbPainter extends CustomPainter {
     path
       ..lineTo(size.width, size.height)
       ..close();
-    final waveRect =
-        Rect.fromLTRB(0, surface - amplitude, size.width, size.height);
+    final waveRect = Rect.fromLTRB(
+      0,
+      surface - amplitude,
+      size.width,
+      size.height,
+    );
     canvas.drawPath(
       path,
       Paint()
@@ -371,8 +396,9 @@ class VoiceRipplePainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2
-          ..color =
-              Colors.white.withValues(alpha: (0.15 + 0.5 * level) * (1 - t)),
+          ..color = Colors.white.withValues(
+            alpha: (0.15 + 0.5 * level) * (1 - t),
+          ),
       );
     }
   }

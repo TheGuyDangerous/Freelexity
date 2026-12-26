@@ -94,12 +94,11 @@ class VoiceInputController extends ChangeNotifier {
 
   /// Whether the microphone is on, or may be.
   bool get isListening => switch (_status) {
-        VoiceInputStatus.starting ||
-        VoiceInputStatus.listening ||
-        VoiceInputStatus.stopping =>
-          true,
-        VoiceInputStatus.idle || VoiceInputStatus.processing => false,
-      };
+    VoiceInputStatus.starting ||
+    VoiceInputStatus.listening ||
+    VoiceInputStatus.stopping => true,
+    VoiceInputStatus.idle || VoiceInputStatus.processing => false,
+  };
 
   /// Whether the words are still being worked out after listening.
   bool get isProcessing => _status == VoiceInputStatus.processing;
@@ -144,21 +143,23 @@ class VoiceInputController extends ChangeNotifier {
     final opened = _opened = Completer<void>();
     var ended = false;
     try {
-      await engine.start(VoiceEngineEvents(
-        onWords: (words) {
-          if (session == _session) _onWords(words);
-        },
-        onSpeech: () {
-          if (session == _session) _onSpeech();
-        },
-        onStopped: () {
-          ended = true;
-          if (session == _session) _finish(automatic: true);
-        },
-        onError: (error) {
-          if (session == _session) _fail(error);
-        },
-      ));
+      await engine.start(
+        VoiceEngineEvents(
+          onWords: (words) {
+            if (session == _session) _onWords(words);
+          },
+          onSpeech: () {
+            if (session == _session) _onSpeech();
+          },
+          onStopped: () {
+            ended = true;
+            if (session == _session) _finish(automatic: true);
+          },
+          onError: (error) {
+            if (session == _session) _fail(error);
+          },
+        ),
+      );
     } catch (error) {
       opened.complete();
       _opened = null;
@@ -328,10 +329,12 @@ class VoiceInputController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    unawaited(cancel().whenComplete(() async {
-      await deviceEngine.dispose();
-      await whisperEngine.dispose();
-    }));
+    unawaited(
+      cancel().whenComplete(() async {
+        await deviceEngine.dispose();
+        await whisperEngine.dispose();
+      }),
+    );
     super.dispose();
   }
 }

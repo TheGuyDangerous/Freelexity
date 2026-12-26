@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/image_picker_service.dart';
 import 'package:freelexity/widgets/search/search_bar.dart';
@@ -29,27 +29,28 @@ void main() {
     double width = 400,
     Locale locale = const Locale('en'),
     ValueChanged<ImagePickSource>? onPhotoSearch,
-  }) =>
-      tester.pumpWidget(localizedApp(
-        locale: locale,
-        home: Scaffold(
-          body: Center(
-            child: SizedBox(
-              width: width,
-              child: CustomSearchBar(
-                controller: controller,
-                isListening: isListening,
-                isProcessingVoice: isProcessingVoice,
-                useWhisperModel: useWhisperModel,
-                onSubmitted: submitted.add,
-                onListenPressed: () => micPresses++,
-                onChanged: typed.add,
-                onPhotoSearch: onPhotoSearch,
-              ),
+  }) => tester.pumpWidget(
+    localizedApp(
+      locale: locale,
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: width,
+            child: CustomSearchBar(
+              controller: controller,
+              isListening: isListening,
+              isProcessingVoice: isProcessingVoice,
+              useWhisperModel: useWhisperModel,
+              onSubmitted: submitted.add,
+              onListenPressed: () => micPresses++,
+              onChanged: typed.add,
+              onPhotoSearch: onPhotoSearch,
             ),
           ),
         ),
-      ));
+      ),
+    ),
+  );
 
   final stop = find.byIcon(Iconsax.stop_circle);
   final send = find.byIcon(Iconsax.send_1);
@@ -92,8 +93,9 @@ void main() {
       expect(photo, findsNothing);
     });
 
-    testWidgets('fits the narrowest phone next to the microphone',
-        (tester) async {
+    testWidgets('fits the narrowest phone next to the microphone', (
+      tester,
+    ) async {
       await pumpBar(tester, onPhotoSearch: (_) {}, width: 320);
 
       expect(tester.takeException(), isNull);
@@ -101,8 +103,9 @@ void main() {
     });
   });
 
-  testWidgets('shows the microphone when there is nothing to send',
-      (tester) async {
+  testWidgets('shows the microphone when there is nothing to send', (
+    tester,
+  ) async {
     await pumpBar(tester);
     expect(microphone, findsOneWidget);
     expect(stop, findsNothing);
@@ -115,8 +118,9 @@ void main() {
     expect(find.byIcon(Iconsax.microphone_2), findsOneWidget);
   });
 
-  testWidgets('keeps the stop button when the first words appear',
-      (tester) async {
+  testWidgets('keeps the stop button when the first words appear', (
+    tester,
+  ) async {
     await pumpBar(tester, isListening: true);
     expect(stop, findsOneWidget);
     expect(send, findsNothing);
@@ -141,8 +145,9 @@ void main() {
     expect(tester.getSize(find.byType(TextField)).width, greaterThan(120));
   });
 
-  testWidgets('shows progress instead of the microphone while transcribing',
-      (tester) async {
+  testWidgets('shows progress instead of the microphone while transcribing', (
+    tester,
+  ) async {
     await pumpBar(tester, isProcessingVoice: true);
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     expect(microphone, findsNothing);
@@ -201,6 +206,8 @@ void main() {
     controller.clear();
     await pumpBar(tester, locale: const Locale('es'), isProcessingVoice: true);
     expect(
-        find.bySemanticsLabel('Convirtiendo la voz en texto'), findsOneWidget);
+      find.bySemanticsLabel('Convirtiendo la voz en texto'),
+      findsOneWidget,
+    );
   });
 }

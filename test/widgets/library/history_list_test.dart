@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/theme/theme_provider.dart';
 import 'package:freelexity/utils/date_formatter.dart';
@@ -58,13 +58,19 @@ class HarnessState extends State<Harness> {
 }
 
 Future<HarnessState> pumpHistory(
-    WidgetTester tester, List<Map<String, dynamic>> items,
-    {Locale locale = const Locale('en')}) async {
-  await tester.pumpWidget(ChangeNotifierProvider(
-    create: (_) => ThemeProvider(),
-    child: localizedApp(
-        locale: locale, home: Scaffold(body: Harness(items: items))),
-  ));
+  WidgetTester tester,
+  List<Map<String, dynamic>> items, {
+  Locale locale = const Locale('en'),
+}) async {
+  await tester.pumpWidget(
+    ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
+      child: localizedApp(
+        locale: locale,
+        home: Scaffold(body: Harness(items: items)),
+      ),
+    ),
+  );
   await tester.pump();
   return tester.state<HarnessState>(find.byType(Harness));
 }
@@ -79,8 +85,9 @@ void main() {
     expect(find.text('Jaguars are big cats.'), findsOneWidget);
     expect(find.text('MIT ranking'), findsOneWidget);
     expect(
-        find.text(formatTimestamp('2024-11-01T12:00:00.000', stringsFor('en'))),
-        findsOneWidget);
+      find.text(formatTimestamp('2024-11-01T12:00:00.000', stringsFor('en'))),
+      findsOneWidget,
+    );
     expect(find.text('Clear All History'), findsOneWidget);
   });
 
@@ -89,22 +96,30 @@ void main() {
 
     expect(find.byType(OfflineLabel), findsOneWidget);
     final savedCard = find.ancestor(
-        of: find.text('Saved jaguar thread'), matching: find.byType(Card));
-    expect(find.descendant(of: savedCard, matching: find.byType(OfflineLabel)),
-        findsOneWidget);
+      of: find.text('Saved jaguar thread'),
+      matching: find.byType(Card),
+    );
     expect(
-        find.descendant(of: savedCard, matching: find.byIcon(Iconsax.bookmark)),
-        findsOneWidget);
+      find.descendant(of: savedCard, matching: find.byType(OfflineLabel)),
+      findsOneWidget,
+    );
     expect(
-        find.descendant(
-            of: savedCard, matching: find.byIcon(Iconsax.bookmark_2)),
-        findsOneWidget);
+      find.descendant(of: savedCard, matching: find.byIcon(Iconsax.bookmark)),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: savedCard, matching: find.byIcon(Iconsax.bookmark_2)),
+      findsOneWidget,
+    );
 
     final historyCard = find.ancestor(
-        of: find.text('MIT ranking'), matching: find.byType(Card));
+      of: find.text('MIT ranking'),
+      matching: find.byType(Card),
+    );
     expect(
-        find.descendant(of: historyCard, matching: find.byIcon(Iconsax.clock)),
-        findsOneWidget);
+      find.descendant(of: historyCard, matching: find.byIcon(Iconsax.clock)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('cuts long summaries to 100 characters', (tester) async {
@@ -203,8 +218,9 @@ void main() {
     expect(state.clearAllCount, 1);
   });
 
-  testWidgets('the bookmark button says whether the item is saved',
-      (tester) async {
+  testWidgets('the bookmark button says whether the item is saved', (
+    tester,
+  ) async {
     await pumpHistory(tester, [savedItem, historyItem]);
 
     await tester.tap(find.widgetWithIcon(IconButton, Iconsax.bookmark_2));
@@ -216,11 +232,15 @@ void main() {
     await tester.pumpAndSettle();
 
     final historyCard = find.ancestor(
-        of: find.text('MIT ranking'), matching: find.byType(Card));
-    await tester.tap(find.descendant(
-      of: historyCard,
-      matching: find.widgetWithIcon(IconButton, Iconsax.bookmark),
-    ));
+      of: find.text('MIT ranking'),
+      matching: find.byType(Card),
+    );
+    await tester.tap(
+      find.descendant(
+        of: historyCard,
+        matching: find.widgetWithIcon(IconButton, Iconsax.bookmark),
+      ),
+    );
     await tester.pump();
     expect(find.text('Added to saved items'), findsOneWidget);
   });
@@ -234,25 +254,19 @@ void main() {
 
   testWidgets('says yesterday in the app language', (tester) async {
     final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    await pumpHistory(
-      tester,
-      [
-        {...historyItem, 'timestamp': yesterday.toIso8601String()},
-      ],
-      locale: const Locale('hi'),
-    );
+    await pumpHistory(tester, [
+      {...historyItem, 'timestamp': yesterday.toIso8601String()},
+    ], locale: const Locale('hi'));
 
     expect(find.text('कल'), findsOneWidget);
   });
 
-  testWidgets('says in Spanish what the bookmark did, and fills gaps',
-      (tester) async {
-    await pumpHistory(
-        tester,
-        [
-          {'timestamp': '2024-11-01T12:00:00.000', 'isSaved': false},
-        ],
-        locale: const Locale('es'));
+  testWidgets('says in Spanish what the bookmark did, and fills gaps', (
+    tester,
+  ) async {
+    await pumpHistory(tester, [
+      {'timestamp': '2024-11-01T12:00:00.000', 'isSaved': false},
+    ], locale: const Locale('es'));
 
     expect(find.text('Borrar todo el historial'), findsOneWidget);
     expect(find.text('Sin búsqueda'), findsOneWidget);

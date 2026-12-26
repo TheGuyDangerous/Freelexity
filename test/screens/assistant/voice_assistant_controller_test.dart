@@ -72,17 +72,22 @@ void main() {
       expect(seen, [VoiceAssistantStatus.idle, VoiceAssistantStatus.listening]);
     });
 
-    test('shows a permission error and never starts when the mic is denied',
-        () async {
-      input.readiness = SpeechReadiness.permissionDenied;
+    test(
+      'shows a permission error and never starts when the mic is denied',
+      () async {
+        input.readiness = SpeechReadiness.permissionDenied;
 
-      await controller.startListening();
+        await controller.startListening();
 
-      expect(controller.status, VoiceAssistantStatus.error);
-      expect(controller.error!.kind, VoiceAssistantErrorKind.permissionDenied);
-      expect(controller.error!.message, contains('microphone'));
-      expect(input.startCalls, 0);
-    });
+        expect(controller.status, VoiceAssistantStatus.error);
+        expect(
+          controller.error!.kind,
+          VoiceAssistantErrorKind.permissionDenied,
+        );
+        expect(controller.error!.message, contains('microphone'));
+        expect(input.startCalls, 0);
+      },
+    );
 
     test('reports when speech recognition is not available', () async {
       input.readiness = SpeechReadiness.unavailable;
@@ -186,47 +191,49 @@ void main() {
       expect(controller.transcript, 'capital of France');
     });
 
-    test('goes through transcribing, searching and summarising in order',
-        () async {
-      final steps = <ProcessingStep?>[];
-      controller.addListener(() {
-        if (controller.status == VoiceAssistantStatus.processing &&
-            (steps.isEmpty || steps.last != controller.processingStep)) {
-          steps.add(controller.processingStep);
-        }
-      });
-      engine.searchGate = Completer();
-      engine.summarizeGate = Completer();
-      input.stopGate = Completer();
-      await listen();
+    test(
+      'goes through transcribing, searching and summarising in order',
+      () async {
+        final steps = <ProcessingStep?>[];
+        controller.addListener(() {
+          if (controller.status == VoiceAssistantStatus.processing &&
+              (steps.isEmpty || steps.last != controller.processingStep)) {
+            steps.add(controller.processingStep);
+          }
+        });
+        engine.searchGate = Completer();
+        engine.summarizeGate = Completer();
+        input.stopGate = Completer();
+        await listen();
 
-      final finishing = controller.finishListening();
-      expect(controller.status, VoiceAssistantStatus.processing);
-      expect(controller.processingStep, ProcessingStep.transcribing);
+        final finishing = controller.finishListening();
+        expect(controller.status, VoiceAssistantStatus.processing);
+        expect(controller.processingStep, ProcessingStep.transcribing);
 
-      input.stopGate!.complete('weather in Pune');
-      await pumpEventQueue();
-      expect(controller.processingStep, ProcessingStep.searching);
-      expect(engine.searched, ['weather in Pune']);
+        input.stopGate!.complete('weather in Pune');
+        await pumpEventQueue();
+        expect(controller.processingStep, ProcessingStep.searching);
+        expect(engine.searched, ['weather in Pune']);
 
-      engine.searchGate!.complete(engine.sources);
-      await pumpEventQueue();
-      expect(controller.processingStep, ProcessingStep.summarizing);
+        engine.searchGate!.complete(engine.sources);
+        await pumpEventQueue();
+        expect(controller.processingStep, ProcessingStep.summarizing);
 
-      engine.summarizeGate!.complete('Sunny and 31 degrees.');
-      await pumpEventQueue();
-      expect(controller.status, VoiceAssistantStatus.responding);
-      expect(controller.processingStep, isNull);
-      expect(steps, [
-        ProcessingStep.transcribing,
-        ProcessingStep.searching,
-        ProcessingStep.summarizing,
-      ]);
+        engine.summarizeGate!.complete('Sunny and 31 degrees.');
+        await pumpEventQueue();
+        expect(controller.status, VoiceAssistantStatus.responding);
+        expect(controller.processingStep, isNull);
+        expect(steps, [
+          ProcessingStep.transcribing,
+          ProcessingStep.searching,
+          ProcessingStep.summarizing,
+        ]);
 
-      output.finish();
-      await finishing;
-      expect(controller.status, VoiceAssistantStatus.idle);
-    });
+        output.finish();
+        await finishing;
+        expect(controller.status, VoiceAssistantStatus.idle);
+      },
+    );
 
     test('answers when the input ends by itself', () async {
       await listen();
@@ -240,17 +247,19 @@ void main() {
       expect(controller.status, VoiceAssistantStatus.responding);
     });
 
-    test('falls back to the partial words when the final result is empty',
-        () async {
-      await listen();
-      input.say('tallest mountain');
-      input.finalWords = '   ';
-      output.autoFinish = true;
+    test(
+      'falls back to the partial words when the final result is empty',
+      () async {
+        await listen();
+        input.say('tallest mountain');
+        input.finalWords = '   ';
+        output.autoFinish = true;
 
-      await controller.finishListening();
+        await controller.finishListening();
 
-      expect(engine.searched, ['tallest mountain']);
-    });
+        expect(engine.searched, ['tallest mountain']);
+      },
+    );
 
     test('says it did not catch anything when no words were heard', () async {
       await listen();
@@ -264,8 +273,10 @@ void main() {
 
     test('fails when the final transcription fails', () async {
       await listen();
-      input.stopError =
-          const SpeechInputException(SpeechInputErrorKind.failed, 'http 500');
+      input.stopError = const SpeechInputException(
+        SpeechInputErrorKind.failed,
+        'http 500',
+      );
 
       await controller.finishListening();
 
@@ -274,8 +285,9 @@ void main() {
     });
 
     test('asks for API keys when search is not configured', () async {
-      engine.searchError =
-          const AnswerEngineNotConfiguredException('Add a Brave API key.');
+      engine.searchError = const AnswerEngineNotConfiguredException(
+        'Add a Brave API key.',
+      );
 
       await askAndWaitForAnswer('news today');
 
@@ -306,20 +318,24 @@ void main() {
 
     test('shows why the search failed', () async {
       engine.searchError = const AnswerEngineException(
-          'Google wants a full browser. Try again later or use Brave.');
+        'Google wants a full browser. Try again later or use Brave.',
+      );
 
       await askAndWaitForAnswer('news today');
 
       expect(controller.status, VoiceAssistantStatus.error);
       expect(controller.error!.kind, VoiceAssistantErrorKind.searchFailed);
-      expect(controller.error!.message,
-          'Google wants a full browser. Try again later or use Brave.');
+      expect(
+        controller.error!.message,
+        'Google wants a full browser. Try again later or use Brave.',
+      );
       expect(engine.summarized, isEmpty);
     });
 
     test('shows why the summary failed', () async {
-      engine.summarizeError =
-          const AnswerEngineException('Groq is rate limiting requests.');
+      engine.summarizeError = const AnswerEngineException(
+        'Groq is rate limiting requests.',
+      );
 
       await askAndWaitForAnswer('news today');
 
@@ -338,8 +354,9 @@ void main() {
     });
 
     test('reports a missing summary key as not configured', () async {
-      engine.summarizeError =
-          const AnswerEngineNotConfiguredException('Add a Groq API key.');
+      engine.summarizeError = const AnswerEngineNotConfiguredException(
+        'Add a Groq API key.',
+      );
 
       await askAndWaitForAnswer('news today');
 
@@ -509,30 +526,34 @@ void main() {
       expect(controller.answer, isNotNull);
     });
 
-    test('cancel while speaking stops the voice and keeps the answer',
-        () async {
-      await askAndWaitForAnswer('capital of France');
+    test(
+      'cancel while speaking stops the voice and keeps the answer',
+      () async {
+        await askAndWaitForAnswer('capital of France');
 
-      await controller.cancel();
+        await controller.cancel();
 
-      expect(controller.status, VoiceAssistantStatus.idle);
-      expect(output.stopCalls, 1);
-      expect(controller.answer, isNotNull);
-      expect(controller.transcript, 'capital of France');
-    });
+        expect(controller.status, VoiceAssistantStatus.idle);
+        expect(output.stopCalls, 1);
+        expect(controller.answer, isNotNull);
+        expect(controller.transcript, 'capital of France');
+      },
+    );
 
-    test('listening again while speaking stops speech and clears the answer',
-        () async {
-      await askAndWaitForAnswer('capital of France');
+    test(
+      'listening again while speaking stops speech and clears the answer',
+      () async {
+        await askAndWaitForAnswer('capital of France');
 
-      await controller.startListening();
+        await controller.startListening();
 
-      expect(output.stopCalls, 1);
-      expect(controller.status, VoiceAssistantStatus.listening);
-      expect(controller.answer, isNull);
-      expect(controller.transcript, isEmpty);
-      expect(input.startCalls, 2);
-    });
+        expect(output.stopCalls, 1);
+        expect(controller.status, VoiceAssistantStatus.listening);
+        expect(controller.answer, isNull);
+        expect(controller.transcript, isEmpty);
+        expect(input.startCalls, 2);
+      },
+    );
 
     test('trying again after an error clears it', () async {
       input.readiness = SpeechReadiness.permissionDenied;
@@ -614,17 +635,19 @@ void main() {
       expect(controller.transcript, isEmpty);
     });
 
-    test('cancel while speaking still goes idle and keeps the answer',
-        () async {
-      await askAndWaitForAnswer('capital of France');
-      output.stopError = StateError('tts gone');
+    test(
+      'cancel while speaking still goes idle and keeps the answer',
+      () async {
+        await askAndWaitForAnswer('capital of France');
+        output.stopError = StateError('tts gone');
 
-      await controller.cancel();
+        await controller.cancel();
 
-      expect(controller.status, VoiceAssistantStatus.idle);
-      expect(controller.answer, isNotNull);
-      expect(output.stopCalls, 1);
-    });
+        expect(controller.status, VoiceAssistantStatus.idle);
+        expect(controller.answer, isNotNull);
+        expect(output.stopCalls, 1);
+      },
+    );
 
     test('stopSpeaking still goes idle', () async {
       await askAndWaitForAnswer('capital of France');
@@ -652,16 +675,18 @@ void main() {
       expect(input.startCalls, 3);
     });
 
-    test('an input that cannot start or be released still ends in an error',
-        () async {
-      input.startError = StateError('recogniser busy');
-      input.cancelError = StateError('recogniser gone');
+    test(
+      'an input that cannot start or be released still ends in an error',
+      () async {
+        input.startError = StateError('recogniser busy');
+        input.cancelError = StateError('recogniser gone');
 
-      await controller.startListening();
+        await controller.startListening();
 
-      expect(controller.status, VoiceAssistantStatus.error);
-      expect(controller.error!.kind, VoiceAssistantErrorKind.speechFailed);
-    });
+        expect(controller.status, VoiceAssistantStatus.error);
+        expect(controller.error!.kind, VoiceAssistantErrorKind.speechFailed);
+      },
+    );
 
     test('a recogniser error still ends in an error', () async {
       await listen();
@@ -716,7 +741,9 @@ void main() {
 
     await controller.startListening();
 
-    expect(controller.error!.message,
-        'Freelexity necesita acceso al micrófono para oírte.');
+    expect(
+      controller.error!.message,
+      'Freelexity necesita acceso al micrófono para oírte.',
+    );
   });
 }

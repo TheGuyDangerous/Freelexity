@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../../l10n/l10n.dart';
@@ -90,8 +90,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final panel = _panelKey.currentContext?.size?.height ?? 0;
     final room = _areaHeight - panel;
     if (room <= 0) return;
-    setState(() => _position = (_position + 2 * details.delta.dy / room)
-        .clamp(AssistantSettings.top, AssistantSettings.bottom));
+    setState(
+      () => _position = (_position + 2 * details.delta.dy / room).clamp(
+        AssistantSettings.top,
+        AssistantSettings.bottom,
+      ),
+    );
   }
 
   VoiceAssistantController get _controller => widget.controller;
@@ -162,18 +166,20 @@ class _AssistantScreenState extends State<AssistantScreen> {
             ),
           ),
           SafeArea(
-            child: LayoutBuilder(builder: (context, constraints) {
-              _areaHeight = constraints.maxHeight;
-              return Align(
-                key: const ValueKey('assistant-panel'),
-                alignment: Alignment(0, _position),
-                child: ListenableBuilder(
-                  key: _panelKey,
-                  listenable: _controller,
-                  builder: (context, _) => _buildPanel(context),
-                ),
-              );
-            }),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                _areaHeight = constraints.maxHeight;
+                return Align(
+                  key: const ValueKey('assistant-panel'),
+                  alignment: Alignment(0, _position),
+                  child: ListenableBuilder(
+                    key: _panelKey,
+                    listenable: _controller,
+                    builder: (context, _) => _buildPanel(context),
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),
@@ -289,8 +295,9 @@ class _StatusText extends StatelessWidget {
               hint,
               key: const ValueKey('assistant-hint'),
               textAlign: TextAlign.center,
-              style:
-                  theme.textTheme.bodyMedium?.copyWith(color: Colors.white70),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: Colors.white70,
+              ),
             ),
           ),
       ],
@@ -317,13 +324,13 @@ class _ErrorCard extends StatelessWidget {
     final l10n = context.l10n;
     final (String label, VoidCallback? action) = switch (error.kind) {
       VoiceAssistantErrorKind.permissionDenied => (
-          l10n.assistantOpenSettings,
-          onOpenPermissionSettings
-        ),
+        l10n.assistantOpenSettings,
+        onOpenPermissionSettings,
+      ),
       VoiceAssistantErrorKind.notConfigured => (
-          l10n.assistantOpenApp(AppConstants.appName),
-          onOpenApp
-        ),
+        l10n.assistantOpenApp(AppConstants.appName),
+        onOpenApp,
+      ),
       _ => (l10n.assistantTryAgain, onRetry),
     };
 

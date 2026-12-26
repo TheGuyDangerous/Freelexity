@@ -38,8 +38,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() => SharedPreferences.setMockInitialValues({}));
-  tearDown(() => _AndroidSettings.messenger
-      .setMockMethodCallHandler(_AndroidSettings.channel, null));
+  tearDown(
+    () => _AndroidSettings.messenger.setMockMethodCallHandler(
+      _AndroidSettings.channel,
+      null,
+    ),
+  );
 
   Future<String?> saved() async => (await SharedPreferences.getInstance())
       .getString(LocaleProvider.prefsKey);
@@ -97,20 +101,25 @@ void main() {
       expect(android.writes, ['fr']);
     });
 
-    test('follows the phone again when that is picked in Android\'s settings',
-        () async {
-      final android = _AndroidSettings(null);
-      await (await LocaleProvider.load(syncWithAndroid: true))
-          .setLocale(const Locale('es'));
-      android.tag = null;
+    test(
+      'follows the phone again when that is picked in Android\'s settings',
+      () async {
+        final android = _AndroidSettings(null);
+        await (await LocaleProvider.load(syncWithAndroid: true))
+            .setLocale(const Locale('es'));
+        android.tag = null;
 
-      final provider = await LocaleProvider.load(syncWithAndroid: true);
+        final provider = await LocaleProvider.load(syncWithAndroid: true);
 
-      expect(provider.locale, isNull);
-      expect(await saved(), isNull);
-      expect(android.writes, ['es']);
-      expect((await LocaleProvider.load(syncWithAndroid: true)).locale, isNull);
-    });
+        expect(provider.locale, isNull);
+        expect(await saved(), isNull);
+        expect(android.writes, ['es']);
+        expect(
+          (await LocaleProvider.load(syncWithAndroid: true)).locale,
+          isNull,
+        );
+      },
+    );
 
     test('keeps the language where Android has no per-app setting', () async {
       final android = _AndroidSettings(null, hasSetting: false);
@@ -149,18 +158,17 @@ void main() {
     const main = 'android/app/src/main';
 
     test('declare exactly the languages of the ARB files', () {
-      final config =
-          File('$main/res/xml/locales_config.xml').readAsStringSync();
+      final config = File('$main/res/xml/locales_config.xml')
+          .readAsStringSync();
       final declared = RegExp(r'<locale android:name="([\w-]+)"')
           .allMatches(config)
           .map((m) => m.group(1))
           .toSet();
 
       expect(
-          declared,
-          L10n.supportedLocales
-              .map((locale) => locale.toLanguageTag())
-              .toSet());
+        declared,
+        L10n.supportedLocales.map((locale) => locale.toLanguageTag()).toSet(),
+      );
     });
 
     test('the manifest points Android at them', () {
@@ -170,9 +178,9 @@ void main() {
     });
 
     test('MainActivity answers on the same channel', () {
-      final kotlin =
-          File('$main/kotlin/com/sannidhya/freelexity/MainActivity.kt')
-              .readAsStringSync();
+      final kotlin = File(
+        '$main/kotlin/com/sannidhya/freelexity/MainActivity.kt',
+      ).readAsStringSync();
 
       expect(kotlin, contains('"${AndroidAppLocale.channelName}"'));
       expect(kotlin, contains('"getApplicationLocale"'));

@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/settings/model_manager_screen.dart';
 import 'package:freelexity/screens/settings/model_manager_view_model.dart';
@@ -56,10 +56,14 @@ void main() {
     tester.view.physicalSize = const Size(1000, 8000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(locale == null
-        ? MaterialApp(home: ModelManagerScreen(viewModel: vm))
-        : localizedApp(
-            locale: locale, home: ModelManagerScreen(viewModel: vm)));
+    await tester.pumpWidget(
+      locale == null
+          ? MaterialApp(home: ModelManagerScreen(viewModel: vm))
+          : localizedApp(
+              locale: locale,
+              home: ModelManagerScreen(viewModel: vm),
+            ),
+    );
     await pumpUntil(tester, () => vm.isLoaded);
     await tester.pump();
   }
@@ -71,9 +75,13 @@ void main() {
     await pumpScreen(tester);
 
     expect(
-        tester.widget<Text>(find.byKey(const Key('storage-used'))).data, '0 B');
-    expect(tester.widget<Text>(find.byKey(const Key('device-ram'))).data,
-        '1.50 GB free of 4.00 GB');
+      tester.widget<Text>(find.byKey(const Key('storage-used'))).data,
+      '0 B',
+    );
+    expect(
+      tester.widget<Text>(find.byKey(const Key('device-ram'))).data,
+      '1.50 GB free of 4.00 GB',
+    );
     expect(find.textContaining('None. A model loads'), findsOneWidget);
     for (final model in curatedModels) {
       expect(find.text(model.name), findsOneWidget);
@@ -91,45 +99,62 @@ void main() {
     final qwen = find.byKey(Key('curated-${catalog('qwen2.5-0.5b').id}'));
 
     expect(
-        find.descendant(
-            of: phi, matching: find.textContaining('Probably too large')),
-        findsOneWidget);
+      find.descendant(
+        of: phi,
+        matching: find.textContaining('Probably too large'),
+      ),
+      findsOneWidget,
+    );
     expect(
-        find.descendant(
-            of: llama3b, matching: find.textContaining('of RAM is free now')),
-        findsOneWidget);
+      find.descendant(
+        of: llama3b,
+        matching: find.textContaining('of RAM is free now'),
+      ),
+      findsOneWidget,
+    );
     expect(
-        find.descendant(of: qwen, matching: find.textContaining('RAM is free')),
-        findsNothing);
+      find.descendant(of: qwen, matching: find.textContaining('RAM is free')),
+      findsNothing,
+    );
   });
 
-  testWidgets('shows download progress and can pause and resume',
-      (tester) async {
+  testWidgets('shows download progress and can pause and resume', (
+    tester,
+  ) async {
     final qwen = catalog('qwen2.5-0.5b');
     server.body = StreamController<List<int>>();
     await pumpScreen(tester);
 
     await tester.tap(find.byKey(Key('download-${qwen.id}')));
-    await pumpUntil(tester,
-        () => find.byKey(Key('progress-${qwen.id}')).evaluate().isNotEmpty);
+    await pumpUntil(
+      tester,
+      () => find.byKey(Key('progress-${qwen.id}')).evaluate().isNotEmpty,
+    );
     expect(find.textContaining('of 491 MB (0%)'), findsOneWidget);
 
     server.body!.add(fakeGgufBytes.sublist(0, 1200));
     final part = File(p.join(modelsDir.path, '${qwen.fileName}.part'));
     await pumpUntil(
-        tester, () => part.existsSync() && part.lengthSync() == 1200);
+      tester,
+      () => part.existsSync() && part.lengthSync() == 1200,
+    );
     await tester.tap(find.byKey(Key('cancel-${qwen.id}')));
     await pumpUntil(
-        tester, () => find.text('Resume (0%)').evaluate().isNotEmpty);
+      tester,
+      () => find.text('Resume (0%)').evaluate().isNotEmpty,
+    );
 
     expect(
-        find.text('Download paused. Tap Resume to continue.'), findsOneWidget);
+      find.text('Download paused. Tap Resume to continue.'),
+      findsOneWidget,
+    );
     expect(find.byKey(Key('progress-${qwen.id}')), findsNothing);
     await tester.runAsync(() => server.body!.close());
   });
 
-  testWidgets('imports, loads, unloads and deletes a custom model',
-      (tester) async {
+  testWidgets('imports, loads, unloads and deletes a custom model', (
+    tester,
+  ) async {
     final picked = File(p.join(root.path, 'custom.gguf'))
       ..writeAsBytesSync(fakeGgufBytes);
     picker.next = PickedFile(path: picked.path, isTemporaryCopy: false);
@@ -137,23 +162,27 @@ void main() {
 
     await tester.tap(find.byKey(const Key('import-model')));
     await pumpUntil(
-        tester,
-        () => find
-            .byKey(const Key('imported-custom.gguf'))
-            .evaluate()
-            .isNotEmpty);
-    expect(find.byKey(const Key('in-use-custom.gguf')), findsOneWidget,
-        reason: 'the first model is selected automatically');
+      tester,
+      () => find.byKey(const Key('imported-custom.gguf')).evaluate().isNotEmpty,
+    );
     expect(
-        (await tester.runAsync(() => LlmSettingsStore().load()))!
-            .onDeviceModelFile,
-        'custom.gguf');
+      find.byKey(const Key('in-use-custom.gguf')),
+      findsOneWidget,
+      reason: 'the first model is selected automatically',
+    );
+    expect(
+      (await tester.runAsync(() => LlmSettingsStore().load()))!
+          .onDeviceModelFile,
+      'custom.gguf',
+    );
 
     await tester.tap(find.byKey(const Key('load-custom.gguf')));
     await pumpUntil(tester, () => host.state == ModelLoadState.loaded);
     await tester.pump();
-    expect(tester.widget<Text>(find.byKey(const Key('loaded-model'))).data,
-        'custom.gguf');
+    expect(
+      tester.widget<Text>(find.byKey(const Key('loaded-model'))).data,
+      'custom.gguf',
+    );
 
     await tester.tap(find.byKey(const Key('unload-custom.gguf')));
     await pumpUntil(tester, () => host.state == ModelLoadState.unloaded);
@@ -162,8 +191,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Delete custom.gguf?'), findsOneWidget);
     await tester.tap(find.byKey(const Key('confirm-delete')));
-    await pumpUntil(tester,
-        () => find.byKey(const Key('imported-custom.gguf')).evaluate().isEmpty);
+    await pumpUntil(
+      tester,
+      () => find.byKey(const Key('imported-custom.gguf')).evaluate().isEmpty,
+    );
     expect(File(p.join(modelsDir.path, 'custom.gguf')).existsSync(), isFalse);
   });
 
@@ -181,11 +212,14 @@ void main() {
     runtime
       ..replyTokens = 90
       ..replyTime = const Duration(seconds: 10);
-    await tester.runAsync(() => host.generate(
+    await tester.runAsync(
+      () => host.generate(
         modelPath: p.join(modelsDir.path, 'mine.gguf'),
         system: 's',
         user: 'u',
-        maxTokens: 64));
+        maxTokens: 64,
+      ),
+    );
     await tester.pump();
 
     expect(find.text(stringsFor('fr').modelsSpeed('9,0')), findsOneWidget);
@@ -201,12 +235,14 @@ void main() {
     expect(find.byKey(Key('download-${llama.id}')), findsNothing);
     await tester.tap(find.byKey(Key('use-${llama.fileName}')));
     await pumpUntil(
-        tester,
-        () =>
-            find.byKey(Key('in-use-${llama.fileName}')).evaluate().isNotEmpty);
+      tester,
+      () => find.byKey(Key('in-use-${llama.fileName}')).evaluate().isNotEmpty,
+    );
 
-    expect(find.text('${llama.name} will summarize your searches.'),
-        findsOneWidget);
+    expect(
+      find.text('${llama.name} will summarize your searches.'),
+      findsOneWidget,
+    );
   });
 
   group('in other languages', () {
@@ -229,58 +265,76 @@ void main() {
       });
     }
 
-    testWidgets('translates the description of every curated model',
-        (tester) async {
+    testWidgets('translates the description of every curated model', (
+      tester,
+    ) async {
       await pumpScreen(tester, locale: const Locale('es'));
 
       for (final model in curatedModels) {
         final card = find.byKey(Key('curated-${model.id}'));
         expect(
-            find.descendant(of: card, matching: find.text(model.description)),
-            findsNothing,
-            reason: '${model.id} has no translated description');
+          find.descendant(of: card, matching: find.text(model.description)),
+          findsNothing,
+          reason: '${model.id} has no translated description',
+        );
       }
     });
 
     testWidgets('writes sizes and RAM the French way', (tester) async {
       await pumpScreen(tester, locale: const Locale('fr'));
 
-      expect(tester.widget<Text>(find.byKey(const Key('storage-used'))).data,
-          '0\u00A0o');
-      expect(tester.widget<Text>(find.byKey(const Key('device-ram'))).data,
-          '1,50\u00A0Go libres sur 4,00\u00A0Go');
+      expect(
+        tester.widget<Text>(find.byKey(const Key('storage-used'))).data,
+        '0\u00A0o',
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const Key('device-ram'))).data,
+        '1,50\u00A0Go libres sur 4,00\u00A0Go',
+      );
       expect(find.text('Télécharger 808\u00A0Mo'), findsOneWidget);
       final phi = find.byKey(Key('curated-${catalog('phi-3.5').id}'));
       expect(
-          find.descendant(
-              of: phi,
-              matching: find.text(
-                  'Sans doute trop lourd pour ce téléphone (4,00\u00A0Go de RAM).')),
-          findsOneWidget);
+        find.descendant(
+          of: phi,
+          matching: find.text(
+            'Sans doute trop lourd pour ce téléphone (4,00\u00A0Go de RAM).',
+          ),
+        ),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('shows download progress and the pause message in Spanish',
-        (tester) async {
+    testWidgets('shows download progress and the pause message in Spanish', (
+      tester,
+    ) async {
       final qwen = catalog('qwen2.5-0.5b');
       server.body = StreamController<List<int>>();
       await pumpScreen(tester, locale: const Locale('es'));
 
       await tester.tap(find.byKey(Key('download-${qwen.id}')));
-      await pumpUntil(tester,
-          () => find.byKey(Key('progress-${qwen.id}')).evaluate().isNotEmpty);
+      await pumpUntil(
+        tester,
+        () => find.byKey(Key('progress-${qwen.id}')).evaluate().isNotEmpty,
+      );
       expect(find.textContaining('de 491 MB (0\u00A0%)'), findsOneWidget);
       expect(find.text('Cancelar'), findsOneWidget);
 
       server.body!.add(fakeGgufBytes.sublist(0, 1200));
       final part = File(p.join(modelsDir.path, '${qwen.fileName}.part'));
       await pumpUntil(
-          tester, () => part.existsSync() && part.lengthSync() == 1200);
+        tester,
+        () => part.existsSync() && part.lengthSync() == 1200,
+      );
       await tester.tap(find.byKey(Key('cancel-${qwen.id}')));
       await pumpUntil(
-          tester, () => find.text('Reanudar (0\u00A0%)').evaluate().isNotEmpty);
+        tester,
+        () => find.text('Reanudar (0\u00A0%)').evaluate().isNotEmpty,
+      );
 
-      expect(find.text('Descarga en pausa. Toca Reanudar para continuar.'),
-          findsOneWidget);
+      expect(
+        find.text('Descarga en pausa. Toca Reanudar para continuar.'),
+        findsOneWidget,
+      );
       await tester.runAsync(() => server.body!.close());
     });
   });

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
@@ -43,21 +43,25 @@ void main() {
 
   tearDown(() => output.finish());
 
-  Future<void> showScreen(WidgetTester tester,
-      {bool autoListen = true,
-      AssistantSettings settings = const AssistantSettings()}) async {
-    await tester.pumpWidget(MaterialApp(
-      home: AssistantScreen(
-        controller: controller,
-        autoListen: autoListen,
-        settings: settings,
-        onDismiss: () => dismissed++,
-        onOpenAnswer: opened.add,
-        onOpenSource: openedSources.add,
-        onOpenPermissionSettings: () => permissionSettings++,
-        onOpenApp: () => appOpened++,
+  Future<void> showScreen(
+    WidgetTester tester, {
+    bool autoListen = true,
+    AssistantSettings settings = const AssistantSettings(),
+  }) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AssistantScreen(
+          controller: controller,
+          autoListen: autoListen,
+          settings: settings,
+          onDismiss: () => dismissed++,
+          onOpenAnswer: opened.add,
+          onOpenSource: openedSources.add,
+          onOpenPermissionSettings: () => permissionSettings++,
+          onOpenApp: () => appOpened++,
+        ),
       ),
-    ));
+    );
     // Let the post-frame auto start and the fake futures run.
     await tester.pump();
     await tester.pump();
@@ -80,15 +84,21 @@ void main() {
     setUp(() => haptics = []);
 
     void recordHaptics(WidgetTester tester) {
-      tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'HapticFeedback.vibrate') {
-          haptics.add(call.arguments as String);
-        }
-        return null;
-      });
-      addTearDown(() => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null));
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'HapticFeedback.vibrate') {
+            haptics.add(call.arguments as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
     }
 
     testWidgets('vibrates when it listens, answers and fails', (tester) async {
@@ -108,11 +118,14 @@ void main() {
       expect(haptics.last, 'HapticFeedbackType.heavyImpact');
     });
 
-    testWidgets('does not vibrate with haptic feedback turned off',
-        (tester) async {
+    testWidgets('does not vibrate with haptic feedback turned off', (
+      tester,
+    ) async {
       recordHaptics(tester);
-      await showScreen(tester,
-          settings: const AssistantSettings(hapticFeedback: false));
+      await showScreen(
+        tester,
+        settings: const AssistantSettings(hapticFeedback: false),
+      );
 
       await answer(tester, 'capital of France');
 
@@ -120,49 +133,63 @@ void main() {
       expect(haptics, isEmpty);
     });
 
-    testWidgets('moves where the circle is dragged and reports it',
-        (tester) async {
+    testWidgets('moves where the circle is dragged and reports it', (
+      tester,
+    ) async {
       final positions = <double>[];
-      await tester.pumpWidget(MaterialApp(
-        home: AssistantScreen(
-          controller: controller,
-          autoListen: false,
-          onDismiss: () => dismissed++,
-          onPositionChanged: positions.add,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AssistantScreen(
+            controller: controller,
+            autoListen: false,
+            onDismiss: () => dismissed++,
+            onPositionChanged: positions.add,
+          ),
         ),
-      ));
+      );
       await tester.pump();
       final before = tester.getCenter(find.byType(VoiceCircle));
 
       await tester.drag(
-          find.byKey(const ValueKey('assistant-drag')), const Offset(0, -200));
+        find.byKey(const ValueKey('assistant-drag')),
+        const Offset(0, -200),
+      );
       await tester.pump();
 
       final after = tester.getCenter(find.byType(VoiceCircle));
       // The circle follows the finger (less the drag's start slop).
       expect(after.dy, closeTo(before.dy - 200, 25));
       expect(positions.single, lessThan(AssistantSettings.bottom));
-      expect(controller.status, VoiceAssistantStatus.idle,
-          reason: 'a drag is no tap');
+      expect(
+        controller.status,
+        VoiceAssistantStatus.idle,
+        reason: 'a drag is no tap',
+      );
     });
 
     testWidgets('opens where the circle was left', (tester) async {
-      await showScreen(tester,
-          autoListen: false,
-          settings: const AssistantSettings(position: AssistantSettings.top));
+      await showScreen(
+        tester,
+        autoListen: false,
+        settings: const AssistantSettings(position: AssistantSettings.top),
+      );
 
-      final panel =
-          tester.widget<Align>(find.byKey(const ValueKey('assistant-panel')));
+      final panel = tester.widget<Align>(
+        find.byKey(const ValueKey('assistant-panel')),
+      );
       expect(panel.alignment, Alignment.topCenter);
     });
 
-    testWidgets('draws the circle in the size and motion picked',
-        (tester) async {
-      await showScreen(tester,
-          settings: const AssistantSettings(
-            circleSize: AssistantCircleSize.small,
-            animation: AssistantAnimation.calm,
-          ));
+    testWidgets('draws the circle in the size and motion picked', (
+      tester,
+    ) async {
+      await showScreen(
+        tester,
+        settings: const AssistantSettings(
+          circleSize: AssistantCircleSize.small,
+          animation: AssistantAnimation.calm,
+        ),
+      );
 
       final circle = tester.widget<VoiceCircle>(find.byType(VoiceCircle));
       expect(circle.size, 96);
@@ -171,16 +198,26 @@ void main() {
   });
 
   testWidgets('maps every controller status to a circle mode', (tester) async {
-    expect(AssistantScreen.circleModeFor(VoiceAssistantStatus.idle),
-        VoiceCircleMode.idle);
-    expect(AssistantScreen.circleModeFor(VoiceAssistantStatus.listening),
-        VoiceCircleMode.listening);
-    expect(AssistantScreen.circleModeFor(VoiceAssistantStatus.processing),
-        VoiceCircleMode.processing);
-    expect(AssistantScreen.circleModeFor(VoiceAssistantStatus.responding),
-        VoiceCircleMode.responding);
-    expect(AssistantScreen.circleModeFor(VoiceAssistantStatus.error),
-        VoiceCircleMode.idle);
+    expect(
+      AssistantScreen.circleModeFor(VoiceAssistantStatus.idle),
+      VoiceCircleMode.idle,
+    );
+    expect(
+      AssistantScreen.circleModeFor(VoiceAssistantStatus.listening),
+      VoiceCircleMode.listening,
+    );
+    expect(
+      AssistantScreen.circleModeFor(VoiceAssistantStatus.processing),
+      VoiceCircleMode.processing,
+    );
+    expect(
+      AssistantScreen.circleModeFor(VoiceAssistantStatus.responding),
+      VoiceCircleMode.responding,
+    );
+    expect(
+      AssistantScreen.circleModeFor(VoiceAssistantStatus.error),
+      VoiceCircleMode.idle,
+    );
   });
 
   testWidgets('starts listening as soon as it opens', (tester) async {
@@ -212,8 +249,9 @@ void main() {
     expect(circleMode(tester), VoiceCircleMode.listening);
   });
 
-  testWidgets('shows the loader and step while finding the answer',
-      (tester) async {
+  testWidgets('shows the loader and step while finding the answer', (
+    tester,
+  ) async {
     engine.searchGate = Completer();
     engine.summarizeGate = Completer();
     await showScreen(tester);
@@ -244,11 +282,15 @@ void main() {
 
     expect(circleMode(tester), VoiceCircleMode.responding);
     expect(output.spoken, ['Paris. Paris is the capital of France.']);
-    final summary = tester
-        .widget<Text>(find.byKey(const ValueKey('assistant-answer-summary')));
+    final summary = tester.widget<Text>(
+      find.byKey(const ValueKey('assistant-answer-summary')),
+    );
     expect(summary.data, 'Paris. Paris is the capital of France.');
-    expect(find.text('capital of France'), findsOneWidget,
-        reason: 'the question heads the card');
+    expect(
+      find.text('capital of France'),
+      findsOneWidget,
+      reason: 'the question heads the card',
+    );
     expect(find.text('en.wikipedia.org'), findsOneWidget);
     expect(find.text('Open in app'), findsOneWidget);
 
@@ -258,11 +300,14 @@ void main() {
 
     expect(circleMode(tester), VoiceCircleMode.idle);
     expect(
-        find.byKey(const ValueKey('assistant-answer-summary')), findsOneWidget);
+      find.byKey(const ValueKey('assistant-answer-summary')),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('"Open in app" stops the voice and hands over the answer',
-      (tester) async {
+  testWidgets('"Open in app" stops the voice and hands over the answer', (
+    tester,
+  ) async {
     await showScreen(tester);
     await answer(tester, 'capital of France');
 
@@ -290,9 +335,13 @@ void main() {
 
     expect(find.byKey(const ValueKey('assistant-error')), findsOneWidget);
     expect(
-        find.text(VoiceAssistantError.defaultMessage(
-            VoiceAssistantErrorKind.permissionDenied)),
-        findsOneWidget);
+      find.text(
+        VoiceAssistantError.defaultMessage(
+          VoiceAssistantErrorKind.permissionDenied,
+        ),
+      ),
+      findsOneWidget,
+    );
     expect(circleMode(tester), VoiceCircleMode.idle);
 
     await tester.tap(find.text('Open settings'));
@@ -300,8 +349,9 @@ void main() {
   });
 
   testWidgets('missing API keys send the user to the app', (tester) async {
-    engine.searchError =
-        const AnswerEngineNotConfiguredException('Add a Groq API key.');
+    engine.searchError = const AnswerEngineNotConfiguredException(
+      'Add a Groq API key.',
+    );
     await showScreen(tester);
     await answer(tester, 'anything');
 
@@ -377,34 +427,39 @@ void main() {
   group('in other languages', () {
     Future<void> showIn(WidgetTester tester, Locale locale) async {
       usePhoneSize(tester);
-      await tester.pumpWidget(localizedApp(
-        locale: locale,
-        home: AssistantScreen(
-          controller: controller,
-          autoListen: false,
-          onDismiss: () => dismissed++,
-          onOpenPermissionSettings: () => permissionSettings++,
-          onOpenApp: () => appOpened++,
+      await tester.pumpWidget(
+        localizedApp(
+          locale: locale,
+          home: AssistantScreen(
+            controller: controller,
+            autoListen: false,
+            onDismiss: () => dismissed++,
+            onOpenPermissionSettings: () => permissionSettings++,
+            onOpenApp: () => appOpened++,
+          ),
         ),
-      ));
+      );
       await tester.pump();
     }
 
     for (final locale in translatedLocales) {
-      testWidgets('invites a question in ${locale.languageCode}',
-          (tester) async {
+      testWidgets('invites a question in ${locale.languageCode}', (
+        tester,
+      ) async {
         final strings = stringsFor(locale.languageCode);
         await showIn(tester, locale);
 
         expect(find.text(strings.assistantHintIdle), findsOneWidget);
-        expect(find.bySemanticsLabel(strings.assistantCircleIdle('Freelexity')),
-            findsOneWidget);
         expect(
-            tester
-                .widget<IconButton>(
-                    find.byKey(const ValueKey('assistant-close')))
-                .tooltip,
-            strings.dialogClose);
+          find.bySemanticsLabel(strings.assistantCircleIdle('Freelexity')),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<IconButton>(find.byKey(const ValueKey('assistant-close')))
+              .tooltip,
+          strings.dialogClose,
+        );
         expect(tester.takeException(), isNull);
       });
     }
@@ -416,8 +471,10 @@ void main() {
       await controller.startListening();
       await tester.pump();
 
-      expect(find.text('Freelexity necesita acceso al micrófono para oírte.'),
-          findsOneWidget);
+      expect(
+        find.text('Freelexity necesita acceso al micrófono para oírte.'),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Abrir ajustes'));
       expect(permissionSettings, 1);
     });

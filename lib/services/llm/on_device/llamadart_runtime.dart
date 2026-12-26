@@ -31,14 +31,16 @@ class LlamadartRuntime implements LocalLlmRuntime {
     if (engine == null) {
       throw StateError('No model is loaded.');
     }
-    final completion = await engine.create(
-      [
-        LlamaChatMessage.fromText(role: LlamaChatRole.system, text: system),
-        LlamaChatMessage.fromText(role: LlamaChatRole.user, text: user),
-      ],
-      params: GenerationParams(maxTokens: maxTokens, temp: temperature),
-      enableThinking: false,
-    ).collect();
+    final completion = await engine
+        .create(
+          [
+            LlamaChatMessage.fromText(role: LlamaChatRole.system, text: system),
+            LlamaChatMessage.fromText(role: LlamaChatRole.user, text: user),
+          ],
+          params: GenerationParams(maxTokens: maxTokens, temp: temperature),
+          enableThinking: false,
+        )
+        .collect();
     final usage = completion.usage;
     return LocalLlmReply(
       completion.text,

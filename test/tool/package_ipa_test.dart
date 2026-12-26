@@ -32,10 +32,10 @@ void main() {
   }
 
   ProcessResult package(String version) => Process.runSync(
-        'tool/package_ipa.sh',
-        [version, ipa.path],
-        environment: {'APP_PATH': app.path},
-      );
+    'tool/package_ipa.sh',
+    [version, ipa.path],
+    environment: {'APP_PATH': app.path},
+  );
 
   setUp(() {
     temp = Directory.systemTemp.createTempSync('package_ipa_test');

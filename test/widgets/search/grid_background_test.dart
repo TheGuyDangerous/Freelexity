@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/search/grid_background.dart';
 
@@ -58,22 +58,32 @@ void main() {
     test('repaints only when a setting changes', () {
       final painter = GridBackgroundPainter(color: Colors.white);
 
-      expect(painter.shouldRepaint(GridBackgroundPainter(color: Colors.white)),
-          isFalse);
-      expect(painter.shouldRepaint(GridBackgroundPainter(color: Colors.black)),
-          isTrue);
       expect(
-          painter.shouldRepaint(
-              GridBackgroundPainter(color: Colors.white, opacity: 0.2)),
-          isTrue);
+        painter.shouldRepaint(GridBackgroundPainter(color: Colors.white)),
+        isFalse,
+      );
       expect(
-          painter.shouldRepaint(
-              GridBackgroundPainter(color: Colors.white, gridSize: 10)),
-          isTrue);
+        painter.shouldRepaint(GridBackgroundPainter(color: Colors.black)),
+        isTrue,
+      );
       expect(
-          painter.shouldRepaint(
-              GridBackgroundPainter(color: Colors.white, strokeWidth: 1)),
-          isTrue);
+        painter.shouldRepaint(
+          GridBackgroundPainter(color: Colors.white, opacity: 0.2),
+        ),
+        isTrue,
+      );
+      expect(
+        painter.shouldRepaint(
+          GridBackgroundPainter(color: Colors.white, gridSize: 10),
+        ),
+        isTrue,
+      );
+      expect(
+        painter.shouldRepaint(
+          GridBackgroundPainter(color: Colors.white, strokeWidth: 1),
+        ),
+        isTrue,
+      );
     });
   });
 }

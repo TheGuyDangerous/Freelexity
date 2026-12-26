@@ -29,24 +29,23 @@ class FakePicker implements ImagePickerService {
 ImageQueryService _describer({
   String? apiKey = 'test-key',
   void Function(http.Request request)? onRequest,
-}) =>
-    ImageQueryService(
-      readApiKey: () async => apiKey,
-      readLlmSettings: () async => const LlmSettings(),
-      client: MockClient((request) async {
-        onRequest?.call(request);
-        return http.Response(
-          jsonEncode({
-            'choices': [
-              {
-                'message': {'content': 'Eiffel Tower history'},
-              },
-            ],
-          }),
-          200,
-        );
+}) => ImageQueryService(
+  readApiKey: () async => apiKey,
+  readLlmSettings: () async => const LlmSettings(),
+  client: MockClient((request) async {
+    onRequest?.call(request);
+    return http.Response(
+      jsonEncode({
+        'choices': [
+          {
+            'message': {'content': 'Eiffel Tower history'},
+          },
+        ],
       }),
+      200,
     );
+  }),
+);
 
 void main() {
   final photo = PickedImage(
@@ -60,24 +59,29 @@ void main() {
       late Map<String, dynamic> body;
       final service = ImageSearchService(
         picker: picker,
-        describer: _describer(onRequest: (request) {
-          body = jsonDecode(request.body) as Map<String, dynamic>;
-        }),
+        describer: _describer(
+          onRequest: (request) {
+            body = jsonDecode(request.body) as Map<String, dynamic>;
+          },
+        ),
       );
       var picked = 0;
 
-      final query = await service.queryFromImage(ImagePickSource.gallery,
-          onPicked: () => picked++);
+      final query = await service.queryFromImage(
+        ImagePickSource.gallery,
+        onPicked: () => picked++,
+      );
 
       expect(query, 'Eiffel Tower history');
       expect(picker.sources, [ImagePickSource.gallery]);
       expect(picked, 1);
-      final messages =
-          (body['messages'] as List<dynamic>).cast<Map<String, dynamic>>();
+      final messages = (body['messages'] as List<dynamic>)
+          .cast<Map<String, dynamic>>();
       final content = (messages[0]['content'] as List<dynamic>)
           .cast<Map<String, dynamic>>();
-      expect(content[1]['image_url'],
-          {'url': 'data:image/png;base64,${base64Encode(photo.bytes)}'});
+      expect(content[1]['image_url'], {
+        'url': 'data:image/png;base64,${base64Encode(photo.bytes)}',
+      });
     });
 
     test('returns null and skips Groq when the user cancels', () async {
@@ -88,8 +92,10 @@ void main() {
       );
       var picked = 0;
 
-      final query = await service.queryFromImage(ImagePickSource.camera,
-          onPicked: () => picked++);
+      final query = await service.queryFromImage(
+        ImagePickSource.camera,
+        onPicked: () => picked++,
+      );
 
       expect(query, isNull);
       expect(requests, 0);
@@ -107,7 +113,8 @@ void main() {
             serverEndpoint: 'http://192.168.1.10:11434',
             serverModel: 'llava:7b',
           ),
-          client: MockClient((_) async => http.Response(
+          client: MockClient(
+            (_) async => http.Response(
               jsonEncode({
                 'choices': [
                   {
@@ -115,7 +122,9 @@ void main() {
                   },
                 ],
               }),
-              200)),
+              200,
+            ),
+          ),
         ),
       );
 
@@ -130,8 +139,10 @@ void main() {
         describer: _describer(apiKey: null),
       );
 
-      await expectLater(service.queryFromImage(ImagePickSource.camera),
-          throwsA(isA<MissingGroqApiKeyException>()));
+      await expectLater(
+        service.queryFromImage(ImagePickSource.camera),
+        throwsA(isA<MissingGroqApiKeyException>()),
+      );
       expect(picker.sources, isEmpty);
     });
   });
@@ -169,8 +180,10 @@ void main() {
         describer: _describer(apiKey: null),
       );
 
-      await expectLater(service.queryFromLostImage(),
-          throwsA(isA<MissingGroqApiKeyException>()));
+      await expectLater(
+        service.queryFromLostImage(),
+        throwsA(isA<MissingGroqApiKeyException>()),
+      );
     });
   });
 }

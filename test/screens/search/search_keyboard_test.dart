@@ -3,7 +3,7 @@
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
 import 'package:freelexity/screens/search/search_screen.dart';
@@ -38,7 +38,9 @@ void main() {
     (
       'swiping down on the page',
       (tester) => tester.drag(
-          find.text('Where knowledge begins'), const Offset(0, 120)),
+        find.text('Where knowledge begins'),
+        const Offset(0, 120),
+      ),
     ),
     (
       'tapping the page',
@@ -46,8 +48,9 @@ void main() {
     ),
     ('the hide keyboard button', (tester) => tester.tap(hideButton)),
   ]) {
-    testWidgets('$name closes the keyboard and frees the navigation bar',
-        (tester) async {
+    testWidgets('$name closes the keyboard and frees the navigation bar', (
+      tester,
+    ) async {
       final phone = FakePhone(tester);
       await phone.openApp();
       await phone.openKeyboard(field);
@@ -62,20 +65,24 @@ void main() {
     }, variant: iOS);
   }
 
-  testWidgets('a suggestion can be tapped while the keyboard is open',
-      (tester) async {
+  testWidgets('a suggestion can be tapped while the keyboard is open', (
+    tester,
+  ) async {
     final phone = FakePhone(tester);
     await phone.openApp();
     await phone.openKeyboard(field);
 
     final suggestion = find
         .descendant(
-            of: find.byType(ListView).first, matching: find.byType(InkWell))
+          of: find.byType(ListView).first,
+          matching: find.byType(InkWell),
+        )
         .hitTestable()
         .first;
     final text = tester
         .widget<Text>(
-            find.descendant(of: suggestion, matching: find.byType(Text)).last)
+          find.descendant(of: suggestion, matching: find.byType(Text)).last,
+        )
         .data;
     await tester.tap(suggestion);
     await tester.pump();
@@ -114,8 +121,9 @@ void main() {
     ('iPhone SE', const Size(375, 667), 260.0),
     ('iPhone in landscape', const Size(844, 390), 209.0),
   ]) {
-    testWidgets('nothing overflows with the keyboard open on an $name',
-        (tester) async {
+    testWidgets('nothing overflows with the keyboard open on an $name', (
+      tester,
+    ) async {
       final phone = FakePhone(tester);
       await phone.openApp(screen: screen, keyboard: keyboard);
       expect(tester.takeException(), isNull);
@@ -132,12 +140,15 @@ void main() {
 
   /// Scrolls with an iPad's trackpad, which does not touch the screen.
   Future<void> scrollWithTrackpad(WidgetTester tester, Finder finder) async {
-    final trackpad =
-        await tester.createGesture(kind: PointerDeviceKind.trackpad);
+    final trackpad = await tester.createGesture(
+      kind: PointerDeviceKind.trackpad,
+    );
     await trackpad.panZoomStart(tester.getCenter(finder));
     for (var y = 0.0; y > -100; y -= 20) {
-      await trackpad.panZoomUpdate(tester.getCenter(finder),
-          pan: Offset(0, y - 20));
+      await trackpad.panZoomUpdate(
+        tester.getCenter(finder),
+        pan: Offset(0, y - 20),
+      );
       await tester.pump();
     }
     await trackpad.panZoomEnd();
@@ -181,15 +192,19 @@ void main() {
   testWidgets('the follow-up field lets go of the keyboard', (tester) async {
     final phone = FakePhone(tester);
     await phone.openApp();
-    unawaited(tester.state<NavigatorState>(find.byType(Navigator)).push(
-          MaterialPageRoute<void>(
-            builder: (_) => ThreadScreen(
-              query: 'volcano',
-              searchResults: const [],
-              summary: 'Hot. ' * 400,
+    unawaited(
+      tester
+          .state<NavigatorState>(find.byType(Navigator))
+          .push(
+            MaterialPageRoute<void>(
+              builder: (_) => ThreadScreen(
+                query: 'volcano',
+                searchResults: const [],
+                summary: 'Hot. ' * 400,
+              ),
             ),
           ),
-        ));
+    );
     await phone.settle();
 
     await phone.openKeyboard(field);
@@ -205,18 +220,24 @@ void main() {
   }, variant: iOS);
 
   testWidgets('the library search lets go of the keyboard', (tester) async {
-    final phone = FakePhone(tester, settings: {
-      'search_history': [
-        for (var i = 10; i < 40; i++)
-          '{"query":"search $i","timestamp":"20$i-01-01T10:00:00"}',
-      ],
-    });
+    final phone = FakePhone(
+      tester,
+      settings: {
+        'search_history': [
+          for (var i = 10; i < 40; i++)
+            '{"query":"search $i","timestamp":"20$i-01-01T10:00:00"}',
+        ],
+      },
+    );
     await phone.openApp();
     await tester.tap(find.text('Library'));
     await phone.settle();
-    await tester.tap(find.descendant(
+    await tester.tap(
+      find.descendant(
         of: find.byType(LibraryScreen),
-        matching: find.byIcon(Iconsax.search_normal)));
+        matching: find.byIcon(Iconsax.search_normal),
+      ),
+    );
     await phone.settle();
     expect(phone.keyboardOpen, isTrue);
 

@@ -10,7 +10,7 @@ import 'package:flutter/services.dart';
 /// [write] does nothing.
 class AndroidAppLocale {
   AndroidAppLocale({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(channelName);
+    : _channel = channel ?? const MethodChannel(channelName);
 
   /// Must match `MainActivity.APP_LOCALE_CHANNEL` in Kotlin.
   static const String channelName = 'com.sannidhya.freelexity/app_locale';
@@ -37,7 +37,9 @@ class AndroidAppLocale {
   Future<bool> write(String? languageCode) async {
     try {
       return await _channel.invokeMethod<bool>(
-              'setApplicationLocale', languageCode) ??
+            'setApplicationLocale',
+            languageCode,
+          ) ??
           false;
     } on MissingPluginException {
       // No Android setting to keep in step.

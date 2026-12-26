@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/voice_assistant_models.dart';
 import 'package:freelexity/widgets/assistant/assistant_answer_card.dart';
@@ -7,36 +7,46 @@ import '../../helpers/l10n.dart';
 
 void main() {
   VoiceAnswer answerWith(int sourceCount) => VoiceAnswer(
-        query: 'How fast is a cheetah?',
-        summary: '- **Top speed:** about 110 km/h\n- Holds it for ~20 s',
-        spokenText: 'Top speed: about 110 km/h.',
-        sources: [
-          for (var i = 0; i < sourceCount; i++)
-            AnswerSource(
-                title: 'Source $i', url: 'https://www.site$i.example/page'),
-        ],
-      );
+    query: 'How fast is a cheetah?',
+    summary: '- **Top speed:** about 110 km/h\n- Holds it for ~20 s',
+    spokenText: 'Top speed: about 110 km/h.',
+    sources: [
+      for (var i = 0; i < sourceCount; i++)
+        AnswerSource(
+          title: 'Source $i',
+          url: 'https://www.site$i.example/page',
+        ),
+    ],
+  );
 
-  Future<void> show(WidgetTester tester, VoiceAnswer answer,
-      {VoidCallback? onOpenInApp, ValueChanged<AnswerSource>? onOpenSource}) {
-    return tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: AssistantAnswerCard(
-          answer: answer,
-          onOpenInApp: onOpenInApp ?? () {},
-          onOpenSource: onOpenSource,
+  Future<void> show(
+    WidgetTester tester,
+    VoiceAnswer answer, {
+    VoidCallback? onOpenInApp,
+    ValueChanged<AnswerSource>? onOpenSource,
+  }) {
+    return tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AssistantAnswerCard(
+            answer: answer,
+            onOpenInApp: onOpenInApp ?? () {},
+            onOpenSource: onOpenSource,
+          ),
         ),
       ),
-    ));
+    );
   }
 
-  testWidgets('shows the question and the summary as plain text',
-      (tester) async {
+  testWidgets('shows the question and the summary as plain text', (
+    tester,
+  ) async {
     await show(tester, answerWith(1));
 
     expect(find.text('How fast is a cheetah?'), findsOneWidget);
-    final summary = tester
-        .widget<Text>(find.byKey(const ValueKey('assistant-answer-summary')));
+    final summary = tester.widget<Text>(
+      find.byKey(const ValueKey('assistant-answer-summary')),
+    );
     expect(summary.data, 'Top speed: about 110 km/h. Holds it for ~20 s.');
     expect(summary.maxLines, 6, reason: 'compact');
   });
@@ -69,12 +79,14 @@ void main() {
   });
 
   testWidgets('offers to open the answer in the app language', (tester) async {
-    await tester.pumpWidget(localizedApp(
-      locale: const Locale('es'),
-      home: Scaffold(
-        body: AssistantAnswerCard(answer: answerWith(1), onOpenInApp: () {}),
+    await tester.pumpWidget(
+      localizedApp(
+        locale: const Locale('es'),
+        home: Scaffold(
+          body: AssistantAnswerCard(answer: answerWith(1), onOpenInApp: () {}),
+        ),
       ),
-    ));
+    );
 
     expect(find.text('Abrir en la app'), findsOneWidget);
     expect(find.text('Open in app'), findsNothing);

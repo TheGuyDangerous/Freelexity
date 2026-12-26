@@ -32,9 +32,9 @@ void main() {
             jsonEncode({
               'choices': [
                 {
-                  'message': {'content': 'Groq summary'}
-                }
-              ]
+                  'message': {'content': 'Groq summary'},
+                },
+              ],
             }),
             200,
           );

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../l10n/l10n.dart';
 
 class RelatedQuestions extends StatelessWidget {
@@ -54,8 +55,10 @@ class RelatedQuestions extends StatelessWidget {
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                 size: 18,
               ),
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 16,
+                vertical: 8,
+              ),
               dense: true,
               onTap: () => onQuestionSelected(questions[index]),
             );

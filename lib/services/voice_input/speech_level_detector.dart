@@ -24,8 +24,9 @@ class SpeechLevelDetector {
   bool isSpeech(double dbfs) {
     if (!dbfs.isFinite || dbfs <= _noReading) return false;
     final before = _noise;
-    final noise =
-        _noise = before == null ? dbfs : min(dbfs, before + _noiseRise);
+    final noise = _noise = before == null
+        ? dbfs
+        : min(dbfs, before + _noiseRise);
     return dbfs >= max(_quietestSpeech, noise + _aboveNoise);
   }
 }

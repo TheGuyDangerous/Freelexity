@@ -11,7 +11,8 @@ import 'summary_cache.dart';
 
 /// Builds the provider the settings ask for.
 typedef ProviderFactory = Future<SummarizationProvider> Function(
-    LlmSettings settings);
+  LlmSettings settings,
+);
 
 /// What SearchService calls to summarize: picks the provider from the
 /// user's settings and serves repeated summaries from the [SummaryCache].
@@ -24,9 +25,9 @@ class Summarizer {
     LlmSettingsStore? settings,
     SummaryCache? cache,
     ProviderFactory? createProvider,
-  })  : _settings = settings ?? LlmSettingsStore(),
-        _cache = cache ?? SummaryCache(),
-        _createProvider = createProvider ?? providerFor;
+  }) : _settings = settings ?? LlmSettingsStore(),
+       _cache = cache ?? SummaryCache(),
+       _createProvider = createProvider ?? providerFor;
 
   final LlmSettingsStore _settings;
   final SummaryCache _cache;
@@ -42,9 +43,10 @@ class Summarizer {
     // Summaries are written in the app's language, so they are cached per
     // language.
     final key = SummaryCache.keyFor(
-        providerId: '${provider.id}|${SearchLanguage.code()}',
-        query: query,
-        content: content);
+      providerId: '${provider.id}|${SearchLanguage.code()}',
+      query: query,
+      content: content,
+    );
 
     if (useCache) {
       final cached = await _cache.get(key);
@@ -73,12 +75,14 @@ class Summarizer {
         );
       case SummarizationProviderType.onDevice:
         final file = settings.onDeviceModelFile;
-        final path =
-            file == null ? null : await (store ?? ModelStore()).pathFor(file);
+        final path = file == null
+            ? null
+            : await (store ?? ModelStore()).pathFor(file);
         return OnDeviceProvider(
           modelPath: path,
-          fingerprint:
-              path == null ? null : await OnDeviceProvider.fingerprintOf(path),
+          fingerprint: path == null
+              ? null
+              : await OnDeviceProvider.fingerprintOf(path),
         );
     }
   }

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../services/quick_actions/home_widget_sync.dart';
@@ -43,7 +43,8 @@ class _HomeWidgetSyncerState extends State<HomeWidgetSyncer> {
     super.didChangeDependencies();
     if (!_enabled) return;
     unawaited(
-        _sync.apply(HomeWidgetLook.from(Theme.of(context), context.l10n)));
+      _sync.apply(HomeWidgetLook.from(Theme.of(context), context.l10n)),
+    );
   }
 
   @override

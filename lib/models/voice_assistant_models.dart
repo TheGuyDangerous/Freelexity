@@ -93,11 +93,11 @@ class AnswerSource {
 
   /// The map shape `ThreadScreen` and `SourcesSection` expect.
   Map<String, dynamic> toSearchResult() => {
-        'title': title,
-        'url': url,
-        'description': snippet,
-        'scrapedContent': content,
-      };
+    'title': title,
+    'url': url,
+    'description': snippet,
+    'scrapedContent': content,
+  };
 }
 
 class VoiceAnswer {

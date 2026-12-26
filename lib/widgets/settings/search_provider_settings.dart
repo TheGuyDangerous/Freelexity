@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 
 import '../../l10n/l10n.dart';
@@ -24,38 +24,41 @@ class SearchProviderSettings extends StatelessWidget {
   static String descriptionFor(
     SearchProviderType provider,
     AppLocalizations l10n,
-  ) =>
-      switch (provider) {
-        SearchProviderType.brave => l10n.settingsBraveDescription,
-        SearchProviderType.google => l10n.settingsGoogleDescription,
-      };
+  ) => switch (provider) {
+    SearchProviderType.brave => l10n.settingsBraveDescription,
+    SearchProviderType.google => l10n.settingsGoogleDescription,
+  };
 
   /// What the snackbar says after switching to [provider].
   static String switchMessage(
     SearchProviderType provider,
     AppLocalizations l10n, {
     required bool hasBraveApiKey,
-  }) =>
-      switch (provider) {
-        SearchProviderType.google => l10n.settingsSwitchedToGoogle,
-        SearchProviderType.brave => hasBraveApiKey
-            ? l10n.settingsSwitchedToBrave
-            : l10n.settingsSwitchedToBraveNeedsKey,
-      };
+  }) => switch (provider) {
+    SearchProviderType.google => l10n.settingsSwitchedToGoogle,
+    SearchProviderType.brave =>
+      hasBraveApiKey
+          ? l10n.settingsSwitchedToBrave
+          : l10n.settingsSwitchedToBraveNeedsKey,
+  };
 
   void _select(BuildContext context, SearchProviderType selected) {
     if (selected == provider) return;
     onChanged(selected);
     ScaffoldMessenger.maybeOf(context)
       ?..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(switchMessage(
-          selected,
-          context.l10n,
-          hasBraveApiKey: hasBraveApiKey,
-        )),
-        duration: const Duration(seconds: 4),
-      ));
+      ..showSnackBar(
+        SnackBar(
+          content: Text(
+            switchMessage(
+              selected,
+              context.l10n,
+              hasBraveApiKey: hasBraveApiKey,
+            ),
+          ),
+          duration: const Duration(seconds: 4),
+        ),
+      );
   }
 
   @override
@@ -143,8 +146,11 @@ class SearchProviderSettings extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Iconsax.timer_1,
-                    size: 20, color: theme.colorScheme.primary),
+                Icon(
+                  Iconsax.timer_1,
+                  size: 20,
+                  color: theme.colorScheme.primary,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(l10n.settingsGoogleSlowHint, style: mutedText),

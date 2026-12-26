@@ -14,9 +14,10 @@ enum AssistantCircleSize {
   /// Diameter in logical pixels.
   final double diameter;
 
-  static AssistantCircleSize fromStorage(String? value) =>
-      values.firstWhere((size) => size.storageValue == value,
-          orElse: () => AssistantCircleSize.medium);
+  static AssistantCircleSize fromStorage(String? value) => values.firstWhere(
+    (size) => size.storageValue == value,
+    orElse: () => AssistantCircleSize.medium,
+  );
 }
 
 /// How much the voice circle moves.
@@ -35,9 +36,10 @@ enum AssistantAnimation {
   /// Multiplies the pulse, wave and ripple sizes.
   final double intensity;
 
-  static AssistantAnimation fromStorage(String? value) =>
-      values.firstWhere((animation) => animation.storageValue == value,
-          orElse: () => AssistantAnimation.normal);
+  static AssistantAnimation fromStorage(String? value) => values.firstWhere(
+    (animation) => animation.storageValue == value,
+    orElse: () => AssistantAnimation.normal,
+  );
 }
 
 /// Who reads the assistant's answers out loud.
@@ -53,9 +55,10 @@ enum AssistantVoiceEngine {
   /// The value kept in SharedPreferences.
   final String storageValue;
 
-  static AssistantVoiceEngine fromStorage(String? value) =>
-      values.firstWhere((engine) => engine.storageValue == value,
-          orElse: () => AssistantVoiceEngine.system);
+  static AssistantVoiceEngine fromStorage(String? value) => values.firstWhere(
+    (engine) => engine.storageValue == value,
+    orElse: () => AssistantVoiceEngine.system,
+  );
 }
 
 /// The user's voice assistant choices, set on the assistant page in
@@ -184,17 +187,21 @@ class AssistantSettingsStore {
     return AssistantSettings(
       listenOnOpen: prefs.getBool(listenOnOpenKey) ?? true,
       hapticFeedback: prefs.getBool(hapticFeedbackKey) ?? true,
-      circleSize:
-          AssistantCircleSize.fromStorage(prefs.getString(circleSizeKey)),
+      circleSize: AssistantCircleSize.fromStorage(
+        prefs.getString(circleSizeKey),
+      ),
       animation: AssistantAnimation.fromStorage(prefs.getString(animationKey)),
       voiceName: prefs.getString(voiceNameKey),
       voiceLocale: prefs.getString(voiceLocaleKey),
       speechRate: rate == null
           ? AssistantSettings.defaultSpeechRate
           : rate.clamp(
-              AssistantSettings.minSpeechRate, AssistantSettings.maxSpeechRate),
-      voiceEngine:
-          AssistantVoiceEngine.fromStorage(prefs.getString(voiceEngineKey)),
+              AssistantSettings.minSpeechRate,
+              AssistantSettings.maxSpeechRate,
+            ),
+      voiceEngine: AssistantVoiceEngine.fromStorage(
+        prefs.getString(voiceEngineKey),
+      ),
       elevenLabsApiKey: prefs.getString(elevenLabsApiKeyKey) ?? '',
       elevenLabsVoiceId: prefs.getString(elevenLabsVoiceIdKey),
       elevenLabsVoiceName: prefs.getString(elevenLabsVoiceNameKey),
@@ -206,8 +213,10 @@ class AssistantSettingsStore {
   /// Remembers where the voice circle was dragged, keeping the rest.
   Future<void> savePosition(double position) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble(positionKey,
-        position.clamp(AssistantSettings.top, AssistantSettings.bottom));
+    await prefs.setDouble(
+      positionKey,
+      position.clamp(AssistantSettings.top, AssistantSettings.bottom),
+    );
   }
 
   Future<void> save(AssistantSettings settings) async {
@@ -235,7 +244,9 @@ class AssistantSettingsStore {
     } else {
       await prefs.setString(elevenLabsVoiceIdKey, elevenVoice);
       await prefs.setString(
-          elevenLabsVoiceNameKey, settings.elevenLabsVoiceName ?? elevenVoice);
+        elevenLabsVoiceNameKey,
+        settings.elevenLabsVoiceName ?? elevenVoice,
+      );
     }
   }
 }

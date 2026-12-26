@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../l10n/l10n.dart';
 import '../../utils/date_formatter.dart';
 import 'offline_label.dart';
@@ -33,7 +34,11 @@ class HistoryList extends StatelessWidget {
             itemCount: searchHistory.length,
             itemBuilder: (context, index) {
               return _buildHistoryItem(
-                  context, searchHistory[index], index, theme);
+                context,
+                searchHistory[index],
+                index,
+                theme,
+              );
             },
           ),
         ),
@@ -60,8 +65,12 @@ class HistoryList extends StatelessWidget {
     );
   }
 
-  Widget _buildHistoryItem(BuildContext context, Map<String, dynamic> item,
-      int index, ThemeData theme) {
+  Widget _buildHistoryItem(
+    BuildContext context,
+    Map<String, dynamic> item,
+    int index,
+    ThemeData theme,
+  ) {
     List<String> images = [];
     if (item['images'] != null && item['images'] is List) {
       images = (item['images'] as List)
@@ -141,11 +150,14 @@ class HistoryList extends StatelessWidget {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            _truncateSummary(item['summary'] as String? ??
-                                context.l10n.libraryNoSummary),
+                            _truncateSummary(
+                              item['summary'] as String? ??
+                                  context.l10n.libraryNoSummary,
+                            ),
                             style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurface
-                                  .withValues(alpha: 0.7),
+                              color: theme.colorScheme.onSurface.withValues(
+                                alpha: 0.7,
+                              ),
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -178,10 +190,13 @@ class HistoryList extends StatelessWidget {
                   children: [
                     Text(
                       formatTimestamp(
-                          item['timestamp'] as String? ?? '', context.l10n),
+                        item['timestamp'] as String? ?? '',
+                        context.l10n,
+                      ),
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color:
-                            theme.colorScheme.onSurface.withValues(alpha: 0.6),
+                        color: theme.colorScheme.onSurface.withValues(
+                          alpha: 0.6,
+                        ),
                       ),
                     ),
                     Row(
@@ -192,16 +207,19 @@ class HistoryList extends StatelessWidget {
                             size: 20,
                             color: isSaved
                                 ? theme.colorScheme.primary
-                                : theme.colorScheme.onSurface
-                                    .withValues(alpha: 0.7),
+                                : theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.7,
+                                  ),
                           ),
                           onPressed: () {
                             // Placeholder for save/bookmark functionality
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
-                                content: Text(isSaved
-                                    ? context.l10n.libraryRemovedFromSaved
-                                    : context.l10n.libraryAddedToSaved),
+                                content: Text(
+                                  isSaved
+                                      ? context.l10n.libraryRemovedFromSaved
+                                      : context.l10n.libraryAddedToSaved,
+                                ),
                               ),
                             );
                           },
@@ -214,8 +232,9 @@ class HistoryList extends StatelessWidget {
                           icon: Icon(
                             Iconsax.trash,
                             size: 20,
-                            color: theme.colorScheme.onSurface
-                                .withValues(alpha: 0.7),
+                            color: theme.colorScheme.onSurface.withValues(
+                              alpha: 0.7,
+                            ),
                           ),
                           onPressed: () => onDeleteItem(index),
                           visualDensity: VisualDensity.compact,

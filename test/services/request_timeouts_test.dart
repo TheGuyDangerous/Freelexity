@@ -17,8 +17,12 @@ import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  setUp(() => SharedPreferences.setMockInitialValues(
-      {'braveApiKey': 'key', 'groqApiKey': 'key'}));
+  setUp(
+    () => SharedPreferences.setMockInitialValues({
+      'braveApiKey': 'key',
+      'groqApiKey': 'key',
+    }),
+  );
 
   const ambiguous = AmbiguityDetectionResult(
     isAmbiguous: true,
@@ -32,52 +36,53 @@ void main() {
 
   for (final (name, seconds, request)
       in <(String, int, Future<void> Function())>[
-    (
-      'reading a web page',
-      8,
-      () => WebScraperService().scrapeContent('https://example.com'),
-    ),
-    (
-      'searching',
-      15,
-      () => searchService().getBasicSearchResults('jaguar'),
-    ),
-    (
-      'searching for images',
-      15,
-      () => searchService().searchImages('jaguar'),
-    ),
-    (
-      'searching with Google',
-      15,
-      () => GoogleSearchService(client: http.Client()).search('jaguar'),
-    ),
-    (
-      'searching for images with Google',
-      15,
-      () => GoogleSearchService(client: http.Client()).searchImages('jaguar'),
-    ),
-    (
-      'checking an API key',
-      15,
-      () => searchService().validateBraveApiKey('key'),
-    ),
-    (
-      'looking for ambiguity',
-      30,
-      () => DeterminerAgentService().detectAmbiguity('jaguar'),
-    ),
-    (
-      'asking for the options',
-      30,
-      () => DisambiguationAgentService().generateOptions(ambiguous, []),
-    ),
-    (
-      'transcribing a recording',
-      30,
-      () => WhisperService().transcribeAudio([1]),
-    ),
-  ]) {
+        (
+          'reading a web page',
+          8,
+          () => WebScraperService().scrapeContent('https://example.com'),
+        ),
+        (
+          'searching',
+          15,
+          () => searchService().getBasicSearchResults('jaguar'),
+        ),
+        (
+          'searching for images',
+          15,
+          () => searchService().searchImages('jaguar'),
+        ),
+        (
+          'searching with Google',
+          15,
+          () => GoogleSearchService(client: http.Client()).search('jaguar'),
+        ),
+        (
+          'searching for images with Google',
+          15,
+          () =>
+              GoogleSearchService(client: http.Client()).searchImages('jaguar'),
+        ),
+        (
+          'checking an API key',
+          15,
+          () => searchService().validateBraveApiKey('key'),
+        ),
+        (
+          'looking for ambiguity',
+          30,
+          () => DeterminerAgentService().detectAmbiguity('jaguar'),
+        ),
+        (
+          'asking for the options',
+          30,
+          () => DisambiguationAgentService().generateOptions(ambiguous, []),
+        ),
+        (
+          'transcribing a recording',
+          30,
+          () => WhisperService().transcribeAudio([1]),
+        ),
+      ]) {
     test('$name ends after $seconds seconds without an answer', () {
       fakeAsync((async) {
         var sent = false;
@@ -119,13 +124,18 @@ void main() {
       fakeAsync((async) {
         var requests = 0;
         Object? error;
-        search(MockClient((_) async {
-          requests++;
-          await Future<void>.delayed(const Duration(seconds: 6));
-          throw http.ClientException('connection lost');
-        })).then((_) {}, onError: (Object e) {
-          error = e;
-        });
+        search(
+          MockClient((_) async {
+            requests++;
+            await Future<void>.delayed(const Duration(seconds: 6));
+            throw http.ClientException('connection lost');
+          }),
+        ).then(
+          (_) {},
+          onError: (Object e) {
+            error = e;
+          },
+        );
 
         async.elapse(const Duration(seconds: 14));
         expect(error, isNull);

@@ -7,8 +7,8 @@ class TtlCache<K, V> {
     required this.ttl,
     this.maxEntries = 50,
     DateTime Function()? clock,
-  })  : assert(maxEntries > 0),
-        _clock = clock ?? DateTime.now;
+  }) : assert(maxEntries > 0),
+       _clock = clock ?? DateTime.now;
 
   final Duration ttl;
   final int maxEntries;

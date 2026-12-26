@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shimmer/shimmer.dart';
 
 class LoadingShimmer extends StatelessWidget {
@@ -64,11 +64,7 @@ class LoadingShimmer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 100,
-            height: 20,
-            color: theme.colorScheme.surface,
-          ),
+          Container(width: 100, height: 20, color: theme.colorScheme.surface),
           const SizedBox(height: 8),
           Container(
             width: double.infinity,

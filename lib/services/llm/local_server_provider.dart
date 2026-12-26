@@ -32,11 +32,11 @@ class LocalServerProvider implements SummarizationProvider {
     required this.endpoint,
     required this.model,
     this.apiKey = '',
-    http.Client? client,
+    this._client,
     this.connectTimeout = const Duration(seconds: 8),
     this.requestTimeout = const Duration(minutes: 3),
     this.maxTokens = 1000,
-  }) : _client = client;
+  });
 
   /// The server address as the user typed it, for example
   /// `http://192.168.1.10:11434` or `http://192.168.1.10:1234/v1`.
@@ -102,9 +102,11 @@ class LocalServerProvider implements SummarizationProvider {
   Uri get _base {
     final base = tryNormalizeEndpoint(endpoint);
     if (base == null) {
-      throw SummarizationException(endpoint.trim().isEmpty
-          ? L10n.current.localServerNoAddress
-          : L10n.current.localServerBadAddress(endpoint));
+      throw SummarizationException(
+        endpoint.trim().isEmpty
+            ? L10n.current.localServerNoAddress
+            : L10n.current.localServerBadAddress(endpoint),
+      );
     }
     return base;
   }
@@ -112,9 +114,9 @@ class LocalServerProvider implements SummarizationProvider {
   Uri _url(Uri base, String path) => base.replace(path: '${base.path}$path');
 
   Map<String, String> get _headers => {
-        'Content-Type': 'application/json',
-        if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
-      };
+    'Content-Type': 'application/json',
+    if (apiKey.isNotEmpty) 'Authorization': 'Bearer $apiKey',
+  };
 
   /// Runs [send] with the injected client, or with a short-lived one.
   Future<http.Response> _send(
@@ -127,7 +129,8 @@ class LocalServerProvider implements SummarizationProvider {
       return await send(client).timeout(timeout);
     } on TimeoutException {
       throw SummarizationException(
-          L10n.current.localServerTimeout('$base', _describe(timeout)));
+        L10n.current.localServerTimeout('$base', _describe(timeout)),
+      );
     } on TlsException {
       // http.Client passes TLS failures through unwrapped. The usual cause
       // is an https:// address for a server that only speaks plain HTTP.
@@ -176,7 +179,8 @@ class LocalServerProvider implements SummarizationProvider {
     }
 
     throw SummarizationException(
-        L10n.current.localServerNoModelList('$base', '${openAi.statusCode}'));
+      L10n.current.localServerNoModelList('$base', '${openAi.statusCode}'),
+    );
   }
 
   static List<String>? _readList(String body, String listKey, String field) {
@@ -207,7 +211,8 @@ class LocalServerProvider implements SummarizationProvider {
   static void _throwIfUnauthorized(http.Response response, Uri base) {
     if (response.statusCode == 401 || response.statusCode == 403) {
       throw SummarizationException(
-          L10n.current.localServerRefused('$base', '${response.statusCode}'));
+        L10n.current.localServerRefused('$base', '${response.statusCode}'),
+      );
     }
   }
 
@@ -240,15 +245,14 @@ class LocalServerProvider implements SummarizationProvider {
     } catch (e) {
       // The settings screen waits on this result, so nothing may escape.
       return ConnectionTestResult(
-          success: false, message: L10n.current.localServerTestFailed('$e'));
+        success: false,
+        message: L10n.current.localServerTestFailed('$e'),
+      );
     }
   }
 
   @override
-  Future<String> summarize({
-    required String content,
-    required String query,
-  }) =>
+  Future<String> summarize({required String content, required String query}) =>
       _chat(
         system: SummarizationPrompt.system,
         user: SummarizationPrompt.user(query: query, content: content),
@@ -262,13 +266,12 @@ class LocalServerProvider implements SummarizationProvider {
     required String user,
     int maxTokens = 350,
     double temperature = 0.7,
-  }) =>
-      _chat(
-        system: system,
-        user: user,
-        maxTokens: maxTokens,
-        temperature: temperature,
-      );
+  }) => _chat(
+    system: system,
+    user: user,
+    maxTokens: maxTokens,
+    temperature: temperature,
+  );
 
   Future<String> _chat({
     required String system,
@@ -304,12 +307,21 @@ class LocalServerProvider implements SummarizationProvider {
 
     _throwIfUnauthorized(response, base);
     if (response.statusCode == 404) {
-      throw SummarizationException(L10n.current
-          .localServerCouldNotRun('$base', model, _errorText(response)));
+      throw SummarizationException(
+        L10n.current.localServerCouldNotRun(
+          '$base',
+          model,
+          _errorText(response),
+        ),
+      );
     }
     if (response.statusCode != 200) {
-      throw SummarizationException(L10n.current
-          .localServerFailed('${response.statusCode}', _errorText(response)));
+      throw SummarizationException(
+        L10n.current.localServerFailed(
+          '${response.statusCode}',
+          _errorText(response),
+        ),
+      );
     }
 
     final summary = _readCompletion(response.body);

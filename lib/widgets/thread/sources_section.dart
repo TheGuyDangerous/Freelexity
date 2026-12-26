@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -45,10 +45,7 @@ class SourcesSectionState extends State<SourcesSection> {
                 children: [
                   Row(
                     children: [
-                      Icon(
-                        Iconsax.document,
-                        color: theme.colorScheme.primary,
-                      ),
+                      Icon(Iconsax.document, color: theme.colorScheme.primary),
                       const SizedBox(width: 8),
                       Text(
                         context.l10n.threadSources,
@@ -110,10 +107,10 @@ class SourcesSectionState extends State<SourcesSection> {
                                   children: [
                                     Text(
                                       result['title'] as String? ?? '',
-                                      style:
-                                          theme.textTheme.bodyMedium?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.bold,
+                                          ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -121,11 +118,11 @@ class SourcesSectionState extends State<SourcesSection> {
                                     Text(
                                       Uri.parse(result['url'] as String? ?? '')
                                           .host,
-                                      style:
-                                          theme.textTheme.bodySmall?.copyWith(
-                                        color: theme.colorScheme.onSurface
-                                            .withValues(alpha: 0.7),
-                                      ),
+                                      style: theme.textTheme.bodySmall
+                                          ?.copyWith(
+                                            color: theme.colorScheme.onSurface
+                                                .withValues(alpha: 0.7),
+                                          ),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),
@@ -153,10 +150,7 @@ class SourcesSectionState extends State<SourcesSection> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: theme.colorScheme.surface,
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant,
-          width: 1,
-        ),
+        border: Border.all(color: theme.colorScheme.outlineVariant, width: 1),
       ),
       child: ClipOval(
         child: Image.network(
@@ -165,8 +159,11 @@ class SourcesSectionState extends State<SourcesSection> {
           height: 16,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
-            return Icon(Icons.public,
-                size: 16, color: theme.colorScheme.onSurface);
+            return Icon(
+              Icons.public,
+              size: 16,
+              color: theme.colorScheme.onSurface,
+            );
           },
         ),
       ),
@@ -197,8 +194,11 @@ class SourcesSectionState extends State<SourcesSection> {
                 height: 16,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
-                  return Icon(Icons.public,
-                      size: 16, color: theme.colorScheme.onSurface);
+                  return Icon(
+                    Icons.public,
+                    size: 16,
+                    color: theme.colorScheme.onSurface,
+                  );
                 },
               ),
             ),
@@ -206,11 +206,7 @@ class SourcesSectionState extends State<SourcesSection> {
         ),
       );
     }
-    return SizedBox(
-      width: 40,
-      height: 24,
-      child: Stack(children: favicons),
-    );
+    return SizedBox(width: 40, height: 24, child: Stack(children: favicons));
   }
 
   void _showSourceDetails(BuildContext context, Map<String, dynamic> result) {
@@ -221,8 +217,9 @@ class SourcesSectionState extends State<SourcesSection> {
       // As high as it needs to be, and scrolling when that is too much.
       isScrollControlled: true,
       useSafeArea: true,
-      constraints:
-          BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.8,
+      ),
       builder: (context) => DecoratedBox(
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainer,
@@ -242,16 +239,17 @@ class SourcesSectionState extends State<SourcesSection> {
   Widget _buildPanel(BuildContext context, Map<String, dynamic> result) {
     final theme = Theme.of(context);
     final title = _cleanText(result['title'] as String? ?? '');
-    final String cleanTitle =
-        title.isEmpty ? context.l10n.sourceNoTitle : title;
+    final String cleanTitle = title.isEmpty
+        ? context.l10n.sourceNoTitle
+        : title;
     final content = _cleanText(result['scrapedContent'] as String? ?? '');
     // Empty when the page could not be read and the search provider had no
     // description either. Older saved threads have the scraper's own note,
     // which is in English.
     final String cleanContent =
         content.isEmpty || WebScraperService.isFailure(content)
-            ? context.l10n.sourceContentUnavailable
-            : content;
+        ? context.l10n.sourceContentUnavailable
+        : content;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

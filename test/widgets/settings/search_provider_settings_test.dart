@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/models/search_result.dart';
@@ -16,21 +16,23 @@ void main() {
   }) async {
     final changes = <SearchProviderType>[];
     var provider = initial;
-    await tester.pumpWidget(localizedApp(
-      locale: locale,
-      home: Scaffold(
-        body: StatefulBuilder(
-          builder: (context, setState) => SearchProviderSettings(
-            provider: provider,
-            hasBraveApiKey: hasBraveApiKey,
-            onChanged: (value) {
-              changes.add(value);
-              setState(() => provider = value);
-            },
+    await tester.pumpWidget(
+      localizedApp(
+        locale: locale,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => SearchProviderSettings(
+              provider: provider,
+              hasBraveApiKey: hasBraveApiKey,
+              onChanged: (value) {
+                changes.add(value);
+                setState(() => provider = value);
+              },
+            ),
           ),
         ),
       ),
-    ));
+    );
     return changes;
   }
 
@@ -45,40 +47,49 @@ void main() {
     expect(find.text('Google'), findsOneWidget);
     expect(picker(tester).selected, {SearchProviderType.brave});
     expect(
-      find.text(SearchProviderSettings.descriptionFor(
-        SearchProviderType.brave,
-        L10n.fallback,
-      )),
+      find.text(
+        SearchProviderSettings.descriptionFor(
+          SearchProviderType.brave,
+          L10n.fallback,
+        ),
+      ),
       findsOneWidget,
     );
     expect(find.byKey(const Key('googleSlowHint')), findsNothing);
   });
 
-  testWidgets('switching to Google reports it and shows the slow-loading hint',
-      (tester) async {
-    final changes = await pumpPicker(tester);
+  testWidgets(
+    'switching to Google reports it and shows the slow-loading hint',
+    (tester) async {
+      final changes = await pumpPicker(tester);
 
-    await tester.tap(find.text('Google'));
-    await tester.pump();
+      await tester.tap(find.text('Google'));
+      await tester.pump();
 
-    expect(changes, [SearchProviderType.google]);
-    expect(picker(tester).selected, {SearchProviderType.google});
-    expect(find.text(L10n.fallback.settingsGoogleSlowHint), findsOneWidget);
-    expect(
-      find.text(SearchProviderSettings.switchMessage(
-        SearchProviderType.google,
-        L10n.fallback,
-        hasBraveApiKey: false,
-      )),
-      findsOneWidget,
+      expect(changes, [SearchProviderType.google]);
+      expect(picker(tester).selected, {SearchProviderType.google});
+      expect(find.text(L10n.fallback.settingsGoogleSlowHint), findsOneWidget);
+      expect(
+        find.text(
+          SearchProviderSettings.switchMessage(
+            SearchProviderType.google,
+            L10n.fallback,
+            hasBraveApiKey: false,
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('load more slowly'), findsOneWidget);
+    },
+  );
+
+  testWidgets('switching back to Brave asks for the key when there is none', (
+    tester,
+  ) async {
+    final changes = await pumpPicker(
+      tester,
+      initial: SearchProviderType.google,
     );
-    expect(find.textContaining('load more slowly'), findsOneWidget);
-  });
-
-  testWidgets('switching back to Brave asks for the key when there is none',
-      (tester) async {
-    final changes =
-        await pumpPicker(tester, initial: SearchProviderType.google);
     expect(find.byKey(const Key('googleSlowHint')), findsOneWidget);
 
     await tester.tap(find.text('Brave'));
@@ -87,13 +98,16 @@ void main() {
     expect(changes, [SearchProviderType.brave]);
     expect(find.byKey(const Key('googleSlowHint')), findsNothing);
     expect(
-        find.text(
-            'Switched to Brave Search. Add your Brave API key above, then save.'),
-        findsOneWidget);
+      find.text(
+        'Switched to Brave Search. Add your Brave API key above, then save.',
+      ),
+      findsOneWidget,
+    );
   });
 
-  testWidgets('with a saved Brave key the message just confirms',
-      (tester) async {
+  testWidgets('with a saved Brave key the message just confirms', (
+    tester,
+  ) async {
     await pumpPicker(
       tester,
       initial: SearchProviderType.google,
@@ -104,7 +118,9 @@ void main() {
     await tester.pump();
 
     expect(
-        find.text('Switched to Brave Search. Save to apply.'), findsOneWidget);
+      find.text('Switched to Brave Search. Save to apply.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('tapping the selected provider changes nothing', (tester) async {
@@ -118,8 +134,9 @@ void main() {
   });
 
   for (final locale in translatedLocales) {
-    testWidgets('speaks ${locale.languageCode} and fits a phone',
-        (tester) async {
+    testWidgets('speaks ${locale.languageCode} and fits a phone', (
+      tester,
+    ) async {
       usePhoneSize(tester);
       final strings = stringsFor(locale.languageCode);
       await pumpPicker(tester, locale: locale);
@@ -137,7 +154,9 @@ void main() {
       await tester.tap(find.text('Brave'));
       await tester.pumpAndSettle();
       expect(
-          find.text(strings.settingsSwitchedToBraveNeedsKey), findsOneWidget);
+        find.text(strings.settingsSwitchedToBraveNeedsKey),
+        findsOneWidget,
+      );
 
       await pumpPicker(
         tester,

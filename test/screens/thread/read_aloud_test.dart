@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
@@ -19,10 +19,15 @@ void main() {
   });
 
   Future<void> startReading(WidgetTester tester) async {
-    await tester.pumpWidget(const MaterialApp(
-      home: ThreadScreen(
-          query: 'jaguar', searchResults: [], summary: 'A big cat.'),
-    ));
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: ThreadScreen(
+          query: 'jaguar',
+          searchResults: [],
+          summary: 'A big cat.',
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     tts.clear();
     await tester.tap(find.byIcon(Iconsax.volume_high));
@@ -39,8 +44,9 @@ void main() {
     expect(session, isEmpty);
   }, variant: iOS);
 
-  testWidgets('stopping halfway gives the sound back to other apps',
-      (tester) async {
+  testWidgets('stopping halfway gives the sound back to other apps', (
+    tester,
+  ) async {
     await startReading(tester);
 
     await tester.tap(find.byIcon(Iconsax.volume_slash));

@@ -6,10 +6,9 @@
 /// means. Throws a [FormatException] when [response] has no first choice
 /// with a message.
 Object? chatCompletionContent(Object? response) {
-  if (response
-      case {
-        'choices': [{'message': final Map<Object?, Object?> message}, ...]
-      }) {
+  if (response case {
+    'choices': [{'message': final Map<Object?, Object?> message}, ...],
+  }) {
     return message['content'];
   }
   throw const FormatException('Not a chat completion');

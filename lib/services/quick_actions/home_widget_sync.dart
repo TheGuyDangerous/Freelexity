@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:home_widget/home_widget.dart';
 
@@ -66,15 +66,15 @@ class HomeWidgetLook {
   /// The values to save, as strings: colours as `#AARRGGBB`, which
   /// Android's `Color.parseColor` reads.
   Map<String, String> toWidgetData() => {
-        darkKey: '$dark',
-        onSurfaceKey: hex(onSurface),
-        onSurfaceVariantKey: hex(onSurfaceVariant),
-        searchHintKey: searchHint,
-        cameraKey: camera,
-        galleryKey: gallery,
-        voiceKey: voice,
-        textKey: text,
-      };
+    darkKey: '$dark',
+    onSurfaceKey: hex(onSurface),
+    onSurfaceVariantKey: hex(onSurfaceVariant),
+    searchHintKey: searchHint,
+    cameraKey: camera,
+    galleryKey: gallery,
+    voiceKey: voice,
+    textKey: text,
+  };
 
   static String hex(Color color) =>
       '#${color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}';
@@ -91,15 +91,16 @@ class HomeWidgetLook {
 /// The scheme roles of the widgets' Android colours
 /// (res/values/widget_colors.xml), by colour name.
 Map<String, Color> widgetColorRoles(ColorScheme scheme) => {
-      'widget_surface': scheme.surfaceContainer,
-      'widget_button': scheme.surfaceContainerHighest,
-      'widget_button_pressed': Color.alphaBlend(
-          scheme.onSurface.withValues(alpha: 0.07),
-          scheme.surfaceContainerHighest),
-      'widget_voice_button': scheme.secondaryContainer,
-      'widget_on_surface': scheme.onSurface,
-      'widget_on_surface_variant': scheme.onSurfaceVariant,
-    };
+  'widget_surface': scheme.surfaceContainer,
+  'widget_button': scheme.surfaceContainerHighest,
+  'widget_button_pressed': Color.alphaBlend(
+    scheme.onSurface.withValues(alpha: 0.07),
+    scheme.surfaceContainerHighest,
+  ),
+  'widget_voice_button': scheme.secondaryContainer,
+  'widget_on_surface': scheme.onSurface,
+  'widget_on_surface_variant': scheme.onSurfaceVariant,
+};
 
 /// Saves the [HomeWidgetLook] where the widget providers read it and asks
 /// the widgets on the home screen to redraw.

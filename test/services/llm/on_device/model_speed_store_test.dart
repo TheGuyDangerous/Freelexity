@@ -26,13 +26,15 @@ void main() {
   });
 
   test('starts over from damaged data', () async {
-    SharedPreferences.setMockInitialValues(
-        {ModelSpeedStore.prefsKey: '{"a.gguf": "fast", "b.gguf": 2'});
+    SharedPreferences.setMockInitialValues({
+      ModelSpeedStore.prefsKey: '{"a.gguf": "fast", "b.gguf": 2',
+    });
 
     expect(await store.all(), isEmpty);
 
-    SharedPreferences.setMockInitialValues(
-        {ModelSpeedStore.prefsKey: '{"a.gguf": "fast", "b.gguf": 2}'});
+    SharedPreferences.setMockInitialValues({
+      ModelSpeedStore.prefsKey: '{"a.gguf": "fast", "b.gguf": 2}',
+    });
     expect(await store.all(), {'b.gguf': 2.0});
   });
 }

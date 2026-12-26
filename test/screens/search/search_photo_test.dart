@@ -1,7 +1,7 @@
 // The photo button of the search bar: the in-app way to the photo search
 // that the home screen widget's camera and gallery buttons start, and the
 // only one on iOS.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/custom_page_route.dart';
 import 'package:freelexity/l10n/l10n.dart';
@@ -32,20 +32,24 @@ void main() {
   Future<void> pumpSearch(WidgetTester tester) async {
     usePhoneSize(tester);
     pushes = _Pushes();
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
-      child: MaterialApp(
-        navigatorObservers: [pushes],
-        localizationsDelegates: L10n.delegates,
-        supportedLocales: L10n.supportedLocales,
-        home: QuickActionHost(
-          source: FakeQuickActionSource(),
-          imageSearch: fakeImageSearch(
-              picker: picker, groq: fakeGroq(query: 'Eiffel Tower history')),
-          child: const SearchScreen(),
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => ThemeProvider(),
+        child: MaterialApp(
+          navigatorObservers: [pushes],
+          localizationsDelegates: L10n.delegates,
+          supportedLocales: L10n.supportedLocales,
+          home: QuickActionHost(
+            source: FakeQuickActionSource(),
+            imageSearch: fakeImageSearch(
+              picker: picker,
+              groq: fakeGroq(query: 'Eiffel Tower history'),
+            ),
+            child: const SearchScreen(),
+          ),
         ),
       ),
-    ));
+    );
     await tester.pump();
   }
 
@@ -53,8 +57,9 @@ void main() {
     ('photo-search-camera', ImagePickSource.camera),
     ('photo-search-gallery', ImagePickSource.gallery),
   ]) {
-    testWidgets('searches for what a ${source.name} photo shows',
-        (tester) async {
+    testWidgets('searches for what a ${source.name} photo shows', (
+      tester,
+    ) async {
       await pumpSearch(tester);
 
       // The suggestions keep scrolling, so the screen never settles.
@@ -74,13 +79,16 @@ void main() {
     });
   }
 
-  testWidgets('is not offered without a host to read the photo',
-      (tester) async {
+  testWidgets('is not offered without a host to read the photo', (
+    tester,
+  ) async {
     usePhoneSize(tester);
-    await tester.pumpWidget(ChangeNotifierProvider(
-      create: (_) => ThemeProvider(),
-      child: localizedApp(home: const SearchScreen()),
-    ));
+    await tester.pumpWidget(
+      ChangeNotifierProvider(
+        create: (_) => ThemeProvider(),
+        child: localizedApp(home: const SearchScreen()),
+      ),
+    );
     await tester.pump();
 
     expect(find.byKey(const Key('photo-search')), findsNothing);

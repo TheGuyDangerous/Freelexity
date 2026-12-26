@@ -16,21 +16,23 @@ class FakeSearchService extends Fake implements SearchService {
   final List<Completer<List<Map<String, String?>>>> imageSearches = [];
 
   void answer(String query) => _searches.remove(query)!.complete({
-        'query': query,
-        'searchResults': <Map<String, dynamic>>[],
-        'summary': 'Answer to $query',
-      });
+    'query': query,
+    'searchResults': <Map<String, dynamic>>[],
+    'summary': 'Answer to $query',
+  });
 
   void fail(String query) => _searches.remove(query)!.complete(null);
 
   @override
   Future<List<Map<String, dynamic>>> getBasicSearchResults(
-          String query) async =>
-      [];
+    String query,
+  ) async => [];
 
   @override
-  Future<List<Map<String, String?>>> searchImages(String query,
-      {int maxResults = 5}) {
+  Future<List<Map<String, String?>>> searchImages(
+    String query, {
+    int maxResults = 5,
+  }) {
     imageSearches.add(Completer());
     return imageSearches.last.future;
   }

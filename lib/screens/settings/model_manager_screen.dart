@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 
 import '../../l10n/l10n.dart';
@@ -53,8 +53,9 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(l10n.modelsDeleteTitle(model.displayName)),
-        content:
-            Text(l10n.modelsDeleteBody(formatBytes(model.sizeBytes, l10n))),
+        content: Text(
+          l10n.modelsDeleteBody(formatBytes(model.sizeBytes, l10n)),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -86,7 +87,8 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
           }
           final imported = _viewModel.importedModels;
           return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16) +
+            padding:
+                const EdgeInsets.symmetric(horizontal: 20, vertical: 16) +
                 MediaQuery.paddingOf(context),
             children: [
               _StatusCard(viewModel: _viewModel),
@@ -118,13 +120,15 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
                     const SizedBox(height: 4),
                     Text(
                       l10n.modelsImportedSize(
-                          formatBytes(model.sizeBytes, l10n),
-                          formatBytes(model.ramBytes, l10n)),
+                        formatBytes(model.sizeBytes, l10n),
+                        formatBytes(model.ramBytes, l10n),
+                      ),
                       style: _muted(theme, theme.textTheme.bodyMedium),
                     ),
                     _RamWarning(
-                        fit: _viewModel.ramFit(model.ramBytes),
-                        viewModel: _viewModel),
+                      fit: _viewModel.ramFit(model.ramBytes),
+                      viewModel: _viewModel,
+                    ),
                     const SizedBox(height: 8),
                     _StoredActions(
                       model: model,
@@ -138,8 +142,9 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
               const SizedBox(height: 12),
               OutlinedButton.icon(
                 key: const Key('import-model'),
-                onPressed:
-                    _viewModel.isImporting ? null : _viewModel.importModel,
+                onPressed: _viewModel.isImporting
+                    ? null
+                    : _viewModel.importModel,
                 icon: _viewModel.isImporting
                     ? const SizedBox(
                         width: 16,
@@ -147,9 +152,11 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Icon(Iconsax.import, size: 18),
-                label: Text(_viewModel.isImporting
-                    ? l10n.modelsImporting
-                    : l10n.modelsImport),
+                label: Text(
+                  _viewModel.isImporting
+                      ? l10n.modelsImporting
+                      : l10n.modelsImport,
+                ),
               ),
               const SizedBox(height: 24),
             ],
@@ -160,27 +167,27 @@ class _ModelManagerScreenState extends State<ModelManagerScreen> {
   }
 
   Widget _heading(ThemeData theme, String text) => Padding(
-        padding:
-            const EdgeInsetsDirectional.only(top: 24, bottom: 12, start: 4),
-        child: Text(text,
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w600)),
-      );
+    padding: const EdgeInsetsDirectional.only(top: 24, bottom: 12, start: 4),
+    child: Text(
+      text,
+      style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    ),
+  );
 }
 
 /// The catalog's descriptions, in the app's language.
 extension on CuratedModel {
   String localizedDescription(AppLocalizations l10n) => switch (id) {
-        'qwen2.5-0.5b-instruct-q4_k_m' => l10n.modelDescriptionQwenSmall,
-        'qwen2.5-0.5b-instruct-q8_0' => l10n.modelDescriptionQwenSmallQ8,
-        'llama-3.2-1b-instruct-q4_0' => l10n.modelDescriptionLlamaSmallQ4,
-        'llama-3.2-1b-instruct-q4_k_m' => l10n.modelDescriptionLlamaSmall,
-        'llama-3.2-1b-instruct-q8_0' => l10n.modelDescriptionLlamaSmallQ8,
-        'qwen2.5-1.5b-instruct-q4_k_m' => l10n.modelDescriptionQwenMedium,
-        'llama-3.2-3b-instruct-q4_k_m' => l10n.modelDescriptionLlamaMedium,
-        'phi-3.5-mini-instruct-q4_k_m' => l10n.modelDescriptionPhi,
-        _ => description,
-      };
+    'qwen2.5-0.5b-instruct-q4_k_m' => l10n.modelDescriptionQwenSmall,
+    'qwen2.5-0.5b-instruct-q8_0' => l10n.modelDescriptionQwenSmallQ8,
+    'llama-3.2-1b-instruct-q4_0' => l10n.modelDescriptionLlamaSmallQ4,
+    'llama-3.2-1b-instruct-q4_k_m' => l10n.modelDescriptionLlamaSmall,
+    'llama-3.2-1b-instruct-q8_0' => l10n.modelDescriptionLlamaSmallQ8,
+    'qwen2.5-1.5b-instruct-q4_k_m' => l10n.modelDescriptionQwenMedium,
+    'llama-3.2-3b-instruct-q4_k_m' => l10n.modelDescriptionLlamaMedium,
+    'phi-3.5-mini-instruct-q4_k_m' => l10n.modelDescriptionPhi,
+    _ => description,
+  };
 }
 
 TextStyle? _muted(ThemeData theme, TextStyle? style) =>
@@ -203,8 +210,9 @@ class _StatusCard extends StatelessWidget {
       case ModelLoadState.loading:
         loaded = l10n.modelsLoadingFile('$file');
       case ModelLoadState.loaded:
-        loaded =
-            viewModel.isGenerating ? l10n.modelsSummarizing('$file') : file!;
+        loaded = viewModel.isGenerating
+            ? l10n.modelsSummarizing('$file')
+            : file!;
       case ModelLoadState.failed:
         loaded = l10n.modelLoadFailed('$file', '${viewModel.loadError}');
       case ModelLoadState.unloaded:
@@ -228,8 +236,10 @@ class _StatusCard extends StatelessWidget {
           label: l10n.modelsDeviceRam,
           value: memory == null
               ? l10n.modelsRamUnknown
-              : l10n.modelsRamFree(formatBytes(memory.availableBytes, l10n),
-                  formatBytes(memory.totalBytes, l10n)),
+              : l10n.modelsRamFree(
+                  formatBytes(memory.availableBytes, l10n),
+                  formatBytes(memory.totalBytes, l10n),
+                ),
           valueKey: const Key('device-ram'),
         ),
         _StatusRow(
@@ -286,9 +296,11 @@ class _StatusRow extends StatelessWidget {
             child: Text(label, style: theme.textTheme.bodyMedium),
           ),
           Expanded(
-            child: Text(value,
-                key: valueKey,
-                style: _muted(theme, theme.textTheme.bodyMedium)),
+            child: Text(
+              value,
+              key: valueKey,
+              style: _muted(theme, theme.textTheme.bodyMedium),
+            ),
           ),
         ],
       ),
@@ -335,7 +347,8 @@ class _CuratedModelCard extends StatelessWidget {
                       : l10n.modelsProgress(
                           formatBytes(download.receivedBytes, l10n),
                           formatBytes(download.totalBytes, l10n),
-                          percent),
+                          percent,
+                        ),
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -352,7 +365,10 @@ class _CuratedModelCard extends StatelessWidget {
       );
     } else if (stored != null) {
       actions = _StoredActions(
-          model: stored, viewModel: viewModel, onDelete: onDelete);
+        model: stored,
+        viewModel: viewModel,
+        onDelete: onDelete,
+      );
     } else {
       final resume = partial > 0
           ? l10n.modelsResume(formatPercent(partial / model.sizeBytes, l10n))
@@ -383,28 +399,38 @@ class _CuratedModelCard extends StatelessWidget {
                   color: theme.colorScheme.primary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(l10n.modelsRecommended,
-                    style: theme.textTheme.labelSmall
-                        ?.copyWith(color: theme.colorScheme.primary)),
+                child: Text(
+                  l10n.modelsRecommended,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
               ),
           ],
         ),
         const SizedBox(height: 4),
         Text(
           l10n.modelsDetails(
-              model.parameters,
-              model.quantization,
-              formatBytes(model.sizeBytes, l10n),
-              formatBytes(model.ramBytes, l10n)),
+            model.parameters,
+            model.quantization,
+            formatBytes(model.sizeBytes, l10n),
+            formatBytes(model.ramBytes, l10n),
+          ),
           style: _muted(theme, theme.textTheme.bodyMedium),
         ),
         const SizedBox(height: 4),
-        Text(model.localizedDescription(l10n),
-            style: theme.textTheme.bodyMedium),
-        Text(l10n.modelsLicense(model.license),
-            style: _muted(theme, theme.textTheme.bodySmall)),
+        Text(
+          model.localizedDescription(l10n),
+          style: theme.textTheme.bodyMedium,
+        ),
+        Text(
+          l10n.modelsLicense(model.license),
+          style: _muted(theme, theme.textTheme.bodySmall),
+        ),
         _RamWarning(
-            fit: viewModel.ramFit(model.ramBytes), viewModel: viewModel),
+          fit: viewModel.ramFit(model.ramBytes),
+          viewModel: viewModel,
+        ),
         const SizedBox(height: 8),
         actions,
       ],
@@ -442,12 +468,18 @@ class _StoredActions extends StatelessWidget {
             key: Key('in-use-${model.fileName}'),
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Iconsax.tick_circle,
-                  size: 18, color: theme.colorScheme.primary),
+              Icon(
+                Iconsax.tick_circle,
+                size: 18,
+                color: theme.colorScheme.primary,
+              ),
               const SizedBox(width: 4),
-              Text(l10n.modelsInUse,
-                  style: theme.textTheme.labelLarge
-                      ?.copyWith(color: theme.colorScheme.primary)),
+              Text(
+                l10n.modelsInUse,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
             ],
           )
         else
@@ -483,8 +515,11 @@ class _StoredActions extends StatelessWidget {
         Row(
           key: Key('speed-${model.fileName}'),
           children: [
-            Icon(Iconsax.flash_1,
-                size: 16, color: theme.colorScheme.onSurfaceVariant),
+            Icon(
+              Iconsax.flash_1,
+              size: 16,
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -520,18 +555,22 @@ class _RamWarning extends StatelessWidget {
       padding: const EdgeInsets.only(top: 6),
       child: Row(
         children: [
-          Icon(Iconsax.danger,
-              size: 16,
-              color: tooLarge ? theme.colorScheme.error : Colors.orange),
+          Icon(
+            Iconsax.danger,
+            size: 16,
+            color: tooLarge ? theme.colorScheme.error : Colors.orange,
+          ),
           const SizedBox(width: 6),
           Expanded(
             child: Text(
               tooLarge
                   ? l10n.modelsTooLarge(formatBytes(memory.totalBytes, l10n))
-                  : l10n
-                      .modelsRamTight(formatBytes(memory.availableBytes, l10n)),
+                  : l10n.modelsRamTight(
+                      formatBytes(memory.availableBytes, l10n),
+                    ),
               style: theme.textTheme.bodySmall?.copyWith(
-                  color: tooLarge ? theme.colorScheme.error : Colors.orange),
+                color: tooLarge ? theme.colorScheme.error : Colors.orange,
+              ),
             ),
           ),
         ],
@@ -554,8 +593,9 @@ class _Card extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border:
-            Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
+        border: Border.all(
+          color: theme.colorScheme.outline.withValues(alpha: 0.1),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

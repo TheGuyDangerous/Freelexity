@@ -11,10 +11,14 @@ const _failures = <SearchException>[
   SearchRateLimitException(SearchProviderType.brave),
   SearchBlockedException(SearchProviderType.google, SearchBlockReason.captcha),
   SearchBlockedException(
-      SearchProviderType.google, SearchBlockReason.unusualTraffic),
+    SearchProviderType.google,
+    SearchBlockReason.unusualTraffic,
+  ),
   SearchBlockedException(SearchProviderType.google, SearchBlockReason.consent),
   SearchBlockedException(
-      SearchProviderType.google, SearchBlockReason.unsupportedClient),
+    SearchProviderType.google,
+    SearchBlockReason.unsupportedClient,
+  ),
   SearchHttpException(SearchProviderType.google, 503),
   SearchNetworkException(SearchProviderType.google),
   SearchResponseException(SearchProviderType.brave),
@@ -25,18 +29,26 @@ void main() {
     test('every block reason has its own message pointing to Brave', () {
       final messages = {
         for (final reason in SearchBlockReason.values)
-          reason: SearchBlockedException(SearchProviderType.google, reason)
-              .userMessage,
+          reason: SearchBlockedException(
+            SearchProviderType.google,
+            reason,
+          ).userMessage,
       };
 
       expect(
-          messages.values.toSet(), hasLength(SearchBlockReason.values.length));
+        messages.values.toSet(),
+        hasLength(SearchBlockReason.values.length),
+      );
       expect(messages[SearchBlockReason.captcha], contains('CAPTCHA'));
-      expect(messages[SearchBlockReason.unusualTraffic],
-          contains('unusual traffic'));
+      expect(
+        messages[SearchBlockReason.unusualTraffic],
+        contains('unusual traffic'),
+      );
       expect(messages[SearchBlockReason.consent], contains('cookie consent'));
-      expect(messages[SearchBlockReason.unsupportedClient],
-          contains('full web browsers'));
+      expect(
+        messages[SearchBlockReason.unsupportedClient],
+        contains('full web browsers'),
+      );
       for (final message in messages.values) {
         expect(message, contains('Brave Search'));
       }
@@ -87,14 +99,23 @@ void main() {
         final translated = [
           for (final failure in _failures) failure.userMessage,
         ];
-        expect(translated.toSet(), hasLength(_failures.length),
-            reason: locale.languageCode);
+        expect(
+          translated.toSet(),
+          hasLength(_failures.length),
+          reason: locale.languageCode,
+        );
         for (var i = 0; i < _failures.length; i++) {
-          expect(translated[i], isNot(english[i]),
-              reason: '${_failures[i].runtimeType} in ${locale.languageCode}');
+          expect(
+            translated[i],
+            isNot(english[i]),
+            reason: '${_failures[i].runtimeType} in ${locale.languageCode}',
+          );
           // Product names stay as they are.
-          expect(translated[i], contains(_failures[i].provider.shortLabel),
-              reason: '${_failures[i].runtimeType} in ${locale.languageCode}');
+          expect(
+            translated[i],
+            contains(_failures[i].provider.shortLabel),
+            reason: '${_failures[i].runtimeType} in ${locale.languageCode}',
+          );
         }
       }
     });
@@ -102,11 +123,15 @@ void main() {
     test('a message follows the language chosen after the failure', () {
       const failure = SearchHttpException(SearchProviderType.google, 503);
       useLocale('es');
-      expect(failure.userMessage,
-          'Google Search devolvió un error (503). Inténtalo de nuevo.');
+      expect(
+        failure.userMessage,
+        'Google Search devolvió un error (503). Inténtalo de nuevo.',
+      );
       useLocale('fr');
-      expect(failure.userMessage,
-          'Google Search a renvoyé une erreur (503). Réessayez.');
+      expect(
+        failure.userMessage,
+        'Google Search a renvoyé une erreur (503). Réessayez.',
+      );
     });
 
     test('toString carries the type and provider for logs', () {

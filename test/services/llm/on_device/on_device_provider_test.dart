@@ -43,8 +43,10 @@ void main() {
   test('summarizes with the selected model and the shared prompt', () async {
     final provider = OnDeviceProvider(modelPath: modelPath, host: host);
 
-    final summary =
-        await provider.summarize(content: 'page text', query: 'what is gguf');
+    final summary = await provider.summarize(
+      content: 'page text',
+      query: 'what is gguf',
+    );
 
     expect(summary, 'On-device summary.');
     expect(runtime.loadedPath, modelPath);
@@ -58,7 +60,10 @@ void main() {
     final provider = OnDeviceProvider(modelPath: modelPath, host: host);
 
     final reply = await provider.complete(
-        system: 'Suggest questions.', user: 'Query: q', maxTokens: 160);
+      system: 'Suggest questions.',
+      user: 'Query: q',
+      maxTokens: 160,
+    );
 
     expect(reply, '1. Why?');
     expect(runtime.lastSystem, 'Suggest questions.');
@@ -69,27 +74,42 @@ void main() {
   test('complete needs a selected model too', () async {
     final provider = OnDeviceProvider(modelPath: null, host: host);
 
-    await expectLater(provider.complete(system: 's', user: 'u'),
-        throwsA(isA<SummarizationException>()));
+    await expectLater(
+      provider.complete(system: 's', user: 'u'),
+      throwsA(isA<SummarizationException>()),
+    );
   });
 
   test('says a 32-bit phone cannot run models, without loading one', () async {
-    final provider =
-        OnDeviceProvider(modelPath: modelPath, host: host, supported: false);
+    final provider = OnDeviceProvider(
+      modelPath: modelPath,
+      host: host,
+      supported: false,
+    );
 
     await expectLater(
       provider.summarize(content: 'c', query: 'q'),
-      throwsA(isA<SummarizationException>().having(
-          (e) => e.message, 'message', L10n.current.onDeviceUnsupportedCpu)),
+      throwsA(
+        isA<SummarizationException>().having(
+          (e) => e.message,
+          'message',
+          L10n.current.onDeviceUnsupportedCpu,
+        ),
+      ),
     );
-    await expectLater(provider.complete(system: 's', user: 'u'),
-        throwsA(isA<SummarizationException>()));
+    await expectLater(
+      provider.complete(system: 's', user: 'u'),
+      throwsA(isA<SummarizationException>()),
+    );
     expect(runtime.loadedPath, isNull);
   });
 
   group('temperature and battery', () {
     OnDeviceProvider provider(DeviceConditions now) => OnDeviceProvider(
-        modelPath: modelPath, host: host, conditions: _Conditions(now));
+      modelPath: modelPath,
+      host: host,
+      conditions: _Conditions(now),
+    );
 
     test('runs at full length on a cool, charged phone', () async {
       await provider(const DeviceConditions(batteryLevel: 80))
@@ -125,16 +145,24 @@ void main() {
       await expectLater(
         provider(const DeviceConditions(thermal: ThermalStatus.severe))
             .summarize(content: 'c', query: 'q'),
-        throwsA(isA<SummarizationException>().having(
-            (e) => e.message, 'message', stringsFor('fr').onDeviceTooHot)),
+        throwsA(
+          isA<SummarizationException>().having(
+            (e) => e.message,
+            'message',
+            stringsFor('fr').onDeviceTooHot,
+          ),
+        ),
       );
       expect(runtime.events, isEmpty, reason: 'nothing was loaded or run');
     });
   });
 
   test('cuts long page text to fit the context window', () async {
-    final provider =
-        OnDeviceProvider(modelPath: modelPath, host: host, maxContentChars: 10);
+    final provider = OnDeviceProvider(
+      modelPath: modelPath,
+      host: host,
+      maxContentChars: 10,
+    );
 
     await provider.summarize(content: 'x' * 50, query: 'q');
 
@@ -153,20 +181,32 @@ void main() {
 
     await expectLater(
       provider.summarize(content: 'c', query: 'q'),
-      throwsA(isA<SummarizationException>()
-          .having((e) => e.message, 'message', contains('No on-device model'))),
+      throwsA(
+        isA<SummarizationException>().having(
+          (e) => e.message,
+          'message',
+          contains('No on-device model'),
+        ),
+      ),
     );
     expect(runtime.events, isEmpty);
   });
 
   test('explains a selected model whose file is gone', () async {
     final provider = OnDeviceProvider(
-        modelPath: p.join(dir.path, 'deleted.gguf'), host: host);
+      modelPath: p.join(dir.path, 'deleted.gguf'),
+      host: host,
+    );
 
     await expectLater(
       provider.summarize(content: 'c', query: 'q'),
-      throwsA(isA<SummarizationException>().having(
-          (e) => e.message, 'message', contains('deleted.gguf is missing'))),
+      throwsA(
+        isA<SummarizationException>().having(
+          (e) => e.message,
+          'message',
+          contains('deleted.gguf is missing'),
+        ),
+      ),
     );
     expect(runtime.events, isEmpty);
   });
@@ -182,30 +222,36 @@ void main() {
   });
 
   test('id names the model file so each model has its own cache', () {
-    expect(OnDeviceProvider(modelPath: modelPath, host: host).id,
-        'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf');
+    expect(
+      OnDeviceProvider(modelPath: modelPath, host: host).id,
+      'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf',
+    );
     expect(OnDeviceProvider(modelPath: null, host: host).id, 'device:none');
     expect(
-        OnDeviceProvider(modelPath: modelPath, fingerprint: '4-1', host: host)
-            .id,
-        'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf@4-1');
+      OnDeviceProvider(modelPath: modelPath, fingerprint: '4-1', host: host).id,
+      'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf@4-1',
+    );
   });
 
-  test('a different file under the same name gets another fingerprint',
-      () async {
-    final first = await OnDeviceProvider.fingerprintOf(modelPath);
+  test(
+    'a different file under the same name gets another fingerprint',
+    () async {
+      final first = await OnDeviceProvider.fingerprintOf(modelPath);
 
-    // Another GGUF imported under the same name.
-    await File(modelPath).writeAsBytes(List.filled(64, 0x47));
-    await File(modelPath)
-        .setLastModified(DateTime.now().add(const Duration(minutes: 1)));
-    final second = await OnDeviceProvider.fingerprintOf(modelPath);
+      // Another GGUF imported under the same name.
+      await File(modelPath).writeAsBytes(List.filled(64, 0x47));
+      await File(modelPath)
+          .setLastModified(DateTime.now().add(const Duration(minutes: 1)));
+      final second = await OnDeviceProvider.fingerprintOf(modelPath);
 
-    expect(first, isNotNull);
-    expect(second, isNot(first));
-    expect(await OnDeviceProvider.fingerprintOf('${dir.path}/missing.gguf'),
-        isNull);
-  });
+      expect(first, isNotNull);
+      expect(second, isNot(first));
+      expect(
+        await OnDeviceProvider.fingerprintOf('${dir.path}/missing.gguf'),
+        isNull,
+      );
+    },
+  );
 
   test('asks for a model in the app language', () async {
     useLocale('hi');
@@ -213,8 +259,13 @@ void main() {
 
     await expectLater(
       provider.summarize(content: 'c', query: 'q'),
-      throwsA(isA<SummarizationException>().having(
-          (e) => e.message, 'message', stringsFor('hi').onDeviceNoModel)),
+      throwsA(
+        isA<SummarizationException>().having(
+          (e) => e.message,
+          'message',
+          stringsFor('hi').onDeviceNoModel,
+        ),
+      ),
     );
   });
 }

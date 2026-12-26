@@ -36,35 +36,42 @@ void main() {
     expect(await modelsDir.exists(), isTrue);
   });
 
-  test('lists complete GGUF files, curated first, with their catalog entry',
-      () async {
-    await store.directory();
-    final curated = curatedModels[1];
-    await writeModel('zz-custom.gguf', _gguf);
-    await writeModel(curated.fileName, _gguf);
-    await writeModel('half.gguf.part', [1, 2, 3]);
-    await writeModel('notes.txt', [1]);
+  test(
+    'lists complete GGUF files, curated first, with their catalog entry',
+    () async {
+      await store.directory();
+      final curated = curatedModels[1];
+      await writeModel('zz-custom.gguf', _gguf);
+      await writeModel(curated.fileName, _gguf);
+      await writeModel('half.gguf.part', [1, 2, 3]);
+      await writeModel('notes.txt', [1]);
 
-    final models = await store.list();
+      final models = await store.list();
 
-    expect(models.map((m) => m.fileName), [curated.fileName, 'zz-custom.gguf']);
-    expect(models.first.curated, same(curated));
-    expect(models.first.displayName, curated.name);
-    expect(models.last.isImported, isTrue);
-    expect(models.last.sizeBytes, _gguf.length);
-    expect(models.last.ramBytes, estimateRamBytes(_gguf.length));
-  });
+      expect(models.map((m) => m.fileName), [
+        curated.fileName,
+        'zz-custom.gguf',
+      ]);
+      expect(models.first.curated, same(curated));
+      expect(models.first.displayName, curated.name);
+      expect(models.last.isImported, isTrue);
+      expect(models.last.sizeBytes, _gguf.length);
+      expect(models.last.ramBytes, estimateRamBytes(_gguf.length));
+    },
+  );
 
-  test('counts every file, unfinished downloads included, as used space',
-      () async {
-    await store.directory();
-    await writeModel('a.gguf', List.filled(100, 0));
-    await writeModel('b.gguf.part', List.filled(50, 0));
+  test(
+    'counts every file, unfinished downloads included, as used space',
+    () async {
+      await store.directory();
+      await writeModel('a.gguf', List.filled(100, 0));
+      await writeModel('b.gguf.part', List.filled(50, 0));
 
-    expect(await store.usedBytes(), 150);
-    expect(await store.partialBytes('b.gguf'), 50);
-    expect(await store.partialBytes('a.gguf'), 0);
-  });
+      expect(await store.usedBytes(), 150);
+      expect(await store.partialBytes('b.gguf'), 50);
+      expect(await store.partialBytes('a.gguf'), 0);
+    },
+  );
 
   test('delete removes a model and its unfinished download', () async {
     await store.directory();
@@ -123,8 +130,13 @@ void main() {
 
       await expectLater(
         store.import(path),
-        throwsA(isA<SummarizationException>().having((e) => e.message,
-            'message', 'photo.gguf is not a GGUF model file.')),
+        throwsA(
+          isA<SummarizationException>().having(
+            (e) => e.message,
+            'message',
+            'photo.gguf is not a GGUF model file.',
+          ),
+        ),
       );
       expect(await store.list(), isEmpty);
     });
@@ -151,14 +163,20 @@ void main() {
     final dir = Directory.systemTemp.createTempSync('model_store_l10n');
     addTearDown(() => dir.deleteSync(recursive: true));
     final store = ModelStore(
-        directory: () async => Directory(p.join(dir.path, 'models')));
+      directory: () async => Directory(p.join(dir.path, 'models')),
+    );
     final path = p.join(dir.path, 'photo.gguf');
     File(path).writeAsBytesSync([0x89, 0x50, 0x4e, 0x47, 0]);
 
     await expectLater(
       store.import(path),
-      throwsA(isA<SummarizationException>().having((e) => e.message, 'message',
-          'photo.gguf no es un archivo de modelo GGUF.')),
+      throwsA(
+        isA<SummarizationException>().having(
+          (e) => e.message,
+          'message',
+          'photo.gguf no es un archivo de modelo GGUF.',
+        ),
+      ),
     );
   });
 }

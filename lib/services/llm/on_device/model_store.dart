@@ -37,7 +37,7 @@ class StoredModel {
 /// like a cache. A download in progress is kept as `<name>.part`.
 class ModelStore {
   ModelStore({Future<Directory> Function()? directory})
-      : _directory = directory ?? _defaultDirectory;
+    : _directory = directory ?? _defaultDirectory;
 
   static const String partSuffix = '.part';
 
@@ -69,12 +69,14 @@ class ModelStore {
       if (entity is! File) continue;
       final name = p.basename(entity.path);
       if (!name.toLowerCase().endsWith('.gguf')) continue;
-      models.add(StoredModel(
-        fileName: name,
-        path: entity.path,
-        sizeBytes: await entity.length(),
-        curated: curatedModelForFile(name),
-      ));
+      models.add(
+        StoredModel(
+          fileName: name,
+          path: entity.path,
+          sizeBytes: await entity.length(),
+          curated: curatedModelForFile(name),
+        ),
+      );
     }
     int rank(StoredModel m) {
       final index = curatedModels.indexWhere((c) => c.fileName == m.fileName);
@@ -128,7 +130,8 @@ class ModelStore {
     }
     if (!await isGguf(source)) {
       throw SummarizationException(
-          L10n.current.modelNotGguf(p.basename(sourcePath)));
+        L10n.current.modelNotGguf(p.basename(sourcePath)),
+      );
     }
 
     final dir = await directory();
@@ -150,7 +153,8 @@ class ModelStore {
     } on FileSystemException catch (e) {
       if (await temporary.exists()) await temporary.delete();
       throw SummarizationException(
-          L10n.current.modelCopyFailed(e.osError?.message ?? e.message));
+        L10n.current.modelCopyFailed(e.osError?.message ?? e.message),
+      );
     }
     if (deleteSource) {
       try {
@@ -172,8 +176,12 @@ class ModelStore {
   /// Whether [file] starts with the four GGUF magic bytes.
   static Future<bool> isGguf(File file) async {
     try {
-      final bytes = await file.openRead(0, 4).fold<List<int>>(
-          <int>[], (previous, element) => previous..addAll(element));
+      final bytes = await file
+          .openRead(0, 4)
+          .fold<List<int>>(
+            <int>[],
+            (previous, element) => previous..addAll(element),
+          );
       return bytes.length == 4 &&
           bytes[0] == 0x47 && // G
           bytes[1] == 0x47 && // G

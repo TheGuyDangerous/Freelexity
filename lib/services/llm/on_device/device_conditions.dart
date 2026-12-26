@@ -9,7 +9,7 @@ enum ThermalStatus {
   severe,
   critical,
   emergency,
-  shutdown
+  shutdown,
 }
 
 /// The phone's temperature and battery, which decide how hard an on-device
@@ -53,7 +53,7 @@ class DeviceConditions {
 /// [DeviceConditions.unknown].
 class DeviceConditionsReader {
   DeviceConditionsReader({MethodChannel? channel})
-      : _channel = channel ?? const MethodChannel(channelName);
+    : _channel = channel ?? const MethodChannel(channelName);
 
   /// Must match `DeviceConditionsChannel.NAME` in Kotlin.
   static const String channelName = 'com.sannidhya.freelexity/device';
@@ -62,13 +62,15 @@ class DeviceConditionsReader {
 
   Future<DeviceConditions> read() async {
     try {
-      final data =
-          await _channel.invokeMapMethod<String, Object?>('conditions');
+      final data = await _channel.invokeMapMethod<String, Object?>(
+        'conditions',
+      );
       if (data == null) return DeviceConditions.unknown;
       final thermal = data['thermal'];
       final level = data['batteryLevel'];
       return DeviceConditions(
-        thermal: thermal is int &&
+        thermal:
+            thermal is int &&
                 thermal >= 0 &&
                 thermal < ThermalStatus.values.length
             ? ThermalStatus.values[thermal]

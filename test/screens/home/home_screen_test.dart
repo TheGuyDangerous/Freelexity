@@ -1,7 +1,7 @@
 // HomeScreen and SearchScreen with home screen widget launches, end to end
 // on the Dart side: home_widget, speech_to_text, flutter_tts and record are
 // faked at their platform channels.
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/home/home_screen.dart';
@@ -81,8 +81,9 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   }
 
-  testWidgets('a launch from the search bar widget focuses the search field',
-      (tester) async {
+  testWidgets('a launch from the search bar widget focuses the search field', (
+    tester,
+  ) async {
     launchedWith('freelexity://search?focus=1');
 
     await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
@@ -101,8 +102,9 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a launch from the voice button starts listening',
-      (tester) async {
+  testWidgets('a launch from the voice button starts listening', (
+    tester,
+  ) async {
     launchedWith('freelexity://voice');
 
     await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
@@ -112,34 +114,40 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('a widget tap on another tab goes back to search and focuses it',
-      (tester) async {
-    await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
-    await pumpFrames(tester);
-    await tester.tap(find.text('Library'));
-    await pumpFrames(tester);
-    expect(find.byType(TextField), findsNothing);
+  testWidgets(
+    'a widget tap on another tab goes back to search and focuses it',
+    (tester) async {
+      await tester.pumpWidget(const MaterialApp(home: HomeScreen()));
+      await pumpFrames(tester);
+      await tester.tap(find.text('Library'));
+      await pumpFrames(tester);
+      expect(find.byType(TextField), findsNothing);
 
-    // The faked event channel delivers outside the test's fake clock.
-    await tester.runAsync(() async {
-      taps!.success('freelexity://search?focus=1');
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-    });
-    await pumpFrames(tester);
+      // The faked event channel delivers outside the test's fake clock.
+      await tester.runAsync(() async {
+        taps!.success('freelexity://search?focus=1');
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      });
+      await pumpFrames(tester);
 
-    expect(searchFocus(tester).hasFocus, isTrue);
-    await unmount(tester);
-  });
+      expect(searchFocus(tester).hasFocus, isTrue);
+      await unmount(tester);
+    },
+  );
 
   for (final locale in translatedLocales) {
-    testWidgets('the navigation bar is in ${locale.languageCode}',
-        (tester) async {
+    testWidgets('the navigation bar is in ${locale.languageCode}', (
+      tester,
+    ) async {
       final strings = stringsFor(locale.languageCode);
       Finder tab(String label) => find.descendant(
-          of: find.byType(NavigationBar), matching: find.text(label));
+        of: find.byType(NavigationBar),
+        matching: find.text(label),
+      );
 
-      await tester
-          .pumpWidget(localizedApp(locale: locale, home: const HomeScreen()));
+      await tester.pumpWidget(
+        localizedApp(locale: locale, home: const HomeScreen()),
+      );
       await pumpFrames(tester);
 
       expect(tab(strings.navSearch), findsOneWidget);

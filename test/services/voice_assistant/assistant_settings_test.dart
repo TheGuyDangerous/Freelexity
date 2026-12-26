@@ -5,32 +5,36 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   const store = AssistantSettingsStore();
 
-  test('starts listening, with haptics, a medium circle and normal motion',
-      () async {
-    SharedPreferences.setMockInitialValues({});
+  test(
+    'starts listening, with haptics, a medium circle and normal motion',
+    () async {
+      SharedPreferences.setMockInitialValues({});
 
-    final settings = await store.load();
+      final settings = await store.load();
 
-    expect(settings.listenOnOpen, isTrue);
-    expect(settings.hapticFeedback, isTrue);
-    expect(settings.circleSize, AssistantCircleSize.medium);
-    expect(settings.circleSize.diameter, 120);
-    expect(settings.animation, AssistantAnimation.normal);
-    expect(settings.voiceName, isNull);
-    expect(settings.speechRate, AssistantSettings.defaultSpeechRate);
-  });
+      expect(settings.listenOnOpen, isTrue);
+      expect(settings.hapticFeedback, isTrue);
+      expect(settings.circleSize, AssistantCircleSize.medium);
+      expect(settings.circleSize.diameter, 120);
+      expect(settings.animation, AssistantAnimation.normal);
+      expect(settings.voiceName, isNull);
+      expect(settings.speechRate, AssistantSettings.defaultSpeechRate);
+    },
+  );
 
   test('keeps every choice across restarts', () async {
     SharedPreferences.setMockInitialValues({});
-    await store.save(const AssistantSettings(
-      listenOnOpen: false,
-      hapticFeedback: false,
-      circleSize: AssistantCircleSize.large,
-      animation: AssistantAnimation.off,
-      voiceName: 'es-es-x-eed-local',
-      voiceLocale: 'es-ES',
-      speechRate: 0.75,
-    ));
+    await store.save(
+      const AssistantSettings(
+        listenOnOpen: false,
+        hapticFeedback: false,
+        circleSize: AssistantCircleSize.large,
+        animation: AssistantAnimation.off,
+        voiceName: 'es-es-x-eed-local',
+        voiceLocale: 'es-ES',
+        speechRate: 0.75,
+      ),
+    );
 
     // A new store, as after a restart of the app or the overlay.
     final settings = await const AssistantSettingsStore().load();
@@ -47,8 +51,10 @@ void main() {
 
   test('going back to the default voice forgets the old one', () async {
     SharedPreferences.setMockInitialValues({});
-    const withVoice =
-        AssistantSettings(voiceName: 'en-gb-x-rjs', voiceLocale: 'en-GB');
+    const withVoice = AssistantSettings(
+      voiceName: 'en-gb-x-rjs',
+      voiceLocale: 'en-GB',
+    );
     await store.save(withVoice);
 
     await store.save(withVoice.copyWith(clearVoice: true));
@@ -92,12 +98,13 @@ void main() {
     expect(loaded.usesElevenLabs, isTrue);
     expect(settings.copyWith(elevenLabsApiKey: ' ').usesElevenLabs, isFalse);
     expect(
-        const AssistantSettings(
-                voiceEngine: AssistantVoiceEngine.elevenLabs,
-                elevenLabsApiKey: 'sk_test')
-            .usesElevenLabs,
-        isFalse,
-        reason: 'no voice picked yet');
+      const AssistantSettings(
+        voiceEngine: AssistantVoiceEngine.elevenLabs,
+        elevenLabsApiKey: 'sk_test',
+      ).usesElevenLabs,
+      isFalse,
+      reason: 'no voice picked yet',
+    );
   });
 
   test('remembers where the circle was dragged', () async {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 
 import '../../l10n/l10n.dart';
@@ -34,9 +34,11 @@ class _SummarizationSettingsTileState extends State<SummarizationSettingsTile> {
   }
 
   Future<void> _open() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => const SummarizationSettingsScreen(),
-    ));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const SummarizationSettingsScreen(),
+      ),
+    );
     await _load();
     widget.onChanged?.call();
   }
@@ -65,8 +67,9 @@ class _SummarizationSettingsTileState extends State<SummarizationSettingsTile> {
           provider == null
               ? l10n.loading
               : l10n.summarizationSettingUsing(provider.label(l10n)),
-          style: theme.textTheme.bodyMedium
-              ?.copyWith(color: scheme.onSurface.withValues(alpha: 0.7)),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurface.withValues(alpha: 0.7),
+          ),
         ),
         leading: Container(
           padding: const EdgeInsets.all(8),

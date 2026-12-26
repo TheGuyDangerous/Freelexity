@@ -20,7 +20,7 @@ class FakeRecorder extends Fake implements AudioRecorder {
   void level(double dbfs) => levels.add(Amplitude(current: dbfs, max: dbfs));
 
   @override
-  Future<bool> hasPermission() async => allowed;
+  Future<bool> hasPermission({bool request = true}) async => allowed;
 
   @override
   Future<void> start(RecordConfig config, {required String path}) async {

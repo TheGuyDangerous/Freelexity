@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+
 import '../l10n/l10n.dart';
 import '../services/web_scraper_service.dart';
 import '../services/llm/summarization_provider.dart';
@@ -11,6 +12,7 @@ import '../utils/ttl_cache.dart';
 import 'brave_search_provider.dart';
 import 'search_provider.dart';
 import 'search_provider_preference.dart';
+
 import 'package:fluttertoast/fluttertoast.dart';
 
 /// The steps of [SearchService.performSearch], for a loading screen.
@@ -25,23 +27,26 @@ class SearchService {
     TtlCache<String, List<SearchResult>>? resultCache,
     TtlCache<String, List<ImageResult>>? imageCache,
     void Function(String message)? showError,
-  })  : _httpClient = httpClient ?? _sharedHttpClient,
-        _googleSearchService = googleSearchService ?? _sharedGoogleSearch,
-        _webScraperService = webScraperService ?? WebScraperService(),
-        _summarizer = summarizer ?? Summarizer(),
-        _resultCache = resultCache ?? _sharedResultCache,
-        _imageCache = imageCache ?? _sharedImageCache,
-        _showError = showError ?? _showToast;
+  }) : _httpClient = httpClient ?? _sharedHttpClient,
+       _googleSearchService = googleSearchService ?? _sharedGoogleSearch,
+       _webScraperService = webScraperService ?? WebScraperService(),
+       _summarizer = summarizer ?? Summarizer(),
+       _resultCache = resultCache ?? _sharedResultCache,
+       _imageCache = imageCache ?? _sharedImageCache,
+       _showError = showError ?? _showToast;
 
   // Screens create their own SearchService, so the Google rate limit and
   // the caches are shared app-wide rather than per instance.
   static final http.Client _sharedHttpClient = http.Client();
-  static final GoogleSearchService _sharedGoogleSearch =
-      GoogleSearchService(client: _sharedHttpClient);
+  static final GoogleSearchService _sharedGoogleSearch = GoogleSearchService(
+    client: _sharedHttpClient,
+  );
   static final TtlCache<String, List<SearchResult>> _sharedResultCache =
       TtlCache(ttl: const Duration(minutes: 10), maxEntries: 30);
-  static final TtlCache<String, List<ImageResult>> _sharedImageCache =
-      TtlCache(ttl: const Duration(minutes: 10), maxEntries: 30);
+  static final TtlCache<String, List<ImageResult>> _sharedImageCache = TtlCache(
+    ttl: const Duration(minutes: 10),
+    maxEntries: 30,
+  );
 
   /// Results fetched per search; the answer is built from these.
   static const int resultCount = 5;
@@ -61,9 +66,9 @@ class SearchService {
     return switch (type) {
       SearchProviderType.google => _googleSearchService,
       SearchProviderType.brave => BraveSearchProvider(
-          apiKey: prefs.getString('braveApiKey') ?? '',
-          client: _httpClient,
-        ),
+        apiKey: prefs.getString('braveApiKey') ?? '',
+        client: _httpClient,
+      ),
     };
   }
 
@@ -162,14 +167,16 @@ class SearchService {
       final processedResults = await Future.wait(
         searchResults.take(5).map((result) async {
           try {
-            final scrapedContent =
-                await _webScraperService.scrapeContent(result['url'] as String);
+            final scrapedContent = await _webScraperService.scrapeContent(
+              result['url'] as String,
+            );
             // A page that is slow or does not load is answered from what the
             // search provider says about it.
             result['scrapedContent'] = _preprocessContent(
-                WebScraperService.isFailure(scrapedContent)
-                    ? '${result['description'] ?? ''}'
-                    : scrapedContent);
+              WebScraperService.isFailure(scrapedContent)
+                  ? '${result['description'] ?? ''}'
+                  : scrapedContent,
+            );
             return result;
           } catch (e) {
             debugPrint('Error processing content for ${result['url']}: $e');
@@ -185,8 +192,10 @@ class SearchService {
       // The provider picked in settings: Groq, a local server or an
       // on-device model. Only Groq needs a Groq key.
       onStage?.call(SearchStage.summarizing);
-      final summary =
-          await _summarizer.summarize(content: combinedContent, query: query);
+      final summary = await _summarizer.summarize(
+        content: combinedContent,
+        query: query,
+      );
 
       return {
         'query': query,
@@ -228,13 +237,17 @@ class SearchService {
   }
 
   Future<bool> validateBraveApiKey(String apiKey) {
-    return BraveSearchProvider(apiKey: apiKey, client: _httpClient)
-        .validateApiKey();
+    return BraveSearchProvider(
+      apiKey: apiKey,
+      client: _httpClient,
+    ).validateApiKey();
   }
 
   static String _cacheKey(SearchProvider provider, String query, int count) {
-    final normalized =
-        query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    final normalized = query.trim().toLowerCase().replaceAll(
+      RegExp(r'\s+'),
+      ' ',
+    );
     // Results lean towards the app's language, so they are kept per language.
     return '${provider.type.name}|${SearchLanguage.code()}|$count|$normalized';
   }

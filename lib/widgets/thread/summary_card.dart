@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../l10n/l10n.dart';
 
 class SummaryCard extends StatelessWidget {
@@ -56,10 +57,7 @@ class SummaryCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Text(
-              summary,
-              style: theme.textTheme.bodyLarge,
-            ),
+            Text(summary, style: theme.textTheme.bodyLarge),
           ],
         ),
       ),

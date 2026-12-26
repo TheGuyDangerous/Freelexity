@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/thread/related_questions.dart';
 
@@ -26,10 +26,9 @@ void main() {
   });
 
   testWidgets('lists each question under a Related heading', (tester) async {
-    await tester.pumpWidget(related([
-      'How fast can a jaguar run?',
-      'Where do jaguars live?',
-    ]));
+    await tester.pumpWidget(
+      related(['How fast can a jaguar run?', 'Where do jaguars live?']),
+    );
 
     expect(find.text('Related'), findsOneWidget);
     expect(find.byType(ListTile), findsNWidgets(2));
@@ -39,10 +38,12 @@ void main() {
 
   testWidgets('reports the question that was tapped', (tester) async {
     final selected = <String>[];
-    await tester.pumpWidget(related(
-      ['How fast can a jaguar run?', 'Where do jaguars live?'],
-      onSelected: selected.add,
-    ));
+    await tester.pumpWidget(
+      related([
+        'How fast can a jaguar run?',
+        'Where do jaguars live?',
+      ], onSelected: selected.add),
+    );
 
     await tester.tap(find.text('Where do jaguars live?'));
 
@@ -50,15 +51,19 @@ void main() {
   });
 
   testWidgets('shows the related heading in French', (tester) async {
-    await tester.pumpWidget(localizedApp(
-      locale: const Locale('fr'),
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: RelatedQuestions(
-              questions: const ['Pourquoi ?'], onQuestionSelected: (_) {}),
+    await tester.pumpWidget(
+      localizedApp(
+        locale: const Locale('fr'),
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RelatedQuestions(
+              questions: const ['Pourquoi ?'],
+              onQuestionSelected: (_) {},
+            ),
+          ),
         ),
       ),
-    ));
+    );
 
     expect(find.text('Questions associées'), findsOneWidget);
     expect(find.text('Related'), findsNothing);

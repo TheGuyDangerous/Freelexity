@@ -4,11 +4,9 @@ import 'image_query_service.dart';
 /// Turns a photo the user takes or picks into a search query: the camera
 /// and gallery quick actions.
 class ImageSearchService {
-  ImageSearchService({
-    ImagePickerService? picker,
-    ImageQueryService? describer,
-  })  : _picker = picker ?? PluginImagePickerService(),
-        _describer = describer ?? ImageQueryService();
+  ImageSearchService({ImagePickerService? picker, ImageQueryService? describer})
+    : _picker = picker ?? PluginImagePickerService(),
+      _describer = describer ?? ImageQueryService();
 
   final ImagePickerService _picker;
   final ImageQueryService _describer;

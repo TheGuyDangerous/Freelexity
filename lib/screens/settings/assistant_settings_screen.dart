@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 
 import '../../l10n/l10n.dart';
@@ -113,8 +113,9 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
   }
 
   void _resetPosition() {
-    setState(() =>
-        _settings = _settings?.copyWith(position: AssistantSettings.bottom));
+    setState(
+      () => _settings = _settings?.copyWith(position: AssistantSettings.bottom),
+    );
     unawaited(widget.store.savePosition(AssistantSettings.bottom));
   }
 
@@ -157,8 +158,10 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
           : SafeArea(
               top: false,
               child: ListView(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 children: [
                   _buildSetupCard(context),
                   const SizedBox(height: 24),
@@ -167,8 +170,9 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                     SwitchListTile(
                       key: const Key('assistant-listen-on-open'),
                       title: Text(l10n.assistantSettingsListenOnOpen),
-                      subtitle:
-                          Text(l10n.assistantSettingsListenOnOpenDescription),
+                      subtitle: Text(
+                        l10n.assistantSettingsListenOnOpenDescription,
+                      ),
                       secondary: const Icon(Iconsax.microphone),
                       value: settings.listenOnOpen,
                       onChanged: (value) =>
@@ -208,8 +212,10 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                     footer: Row(
                       children: [
                         Expanded(
-                          child: Text(l10n.assistantSettingsPositionHint,
-                              style: Theme.of(context).textTheme.bodySmall),
+                          child: Text(
+                            l10n.assistantSettingsPositionHint,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ),
                         if (settings.position != AssistantSettings.bottom)
                           TextButton(
@@ -262,8 +268,10 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.assistantSettingsIntro(appName),
-                style: theme.textTheme.bodyMedium),
+            Text(
+              l10n.assistantSettingsIntro(appName),
+              style: theme.textTheme.bodyMedium,
+            ),
             if (isDefault != null) ...[
               const SizedBox(height: 12),
               Row(
@@ -293,19 +301,26 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
               key: const Key('assistant-open-system-settings'),
               onPressed: _openSystemSettings,
               icon: const Icon(Iconsax.setting_2),
-              label: Text(isDefault ?? false
-                  ? l10n.assistantSettingsChangeDefault
-                  : l10n.assistantSettingsSetDefault),
+              label: Text(
+                isDefault ?? false
+                    ? l10n.assistantSettingsChangeDefault
+                    : l10n.assistantSettingsSetDefault,
+              ),
             ),
             if (!(isDefault ?? false)) ...[
               const SizedBox(height: 8),
-              Text(l10n.assistantSettingsSetDefaultHint(appName),
-                  style: theme.textTheme.bodySmall),
+              Text(
+                l10n.assistantSettingsSetDefaultHint(appName),
+                style: theme.textTheme.bodySmall,
+              ),
             ],
             const SizedBox(height: 12),
-            Text(l10n.assistantSettingsLanguageNote,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              l10n.assistantSettingsLanguageNote,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),
@@ -314,7 +329,9 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
 
   /// The phone's voice or an ElevenLabs voice, with its key and voice.
   Widget _buildElevenLabsCard(
-      BuildContext context, AssistantSettings settings) {
+    BuildContext context,
+    AssistantSettings settings,
+  ) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final elevenLabs = settings.voiceEngine == AssistantVoiceEngine.elevenLabs;
@@ -324,7 +341,9 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
       // The saved voice, before the list is loaded again.
       if (pickedId != null && !_elevenLabsVoices.any((v) => v.id == pickedId))
         ElevenLabsVoice(
-            id: pickedId, name: settings.elevenLabsVoiceName ?? pickedId),
+          id: pickedId,
+          name: settings.elevenLabsVoiceName ?? pickedId,
+        ),
     ];
     return _card(
       context,
@@ -333,8 +352,10 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l10n.assistantSettingsVoiceEngine,
-                style: theme.textTheme.titleMedium),
+            Text(
+              l10n.assistantSettingsVoiceEngine,
+              style: theme.textTheme.titleMedium,
+            ),
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
@@ -363,8 +384,10 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                 label: l10n.assistantSettingsElevenLabsKey,
                 controller: _elevenLabsKey,
                 icon: Iconsax.key,
-                onChanged: () => _update((s) =>
-                    s.copyWith(elevenLabsApiKey: _elevenLabsKey.text.trim())),
+                onChanged: () => _update(
+                  (s) =>
+                      s.copyWith(elevenLabsApiKey: _elevenLabsKey.text.trim()),
+                ),
               ),
               Row(
                 children: [
@@ -372,43 +395,56 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                     child: DropdownButton<String>(
                       key: const Key('elevenlabs-voice'),
                       isExpanded: true,
-                      value:
-                          voices.any((v) => v.id == pickedId) ? pickedId : null,
+                      value: voices.any((v) => v.id == pickedId)
+                          ? pickedId
+                          : null,
                       hint: Text(l10n.assistantSettingsElevenLabsPick),
                       items: [
                         for (final voice in voices)
                           DropdownMenuItem(
                             value: voice.id,
-                            child: Text(voice.name,
-                                overflow: TextOverflow.ellipsis),
+                            child: Text(
+                              voice.name,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                       ],
                       onChanged: (id) {
                         final voice = voices.firstWhere((v) => v.id == id);
-                        _update((s) => s.copyWith(
+                        _update(
+                          (s) => s.copyWith(
                             elevenLabsVoiceId: voice.id,
-                            elevenLabsVoiceName: voice.name));
+                            elevenLabsVoiceName: voice.name,
+                          ),
+                        );
                       },
                     ),
                   ),
                   const SizedBox(width: 8),
                   TextButton(
                     key: const Key('elevenlabs-load'),
-                    onPressed:
-                        _loadingElevenLabs ? null : _loadElevenLabsVoices,
+                    onPressed: _loadingElevenLabs
+                        ? null
+                        : _loadElevenLabsVoices,
                     child: Text(l10n.assistantSettingsElevenLabsLoad),
                   ),
                 ],
               ),
               if (_elevenLabsError case final error?)
-                Text(error,
-                    key: const Key('elevenlabs-error'),
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: theme.colorScheme.error)),
+                Text(
+                  error,
+                  key: const Key('elevenlabs-error'),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
               const SizedBox(height: 4),
-              Text(l10n.assistantSettingsElevenLabsHint,
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              Text(
+                l10n.assistantSettingsElevenLabsHint,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
           ],
         ),
@@ -452,18 +488,26 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                     child: Text('$voice', overflow: TextOverflow.ellipsis),
                   ),
               ],
-              onChanged: (voice) => _update((s) => voice == null
-                  ? s.copyWith(clearVoice: true)
-                  : s.copyWith(
-                      voiceName: voice.name, voiceLocale: voice.locale)),
+              onChanged: (voice) => _update(
+                (s) => voice == null
+                    ? s.copyWith(clearVoice: true)
+                    : s.copyWith(
+                        voiceName: voice.name,
+                        voiceLocale: voice.locale,
+                      ),
+              ),
             ),
             const SizedBox(height: 12),
-            Text(l10n.assistantSettingsSpeechRate,
-                style: theme.textTheme.titleSmall),
+            Text(
+              l10n.assistantSettingsSpeechRate,
+              style: theme.textTheme.titleSmall,
+            ),
             Row(
               children: [
-                Text(l10n.assistantSettingsSpeechRateSlower,
-                    style: theme.textTheme.bodySmall),
+                Text(
+                  l10n.assistantSettingsSpeechRateSlower,
+                  style: theme.textTheme.bodySmall,
+                ),
                 Expanded(
                   child: Slider(
                     key: const Key('assistant-speech-rate'),
@@ -472,14 +516,17 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                     max: AssistantSettings.maxSpeechRate,
                     divisions: 15,
                     // Saved when the thumb is let go.
-                    onChanged: (rate) => setState(() =>
-                        _settings = _settings?.copyWith(speechRate: rate)),
+                    onChanged: (rate) => setState(
+                      () => _settings = _settings?.copyWith(speechRate: rate),
+                    ),
                     onChangeEnd: (rate) =>
                         _update((s) => s.copyWith(speechRate: rate)),
                   ),
                 ),
-                Text(l10n.assistantSettingsSpeechRateFaster,
-                    style: theme.textTheme.bodySmall),
+                Text(
+                  l10n.assistantSettingsSpeechRateFaster,
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
           ],
@@ -525,18 +572,18 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                   for (final option in options.entries)
                     ButtonSegment<T>(
                       value: option.key,
-                      label: Text(option.value,
-                          maxLines: 1, overflow: TextOverflow.ellipsis),
+                      label: Text(
+                        option.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                 ],
                 selected: {selected},
                 onSelectionChanged: (values) => onChanged(values.single),
               ),
             ),
-            if (footer != null) ...[
-              const SizedBox(height: 8),
-              footer,
-            ],
+            if (footer != null) ...[const SizedBox(height: 8), footer],
           ],
         ),
       ),
@@ -549,8 +596,9 @@ class _AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
       color: theme.colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side:
-            BorderSide(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
+        side: BorderSide(
+          color: theme.colorScheme.outline.withValues(alpha: 0.1),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: child,

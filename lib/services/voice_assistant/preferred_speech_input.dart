@@ -7,12 +7,10 @@ import 'speech_input.dart';
 /// [prepare] so a settings change applies to the next question.
 class PreferredSpeechInput implements SpeechInput {
   PreferredSpeechInput({
-    required SpeechInput device,
-    required SpeechInput whisper,
+    required this._device,
+    required this._whisper,
     Future<bool> Function()? useWhisper,
-  })  : _device = device,
-        _whisper = whisper,
-        _useWhisper = useWhisper ?? _readUseWhisper;
+  }) : _useWhisper = useWhisper ?? _readUseWhisper;
 
   static const useWhisperKey = 'useWhisperModel';
 

@@ -20,14 +20,18 @@ const _allowed = {
 
 final _textLiterals = [
   RegExp(
-      r'''\b(?:Text|SelectableText|Tooltip)\(\s*(['"])((?:(?!\1)[^\n])*)\1'''),
+    r'''\b(?:Text|SelectableText|Tooltip)\(\s*(['"])((?:(?!\1)[^\n])*)\1''',
+  ),
   // Errors whose message goes to the screen (or is spoken) as it is.
-  RegExp(r'''\b(?:SummarizationException|ImageQueryException|'''
-      r'''ImagePickException|ModelDownloadException|AnswerEngineException|'''
-      r'''AnswerEngineNotConfiguredException|ConnectionTestResult)\('''
-      r'''[^;]*?(['"])((?:(?!\1)[^\n])*)\1'''),
   RegExp(
-      r'''\b(?:hintText|labelText|helperText|errorText|tooltip|label|title|subtitle|semanticsLabel|semanticLabel|msg|message|dialogTitle):\s*(['"])((?:(?!\1)[^\n])*)\1'''),
+    r'''\b(?:SummarizationException|ImageQueryException|'''
+    r'''ImagePickException|ModelDownloadException|AnswerEngineException|'''
+    r'''AnswerEngineNotConfiguredException|ConnectionTestResult)\('''
+    r'''[^;]*?(['"])((?:(?!\1)[^\n])*)\1''',
+  ),
+  RegExp(
+    r'''\b(?:hintText|labelText|helperText|errorText|tooltip|label|title|subtitle|semanticsLabel|semanticLabel|msg|message|dialogTitle):\s*(['"])((?:(?!\1)[^\n])*)\1''',
+  ),
 ];
 
 /// Interpolations such as `$count` or `${model.name}`, which are not text.
@@ -63,24 +67,30 @@ void main() {
 
   test('finds hard-coded messages of errors the user sees', () {
     expect(
-        hardcodedStrings(
-            "throw const SummarizationException('Model offline');"),
-        hasLength(1));
+      hardcodedStrings("throw const SummarizationException('Model offline');"),
+      hasLength(1),
+    );
     expect(
-        hardcodedStrings(
-            "throw ImageQueryException(\n  'Could not read the photo');"),
-        hasLength(1));
+      hardcodedStrings(
+        "throw ImageQueryException(\n  'Could not read the photo');",
+      ),
+      hasLength(1),
+    );
     expect(
-        hardcodedStrings(
-            "ConnectionTestResult(success: false, message: 'Failed');"),
-        isNotEmpty);
+      hardcodedStrings(
+        "ConnectionTestResult(success: false, message: 'Failed');",
+      ),
+      isNotEmpty,
+    );
     expect(
-        hardcodedStrings(
-            'throw SummarizationException(L10n.current.groqNoKey);'),
-        isEmpty);
+      hardcodedStrings('throw SummarizationException(L10n.current.groqNoKey);'),
+      isEmpty,
+    );
     expect(
-        hardcodedStrings("throw StateError('No model is loaded.');"), isEmpty,
-        reason: 'an internal error, never shown as it is');
+      hardcodedStrings("throw StateError('No model is loaded.');"),
+      isEmpty,
+      reason: 'an internal error, never shown as it is',
+    );
   });
 
   test('no widget in lib/ shows a hard-coded string', () {
@@ -94,8 +104,12 @@ void main() {
       }
     }
 
-    expect(found, isEmpty,
-        reason: 'Move these strings into lib/l10n/app_en.arb and translate '
-            'them in the other ARB files.');
+    expect(
+      found,
+      isEmpty,
+      reason:
+          'Move these strings into lib/l10n/app_en.arb and translate '
+          'them in the other ARB files.',
+    );
   });
 }

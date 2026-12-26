@@ -8,10 +8,10 @@ void main() {
   setUp(() => now = DateTime.utc(2026, 1, 1));
 
   TtlCache<String, int> cache({int maxEntries = 50}) => TtlCache(
-        ttl: const Duration(minutes: 10),
-        maxEntries: maxEntries,
-        clock: clock,
-      );
+    ttl: const Duration(minutes: 10),
+    maxEntries: maxEntries,
+    clock: clock,
+  );
 
   test('returns a value until it expires', () {
     final c = cache()..set('flutter', 1);

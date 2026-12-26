@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 
@@ -59,7 +59,8 @@ class _QuickActionListenerState extends State<QuickActionListener> {
     final imageSearch = _scope?.imageSearch;
     if (imageSearch == null) return;
     await _runPhotoSearch(
-        (onPicked) => imageSearch.queryFromLostImage(onPicked: onPicked));
+      (onPicked) => imageSearch.queryFromLostImage(onPicked: onPicked),
+    );
   }
 
   void _takePending() {
@@ -90,23 +91,27 @@ class _QuickActionListenerState extends State<QuickActionListener> {
     final imageSearch = _scope?.imageSearch;
     if (imageSearch == null) return;
     await _runPhotoSearch(
-        (onPicked) => imageSearch.queryFromImage(source, onPicked: onPicked));
+      (onPicked) => imageSearch.queryFromImage(source, onPicked: onPicked),
+    );
   }
 
   /// Runs one photo search at a time and turns its outcome into a query or
   /// a snack bar.
   Future<void> _runPhotoSearch(
-      Future<String?> Function(void Function() onPicked) search) async {
+    Future<String?> Function(void Function() onPicked) search,
+  ) async {
     if (_searchingPhoto) return;
     _searchingPhoto = true;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final l10n = context.l10n;
     try {
       final query = await search(
-        () => messenger?.showSnackBar(SnackBar(
-          content: Text(l10n.photoSearchReading),
-          duration: const Duration(minutes: 1),
-        )),
+        () => messenger?.showSnackBar(
+          SnackBar(
+            content: Text(l10n.photoSearchReading),
+            duration: const Duration(minutes: 1),
+          ),
+        ),
       );
       messenger?.hideCurrentSnackBar();
       if (query != null && mounted) widget.onQuery(query);

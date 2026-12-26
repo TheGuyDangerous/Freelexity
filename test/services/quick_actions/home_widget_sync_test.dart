@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/quick_actions/home_widget_sync.dart';
@@ -23,13 +23,18 @@ void main() {
 
   ThemeData theme(Brightness brightness, [Color seed = Colors.blue]) =>
       ThemeData(
-          colorScheme:
-              ColorScheme.fromSeed(seedColor: seed, brightness: brightness));
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: seed,
+          brightness: brightness,
+        ),
+      );
 
   group('HomeWidgetLook', () {
     test('takes the app theme and the app language', () {
-      final look =
-          HomeWidgetLook.from(theme(Brightness.light), stringsFor('es'));
+      final look = HomeWidgetLook.from(
+        theme(Brightness.light),
+        stringsFor('es'),
+      );
 
       expect(look.toWidgetData(), {
         'widget_dark': 'false',
@@ -44,26 +49,39 @@ void main() {
     });
 
     test('changes with the theme, the accent colour and the language', () {
-      final light =
-          HomeWidgetLook.from(theme(Brightness.light), stringsFor('en'));
+      final light = HomeWidgetLook.from(
+        theme(Brightness.light),
+        stringsFor('en'),
+      );
 
-      expect(HomeWidgetLook.from(theme(Brightness.light), stringsFor('en')),
-          light);
-      expect(HomeWidgetLook.from(theme(Brightness.dark), stringsFor('en')).dark,
-          isTrue);
       expect(
-          HomeWidgetLook.from(
-              theme(Brightness.light, Colors.red), stringsFor('en')),
-          isNot(light));
-      expect(HomeWidgetLook.from(theme(Brightness.light), stringsFor('hi')),
-          isNot(light));
+        HomeWidgetLook.from(theme(Brightness.light), stringsFor('en')),
+        light,
+      );
+      expect(
+        HomeWidgetLook.from(theme(Brightness.dark), stringsFor('en')).dark,
+        isTrue,
+      );
+      expect(
+        HomeWidgetLook.from(
+          theme(Brightness.light, Colors.red),
+          stringsFor('en'),
+        ),
+        isNot(light),
+      );
+      expect(
+        HomeWidgetLook.from(theme(Brightness.light), stringsFor('hi')),
+        isNot(light),
+      );
     });
   });
 
   group('HomeWidgetSync', () {
     test('saves the look and redraws both widgets', () async {
-      final look =
-          HomeWidgetLook.from(theme(Brightness.dark), stringsFor('fr'));
+      final look = HomeWidgetLook.from(
+        theme(Brightness.dark),
+        stringsFor('fr'),
+      );
 
       await HomeWidgetSync().apply(look);
 
@@ -73,33 +91,44 @@ void main() {
       };
       expect(saved, look.toWidgetData());
       expect(
-          calls
-              .where((c) => c.method == 'updateWidget')
-              .map((c) => (c.arguments as Map)['qualifiedAndroidName']),
-          HomeWidgetSync.androidProviders);
-      expect(calls.last.method, 'updateWidget',
-          reason: 'the widgets redraw after everything is saved');
+        calls
+            .where((c) => c.method == 'updateWidget')
+            .map((c) => (c.arguments as Map)['qualifiedAndroidName']),
+        HomeWidgetSync.androidProviders,
+      );
+      expect(
+        calls.last.method,
+        'updateWidget',
+        reason: 'the widgets redraw after everything is saved',
+      );
     });
 
     test('does nothing for the look it applied last', () async {
       final sync = HomeWidgetSync();
-      final look =
-          HomeWidgetLook.from(theme(Brightness.dark), stringsFor('en'));
+      final look = HomeWidgetLook.from(
+        theme(Brightness.dark),
+        stringsFor('en'),
+      );
 
       await sync.apply(look);
       calls.clear();
-      await sync
-          .apply(HomeWidgetLook.from(theme(Brightness.dark), stringsFor('en')));
+      await sync.apply(
+        HomeWidgetLook.from(theme(Brightness.dark), stringsFor('en')),
+      );
 
       expect(calls, isEmpty);
     });
 
     test('tries again after a failure', () async {
       final sync = HomeWidgetSync();
-      final look =
-          HomeWidgetLook.from(theme(Brightness.dark), stringsFor('en'));
+      final look = HomeWidgetLook.from(
+        theme(Brightness.dark),
+        stringsFor('en'),
+      );
       messenger.setMockMethodCallHandler(
-          channel, (_) async => throw PlatformException(code: 'error'));
+        channel,
+        (_) async => throw PlatformException(code: 'error'),
+      );
 
       await sync.apply(look);
       messenger.setMockMethodCallHandler(channel, (call) async {
@@ -114,8 +143,9 @@ void main() {
     test('is quiet where there are no widgets', () async {
       messenger.setMockMethodCallHandler(channel, null);
 
-      await HomeWidgetSync()
-          .apply(HomeWidgetLook.from(theme(Brightness.dark), stringsFor('en')));
+      await HomeWidgetSync().apply(
+        HomeWidgetLook.from(theme(Brightness.dark), stringsFor('en')),
+      );
     });
   });
 }

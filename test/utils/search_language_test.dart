@@ -15,7 +15,9 @@ void main() {
 
   test('takes the strings it is given', () {
     expect(SearchLanguage.code(stringsFor('hi')), 'hi');
-    expect(SearchLanguage.acceptLanguage(stringsFor('es')),
-        'es-ES,es;q=0.9,en;q=0.8');
+    expect(
+      SearchLanguage.acceptLanguage(stringsFor('es')),
+      'es-ES,es;q=0.9,en;q=0.8',
+    );
   });
 }

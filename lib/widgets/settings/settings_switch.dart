@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class SettingsSwitch extends StatelessWidget {
   final String title;
@@ -27,10 +27,7 @@ class SettingsSwitch extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       clipBehavior: Clip.antiAlias,
       child: SwitchListTile(
-        title: Text(
-          title,
-          style: theme.textTheme.titleMedium,
-        ),
+        title: Text(title, style: theme.textTheme.titleMedium),
         subtitle: Text(
           subtitle,
           style: theme.textTheme.bodyMedium?.copyWith(

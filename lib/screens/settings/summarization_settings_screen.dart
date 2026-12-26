@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 
 import '../../l10n/l10n.dart';
@@ -10,27 +10,25 @@ import 'summarization_settings_view_model.dart';
 /// Names and explanations of the providers, for settings UI.
 extension SummarizationProviderLabels on SummarizationProviderType {
   String label(AppLocalizations l10n) => switch (this) {
-        SummarizationProviderType.groq => l10n.summarizationProviderGroq,
-        SummarizationProviderType.localServer =>
-          l10n.summarizationProviderLocalServer,
-        SummarizationProviderType.onDevice =>
-          l10n.summarizationProviderOnDevice,
-      };
+    SummarizationProviderType.groq => l10n.summarizationProviderGroq,
+    SummarizationProviderType.localServer =>
+      l10n.summarizationProviderLocalServer,
+    SummarizationProviderType.onDevice => l10n.summarizationProviderOnDevice,
+  };
 
   String description(AppLocalizations l10n) => switch (this) {
-        SummarizationProviderType.groq =>
-          l10n.summarizationProviderGroqDescription,
-        SummarizationProviderType.localServer =>
-          l10n.summarizationProviderLocalServerDescription,
-        SummarizationProviderType.onDevice =>
-          l10n.summarizationProviderOnDeviceDescription,
-      };
+    SummarizationProviderType.groq => l10n.summarizationProviderGroqDescription,
+    SummarizationProviderType.localServer =>
+      l10n.summarizationProviderLocalServerDescription,
+    SummarizationProviderType.onDevice =>
+      l10n.summarizationProviderOnDeviceDescription,
+  };
 
   IconData get icon => switch (this) {
-        SummarizationProviderType.groq => Iconsax.cloud,
-        SummarizationProviderType.localServer => Iconsax.monitor,
-        SummarizationProviderType.onDevice => Iconsax.mobile,
-      };
+    SummarizationProviderType.groq => Iconsax.cloud,
+    SummarizationProviderType.localServer => Iconsax.monitor,
+    SummarizationProviderType.onDevice => Iconsax.mobile,
+  };
 }
 
 /// Lets the user choose where search summaries come from and set up the
@@ -92,9 +90,12 @@ class _SummarizationSettingsScreenState
   }
 
   Future<void> _openModelManager() async {
-    await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: widget.modelManagerBuilder ?? (_) => const ModelManagerScreen(),
-    ));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder:
+            widget.modelManagerBuilder ?? (_) => const ModelManagerScreen(),
+      ),
+    );
     await _viewModel.refreshOnDeviceModel();
   }
 
@@ -113,7 +114,8 @@ class _SummarizationSettingsScreenState
           }
           final provider = _viewModel.settings.provider;
           return ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16) +
+            padding:
+                const EdgeInsets.symmetric(horizontal: 20, vertical: 16) +
                 MediaQuery.paddingOf(context),
             children: [
               Text(
@@ -192,8 +194,9 @@ class _SummarizationSettingsScreenState
           controller: _apiKeyController,
           obscureText: true,
           autocorrect: false,
-          decoration:
-              InputDecoration(labelText: l10n.summarizationServerApiKey),
+          decoration: InputDecoration(
+            labelText: l10n.summarizationServerApiKey,
+          ),
           onChanged: _viewModel.setServerApiKey,
         ),
         const SizedBox(height: 16),
@@ -242,8 +245,10 @@ class _SummarizationSettingsScreenState
               Icon(Iconsax.warning_2, color: theme.colorScheme.error),
               const SizedBox(width: 12),
               Expanded(
-                child: Text(context.l10n.onDeviceUnsupportedCpu,
-                    style: theme.textTheme.bodyMedium),
+                child: Text(
+                  context.l10n.onDeviceUnsupportedCpu,
+                  style: theme.textTheme.bodyMedium,
+                ),
               ),
             ],
           ),
@@ -258,8 +263,10 @@ class _SummarizationSettingsScreenState
     final String subtitle;
     if (model != null) {
       title = model.displayName;
-      subtitle = l10n.summarizationModelSize(formatBytes(model.sizeBytes, l10n),
-          formatBytes(model.ramBytes, l10n));
+      subtitle = l10n.summarizationModelSize(
+        formatBytes(model.sizeBytes, l10n),
+        formatBytes(model.ramBytes, l10n),
+      );
     } else if (missing) {
       title = l10n.summarizationModelMissing;
       subtitle = l10n.summarizationModelMissingHint;
@@ -270,9 +277,11 @@ class _SummarizationSettingsScreenState
     return _Panel(
       title: l10n.summarizationOnDeviceTitle,
       children: [
-        Text(title,
-            key: const Key('on-device-model'),
-            style: theme.textTheme.titleMedium),
+        Text(
+          title,
+          key: const Key('on-device-model'),
+          style: theme.textTheme.titleMedium,
+        ),
         const SizedBox(height: 4),
         Text(
           subtitle,
@@ -313,8 +322,9 @@ class _ProviderOption extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color:
-              selected ? scheme.primary : scheme.outline.withValues(alpha: 0.1),
+          color: selected
+              ? scheme.primary
+              : scheme.outline.withValues(alpha: 0.1),
           width: selected ? 2 : 1,
         ),
       ),
@@ -331,13 +341,15 @@ class _ProviderOption extends StatelessWidget {
           ),
           child: Icon(type.icon, color: scheme.primary, size: 20),
         ),
-        title: Text(type.label(l10n),
-            style:
-                theme.textTheme.titleMedium?.copyWith(color: scheme.onSurface)),
+        title: Text(
+          type.label(l10n),
+          style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurface),
+        ),
         subtitle: Text(
           type.description(l10n),
-          style: theme.textTheme.bodyMedium
-              ?.copyWith(color: scheme.onSurface.withValues(alpha: 0.7)),
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: scheme.onSurface.withValues(alpha: 0.7),
+          ),
         ),
         trailing: Icon(
           selected ? Icons.check_circle : Icons.radio_button_unchecked,
@@ -363,15 +375,19 @@ class _Panel extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
         borderRadius: BorderRadius.circular(16),
-        border:
-            Border.all(color: theme.colorScheme.outline.withValues(alpha: 0.1)),
+        border: Border.all(
+          color: theme.colorScheme.outline.withValues(alpha: 0.1),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(title,
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w600)),
+          Text(
+            title,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
           const SizedBox(height: 12),
           ...children,
         ],
