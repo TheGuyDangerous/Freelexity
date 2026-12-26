@@ -42,7 +42,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final groq = GroqKeyCheck();
     await pumpSettings(tester, screen: SettingsScreen(groqApiService: groq));
-    await tester.enterText(find.byType(TextField), ' gsk_good ');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Groq API Key'),
+      ' gsk_good ',
+    );
     await changeAndSave(tester);
 
     expect(groq.checked, ['gsk_good']);
@@ -55,7 +58,10 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final groq = GroqKeyCheck()..error = Exception('offline');
     await pumpSettings(tester, screen: SettingsScreen(groqApiService: groq));
-    await tester.enterText(find.byType(TextField), 'gsk_good');
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Groq API Key'),
+      'gsk_good',
+    );
     await changeAndSave(tester);
 
     expect(snackBarTexts(tester).single, contains('offline'));

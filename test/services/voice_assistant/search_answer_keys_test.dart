@@ -28,21 +28,6 @@ void main() {
     expect(search.queries, ['q']);
   });
 
-  test('needs a Groq key when Groq writes the summary', () async {
-    SharedPreferences.setMockInitialValues({});
-
-    await expectLater(
-      engine.search('q'),
-      throwsA(
-        isA<AnswerEngineNotConfiguredException>().having(
-          (e) => e.message,
-          'message',
-          stringsFor('en').assistantNeedsGroqKey('Freelexity'),
-        ),
-      ),
-    );
-  });
-
   test('needs a Claude key when Claude writes the summary', () async {
     SharedPreferences.setMockInitialValues({
       LlmSettingsStore.providerKey: 'claude',

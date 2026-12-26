@@ -1,6 +1,6 @@
 # Freelexity
 
-Freelexity is an open-source answer engine built with Flutter. It searches Google through the phone's own web view and uses Claude, Groq or a model on the phone to provide users with comprehensive answers to their queries.
+Freelexity is an open-source answer engine built with Flutter. It searches Google through the phone's own web view and uses Claude or Groq to provide users with comprehensive answers to their queries.
 
 <div align="center">
 
@@ -86,7 +86,7 @@ DEVELOPMENT_TEAM = ABCDE12345
 
 ## API Keys
 
-Searching needs no key. To have Claude or Groq write the answers, get a key for one of them:
+Searching needs no key. To write the answers, get a key for either Claude or Groq:
 
 ### Claude API Key
 

@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:iconsax/iconsax.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/app/fake_phone.dart';
@@ -19,10 +18,6 @@ void main() {
     final groq = Completer<http.Response>();
     await http.runWithClient(() async {
       await openTab(phone, 'Settings');
-      await tester.enterText(
-        find.widgetWithText(TextField, 'Brave API Key'),
-        '',
-      );
       await tester.enterText(groqKey, 'gsk_new');
       await tester.pump();
       await tester.tap(find.text('Use OpenAI Whisper Model'));

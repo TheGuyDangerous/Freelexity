@@ -11,10 +11,10 @@ void main() {
     await phone.openApp();
     await tester.tap(find.text('Settings'));
     await phone.settle();
-    final groqKey = find.widgetWithText(TextField, 'Groq API Key');
-    await phone.openKeyboard(groqKey);
-    await tester.enterText(groqKey, 'x');
-    await tester.enterText(groqKey, '');
+    final field = find.widgetWithText(TextField, 'Groq API Key');
+    await phone.openKeyboard(field);
+    await tester.enterText(field, 'x');
+    await tester.enterText(field, '');
     await phone.settle();
 
     tester
