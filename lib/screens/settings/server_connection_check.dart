@@ -7,14 +7,14 @@ typedef ServerProviderFactory = LocalServerProvider Function(
   LlmSettings settings,
 );
 
-class ServerConnectionTest {
+class ServerConnectionCheck {
   final ServerProviderFactory _createServer;
 
   bool _isRunning = false;
   ConnectionTestResult? _result;
   List<String> _models = const [];
 
-  ServerConnectionTest({ServerProviderFactory? createServer})
+  ServerConnectionCheck({ServerProviderFactory? createServer})
     : _createServer = createServer ?? _defaultServer;
 
   bool get isRunning => _isRunning;

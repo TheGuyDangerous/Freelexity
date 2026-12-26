@@ -5,6 +5,7 @@ import '../../l10n/l10n.dart';
 import '../../screens/settings/summarization_settings_screen.dart';
 import '../../services/llm/llm_settings.dart';
 import 'settings_link_tile.dart';
+import 'summarization/summarization_provider_labels.dart';
 
 class SummarizationSettingsTile extends StatefulWidget {
   final VoidCallback? onChanged;
