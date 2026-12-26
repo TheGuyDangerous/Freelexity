@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A static widget: no periodic updates, so it costs no battery once placed.
-     previewLayout is used on Android 12+, previewImage before that. -->
+<!-- No periodic updates, so it costs no battery once placed: the app redraws it
+     when its theme or language changes. It resizes both ways; the pill stays
+     centered when the widget is taller. previewLayout is used on Android 12+,
+     previewImage before that. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_search_bar_description"
     android:initialLayout="@layout/widget_search_bar"
@@ -8,9 +10,10 @@
     android:minHeight="40dp"
     android:minResizeWidth="180dp"
     android:minResizeHeight="40dp"
+    android:maxResizeHeight="200dp"
     android:previewImage="@drawable/widget_search_bar_preview"
     android:previewLayout="@layout/widget_search_bar"
-    android:resizeMode="horizontal"
+    android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="1"
     android:updatePeriodMillis="0"

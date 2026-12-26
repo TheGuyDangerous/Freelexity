@@ -272,6 +272,8 @@ void main() {
         expect(
             info, contains('android:previewImage="@drawable/${name}_preview"'));
         expect(info, contains('android:updatePeriodMillis="0"'));
+        expect(info, contains('android:resizeMode="horizontal|vertical"'),
+            reason: 'both widgets come in more than one size');
         expect(File('$_main/res/layout/$name.xml').existsSync(), isTrue);
         expect(
             File('$_main/res/drawable-nodpi/${name}_preview.png').existsSync(),
