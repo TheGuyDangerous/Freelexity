@@ -1,15 +1,13 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../services/history/library_store.dart';
 import '../../services/llm/summary_cache.dart';
+import '../../utils/safe_change_notifier.dart';
 
-class LibraryController with ChangeNotifier {
+class LibraryController extends SafeChangeNotifier {
   final LibraryStore _store = LibraryStore();
   List<Map<String, dynamic>> _items = [];
   List<Map<String, dynamic>> _shownItems = [];
   String _query = '';
   bool _isIncognito = false;
-  bool _isDisposed = false;
 
   List<Map<String, dynamic>> get shownItems => _shownItems;
   bool get isIncognito => _isIncognito;
@@ -19,7 +17,6 @@ class LibraryController with ChangeNotifier {
   Future<void> load() async {
     final isIncognito = await _store.isIncognito();
     final items = isIncognito ? <Map<String, dynamic>>[] : await _store.load();
-    if (_isDisposed) return;
 
     _isIncognito = isIncognito;
     _items = items;
@@ -29,7 +26,7 @@ class LibraryController with ChangeNotifier {
 
   Future<void> reload() async {
     await load();
-    if (!_isDisposed && _query.isNotEmpty) search(_query);
+    if (_query.isNotEmpty) search(_query);
   }
 
   void search(String query) {
@@ -65,11 +62,5 @@ class LibraryController with ChangeNotifier {
   Future<void> _save() async {
     _items = _items.take(LibraryStore.maxItems).toList();
     await _store.save(_items);
-  }
-
-  @override
-  void dispose() {
-    _isDisposed = true;
-    super.dispose();
   }
 }
