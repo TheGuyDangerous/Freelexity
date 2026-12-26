@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 
 class ContinueAnswerButton extends StatelessWidget {
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
   const ContinueAnswerButton({super.key, required this.onPressed});
 

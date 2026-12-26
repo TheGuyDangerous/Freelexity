@@ -27,13 +27,16 @@ class SourcesHeader extends StatelessWidget {
         children: [
           Icon(Iconsax.document, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
-          Text(
-            context.l10n.threadSources,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
+          Expanded(
+            child: Text(
+              context.l10n.threadSources,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-          const Spacer(),
           FaviconStack(searchResults: searchResults, missing: missing),
           const SizedBox(width: 8),
           Icon(

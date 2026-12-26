@@ -13,8 +13,8 @@ import 'slow_answer_hint.dart';
 
 class AnswerBody extends StatelessWidget {
   final ThreadSection section;
-  final VoidCallback onRetry;
-  final VoidCallback onContinue;
+  final VoidCallback? onRetry;
+  final VoidCallback? onContinue;
 
   const AnswerBody({
     super.key,
@@ -51,7 +51,8 @@ class AnswerBody extends StatelessWidget {
                   ),
           ),
         ),
-        if (isLoading && section.isSlow) const SlowAnswerHint(),
+        if (isLoading && summary == null && section.isSlow)
+          const SlowAnswerHint(),
         if (section.isAnswered && isCutOff(summary!))
           ContinueAnswerButton(onPressed: onContinue),
       ],

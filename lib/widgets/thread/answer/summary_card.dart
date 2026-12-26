@@ -6,8 +6,8 @@ import 'answer_header.dart';
 
 class SummaryCard extends StatelessWidget {
   final ThreadSection section;
-  final VoidCallback onRetry;
-  final VoidCallback onContinue;
+  final VoidCallback? onRetry;
+  final VoidCallback? onContinue;
   final ValueChanged<String> onSpeakPressed;
   final bool isSpeaking;
 

@@ -80,6 +80,7 @@ class ThreadSection {
   void fail(String? problem) {
     this.problem = problem;
     summary = null;
+    model = null;
     loading.clear();
     final hasSources = searchResults?.isNotEmpty ?? false;
     failed.add(hasSources ? ThreadPart.answer : ThreadPart.sources);
@@ -87,7 +88,7 @@ class ThreadSection {
 
   Map<String, dynamic> toJson() => {
     'query': query,
-    'summary': summary,
+    'summary': isAnswered ? summary : null,
     'model': model,
     'searchResults': searchResults,
     'relatedQuestions': relatedQuestions,

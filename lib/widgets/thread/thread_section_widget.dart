@@ -25,7 +25,9 @@ class ThreadSectionWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void retry() => controller.search(context, section);
+    final retry = controller.isLoading
+        ? null
+        : () => controller.search(context, section);
     final hasAnswer =
         section.summary != null ||
         section.loading.contains(ThreadPart.answer) ||
@@ -44,7 +46,9 @@ class ThreadSectionWidget extends StatelessWidget {
           SummaryCard(
             section: section,
             onRetry: retry,
-            onContinue: () => controller.continueWriting(section),
+            onContinue: controller.isLoading
+                ? null
+                : () => controller.continueWriting(section),
             onSpeakPressed: onSpeakPressed,
             isSpeaking: isSpeaking,
           ),

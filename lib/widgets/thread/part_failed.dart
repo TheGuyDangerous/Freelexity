@@ -5,7 +5,7 @@ import '../../l10n/l10n.dart';
 
 class PartFailed extends StatelessWidget {
   final String problem;
-  final VoidCallback onRetry;
+  final VoidCallback? onRetry;
 
   const PartFailed({super.key, required this.problem, required this.onRetry});
 

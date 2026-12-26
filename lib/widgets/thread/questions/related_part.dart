@@ -30,7 +30,7 @@ class RelatedPart extends StatelessWidget {
         : 0;
 
     return SoftSwap(
-      child: section.failed.contains(ThreadPart.related)
+      child: section.failed.contains(ThreadPart.related) && questions.isEmpty
           ? Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: PartFailed(

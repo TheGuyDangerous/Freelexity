@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../search_provider.dart';
 import 'google_links.dart';
 import 'google_page.dart';
+import 'google_result.dart';
 
 class GoogleRequest {
   final Uri address;
@@ -26,4 +27,10 @@ class GoogleRequest {
   }) : address = googleSearchUrl(query, forImages: true),
        scriptName = 'images',
        onPage = null;
+
+  bool isAnsweredBy(GooglePage page) =>
+      page.hasEnough(wanted) &&
+      (page.state != 'loading' ||
+          scriptName == 'images' ||
+          hasEnoughSites(page, wanted));
 }

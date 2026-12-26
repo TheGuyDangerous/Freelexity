@@ -52,6 +52,12 @@ void main() {
     service.onStage!(SearchStage.summarizing);
     await tester.pump();
     expect(hint, findsNothing, reason: 'each step has its own time');
+
+    await tester.pump(const Duration(seconds: 13));
+    expect(hint, findsOneWidget);
+    service.onDraft!(draft(summary: 'Jaguars are big', model: 'Claude'));
+    await tester.pump();
+    expect(hint, findsNothing, reason: 'the answer is being written');
     await closeThread(tester);
   });
 }
