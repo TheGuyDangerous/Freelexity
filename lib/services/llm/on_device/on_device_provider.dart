@@ -42,8 +42,6 @@ class OnDeviceProvider implements SummarizationProvider {
   @override
   String get displayName => modelFileName(p.basename(modelPath ?? ''));
 
-  void stopWriting() => _host.stopWriting();
-
   Future<void> warmUp() async => _host.warmUp(
     await usableModelFile(modelPath, isSupported: _supported),
     system: onDeviceSystemPrompt(),

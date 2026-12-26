@@ -5,6 +5,7 @@ import '../../utils/search_language.dart';
 import '../search/direct/simple_sum.dart';
 import 'chat_prompt.dart';
 import 'llm_settings.dart';
+import 'on_device/on_device_model_host.dart';
 import 'on_device/on_device_provider.dart';
 import 'provider_for.dart';
 import 'summarization_provider.dart';
@@ -28,11 +29,10 @@ class Summarizer {
   final ProviderFactory _createProvider;
 
   Future<void> warmUp({bool isNewQuestion = false}) async {
+    if (isNewQuestion) OnDeviceModelHost.instance.stopWriting();
     try {
       final provider = await _createProvider(await _settings.load());
-      if (provider is! OnDeviceProvider) return;
-      if (isNewQuestion) provider.stopWriting();
-      await provider.warmUp();
+      if (provider is OnDeviceProvider) await provider.warmUp();
     } on Object catch (e) {
       debugPrint('Could not load the model early: $e');
     }

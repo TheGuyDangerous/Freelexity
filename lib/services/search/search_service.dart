@@ -6,6 +6,7 @@ import '../../l10n/l10n.dart';
 import '../../models/search_result.dart';
 import '../../utils/answer_timing.dart';
 import '../../utils/ttl_cache.dart';
+import '../llm/on_device/model_writer.dart';
 import '../llm/summarizer.dart';
 import 'cached_search.dart';
 import 'direct/needs_no_search.dart';
@@ -89,9 +90,9 @@ class SearchService {
         onStage: onStage,
         onDraft: onDraft,
       );
-    } on SearchCheckLeftException {
-      rethrow;
     } catch (e) {
+      if (e is SearchCheckLeftException) rethrow;
+      if (e is AnswerStoppedException) return null;
       debugPrint('Search failed: $e');
       if (context.mounted) _showError(searchErrorMessage(e));
       return null;

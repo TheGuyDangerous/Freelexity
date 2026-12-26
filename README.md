@@ -118,6 +118,8 @@ Freelexity combines web search, content scraping, and AI-powered summarization t
 7. Related questions are generated based on the query and summary
 8. The search query and results are saved in the user's local history
 
+Greetings, small talk and simple sums are answered without a search. The results of a question stay on the phone for a day, so asking it again needs no search; news, prices, weather and incognito mode are left out, and clearing the history clears them too.
+
 ## File Structure
 
 <details>
