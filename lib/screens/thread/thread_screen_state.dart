@@ -201,6 +201,7 @@ class ThreadScreenState extends State<ThreadScreen>
 
       // Save the file name to SharedPreferences
       final prefs = await SharedPreferences.getInstance();
+      await prefs.reload();
       final savedThreads = prefs.getStringList('saved_threads') ?? [];
       final searchHistory = prefs.getStringList('search_history') ?? [];
 

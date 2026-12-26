@@ -19,6 +19,7 @@ import 'package:http/testing.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 
 import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
@@ -346,6 +347,41 @@ void main() {
     expect(thread['summary'], 'Jaguars are big cats.');
     expect((thread['sections'] as List<dynamic>).single,
         containsPair('query', 'jaguar'));
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('saving the thread keeps what the assistant saved meanwhile',
+      (tester) async {
+    final dir = (await tester
+        .runAsync(() => Directory.systemTemp.createTemp('thread_test')))!;
+    addTearDown(() => dir.deleteSync(recursive: true));
+    mockDocumentsFolder(dir.path);
+    SharedPreferences.setMockInitialValues({
+      'search_history': [
+        jsonEncode({'query': 'puma', 'timestamp': '2024-12-02T08:00:00.000'}),
+      ],
+    });
+    await pumpThread(tester, const Locale('en'));
+    final history = (await SharedPreferences.getInstance())
+        .getStringList('search_history')!;
+    await tester.runAsync(() => SharedPreferencesStorePlatform.instance
+            .setValue('StringList', 'flutter.search_history', [
+          jsonEncode({
+            'query': 'asked the assistant',
+            'timestamp': '2024-12-03T08:00:00.000',
+          }),
+          ...history,
+        ]));
+
+    await tester.tap(find.byIcon(Iconsax.document_download));
+    await pumpUntil(tester,
+        () => find.text('Thread saved successfully').evaluate().isNotEmpty);
+
+    final queries = (await SharedPreferences.getInstance())
+        .getStringList('search_history')!
+        .map((item) => (jsonDecode(item) as Map<String, dynamic>)['query'])
+        .toList();
+    expect(queries, ['asked the assistant', 'puma']);
     await tester.pump(const Duration(seconds: 5));
   });
 }

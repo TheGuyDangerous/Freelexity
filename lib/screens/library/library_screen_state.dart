@@ -27,14 +27,25 @@ class LibraryScreenState extends State<LibraryScreen> {
   final RefreshController _refreshController =
       RefreshController(initialRefresh: false);
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _reloadOnResume);
     _loadSearchHistory();
+  }
+
+  Future<void> _reloadOnResume() async {
+    await _loadSearchHistory();
+    if (mounted && _searchController.text.isNotEmpty) {
+      _filterSearchResults(_searchController.text);
+    }
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _searchController.dispose();
     _refreshController.dispose();
     super.dispose();
