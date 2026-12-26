@@ -15,6 +15,17 @@ void main() {
     ('flutter bloc vs riverpod', AnswerForm.comparison),
     ('घी और मक्खन में क्या अंतर है', AnswerForm.comparison),
     ('python TypeError unhashable type list fix', AnswerForm.code),
+    ('sort a list in python', AnswerForm.code),
+    ('how tall is the Eiffel Tower', AnswerForm.fact),
+    ('swift code of SBI', AnswerForm.explanation),
+    ('taylor swift songs', AnswerForm.explanation),
+    ('how do chemicals react', AnswerForm.explanation),
+    ('how to sleep better', AnswerForm.explanation),
+    ('how to clean old coins', AnswerForm.explanation),
+    ('how to repair or replace a faucet', AnswerForm.explanation),
+    ('what happens when you do not sleep', AnswerForm.explanation),
+    ('why do leaves fall when it gets cold', AnswerForm.explanation),
+    ('which is better, tea or coffee', AnswerForm.comparison),
   ]) {
     test('"$question" gets the form ${form.name}', () {
       expect(formFor(question), form);
