@@ -1,5 +1,3 @@
-// What is left on screen when a search does not work out. A phone without a
-// back button cannot leave a screen that lost its buttons.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +40,6 @@ void main() {
         ),
       ),
     );
-    // The loading animation never settles.
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
@@ -50,7 +47,6 @@ void main() {
   testWidgets('a failed search goes back to the home screen, not further', (
     tester,
   ) async {
-    // The real service: every request in a widget test is answered with 400.
     await startSearch(tester);
     await tester.pumpAndSettle();
 
@@ -58,7 +54,6 @@ void main() {
     expect(find.text('home'), findsOneWidget);
     final shown = toasts.where((call) => call.method == 'showToast');
     expect(shown, hasLength(1));
-    // In seconds. iOS only looks at this one, and its default is 1.
     expect((shown.single.arguments as Map)['time'], greaterThanOrEqualTo(3));
     await tester.pump(const Duration(seconds: 5));
   });

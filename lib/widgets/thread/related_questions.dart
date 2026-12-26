@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:iconsax/iconsax.dart';
 
 import '../../l10n/l10n.dart';
+import 'related_question_tile.dart';
 
 class RelatedQuestions extends StatelessWidget {
   final List<String> questions;
@@ -42,27 +42,10 @@ class RelatedQuestions extends StatelessWidget {
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: questions.length,
-          itemBuilder: (context, index) {
-            return ListTile(
-              title: Text(
-                questions[index],
-                style: theme.textTheme.bodyMedium,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: Icon(
-                Iconsax.arrow_right_3,
-                color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
-                size: 18,
-              ),
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 8,
-              ),
-              dense: true,
-              onTap: () => onQuestionSelected(questions[index]),
-            );
-          },
+          itemBuilder: (context, index) => RelatedQuestionTile(
+            question: questions[index],
+            onTap: () => onQuestionSelected(questions[index]),
+          ),
         ),
       ],
     );

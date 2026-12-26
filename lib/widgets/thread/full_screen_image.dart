@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
-/// Shows one image on black. The close button or a swipe down closes it.
+import 'full_screen_image_bar.dart';
+
 class FullScreenImage extends StatefulWidget {
   final String imageUrl;
   final String websiteName;
@@ -22,11 +23,9 @@ class FullScreenImage extends StatefulWidget {
 }
 
 class _FullScreenImageState extends State<FullScreenImage> {
-  /// A drag this far down, or a flick this fast, closes the image.
   static const double _closeDistance = 100;
   static const double _closeVelocity = 700;
 
-  /// How far the finger has pulled the image down.
   double _drag = 0;
   bool _dragging = false;
 
@@ -56,7 +55,6 @@ class _FullScreenImageState extends State<FullScreenImage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // The page below shows through while the image is pulled away.
       backgroundColor: Colors.black.withValues(
         alpha: max(0.4, 1 - _drag / 400),
       ),
@@ -87,36 +85,9 @@ class _FullScreenImageState extends State<FullScreenImage> {
               ),
             ),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton(
-                    icon: const Icon(Iconsax.close_square, color: Colors.white),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  Row(
-                    children: [
-                      if (widget.favicon != null)
-                        Image.network(
-                          widget.favicon!,
-                          width: 16,
-                          height: 16,
-                          errorBuilder: (context, error, stackTrace) =>
-                              const SizedBox(width: 16),
-                        ),
-                      const SizedBox(width: 8),
-                      Text(
-                        widget.websiteName,
-                        style: const TextStyle(color: Colors.white),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+          FullScreenImageBar(
+            websiteName: widget.websiteName,
+            favicon: widget.favicon,
           ),
         ],
       ),

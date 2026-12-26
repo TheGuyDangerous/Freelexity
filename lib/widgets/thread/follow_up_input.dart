@@ -18,7 +18,6 @@ class FollowUpInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    // Use provided isDarkMode or infer from theme
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),

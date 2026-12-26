@@ -10,11 +10,7 @@ class ThreadScreen extends StatefulWidget {
   final String summary;
   final List<dynamic>? savedSections;
   final Map<String, dynamic>? disambiguationInfo;
-
-  /// Only tests pass one.
   final SearchService? searchService;
-
-  /// Only tests pass one.
   final RelatedQuestionsService? relatedQuestionsService;
 
   const ThreadScreen({

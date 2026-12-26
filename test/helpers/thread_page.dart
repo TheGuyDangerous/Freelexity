@@ -1,0 +1,65 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
+import 'package:freelexity/services/related_questions_service.dart';
+import 'package:freelexity/services/search_service.dart';
+import 'package:freelexity/utils/ttl_cache.dart';
+import 'package:freelexity/widgets/thread/image_section.dart';
+import 'package:freelexity/widgets/thread/related_questions.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'l10n.dart';
+import 'themed_app.dart';
+
+Future<void> pumpThread(
+  WidgetTester tester,
+  Locale locale, {
+  List<dynamic>? savedSections,
+  SearchService? searchService,
+  RelatedQuestionsService? relatedQuestions,
+}) async {
+  usePhoneSize(tester);
+  await tester.pumpWidget(
+    themedApp(
+      locale: locale,
+      ThreadScreen(
+        query: 'jaguar',
+        searchResults: const [
+          {'title': 'Jaguar', 'url': 'https://en.wikipedia.org/wiki/Jaguar'},
+        ],
+        summary: 'Jaguars are big cats.',
+        savedSections: savedSections,
+        searchService: searchService,
+        relatedQuestionsService: relatedQuestions,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> pumpThreadWithKeys(WidgetTester tester, http.Client client) {
+  SharedPreferences.setMockInitialValues({
+    'groqApiKey': 'groq-key',
+    'braveApiKey': 'brave-key',
+  });
+  final searchService = SearchService(
+    httpClient: client,
+    resultCache: TtlCache(ttl: const Duration(minutes: 10)),
+    imageCache: TtlCache(ttl: const Duration(minutes: 10)),
+  );
+  return http.runWithClient(
+    () => pumpThread(tester, const Locale('en'), searchService: searchService),
+    () => client,
+  );
+}
+
+List<String>? shownRelatedQuestions(WidgetTester tester) => tester
+    .widgetList<RelatedQuestions>(find.byType(RelatedQuestions))
+    .firstOrNull
+    ?.questions;
+
+List<Map<String, String?>>? shownImages(WidgetTester tester) => tester
+    .widgetList<ImageSection>(find.byType(ImageSection))
+    .firstOrNull
+    ?.images;
