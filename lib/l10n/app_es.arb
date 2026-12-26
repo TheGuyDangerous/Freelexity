@@ -152,6 +152,8 @@
   "onboardingClaudeHint": "Las mejores respuestas, necesita una clave de API",
   "onboardingAiTitle": "Con la potencia de la IA",
   "onboardingAiBody": "Busca lo que quieras",
+  "onboardingNext": "Siguiente",
+  "onboardingStart": "Empezar a buscar",
   "licenseTitle": "Licencia",
   "licenseHeading": "Licencia de {appName}",
   "licenseCopyright": "Copyright (c) {year} {holder}",
