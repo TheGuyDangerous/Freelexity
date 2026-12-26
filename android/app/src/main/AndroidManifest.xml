@@ -13,6 +13,7 @@
         android:label="Freelexity"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
+        android:localeConfig="@xml/locales_config"
         android:enableOnBackInvokedCallback="true">
         <!-- <meta-data
             android:name="io.flutter.embedding.android.EnableImpeller"

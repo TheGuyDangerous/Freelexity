@@ -1,10 +1,12 @@
 package com.sannidhya.freelexity
 
+import android.app.LocaleManager
 import android.app.role.RoleManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Build
+import android.os.LocaleList
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -21,6 +23,38 @@ class MainActivity : FlutterActivity() {
                     "openAssistantSettings" -> result.success(openAssistantSettings())
                     else -> result.notImplemented()
                 }
+            }
+        // The app's language in Android's settings (lib/l10n/android_app_locale.dart).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, APP_LOCALE_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "getApplicationLocale" -> result.success(applicationLocale())
+                    "setApplicationLocale" -> {
+                        setApplicationLocale(call.arguments as String?)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    /** The language picked for the app in Android 13+ settings, or null to follow the phone. */
+    private fun applicationLocale(): String? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+        val locales = getSystemService(LocaleManager::class.java)?.applicationLocales
+        if (locales == null || locales.isEmpty) return null
+        return locales.get(0).toLanguageTag()
+    }
+
+    /** Sets the app's language in Android 13+ settings; null follows the phone again. */
+    private fun setApplicationLocale(languageTag: String?) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val manager = getSystemService(LocaleManager::class.java) ?: return
+        manager.applicationLocales =
+            if (languageTag.isNullOrEmpty()) {
+                LocaleList.getEmptyLocaleList()
+            } else {
+                LocaleList.forLanguageTags(languageTag)
             }
     }
 
@@ -61,5 +95,8 @@ class MainActivity : FlutterActivity() {
     companion object {
         /** Must match AssistantSetup.channelName in Dart. */
         const val ASSISTANT_SETUP_CHANNEL = "com.sannidhya.freelexity/assistant_setup"
+
+        /** Must match AndroidAppLocale.channelName in Dart. */
+        const val APP_LOCALE_CHANNEL = "com.sannidhya.freelexity/app_locale"
     }
 }

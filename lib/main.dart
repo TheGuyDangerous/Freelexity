@@ -14,7 +14,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppConstants.initialize();
   // Read before the first frame so the app does not start in another language.
-  final localeProvider = await LocaleProvider.load();
+  final localeProvider = await LocaleProvider.load(syncWithAndroid: true);
   runApp(
     MultiProvider(
       providers: [
