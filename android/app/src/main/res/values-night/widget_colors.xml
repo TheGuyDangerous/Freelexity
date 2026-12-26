@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dark widget colors for a phone in dark mode; see values/widget_colors.xml. -->
+<resources>
+    <color name="widget_surface">@color/widget_surface_dark</color>
+    <color name="widget_button">@color/widget_button_dark</color>
+    <color name="widget_button_pressed">@color/widget_button_pressed_dark</color>
+    <color name="widget_voice_button">@color/widget_voice_button_dark</color>
+    <color name="widget_on_surface">@color/widget_on_surface_dark</color>
+    <color name="widget_on_surface_variant">@color/widget_on_surface_variant_dark</color>
+</resources>

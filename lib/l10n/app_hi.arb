@@ -365,5 +365,8 @@
   "modelsSpeed": "इस फ़ोन पर पिछला जवाब: {speed} टोकन प्रति सेकंड",
   "modelDescriptionQwenSmallQ8": "8-बिट क्वांटाइज़ेशन वाला सबसे छोटा मॉडल: अपनी पूरी क्वालिटी के ज़्यादा क़रीब, Q4_K_M से थोड़ा बड़ा और धीमा।",
   "modelDescriptionLlamaSmallQ4": "Q4_0 में Llama 3.2 1B, जिसे llama.cpp ज़्यादातर नए ARM फ़ोन पर तेज़ चलाता है। Q4_K_M से थोड़ा कम सटीक।",
-  "modelDescriptionLlamaSmallQ8": "8-बिट क्वांटाइज़ेशन वाला Llama 3.2 1B: Q4_K_M से बेहतर सारांश, लगभग डेढ़ गुना आकार और मेमोरी के साथ।"
+  "modelDescriptionLlamaSmallQ8": "8-बिट क्वांटाइज़ेशन वाला Llama 3.2 1B: Q4_K_M से बेहतर सारांश, लगभग डेढ़ गुना आकार और मेमोरी के साथ।",
+  "photoSearchCamera": "कैमरे से खोजें",
+  "photoSearchGallery": "फ़ोटो से खोजें",
+  "searchTypeQuestion": "सवाल टाइप करें"
 }

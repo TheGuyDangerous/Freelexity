@@ -6,7 +6,10 @@
 // receiver that is not declared, a button id missing from a layout.
 import 'dart:io';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/l10n/l10n.dart';
+import 'package:freelexity/services/quick_actions/home_widget_sync.dart';
 import 'package:freelexity/services/quick_actions/quick_action_router.dart';
 
 const _main = 'android/app/src/main';
@@ -153,6 +156,110 @@ void main() {
 
       expect(activity, contains('android:launchMode="singleTop"'));
     });
+  });
+
+  group('the app\'s theme and language', () {
+    final look = _read('$_widgets/WidgetLook.kt');
+    final darkLook = HomeWidgetLook.from(
+        ThemeData(
+            colorScheme: ColorScheme.fromSeed(
+                seedColor: Colors.blue, brightness: Brightness.dark)),
+        lookupAppLocalizations(const Locale('en')));
+
+    test('WidgetLook.kt reads every key the app saves', () {
+      final keys = _kotlinConstants('$_widgets/WidgetLook.kt').values.toSet();
+
+      expect(keys, darkLook.toWidgetData().keys.toSet());
+    });
+
+    test('only calls methods every Android version allows on a widget', () {
+      final calls = RegExp(r'views\.(set\w+)\(').allMatches(look);
+      expect(calls.map((m) => m.group(1)).toSet(), {'setInt', 'setTextColor'});
+      final reflected = RegExp(r'setInt\(viewId, "(\w+)"')
+          .allMatches(look)
+          .map((m) => m.group(1))
+          .toSet();
+      expect(reflected, {'setBackgroundResource', 'setColorFilter'});
+    });
+
+    test('the providers set the texts and colours of every view', () {
+      final searchBar = _read('$_widgets/SearchBarWidgetProvider.kt');
+      final quickActions = _read('$_widgets/QuickActionsWidgetProvider.kt');
+
+      expect(searchBar, contains('setTextViewText(R.id.widget_search_hint'));
+      expect(searchBar, contains('look.icon(this, R.id.widget_search_logo)'));
+      expect(searchBar, contains('WidgetLook.TEXT_SEARCH_HINT'));
+      expect(searchBar, contains('WidgetLook.TEXT_VOICE'));
+      for (final key in [
+        'TEXT_CAMERA',
+        'TEXT_GALLERY',
+        'TEXT_VOICE',
+        'TEXT_TEXT'
+      ]) {
+        expect(quickActions, contains('WidgetLook.$key'), reason: key);
+      }
+      expect(_layoutIds('widget_search_bar'),
+          containsAll(['widget_search_hint', 'widget_search_logo']));
+      for (final layout in [
+        'widget_quick_actions',
+        'widget_quick_actions_grid'
+      ]) {
+        expect(_layoutIds(layout), contains('widget_quick_actions'),
+            reason: layout);
+      }
+    });
+
+    test('every background has a dark and a light version the providers use',
+        () {
+      final providers = _read('$_widgets/SearchBarWidgetProvider.kt') +
+          _read('$_widgets/QuickActionsWidgetProvider.kt');
+      for (final drawable in [
+        'widget_background',
+        'widget_action_background',
+        'widget_search_bar_background',
+        'widget_voice_background',
+      ]) {
+        for (final variant in ['dark', 'light']) {
+          final file = '$_main/res/drawable/${drawable}_$variant.xml';
+          expect(File(file).existsSync(), isTrue, reason: file);
+          expect(_read(file), contains('_$variant"'),
+              reason: '$file uses the $variant colors');
+          expect(providers, contains('R.drawable.${drawable}_$variant'));
+        }
+      }
+    });
+
+    Map<String, String> colors(String folder) => {
+          for (final match in RegExp(r'<color name="(\w+)">([^<]+)</color>')
+              .allMatches(_read('$_main/res/$folder/widget_colors.xml')))
+            match.group(1)!: match.group(2)!,
+        };
+
+    test('follow the phone\'s dark mode before the app has run', () {
+      final day = colors('values');
+      final night = colors('values-night');
+      final roles =
+          widgetColorRoles(ColorScheme.fromSeed(seedColor: Colors.blue));
+
+      for (final name in roles.keys) {
+        expect(day[name], '@color/${name}_light', reason: name);
+        expect(night[name], '@color/${name}_dark', reason: name);
+      }
+    });
+
+    for (final brightness in Brightness.values) {
+      test('the ${brightness.name} colours are the app\'s blue scheme', () {
+        final defined = colors('values');
+        final roles = widgetColorRoles(ColorScheme.fromSeed(
+            seedColor: Colors.blue, brightness: brightness));
+
+        for (final MapEntry(:key, :value) in roles.entries) {
+          expect(defined['${key}_${brightness.name}'],
+              HomeWidgetLook.hex(value).replaceFirst('#FF', '#'),
+              reason: key);
+        }
+      });
+    }
   });
 
   group('appwidget-provider info', () {

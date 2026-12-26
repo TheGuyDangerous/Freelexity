@@ -1984,5 +1984,17 @@
   "modelDescriptionLlamaSmallQ8": "Llama 3.2 1B at 8-bit quantization: better summaries than Q4_K_M, at about one and a half times the size and memory.",
   "@modelDescriptionLlamaSmallQ8": {
     "description": "Model manager: description of Llama 3.2 1B Instruct in Q8_0 quantization."
+  },
+  "photoSearchCamera": "Search with the camera",
+  "@photoSearchCamera": {
+    "description": "Button and home screen widget action that takes a photo and searches for what it shows."
+  },
+  "photoSearchGallery": "Search with a photo",
+  "@photoSearchGallery": {
+    "description": "Button and home screen widget action that picks a photo from the gallery and searches for what it shows."
+  },
+  "searchTypeQuestion": "Type a question",
+  "@searchTypeQuestion": {
+    "description": "Home screen widget action that opens search with the keyboard."
   }
 }

@@ -9,6 +9,7 @@ import 'theme/theme_provider.dart';
 import './utils/constants.dart';
 import './screens/assistant/assistant_app.dart';
 import './widgets/keyboard_dismisser.dart';
+import './widgets/quick_actions/home_widget_syncer.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,8 +40,9 @@ class MyApp extends StatelessWidget {
           locale: localeProvider.locale,
           localizationsDelegates: L10n.delegates,
           supportedLocales: L10n.supportedLocales,
-          builder: (context, child) =>
-              L10n.sync(context, KeyboardDismisser(child: child!)),
+          // The home screen widgets follow the app's theme and language.
+          builder: (context, child) => L10n.sync(context,
+              HomeWidgetSyncer(child: KeyboardDismisser(child: child!))),
           home: const SplashScreen(),
           routes: {
             '/onboarding': (context) => const OnboardingScreen(),

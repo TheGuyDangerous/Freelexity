@@ -365,5 +365,8 @@
   "modelsSpeed": "Dernière réponse sur ce téléphone : {speed} jetons par seconde",
   "modelDescriptionQwenSmallQ8": "Le plus petit modèle en quantification 8 bits : plus proche de sa qualité complète, un peu plus gros et plus lent que Q4_K_M.",
   "modelDescriptionLlamaSmallQ4": "Llama 3.2 1B en Q4_0, que llama.cpp accélère sur la plupart des téléphones ARM récents. Un peu moins fin que Q4_K_M.",
-  "modelDescriptionLlamaSmallQ8": "Llama 3.2 1B en quantification 8 bits : de meilleurs résumés que Q4_K_M, pour environ une fois et demie sa taille et sa mémoire."
+  "modelDescriptionLlamaSmallQ8": "Llama 3.2 1B en quantification 8 bits : de meilleurs résumés que Q4_K_M, pour environ une fois et demie sa taille et sa mémoire.",
+  "photoSearchCamera": "Rechercher avec l'appareil photo",
+  "photoSearchGallery": "Rechercher avec une photo",
+  "searchTypeQuestion": "Saisir une question"
 }
