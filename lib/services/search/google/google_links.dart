@@ -4,6 +4,8 @@ final RegExp _googleHost = RegExp(
   r'^(.+\.)?google\.(com|[a-z]{2}|com?\.[a-z]{2})$',
 );
 
+final Uri googleStartPage = Uri.https('www.google.com');
+
 bool isGoogleAddress(Uri address) =>
     address.scheme == 'https' && _googleHost.hasMatch(address.host);
 

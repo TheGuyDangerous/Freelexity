@@ -16,6 +16,15 @@ class SearchResult {
     this.isLinkHidden = false,
   });
 
+  factory SearchResult.fromMap(Map<String, dynamic> map) => SearchResult(
+    title: map['title'] as String,
+    url: map['url'] as String,
+    site: map['site'] as String,
+    description: map['description'] as String,
+    isLinkHidden: map['isLinkHidden'] as bool,
+    provider: SearchProviderType.values.byName(map['provider'] as String),
+  );
+
   final String title;
   final String url;
   final String site;

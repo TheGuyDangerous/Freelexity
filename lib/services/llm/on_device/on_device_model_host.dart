@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../../../l10n/l10n.dart';
-import '../summarization_provider.dart';
+import '../../../utils/one_at_a_time.dart';
 import 'llamadart_runtime.dart';
 import 'local_llm_runtime.dart';
 import 'model_loader.dart';
+import 'model_writer.dart';
 import 'speed/model_speed_recorder.dart';
 import 'speed/model_speed_store.dart';
 
@@ -24,8 +24,8 @@ class OnDeviceModelHost extends ChangeNotifier {
     contextSize: contextSize,
     onChanged: notifyListeners,
   );
-  Future<void> _queue = Future<void>.value();
-  bool _generating = false;
+  late final ModelWriter _writer = ModelWriter(_speed, notifyListeners);
+  final OneAtATime _queue = OneAtATime();
 
   OnDeviceModelHost({
     this._createRuntime = LlamadartRuntime.new,
@@ -39,16 +39,29 @@ class OnDeviceModelHost extends ChangeNotifier {
 
   String? get error => _loader.error;
 
-  bool get isGenerating => _generating;
+  bool get isGenerating => _writer.isWriting;
 
   double? get lastTokensPerSecond => _speed.lastTokensPerSecond;
 
   bool isLoaded(String modelPath) => _loader.isLoaded(modelPath);
 
   Future<void> load(String modelPath) =>
-      _oneAtATime(() => _loader.load(modelPath));
+      _queue.run(() => _loader.load(modelPath));
 
-  Future<void> unload() => _oneAtATime(_loader.unload);
+  Future<void> unload() => _queue.run(_loader.unload);
+
+  Future<void> warmUp(String modelPath, {required String system}) {
+    return _queue.run(() async {
+      if (_loader.isLoaded(modelPath)) return;
+      final runtime = await _loader.load(modelPath);
+      await runtime.generate(
+        system: system,
+        user: '',
+        maxTokens: 1,
+        temperature: 0,
+      );
+    });
+  }
 
   Future<String> generate({
     required String modelPath,
@@ -56,37 +69,26 @@ class OnDeviceModelHost extends ChangeNotifier {
     required String user,
     required int maxTokens,
     double temperature = 0.2,
+    bool canWait = false,
+    ValueChanged<String>? onText,
   }) {
-    return _oneAtATime(() async {
+    if (!canWait) _writer.stop();
+    final turn = _writer.turn;
+    return _queue.run(() async {
+      _writer.checkTurn(turn);
       final runtime = await _loader.load(modelPath);
-      _setGenerating(true);
-      try {
-        final stopwatch = Stopwatch()..start();
-        final reply = await runtime.generate(
+      return _writer.write(
+        runtime,
+        turn,
+        modelPath,
+        () => runtime.generate(
           system: system,
           user: user,
           maxTokens: maxTokens,
           temperature: temperature,
-        );
-        unawaited(_speed.record(modelPath, reply, stopwatch.elapsed));
-        return reply.text;
-      } catch (e) {
-        final reason = describeRuntimeError(e);
-        throw SummarizationException(L10n.current.onDeviceFailed(reason));
-      } finally {
-        _setGenerating(false);
-      }
+          onText: onText,
+        ),
+      );
     });
-  }
-
-  void _setGenerating(bool generating) {
-    _generating = generating;
-    notifyListeners();
-  }
-
-  Future<T> _oneAtATime<T>(Future<T> Function() operation) {
-    final result = _queue.then((_) => operation());
-    _queue = result.then<void>((_) {}, onError: (Object _) {});
-    return result;
   }
 }

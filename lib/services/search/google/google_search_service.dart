@@ -20,6 +20,8 @@ class GoogleSearchService implements SearchProvider {
   late final GooglePageReader _reader;
   final RateLimiter _rateLimiter;
   final OneAtATime _queue = OneAtATime();
+  bool _isWarm = false;
+  int _questions = 0;
 
   GoogleSearchService({
     GoogleBrowser? browser,
@@ -40,12 +42,24 @@ class GoogleSearchService implements SearchProvider {
   @override
   SearchProviderType get type => SearchProviderType.google;
 
+  Future<void> warmUp() async {
+    if (_isWarm) return;
+    _isWarm = true;
+    try {
+      await browser.open(googleStartPage);
+    } on Object {
+      return;
+    }
+  }
+
   @override
   Future<List<SearchResult>> search(
     String query, {
     int maxResults = 5,
     IsCancelled isCancelled = neverCancelled,
   }) async {
+    _isWarm = true;
+    _questions++;
     final address = googleSearchUrl(query);
     final page = await _read(address, 'results', maxResults, isCancelled);
     return page.results.take(maxResults).map(googleSearchResult).toList();
@@ -57,8 +71,12 @@ class GoogleSearchService implements SearchProvider {
     int maxResults = 5,
     IsCancelled isCancelled = neverCancelled,
   }) async {
+    final question = _questions;
+    bool isOver() => isCancelled() || question != _questions;
+
+    await _rateLimiter.wait();
     final address = googleSearchUrl(query, forImages: true);
-    final page = await _read(address, 'images', maxResults, isCancelled);
+    final page = await _read(address, 'images', maxResults, isOver);
     return page.results.take(maxResults).map(googleImageResult).toList();
   }
 
@@ -74,7 +92,7 @@ class GoogleSearchService implements SearchProvider {
         throw SearchCheckLeftException(type);
       }
       if (isCancelled()) throw const SearchCancelledException();
-      await _rateLimiter.acquire();
+      if (scriptName == 'results') await _rateLimiter.acquire();
       final page = await _reader.read(
         address,
         scriptName,
