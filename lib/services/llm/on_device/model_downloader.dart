@@ -24,10 +24,10 @@ class ModelDownloader {
     required this._store,
     this._client,
     this._hasher = sha256OfFile,
-    this._openPart = _openForWriting,
+    PartFileOpener? openPart,
     this.connectTimeout = const Duration(seconds: 30),
     this.stallTimeout = const Duration(seconds: 60),
-  });
+  }) : _openPart = openPart ?? _openForWriting;
 
   static Future<RandomAccessFile> _openForWriting(File file, FileMode mode) =>
       file.open(mode: mode);
