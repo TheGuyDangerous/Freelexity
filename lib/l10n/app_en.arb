@@ -486,6 +486,10 @@
   "@settingsGroqApiKey": {
     "description": "Label of the field for the Groq API key."
   },
+  "claudeCredentialLabel": "Claude API key or access token",
+  "@claudeCredentialLabel": {
+    "description": "Claude credential field when access token testing is enabled."
+  },
   "claudeKeyLabel": "Claude API Key",
   "@claudeKeyLabel": {
     "description": "Label of the field for the Claude API key."

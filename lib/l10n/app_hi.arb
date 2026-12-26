@@ -100,6 +100,7 @@
   "settingsApiKeysSection": "API कुंजियाँ",
   "settingsBraveApiKey": "Brave API कुंजी",
   "settingsGroqApiKey": "Groq API कुंजी",
+  "claudeCredentialLabel": "Claude API कुंजी या ऐक्सेस टोकन",
   "claudeKeyLabel": "Claude API कुंजी",
   "claudeKeySaved": "इस फ़ोन के सुरक्षित स्टोरेज में सहेजी गई",
   "claudeKeyCheck": "कुंजी जाँचें",
