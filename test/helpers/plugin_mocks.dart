@@ -1,29 +1,29 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-List<MethodCall> mockToastChannel() {
-  return _mockChannel(const MethodChannel('PonnamKarthik/fluttertoast'), true);
-}
+List<MethodCall> mockToastChannel() =>
+    mockChannel('PonnamKarthik/fluttertoast', (_) => true);
 
-List<MethodCall> mockTtsChannel() {
-  return _mockChannel(const MethodChannel('flutter_tts'), 1);
-}
+List<MethodCall> mockTtsChannel() => mockChannel('flutter_tts', (_) => 1);
 
-List<MethodCall> mockAudioSessionChannel() {
-  return _mockChannel(const MethodChannel('freelexity/audio_session'), null);
-}
+List<MethodCall> mockAudioSessionChannel() =>
+    mockChannel('freelexity/audio_session', (_) => null);
 
 void mockDocumentsFolder(String path) {
-  _mockChannel(const MethodChannel('plugins.flutter.io/path_provider'), path);
+  mockChannel('plugins.flutter.io/path_provider', (_) => path);
 }
 
-List<MethodCall> _mockChannel(MethodChannel channel, Object? reply) {
+List<MethodCall> mockChannel(
+  String name,
+  Object? Function(MethodCall call) answer,
+) {
+  final channel = MethodChannel(name);
   final calls = <MethodCall>[];
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
   messenger.setMockMethodCallHandler(channel, (call) async {
     calls.add(call);
-    return reply;
+    return answer(call);
   });
   addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
   return calls;

@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/custom_page_route.dart';
 import 'package:freelexity/l10n/l10n.dart';
 import 'package:freelexity/screens/search/search_screen.dart';
 import 'package:freelexity/screens/thread/thread_loading_screen.dart';
@@ -12,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/l10n.dart';
 import '../../helpers/plugin_mocks.dart';
+import '../../helpers/route_recorder.dart';
 import '../../widgets/quick_actions/fakes.dart';
 
 void main() {
@@ -24,16 +24,16 @@ void main() {
     picker = FakeImagePicker(image: testPhoto);
   });
 
-  late _Pushes pushes;
+  late RouteRecorder routes;
 
   Future<void> pumpSearch(WidgetTester tester) async {
     usePhoneSize(tester);
-    pushes = _Pushes();
+    routes = RouteRecorder();
     await tester.pumpWidget(
       ChangeNotifierProvider(
         create: (_) => ThemeProvider(),
         child: MaterialApp(
-          navigatorObservers: [pushes],
+          navigatorObservers: [routes],
           localizationsDelegates: L10n.delegates,
           supportedLocales: L10n.supportedLocales,
           home: QuickActionHost(
@@ -69,7 +69,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 500));
 
       expect(picker.sources, [source]);
-      expect(pushes.loadingQueries, ['Eiffel Tower history']);
+      final searches = routes.pages.whereType<ThreadLoadingScreen>();
+      expect(searches.map((page) => page.query), ['Eiffel Tower history']);
       await tester.pumpWidget(const SizedBox());
       await tester.pump(const Duration(seconds: 5));
     });
@@ -89,14 +90,4 @@ void main() {
 
     expect(find.byKey(const Key('photo-search')), findsNothing);
   });
-}
-
-class _Pushes extends NavigatorObserver {
-  final List<String> loadingQueries = [];
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    final page = route is CustomPageRoute ? route.child : null;
-    if (page is ThreadLoadingScreen) loadingQueries.add(page.query);
-  }
 }
