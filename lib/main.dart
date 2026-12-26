@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'l10n/app_strings_sync.dart';
 import 'l10n/l10n.dart';
 import 'l10n/locale_provider.dart';
 import './screens/splash_screen.dart';
@@ -40,9 +41,8 @@ class MyApp extends StatelessWidget {
           locale: localeProvider.locale,
           localizationsDelegates: L10n.delegates,
           supportedLocales: L10n.supportedLocales,
-          builder: (context, child) => L10n.sync(
-            context,
-            HomeWidgetSyncer(child: KeyboardDismisser(child: child!)),
+          builder: (context, child) => AppStringsSync(
+            child: HomeWidgetSyncer(child: KeyboardDismisser(child: child!)),
           ),
           home: const SplashScreen(),
           routes: {
