@@ -18,8 +18,9 @@ class _WarmStartState extends State<WarmStart> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addObserver(this);
-    unawaited(sharedGoogleSearch.warmUp());
+    WidgetsBinding.instance
+      ..addObserver(this)
+      ..addPostFrameCallback((_) => sharedGoogleSearch.warmUp());
   }
 
   @override

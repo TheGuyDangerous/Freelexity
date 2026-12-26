@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/assistant/answer_engine_setup.dart';
 import '../../helpers/l10n/l10n.dart';
+import '../../helpers/llm/fake_claude.dart';
 
 void main() {
   setUpAnswerEngine();
