@@ -1972,5 +1972,17 @@
         "example": "8.4"
       }
     }
+  },
+  "modelDescriptionQwenSmallQ8": "The smallest model at 8-bit quantization: closer to its full quality, a little bigger and slower than Q4_K_M.",
+  "@modelDescriptionQwenSmallQ8": {
+    "description": "Model manager: description of Qwen2.5 0.5B Instruct in Q8_0 quantization."
+  },
+  "modelDescriptionLlamaSmallQ4": "Llama 3.2 1B at Q4_0, which llama.cpp speeds up on most recent ARM phones. Slightly rougher than Q4_K_M.",
+  "@modelDescriptionLlamaSmallQ4": {
+    "description": "Model manager: description of Llama 3.2 1B Instruct in Q4_0 quantization."
+  },
+  "modelDescriptionLlamaSmallQ8": "Llama 3.2 1B at 8-bit quantization: better summaries than Q4_K_M, at about one and a half times the size and memory.",
+  "@modelDescriptionLlamaSmallQ8": {
+    "description": "Model manager: description of Llama 3.2 1B Instruct in Q8_0 quantization."
   }
 }

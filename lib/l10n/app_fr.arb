@@ -362,5 +362,8 @@
   "threadGoogleSlowHint": "Les résultats de Google sont lus sur sa page web, ce qui prend un peu plus de temps qu'avec Brave.",
   "threadTakingLong": "Cela prend plus de temps que d'habitude. Les pages lentes, Google et les modèles sur l'appareil peuvent demander un moment.",
   "onDeviceUnsupportedCpu": "Ce téléphone exécute des apps 32 bits, qui ne peuvent pas utiliser de modèles sur l'appareil. Utilisez Groq ou un serveur local pour les résumés.",
-  "modelsSpeed": "Dernière réponse sur ce téléphone : {speed} jetons par seconde"
+  "modelsSpeed": "Dernière réponse sur ce téléphone : {speed} jetons par seconde",
+  "modelDescriptionQwenSmallQ8": "Le plus petit modèle en quantification 8 bits : plus proche de sa qualité complète, un peu plus gros et plus lent que Q4_K_M.",
+  "modelDescriptionLlamaSmallQ4": "Llama 3.2 1B en Q4_0, que llama.cpp accélère sur la plupart des téléphones ARM récents. Un peu moins fin que Q4_K_M.",
+  "modelDescriptionLlamaSmallQ8": "Llama 3.2 1B en quantification 8 bits : de meilleurs résumés que Q4_K_M, pour environ une fois et demie sa taille et sa mémoire."
 }

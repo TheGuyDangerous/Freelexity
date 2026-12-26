@@ -54,6 +54,11 @@ int estimateRamBytes(int fileBytes) => fileBytes + fileBytes ~/ 5 + 300 * _mb;
 
 /// Small instruction-tuned models that run on phones, smallest first.
 /// Sizes and checksums come from the Hugging Face API for each revision.
+///
+/// The small models come in more than one quantization: Q4_K_M as the
+/// default, Q8_0 for summaries closer to the full model, and Q4_0, which
+/// llama.cpp repacks for the dot-product and matrix instructions of recent
+/// ARM CPUs, as the faster choice.
 const List<CuratedModel> curatedModels = [
   CuratedModel(
     id: 'qwen2.5-0.5b-instruct-q4_k_m',
@@ -69,6 +74,36 @@ const List<CuratedModel> curatedModels = [
     quantization: 'Q4_K_M',
     ramBytes: 800 * _mb,
     license: 'Apache 2.0',
+  ),
+  CuratedModel(
+    id: 'qwen2.5-0.5b-instruct-q8_0',
+    name: 'Qwen2.5 0.5B Instruct Q8_0',
+    description:
+        'The smallest model at 8-bit quantization: closer to its full quality, a little bigger and slower than Q4_K_M.',
+    repo: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF',
+    revision: '9217f5db79a29953eb74d5343926648285ec7e67',
+    fileName: 'qwen2.5-0.5b-instruct-q8_0.gguf',
+    sizeBytes: 675710816,
+    sha256: 'ca59ca7f13d0e15a8cfa77bd17e65d24f6844b554a7b6c12e07a5f89ff76844e',
+    parameters: '0.5B',
+    quantization: 'Q8_0',
+    ramBytes: 1000 * _mb,
+    license: 'Apache 2.0',
+  ),
+  CuratedModel(
+    id: 'llama-3.2-1b-instruct-q4_0',
+    name: 'Llama 3.2 1B Instruct Q4_0',
+    description:
+        'Llama 3.2 1B at Q4_0, which llama.cpp speeds up on most recent ARM phones. Slightly rougher than Q4_K_M.',
+    repo: 'bartowski/Llama-3.2-1B-Instruct-GGUF',
+    revision: '067b946cf014b7c697f3654f621d577a3e3afd1c',
+    fileName: 'Llama-3.2-1B-Instruct-Q4_0.gguf',
+    sizeBytes: 773025920,
+    sha256: 'fa0390e7c043f89ae1847bd6682d748041a99d4ef3de0e0b27d33b6af97a8be8',
+    parameters: '1.2B',
+    quantization: 'Q4_0',
+    ramBytes: 1150 * _mb,
+    license: 'Llama 3.2 Community License',
   ),
   CuratedModel(
     id: 'llama-3.2-1b-instruct-q4_k_m',
@@ -98,6 +133,21 @@ const List<CuratedModel> curatedModels = [
     quantization: 'Q4_K_M',
     ramBytes: 1400 * _mb,
     license: 'Apache 2.0',
+  ),
+  CuratedModel(
+    id: 'llama-3.2-1b-instruct-q8_0',
+    name: 'Llama 3.2 1B Instruct Q8_0',
+    description:
+        'Llama 3.2 1B at 8-bit quantization: better summaries than Q4_K_M, at about one and a half times the size and memory.',
+    repo: 'bartowski/Llama-3.2-1B-Instruct-GGUF',
+    revision: '067b946cf014b7c697f3654f621d577a3e3afd1c',
+    fileName: 'Llama-3.2-1B-Instruct-Q8_0.gguf',
+    sizeBytes: 1321083008,
+    sha256: '432f310a77f4650a88d0fd59ecdd7cebed8d684bafea53cbff0473542964f0c3',
+    parameters: '1.2B',
+    quantization: 'Q8_0',
+    ramBytes: 1800 * _mb,
+    license: 'Llama 3.2 Community License',
   ),
   CuratedModel(
     id: 'llama-3.2-3b-instruct-q4_k_m',

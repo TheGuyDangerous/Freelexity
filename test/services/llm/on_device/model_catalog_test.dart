@@ -9,6 +9,24 @@ void main() {
     expect(names, contains('Phi-3.5 mini'));
   });
 
+  test('offers the small models in more than one quantization', () {
+    Set<String> quantizations(String id) => {
+          for (final model in curatedModels)
+            if (model.id.startsWith(id)) model.quantization,
+        };
+
+    expect(quantizations('qwen2.5-0.5b'), {'Q4_K_M', 'Q8_0'});
+    expect(quantizations('llama-3.2-1b'), {'Q4_0', 'Q4_K_M', 'Q8_0'});
+    // The recommended default stays the balanced one.
+    expect(curatedModels.singleWhere((m) => m.recommended).id,
+        'llama-3.2-1b-instruct-q4_k_m');
+    for (final model in curatedModels) {
+      expect(model.fileName.toLowerCase(),
+          contains(model.quantization.toLowerCase()),
+          reason: model.id);
+    }
+  });
+
   test('every entry is pinned to an exact, verifiable GGUF file', () {
     final hex40 = RegExp(r'^[0-9a-f]{40}$');
     final hex64 = RegExp(r'^[0-9a-f]{64}$');
