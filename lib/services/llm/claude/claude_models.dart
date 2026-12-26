@@ -1,6 +1,11 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'claude_api.dart';
+import 'claude_exception.dart';
+import 'claude_key_store.dart';
 
 const String defaultClaudeModel = 'claude-opus-5-5';
 
@@ -21,11 +26,23 @@ class ClaudeModels {
     return models.isEmpty ? builtIn : models;
   }
 
+  Future<void> refresh() async {
+    final key = await const ClaudeKeyStore().read();
+    if (key.isEmpty) return;
+    try {
+      await save(await const ClaudeApi().listModels(key));
+    } on ClaudeException catch (e) {
+      debugPrint('Could not refresh the Claude models: ${e.problem.name}');
+    }
+  }
+
   Future<void> save(List<String> models) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(prefsKey, models);
   }
 }
+
+String claudeModelLine(String id) => id.split('-').elementAtOrNull(1) ?? id;
 
 String claudeModelName(String id) => id
     .replaceFirst('claude-', '')

@@ -10,4 +10,7 @@ class AnswerModel {
     required this.id,
     required this.name,
   });
+
+  bool isSame(AnswerModel? other) =>
+      other != null && provider == other.provider && id == other.id;
 }

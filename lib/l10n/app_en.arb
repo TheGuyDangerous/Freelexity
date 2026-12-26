@@ -68,6 +68,55 @@
   "@searchHint": {
     "description": "Placeholder text in the search field."
   },
+  "modelChoose": "Choose a model",
+  "@modelChoose": {
+    "description": "Button at the question field when no model can be used yet."
+  },
+  "modelButtonLabel": "Answers by {model}. Change model",
+  "@modelButtonLabel": {
+    "description": "Read out by screen readers for the model button; model is the name of the chosen model.",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "modelSheetTitle": "Who writes the answer?",
+  "@modelSheetTitle": {
+    "description": "Title of the sheet where the model is chosen."
+  },
+  "modelSheetHint": "Your choice counts from the next question on.",
+  "@modelSheetHint": {
+    "description": "Under the title of the model sheet."
+  },
+  "modelAddKey": "Add key",
+  "@modelAddKey": {
+    "description": "Button next to a provider that needs an API key."
+  },
+  "modelSetUp": "Set up",
+  "@modelSetUp": {
+    "description": "Button next to a provider that has to be set up first."
+  },
+  "modelMoreClaude": "More Claude models",
+  "@modelMoreClaude": {
+    "description": "Shows the older Claude models in the model sheet."
+  },
+  "modelHintOpus": "Strong at almost everything",
+  "@modelHintOpus": {
+    "description": "Short hint for the Opus models."
+  },
+  "modelHintSonnet": "Quicker, and costs less",
+  "@modelHintSonnet": {
+    "description": "Short hint for the Sonnet models."
+  },
+  "modelHintHaiku": "The fastest and cheapest",
+  "@modelHintHaiku": {
+    "description": "Short hint for the Haiku models."
+  },
+  "modelHintFable": "The most capable, slower and the most expensive",
+  "@modelHintFable": {
+    "description": "Short hint for the Fable models."
+  },
   "shareAppText": "Try {appName}:\n{url}",
   "@shareAppText": {
     "description": "Text copied when the user shares the app; appName is the app's name and url its download page.",
