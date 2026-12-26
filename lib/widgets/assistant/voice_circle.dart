@@ -22,6 +22,7 @@ class VoiceCircle extends StatefulWidget {
     required this.mode,
     this.level = 0,
     this.size = defaultSize,
+    this.intensity = 1,
     this.onTap,
   });
 
@@ -39,6 +40,10 @@ class VoiceCircle extends StatefulWidget {
   final double level;
 
   final double size;
+
+  /// How much the circle moves: 1 is the design, 0 keeps it still (only the
+  /// colours show the state), 1.5 pulses and ripples more.
+  final double intensity;
   final VoidCallback? onTap;
 
   static String semanticLabelFor(VoiceCircleMode mode, AppLocalizations l10n) {
@@ -54,14 +59,16 @@ class VoiceCircle extends StatefulWidget {
     }
   }
 
-  /// How much the circle is scaled at pulse progress [t] (0..1).
-  static double pulseScale(VoiceCircleMode mode, double t) {
+  /// How much the circle is scaled at pulse progress [t] (0..1), with the
+  /// pulse [intensity] (see [VoiceCircle.intensity]).
+  static double pulseScale(VoiceCircleMode mode, double t,
+      {double intensity = 1}) {
     final eased = Curves.easeInOut.transform(t.clamp(0.0, 1.0));
     switch (mode) {
       case VoiceCircleMode.idle:
-        return 0.96 + 0.04 * eased;
+        return 1 - 0.04 * intensity + 0.04 * intensity * eased;
       case VoiceCircleMode.responding:
-        return 0.95 + 0.10 * eased;
+        return 1 - 0.05 * intensity + 0.10 * intensity * eased;
       case VoiceCircleMode.listening:
       case VoiceCircleMode.processing:
         return 1.0;
@@ -92,10 +99,24 @@ class _VoiceCircleState extends State<VoiceCircle>
   @override
   void didUpdateWidget(VoiceCircle oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.mode != widget.mode) _applyMode(oldWidget.mode);
+    if (oldWidget.mode != widget.mode ||
+        (oldWidget.intensity == 0) != (widget.intensity == 0)) {
+      _applyMode(oldWidget.mode);
+    }
   }
 
   void _applyMode(VoiceCircleMode? previous) {
+    if (widget.intensity <= 0) {
+      // Still: no pulse and no wave, the water stands at its level.
+      _pulse
+        ..stop()
+        ..value = 0;
+      _wave
+        ..stop()
+        ..value = 0;
+      _rise.value = widget.mode == VoiceCircleMode.listening ? 1 : 0;
+      return;
+    }
     switch (widget.mode) {
       case VoiceCircleMode.idle:
       case VoiceCircleMode.responding:
@@ -144,7 +165,9 @@ class _VoiceCircleState extends State<VoiceCircle>
           // Smooths the raw level a little so the ripple does not jitter.
           child: TweenAnimationBuilder<double>(
             tween: Tween(
-                end: mode == VoiceCircleMode.listening ? widget.level : 0),
+                end: mode == VoiceCircleMode.listening
+                    ? (widget.level * widget.intensity).clamp(0.0, 1.0)
+                    : 0),
             duration: const Duration(milliseconds: 50),
             builder: (context, level, _) => AnimatedBuilder(
               animation: Listenable.merge([_pulse, _wave, _rise]),
@@ -161,7 +184,8 @@ class _VoiceCircleState extends State<VoiceCircle>
                     ),
                   Transform.scale(
                     key: const ValueKey('voice-circle-pulse'),
-                    scale: VoiceCircle.pulseScale(mode, _pulse.value),
+                    scale: VoiceCircle.pulseScale(mode, _pulse.value,
+                        intensity: widget.intensity),
                     child: Container(
                       key: const ValueKey('voice-circle-ring'),
                       width: size,

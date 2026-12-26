@@ -12,8 +12,10 @@ import 'package:freelexity/screens/assistant/assistant_screen.dart';
 import 'package:freelexity/screens/assistant/voice_assistant_controller.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/assistant_platform_bridge.dart';
+import 'package:freelexity/services/voice_assistant/assistant_settings.dart';
 import 'package:freelexity/services/voice_assistant/speech_input.dart';
 import 'package:freelexity/theme/theme_provider.dart';
+import 'package:freelexity/widgets/assistant/voice_circle.dart';
 import 'package:freelexity/utils/assistant_launch.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -46,7 +48,8 @@ void main() {
   tearDown(() => output.finish());
 
   Future<void> showApp(WidgetTester tester, AssistantLaunch launch,
-      {Locale? locale}) async {
+      {Locale? locale,
+      AssistantSettings settings = const AssistantSettings()}) async {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(channel, (call) async {
       platformCalls.add(call.method);
@@ -63,6 +66,7 @@ void main() {
       ],
       child: AssistantApp(
         launch: launch,
+        settings: settings,
         controller: controller,
         bridge: AssistantPlatformBridge(),
         openUrl: (url) async => openedUrls.add(url),
@@ -110,6 +114,18 @@ void main() {
 
     expect(controller.status, VoiceAssistantStatus.idle);
     expect(input.startCalls, 0);
+  });
+
+  testWidgets('waits for a tap when Settings say so', (tester) async {
+    await showApp(tester, assist,
+        settings: const AssistantSettings(listenOnOpen: false));
+
+    expect(controller.status, VoiceAssistantStatus.idle);
+    expect(input.startCalls, 0);
+
+    await tester.tap(find.byType(VoiceCircle));
+    await tester.pump();
+    expect(controller.status, VoiceAssistantStatus.listening);
   });
 
   testWidgets('closing the overlay finishes the activity', (tester) async {

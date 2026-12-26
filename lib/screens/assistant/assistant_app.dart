@@ -7,6 +7,7 @@ import '../../l10n/locale_provider.dart';
 import '../../models/voice_assistant_models.dart';
 import '../../services/search_history.dart';
 import '../../services/voice_assistant/assistant_platform_bridge.dart';
+import '../../services/voice_assistant/assistant_settings.dart';
 import '../../services/voice_assistant/device_speech_input.dart';
 import '../../services/voice_assistant/preferred_speech_input.dart';
 import '../../services/voice_assistant/search_answer_engine.dart';
@@ -29,6 +30,8 @@ Future<void> runAssistant() async {
       AssistantLaunch.fromRoute(binding.platformDispatcher.defaultRouteName);
   // The language picked in the app's settings, read before the first frame.
   final localeProvider = await LocaleProvider.load();
+  // The assistant page in Settings: activation, circle, haptics and voice.
+  final settings = await const AssistantSettingsStore().load();
   runApp(
     MultiProvider(
       providers: [
@@ -37,6 +40,7 @@ Future<void> runAssistant() async {
       ],
       child: AssistantApp(
         launch: launch,
+        settings: settings,
         bridge: AssistantPlatformBridge(),
         controller: VoiceAssistantController(
           speechInput: PreferredSpeechInput(
@@ -47,7 +51,11 @@ Future<void> runAssistant() async {
             whisper: WhisperSpeechInput(),
           ),
           answerEngine: SearchAnswerEngine(),
-          speechOutput: TtsSpeechOutput(),
+          speechOutput: TtsSpeechOutput(
+            voiceName: settings.voiceName,
+            voiceLocale: settings.voiceLocale,
+            speechRate: settings.speechRate,
+          ),
           // The Library lists the assistant's answers with the app's searches
           // (unless incognito mode is on).
           saveAnswer: _saveToHistory,
@@ -83,6 +91,7 @@ class AssistantApp extends StatefulWidget {
     required this.launch,
     required this.controller,
     required this.bridge,
+    this.settings = const AssistantSettings(),
     this.openUrl = _openExternally,
     this.threadBuilder = _threadFor,
   });
@@ -90,6 +99,9 @@ class AssistantApp extends StatefulWidget {
   final AssistantLaunch launch;
   final VoiceAssistantController controller;
   final AssistantPlatformBridge bridge;
+
+  /// The assistant page in Settings.
+  final AssistantSettings settings;
 
   /// Opens a source link (in the browser by default).
   final Future<void> Function(String url) openUrl;
@@ -124,7 +136,7 @@ class _AssistantAppState extends State<AssistantApp> {
   Future<void> _relaunch(AssistantLaunch launch) async {
     _navigatorKey.currentState?.popUntil((route) => route.isFirst);
     await _controller.cancel();
-    if (launch.autoListen) await _controller.startListening();
+    if (_listensOnOpen(launch)) await _controller.startListening();
   }
 
   void _openAnswer(VoiceAnswer answer) {
@@ -133,9 +145,15 @@ class _AssistantAppState extends State<AssistantApp> {
     ));
   }
 
+  /// The microphone opens straight away unless the system says the user
+  /// prefers typing or the user chose to start with a tap in Settings.
+  bool _listensOnOpen(AssistantLaunch launch) =>
+      launch.autoListen && widget.settings.listenOnOpen;
+
   Widget _buildOverlay(BuildContext context) => AssistantScreen(
         controller: _controller,
-        autoListen: widget.launch.autoListen,
+        autoListen: _listensOnOpen(widget.launch),
+        settings: widget.settings,
         onDismiss: widget.bridge.finish,
         onOpenAnswer: _openAnswer,
         onOpenSource: (source) => widget.openUrl(source.url),

@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../l10n/l10n.dart';
 import '../../models/voice_assistant_models.dart';
+import '../../services/voice_assistant/assistant_settings.dart';
 import '../../utils/constants.dart';
 import '../../widgets/assistant/assistant_answer_card.dart';
 import '../../widgets/assistant/voice_circle.dart';
@@ -18,6 +22,7 @@ class AssistantScreen extends StatefulWidget {
     required this.controller,
     required this.onDismiss,
     this.autoListen = true,
+    this.settings = const AssistantSettings(),
     this.onOpenAnswer,
     this.onOpenSource,
     this.onOpenPermissionSettings,
@@ -28,6 +33,10 @@ class AssistantScreen extends StatefulWidget {
 
   /// Start listening as soon as the overlay is shown.
   final bool autoListen;
+
+  /// Circle size, animation and haptic feedback from the assistant page in
+  /// Settings.
+  final AssistantSettings settings;
 
   final VoidCallback onDismiss;
 
@@ -63,12 +72,14 @@ class AssistantScreen extends StatefulWidget {
 
 class _AssistantScreenState extends State<AssistantScreen> {
   late final AppLifecycleListener _lifecycle;
+  late VoiceAssistantStatus _status = _controller.status;
 
   VoiceAssistantController get _controller => widget.controller;
 
   @override
   void initState() {
     super.initState();
+    _controller.addListener(_onStatusChanged);
     // Leaving the overlay (home button, another app) ends the session so
     // the mic and the voice do not keep running in the background.
     _lifecycle = AppLifecycleListener(onHide: _controller.cancel);
@@ -81,8 +92,29 @@ class _AssistantScreenState extends State<AssistantScreen> {
 
   @override
   void dispose() {
+    _controller.removeListener(_onStatusChanged);
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// A short vibration when the microphone opens, the answer arrives or
+  /// something fails, unless it is turned off in Settings.
+  void _onStatusChanged() {
+    final status = _controller.status;
+    if (status == _status) return;
+    _status = status;
+    if (!widget.settings.hapticFeedback) return;
+    switch (status) {
+      case VoiceAssistantStatus.listening:
+        unawaited(HapticFeedback.lightImpact());
+      case VoiceAssistantStatus.responding:
+        unawaited(HapticFeedback.mediumImpact());
+      case VoiceAssistantStatus.error:
+        unawaited(HapticFeedback.heavyImpact());
+      case VoiceAssistantStatus.idle:
+      case VoiceAssistantStatus.processing:
+        break;
+    }
   }
 
   Future<void> _dismiss() async {
@@ -152,6 +184,8 @@ class _AssistantScreenState extends State<AssistantScreen> {
           VoiceCircle(
             mode: AssistantScreen.circleModeFor(status),
             level: _controller.level,
+            size: widget.settings.circleSize.diameter,
+            intensity: widget.settings.animation.intensity,
             onTap: _controller.toggle,
           ),
           const SizedBox(height: 8),
