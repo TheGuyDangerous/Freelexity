@@ -7,12 +7,12 @@ import '../l10n/locale_provider.dart';
 import '../screens/home/home_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
 import '../screens/splash/splash_screen.dart';
+import '../theme/glass_theme.dart';
 import '../theme/theme_provider.dart';
 import '../utils/constants.dart';
 import '../utils/liquid_glass.dart';
 import '../widgets/common/keyboard_dismisser.dart';
 import '../widgets/quick_actions/home_widget_syncer.dart';
-import 'glass_page_transitions.dart';
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
@@ -24,9 +24,7 @@ class MyApp extends StatelessWidget {
         return MaterialApp(
           title: AppConstants.appName,
           theme: LiquidGlass.isAvailable
-              ? themeProvider.theme.copyWith(
-                  pageTransitionsTheme: const GlassPageTransitions(),
-                )
+              ? glassTheme(themeProvider.theme, themeProvider.seedColor)
               : themeProvider.theme,
           locale: localeProvider.locale,
           localizationsDelegates: L10n.delegates,
