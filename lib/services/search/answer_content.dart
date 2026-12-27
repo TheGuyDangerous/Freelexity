@@ -15,7 +15,7 @@ String _describe(AnswerSource source) {
   final text = _textOf(source);
   final date = _date.firstMatch(text)?[1];
   final origin = date == null ? source.site : '${source.site}, $date';
-  return '${source.title} ($origin): '
+  return '${source.title.replaceAll('):', ')')} ($origin): '
       '${text.replaceFirst(_date, '').replaceFirst(_end, '')}';
 }
 

@@ -1,5 +1,5 @@
-import '../../../utils/words.dart';
 import 'sentence_end.dart';
+import 'telling_words.dart';
 
 const int _fewestSharedWords = 2;
 
@@ -11,7 +11,7 @@ final RegExp _end = RegExp(r'[.!?।]*$');
 String withSourceNumbers(String answer, String content) {
   final sources = {
     for (final source in _source.allMatches(content))
-      source[1]!: _telling(source[2]!),
+      source[1]!: tellingWords(source[2]!),
   };
   var isCode = false;
   return answer
@@ -27,7 +27,7 @@ String withSourceNumbers(String answer, String content) {
 String _numbered(String line, Map<String, Set<String>> sources) =>
     line.replaceAllMapped(_sentence, (match) {
       final sentence = match[0]!;
-      final number = _closest(_telling(sentence), sources);
+      final number = _closest(tellingWords(sentence), sources);
       if (number == null) return sentence;
       return sentence.replaceFirstMapped(_end, (end) => ' [$number]${end[0]}');
     });
@@ -44,8 +44,3 @@ String? _closest(Set<String> words, Map<String, Set<String>> sources) {
   final isSure = most >= _fewestSharedWords && most * 2 >= words.length;
   return isSure ? closest : null;
 }
-
-Set<String> _telling(String text) => {
-  for (final word in wordsOf(text))
-    if (word.length > 3 || int.tryParse(word) != null) word,
-};
