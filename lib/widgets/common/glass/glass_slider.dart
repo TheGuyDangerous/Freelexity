@@ -23,6 +23,13 @@ class GlassSlider extends StatelessWidget {
     this.divisions,
   });
 
+  double _onStep(double value) {
+    final steps = divisions;
+    if (steps == null) return value;
+    final range = max - min;
+    return min + ((value - min) / range * steps).round() / steps * range;
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!LiquidGlass.isAvailable) return fallback;
@@ -39,7 +46,7 @@ class GlassSlider extends StatelessWidget {
           'label': label,
           'isEnabled': onChanged != null,
         },
-        onChanged: (value) => onChanged?.call(value! as double),
+        onChanged: (value) => onChanged?.call(_onStep(value! as double)),
       ),
     );
   }
