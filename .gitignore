@@ -35,3 +35,4 @@ app.*.map.json
 /android/app/release
 
 /lib/l10n/app_localizations*.dart
+/tool/pictures/finger/Finger.xcodeproj/
