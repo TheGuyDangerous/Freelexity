@@ -30,7 +30,7 @@ class GoogleRequest {
 
   bool isAnsweredBy(GooglePage page) =>
       page.hasEnough(wanted) &&
-      (page.state != 'loading' ||
+      (page.hasAllResults ||
           scriptName == 'images' ||
           hasEnoughSites(page, wanted));
 }
