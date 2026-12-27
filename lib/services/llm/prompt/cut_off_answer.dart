@@ -11,6 +11,8 @@ String withoutCutOffMark(String answer) => isCutOff(answer)
     ? answer.substring(0, answer.length - _mark.length)
     : answer;
 
+String withCutOffMark(String answer) => '$answer$_mark';
+
 String endAtLastSentence(String answer) {
   final lines = answer.trimRight().split('\n');
   final last = lines.removeLast();
@@ -18,14 +20,14 @@ String endAtLastSentence(String answer) {
   if (ends.isNotEmpty) {
     lines.add(last.substring(0, ends.last.end));
   } else if (lines.isEmpty) {
-    return '$last$_mark';
+    return withCutOffMark(last);
   }
   while (lines.isNotEmpty && _isLoose(lines.last)) {
     lines.removeLast();
   }
   final text = lines.join('\n');
   final isCodeOpen = '```'.allMatches(text).length.isOdd;
-  return '$text${isCodeOpen ? '\n```\n' : ''}$_mark';
+  return withCutOffMark('$text${isCodeOpen ? '\n```\n' : ''}');
 }
 
 bool _isLoose(String line) =>
