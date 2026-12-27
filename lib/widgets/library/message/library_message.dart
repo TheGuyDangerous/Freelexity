@@ -27,7 +27,8 @@ class LibraryMessage extends StatelessWidget {
     final textTheme = theme.textTheme;
     final textColor = theme.colorScheme.onSurface;
 
-    return Center(
+    return SafeArea(
+      top: false,
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(

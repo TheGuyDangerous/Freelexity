@@ -21,7 +21,9 @@ class SettingsList extends StatelessWidget {
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      padding:
+          const EdgeInsets.symmetric(horizontal: 20, vertical: 24) +
+          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

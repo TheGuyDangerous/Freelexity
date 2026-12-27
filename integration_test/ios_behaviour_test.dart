@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/main.dart' as app;
 import 'package:freelexity/screens/thread/thread_screen.dart';
+import 'package:freelexity/widgets/home/home_navigation_bar.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,7 +31,7 @@ void main() {
     await tester.tap(find.byIcon(Iconsax.close_square));
     await settle(tester);
     expect(find.byType(ThreadScreen), findsNothing);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(HomeNavigationBar), findsOneWidget);
 
     unawaited(
       tester
@@ -56,7 +57,7 @@ void main() {
     await tester.dragFrom(const Offset(5, 400), const Offset(300, 0));
     await settle(tester);
     expect(find.byType(ThreadScreen), findsNothing);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byType(HomeNavigationBar), findsOneWidget);
     await show(tester, 'home after a swipe back');
   });
 }

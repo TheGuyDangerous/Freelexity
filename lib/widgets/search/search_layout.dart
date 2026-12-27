@@ -11,7 +11,6 @@ class SearchLayout extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       top: false,
-      bottom: false,
       child: LayoutBuilder(
         builder: (context, constraints) => Column(
           children: [

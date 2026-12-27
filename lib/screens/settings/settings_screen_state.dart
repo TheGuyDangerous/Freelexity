@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../utils/liquid_glass.dart';
 import '../../widgets/settings/settings_list.dart';
 import '../../widgets/settings/settings_save_bar.dart';
 import 'settings_controller.dart';
@@ -43,7 +44,11 @@ class SettingsScreenState extends State<SettingsScreen> {
       listenable: _controller,
       builder: (context, _) => Scaffold(
         appBar: Navigator.of(context).canPop() ? AppBar() : null,
-        body: SafeArea(child: SettingsList(controller: _controller)),
+        extendBody: LiquidGlass.isAvailable,
+        body: SafeArea(
+          bottom: !LiquidGlass.isAvailable,
+          child: SettingsList(controller: _controller),
+        ),
         bottomNavigationBar: _controller.hasUnsavedChanges
             ? SettingsSaveBar(onSave: _save)
             : null,

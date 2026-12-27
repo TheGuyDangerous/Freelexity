@@ -1,21 +1,23 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+
+import 'native_touches.dart';
 
 class NativePart extends StatefulWidget {
   final String type;
   final Map<String, Object?> look;
   final ValueChanged<Object?>? onChanged;
+  final TouchRecognizers? touches;
 
   const NativePart({
     super.key,
     required this.type,
     this.look = const {},
     this.onChanged,
+    this.touches,
   });
 
   @override
@@ -23,17 +25,6 @@ class NativePart extends StatefulWidget {
 }
 
 class _NativePartState extends State<NativePart> {
-  static final Set<Factory<OneSequenceGestureRecognizer>> _touches = {
-    const Factory<HorizontalDragGestureRecognizer>(
-      HorizontalDragGestureRecognizer.new,
-    ),
-    Factory<LongPressGestureRecognizer>(
-      () => LongPressGestureRecognizer(
-        duration: const Duration(milliseconds: 150),
-      ),
-    ),
-  };
-
   MethodChannel? _channel;
   String _shown = '';
 
@@ -89,7 +80,9 @@ class _NativePartState extends State<NativePart> {
       viewType: 'freelexity/glass_${widget.type}',
       creationParams: _look(),
       creationParamsCodec: const StandardMessageCodec(),
-      gestureRecognizers: widget.onChanged == null ? null : _touches,
+      gestureRecognizers: widget.onChanged == null
+          ? null
+          : widget.touches ?? NativeTouches.insideLists,
       hitTestBehavior: widget.onChanged == null
           ? PlatformViewHitTestBehavior.transparent
           : PlatformViewHitTestBehavior.opaque,

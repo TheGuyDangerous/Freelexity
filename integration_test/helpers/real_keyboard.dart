@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/widgets/home/home_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pictures.dart';
@@ -24,7 +25,7 @@ class RealKeyboard {
     await waitUntilOpen();
     expect(hideButton, findsOneWidget);
     expect(
-      tester.getRect(find.byType(NavigationBar)).top,
+      tester.getRect(find.byType(HomeNavigationBar)).top,
       greaterThan(_screenHeight - height),
       reason: 'the keyboard covers the navigation bar',
     );
@@ -34,6 +35,9 @@ class RealKeyboard {
   Future<void> expectClosed() async {
     await waitUntil(tester, 'the keyboard closes', () => height == 0);
     expect(hideButton, findsNothing);
-    expect(tester.getRect(find.byType(NavigationBar)).bottom, _screenHeight);
+    expect(
+      tester.getRect(find.byType(HomeNavigationBar)).bottom,
+      _screenHeight,
+    );
   }
 }

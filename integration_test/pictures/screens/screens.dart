@@ -2,6 +2,7 @@ import 'package:freelexity/widgets/home/home_tabs.dart';
 
 import '../stage.dart';
 import 'parts.dart';
+import 'tabs.dart';
 import 'thread.dart';
 
 final Map<String, Future<void> Function(Stage)> screens = {
@@ -14,6 +15,11 @@ final Map<String, Future<void> Function(Stage)> screens = {
     await stage.showTab(HomeTabs.settings);
     await stage.picture('settings');
   },
+  'tabs': showTouchedTabs,
+  'tab_ends': showTabEnds,
+  'settings_changed': showSaveBar,
+  'tabs_covered': showTabsCovered,
+  'keyboard': showKeyboard,
   'thread': showThread,
   'source': showSource,
   'image': showImage,

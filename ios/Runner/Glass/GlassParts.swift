@@ -21,6 +21,7 @@ enum GlassParts {
       "slider": GlassSlider.init(send:),
       "surface": { _ in GlassSurface() },
       "switch": GlassSwitch.init(send:),
+      "tabs": GlassTabs.init(send:),
     ]
     for (name, make) in parts {
       let factory = GlassFactory(messenger: registrar.messenger(), make: make)

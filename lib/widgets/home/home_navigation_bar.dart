@@ -2,6 +2,9 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../common/glass/glass_symbols.dart';
+import '../common/glass/glass_tab.dart';
+import '../common/glass/glass_tabs.dart';
 
 class HomeNavigationBar extends StatelessWidget {
   final int currentIndex;
@@ -15,23 +18,34 @@ class HomeNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return NavigationBar(
-      selectedIndex: currentIndex,
-      onDestinationSelected: onTabSelected,
-      destinations: [
-        NavigationDestination(
-          icon: const Icon(Iconsax.search_normal),
-          label: context.l10n.navSearch,
-        ),
-        NavigationDestination(
-          icon: const Icon(Iconsax.book_1),
-          label: context.l10n.navLibrary,
-        ),
-        NavigationDestination(
-          icon: const Icon(Iconsax.setting_2),
-          label: context.l10n.navSettings,
-        ),
+    final l10n = context.l10n;
+
+    return GlassTabs(
+      tabs: [
+        GlassTab(title: l10n.navSearch, symbol: GlassSymbols.search),
+        GlassTab(title: l10n.navLibrary, symbol: GlassSymbols.library),
+        GlassTab(title: l10n.navSettings, symbol: GlassSymbols.settings),
       ],
+      selected: currentIndex,
+      onChanged: onTabSelected,
+      fallback: NavigationBar(
+        selectedIndex: currentIndex,
+        onDestinationSelected: onTabSelected,
+        destinations: [
+          NavigationDestination(
+            icon: const Icon(Iconsax.search_normal),
+            label: l10n.navSearch,
+          ),
+          NavigationDestination(
+            icon: const Icon(Iconsax.book_1),
+            label: l10n.navLibrary,
+          ),
+          NavigationDestination(
+            icon: const Icon(Iconsax.setting_2),
+            label: l10n.navSettings,
+          ),
+        ],
+      ),
     );
   }
 }
