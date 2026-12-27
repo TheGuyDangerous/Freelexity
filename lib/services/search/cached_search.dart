@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
 import '../../models/search_result.dart';
+import '../../utils/search_times/search_step.dart';
+import '../../utils/search_times/search_times.dart';
 import '../../utils/ttl_cache.dart';
 import 'result_cache.dart';
 import 'search_key.dart';
@@ -27,6 +29,7 @@ class CachedSearch {
     final key = _key(query, count);
 
     void keepPictures(List<SearchResult> found) {
+      searchTimes.mark(SearchStep.page);
       if (resultCache.get(key) != null) {
         resultCache.set(key, found);
         _disk.put(key, query, found);
@@ -43,6 +46,7 @@ class CachedSearch {
         isCancelled: isCancelled,
         onFound: keepPictures,
       );
+      searchTimes.mark(SearchStep.page);
       await _disk.put(key, query, found);
       final asked = provider.questionsAbout(query.trim());
       await _disk.putQuestions(key, query, asked);

@@ -392,5 +392,13 @@
   "assistantSettingsElevenLabsHint": "Les réponses sont lues par votre voix ElevenLabs, et par la voix du téléphone quand ElevenLabs est injoignable.",
   "onDeviceTooHot": "Votre téléphone est trop chaud pour exécuter le modèle sur l'appareil maintenant. Laissez-le refroidir, ou utilisez Claude ou un serveur local pour les résumés.",
   "assistantSettingsPositionHint": "Faites glisser le cercle vers le haut ou le bas pour déplacer l'assistant. Il s'ouvre là où vous l'avez laissé.",
-  "assistantSettingsPositionReset": "Remettre en bas"
+  "assistantSettingsPositionReset": "Remettre en bas",
+  "searchTimesTitle": "Secondes depuis la question",
+  "searchTimesPage": "Google a des résultats",
+  "searchTimesResults": "Résultats lus",
+  "searchTimesSource": "Première source",
+  "searchTimesWord": "Premier mot",
+  "searchTimesAnswer": "Réponse complète",
+  "searchTimesImages": "Les images",
+  "searchTimesRelated": "Questions associées"
 }
