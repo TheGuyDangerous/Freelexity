@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../l10n/l10n.dart';
 import '../../models/thread_section.dart';
 import '../../services/history/thread_saver.dart';
+import '../../widgets/model_picker/ask_for_model.dart';
 import '../../widgets/thread/questions/follow_up_bar.dart';
 import '../../widgets/thread/thread_app_bar.dart';
 import '../../widgets/thread/thread_section_list.dart';
@@ -16,45 +16,42 @@ class ThreadScreenState extends State<ThreadScreen>
   late final ThreadController _controller = ThreadController(
     searchService: widget.searchService,
     relatedQuestions: widget.relatedQuestionsService,
+    slowAfter: widget.slowAfter,
+    onFirstAnswer: () => _saver.addToHistory(),
   );
-  late final ThreadSaver _saver = ThreadSaver(
-    query: widget.query,
-    summary: widget.summary,
-    searchResults: widget.searchResults,
-  );
+  late final ThreadSaver _saver = ThreadSaver(_controller.sections);
   late final AnimationController _fade = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 300),
+    value: 1,
   );
 
   @override
   void initState() {
     super.initState();
-    _fade.forward();
-    _saver.addToHistory();
     if (widget.savedSections != null) {
       _controller.showSaved(widget.savedSections!);
-    } else {
+    } else if (widget.summary != null) {
       _controller.showAnswer(
-        ThreadSection(
-          query: widget.query,
-          summary: widget.summary,
-          model: widget.model,
-          searchResults: widget.searchResults,
-        ),
+        widget.query,
+        widget.summary!,
+        widget.searchResults,
       );
+    } else {
+      _controller.sections.add(ThreadSection(query: widget.query)..start());
+      WidgetsBinding.instance.addPostFrameCallback((_) => _search());
+      return;
     }
+    _saver.addToHistory();
   }
 
-  Future<void> _saveThread() async {
-    final isSaved = await _saver.save(_controller.sections);
-    if (!mounted) return;
-    final l10n = context.l10n;
-    final message = Text(isSaved ? l10n.threadSaved : l10n.threadSaveFailed);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: message));
+  Future<void> _search() async {
+    if (!await askForModel(context)) return _close();
+    if (mounted) await _controller.search(context, _controller.sections.first);
   }
 
   Future<void> _close() async {
+    if (!mounted) return;
     await _fade.reverse();
     if (!mounted) return;
     if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.of(context).pop();
@@ -79,7 +76,11 @@ class ThreadScreenState extends State<ThreadScreen>
         body: SafeArea(
           child: Column(
             children: [
-              ThreadAppBar(onClose: _close, onSave: _saveThread),
+              ThreadAppBar(
+                controller: _controller,
+                onClose: _close,
+                saver: _saver,
+              ),
               Expanded(
                 child: FadeTransition(
                   opacity: _fade,

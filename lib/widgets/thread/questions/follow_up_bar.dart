@@ -20,7 +20,8 @@ class _FollowUpBarState extends State<FollowUpBar> {
   final TextEditingController _textController = TextEditingController();
 
   Future<void> _ask(String question) async {
-    if (question.isEmpty || !await askForModel(context) || !mounted) return;
+    if (question.isEmpty || widget.controller.isLoading) return;
+    if (!await askForModel(context) || !mounted) return;
     unawaited(widget.controller.ask(context, question));
     _textController.clear();
   }
@@ -37,13 +38,12 @@ class _FollowUpBarState extends State<FollowUpBar> {
       padding: const EdgeInsets.all(16),
       child: ListenableBuilder(
         listenable: widget.controller,
-        builder: (context, child) => widget.controller.isLoading
-            ? const Center(child: CircularProgressIndicator())
-            : FollowUpInput(
-                modelButton: const ModelButton(),
-                controller: _textController,
-                onSubmitted: _ask,
-              ),
+        builder: (context, child) => FollowUpInput(
+          modelButton: const ModelButton(),
+          controller: _textController,
+          isAnswering: widget.controller.isLoading,
+          onSubmitted: _ask,
+        ),
       ),
     );
   }

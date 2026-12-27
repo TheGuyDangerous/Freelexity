@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/themed_app.dart';
 import 'fake_search_service.dart';
+import 'live_thread.dart';
 
 Future<void> pumpFollowUpThread(
   WidgetTester tester,
@@ -52,5 +53,5 @@ Future<void> tapAndAnswer(
   await tester.tap(find.text(question));
   await tester.pump();
   service.answer(question);
-  await tester.pumpAndSettle();
+  await settleThread(tester);
 }

@@ -8,24 +8,21 @@ import 'saved_threads.dart';
 import 'search_history.dart';
 
 class ThreadSaver {
-  final String query;
-  final String summary;
-  final List<Map<String, dynamic>> searchResults;
+  final List<ThreadSection> sections;
 
-  const ThreadSaver({
-    required this.query,
-    required this.summary,
-    required this.searchResults,
-  });
+  const ThreadSaver(this.sections);
+
+  String get _query => sections.first.query;
+  String? get _summary => sections.first.summary;
 
   Future<void> addToHistory() async {
     final prefs = await SharedPreferences.getInstance();
     final savedThreads = prefs.getStringList('saved_threads') ?? [];
     if (_isSaved(savedThreads)) return;
-    await const SearchHistory().add(query: query, summary: summary);
+    await const SearchHistory().add(query: _query, summary: _summary);
   }
 
-  Future<bool> save(List<ThreadSection> sections) async {
+  Future<bool> save() async {
     final images = sections
         .expand((section) => section.images ?? const <Map<String, String?>>[])
         .take(3)
@@ -33,9 +30,9 @@ class ThreadSaver {
     final fileName = 'thread_${DateTime.now().millisecondsSinceEpoch}.json';
     try {
       final thread = json.encode({
-        'query': query,
-        'summary': summary,
-        'searchResults': searchResults,
+        'query': _query,
+        'summary': _summary,
+        'searchResults': sections.first.searchResults ?? [],
         'images': images,
         'sections': sections,
       });
@@ -43,8 +40,8 @@ class ThreadSaver {
       await file.writeAsString(thread);
       debugPrint('Thread saved to file: ${file.path}');
       await _moveToSaved({
-        'query': query,
-        'summary': summary,
+        'query': _query,
+        'summary': _summary,
         'path': fileName,
         'timestamp': DateTime.now().toIso8601String(),
         'isSaved': true,
@@ -83,6 +80,6 @@ class ThreadSaver {
 
   bool _isSameQuestion(String entry) {
     final thread = json.decode(entry) as Map<String, dynamic>;
-    return thread['query'] == query;
+    return thread['query'] == _query;
   }
 }

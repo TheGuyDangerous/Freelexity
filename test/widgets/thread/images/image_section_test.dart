@@ -1,16 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:iconsax/iconsax.dart';
+import 'package:freelexity/widgets/thread/images/thread_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/thread/image_section_page.dart';
-
-List<String> imageUrls(WidgetTester tester) {
-  return tester
-      .widgetList<Image>(find.byType(Image))
-      .map((image) => (image.image as NetworkImage).url)
-      .toList();
-}
+import '../../../helpers/thread/sources_page.dart';
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -19,43 +13,30 @@ void main() {
     await pumpImages(tester, []);
 
     expect(find.byType(Image), findsNothing);
-    expect(find.byType(GridView), findsNothing);
   });
 
-  testWidgets('shows one image large and fills the grid with placeholders', (
+  for (var count = 1; count <= 5; count++) {
+    testWidgets('fills the whole row with $count images', (tester) async {
+      await pumpImages(tester, [for (var i = 0; i < count; i++) image('$i')]);
+
+      final tiles = find.byType(ThreadImage);
+      expect(tiles, findsNWidgets(count == 4 ? 3 : count));
+      expect(tester.getSize(tiles.first).height, 200);
+      expect(
+        tester.getRect(tiles.last).bottomRight,
+        const Offset(784, 200),
+        reason: 'no hole at the end of the row',
+      );
+    });
+  }
+
+  testWidgets('shows the small picture of Google, which always loads', (
     tester,
   ) async {
-    await pumpImages(tester, [image('a')]);
-
-    expect(imageUrls(tester), ['https://img.example/a.jpg']);
-    expect(
-      find.descendant(
-        of: find.byType(GridView),
-        matching: find.byIcon(Iconsax.image),
-      ),
-      findsNWidgets(4),
-    );
-  });
-
-  testWidgets('puts the first image large and the rest in the grid', (
-    tester,
-  ) async {
-    await pumpImages(tester, [image('a'), image('b'), image('c')]);
-
-    expect(imageUrls(tester), [
-      'https://img.example/a.jpg',
-      'https://img.example/b.jpg',
-      'https://img.example/c.jpg',
+    await pumpImages(tester, [
+      {...image('a'), 'thumbnail': 'https://img.example/small.jpg'},
     ]);
-    final grid = tester.widget<GridView>(find.byType(GridView));
-    expect(
-      (grid.childrenDelegate as SliverChildListDelegate).children,
-      hasLength(2),
-    );
-    final gridImages = find.descendant(
-      of: find.byType(GridView),
-      matching: find.byType(Image),
-    );
-    expect(gridImages, findsNWidgets(2));
+
+    expect(networkImageUrls(tester), ['https://img.example/small.jpg']);
   });
 }

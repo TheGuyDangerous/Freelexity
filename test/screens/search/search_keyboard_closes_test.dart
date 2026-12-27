@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/search/search_screen.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,7 +31,7 @@ void main() {
     await tester.pump();
 
     expect(phone.keyboardOpen, isFalse);
-    expect(tester.widget<ThreadLoadingScreen>(threadLoading).query, text);
+    expect(tester.widget<ThreadScreen>(threadLoading).query, text);
     await phone.closeApp();
   }, variant: iPhoneOnly);
 

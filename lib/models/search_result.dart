@@ -14,13 +14,31 @@ class SearchResult {
     required this.provider,
     this.description = '',
     this.isLinkHidden = false,
+    this.icon,
+    this.picture,
+    this.isVideo = false,
   });
+
+  factory SearchResult.fromMap(Map<String, dynamic> map) => SearchResult(
+    title: map['title'] as String,
+    url: map['url'] as String,
+    site: map['site'] as String,
+    description: map['description'] as String,
+    isLinkHidden: map['isLinkHidden'] as bool,
+    icon: map['icon'] as String?,
+    picture: map['picture'] as String?,
+    isVideo: map['isVideo'] == true,
+    provider: SearchProviderType.values.byName(map['provider'] as String),
+  );
 
   final String title;
   final String url;
   final String site;
   final String description;
   final bool isLinkHidden;
+  final String? icon;
+  final String? picture;
+  final bool isVideo;
   final SearchProviderType provider;
 
   Map<String, dynamic> toMap() => {
@@ -29,6 +47,9 @@ class SearchResult {
     'site': site,
     'description': description,
     'isLinkHidden': isLinkHidden,
+    'icon': ?icon,
+    'picture': ?picture,
+    if (isVideo) 'isVideo': true,
     'provider': provider.name,
   };
 
@@ -37,15 +58,21 @@ class SearchResult {
 }
 
 class ImageResult {
-  const ImageResult({required this.url, this.websiteName, this.favicon});
+  const ImageResult({
+    required this.url,
+    this.thumbnail,
+    this.websiteName,
+    this.favicon,
+  });
 
   final String url;
-
+  final String? thumbnail;
   final String? websiteName;
   final String? favicon;
 
   Map<String, String?> toMap() => {
     'url': url,
+    'thumbnail': ?thumbnail,
     'websiteName': websiteName,
     'favicon': favicon,
   };

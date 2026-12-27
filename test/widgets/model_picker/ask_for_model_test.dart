@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/widgets/model_picker/model_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,8 +28,7 @@ void main() {
   Future<void> search(WidgetTester tester) async {
     await tester.pumpWidget(localizedApp(home: const Text('home')));
     final page = MaterialPageRoute<void>(
-      builder: (_) =>
-          ThreadLoadingScreen(query: 'jaguar', searchService: service),
+      builder: (_) => ThreadScreen(query: 'jaguar', searchService: service),
     );
     unawaited(Navigator.of(tester.element(find.text('home'))).push(page));
     await waitForModelSheet(tester);
@@ -56,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('home'), findsOneWidget);
-    expect(find.byType(ThreadLoadingScreen), findsNothing);
+    expect(find.byType(ThreadScreen), findsNothing);
     expect(service.queries, isEmpty);
   });
 

@@ -47,6 +47,15 @@ void main() {
     expect(time.sleeps, isEmpty);
   });
 
+  test('waiting takes no slot from the next request', () async {
+    final rateLimiter = limiter();
+    await rateLimiter.wait();
+    await rateLimiter.acquire();
+    await rateLimiter.wait();
+    await rateLimiter.acquire();
+    expect(time.sleeps, [const Duration(seconds: 2)]);
+  });
+
   test('jitter adds a random extra delay', () async {
     final rateLimiter = limiter(
       jitter: const Duration(seconds: 1),

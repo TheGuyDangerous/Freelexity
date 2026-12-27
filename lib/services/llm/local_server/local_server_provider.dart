@@ -8,6 +8,7 @@ import 'local_server_address.dart';
 import 'local_server_api.dart';
 import 'local_server_models.dart';
 import 'local_server_reply.dart';
+import 'test_server.dart';
 
 class LocalServerProvider implements SummarizationProvider {
   final String endpoint;
@@ -38,20 +39,8 @@ class LocalServerProvider implements SummarizationProvider {
   Future<List<String>> listModels() async =>
       loadServerModels(_api(), connectTimeout);
 
-  Future<ConnectionTestResult> testConnection() async {
-    try {
-      final api = _api();
-      final models = await loadServerModels(api, connectTimeout);
-      return checkServerModels(models, base: api.base, wanted: model);
-    } on SummarizationException catch (e) {
-      return ConnectionTestResult(success: false, message: e.message);
-    } catch (e) {
-      return ConnectionTestResult(
-        success: false,
-        message: L10n.current.localServerTestFailed('$e'),
-      );
-    }
-  }
+  Future<ConnectionTestResult> testConnection() =>
+      testServer(_api, model: model, timeout: connectTimeout);
 
   @override
   Future<String> summarize({
@@ -63,6 +52,7 @@ class LocalServerProvider implements SummarizationProvider {
     user: SummarizationPrompt.user(query: query, content: content),
     maxTokens: maxTokens,
     temperature: 0.2,
+    onText: onText,
   );
 
   @override
@@ -71,12 +61,13 @@ class LocalServerProvider implements SummarizationProvider {
     required String user,
     int maxTokens = 350,
     double temperature = 0.7,
+    ValueChanged<String>? onText,
   }) async {
     final api = _api();
     if (model.trim().isEmpty) {
       throw SummarizationException(L10n.current.localServerChooseModel);
     }
-    final response = await api.post('/v1/chat/completions', {
+    final body = {
       'model': model,
       'messages': [
         {'role': 'system', 'content': system},
@@ -84,8 +75,14 @@ class LocalServerProvider implements SummarizationProvider {
       ],
       'max_tokens': maxTokens,
       'temperature': temperature,
-      'stream': false,
-    }, timeout: requestTimeout);
+      'stream': onText != null,
+    };
+    final response = await api.post(
+      '/v1/chat/completions',
+      body,
+      timeout: requestTimeout,
+      onText: onText,
+    );
     return readServerReply(response, base: api.base, model: model);
   }
 

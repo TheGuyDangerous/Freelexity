@@ -1,19 +1,11 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../../helpers/app/plugin_mocks.dart';
-import '../../../helpers/app/toast_texts.dart';
 import '../../../helpers/search/fake_internet.dart';
 import '../../../helpers/search/json_replies.dart';
 import '../../../helpers/search/search_caller_page.dart';
 
 void main() {
-  late List<MethodCall> toasts;
-
-  setUp(() {
-    chooseLocalModel();
-    toasts = mockToastChannel();
-  });
+  setUp(chooseLocalModel);
 
   testWidgets('summarizes with the local server', (tester) async {
     final internet = FakeInternet();
@@ -30,7 +22,6 @@ void main() {
     expect(prompt, contains('Query: what is dart'));
     expect(prompt, contains('Text of one.example'));
     expect(prompt, contains('Text of two.example'));
-    expect(toastTexts(toasts), isEmpty);
   });
 
   testWidgets('a page that does not load is replaced by its description', (

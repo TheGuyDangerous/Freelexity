@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import '../../l10n/l10n.dart';
 import '../../models/answer_source.dart';
 import '../../utils/constants.dart';
@@ -5,6 +7,7 @@ import '../llm/answer_models.dart';
 import '../llm/summarization_provider.dart';
 import '../llm/summarizer.dart';
 import '../search/answer_content.dart';
+import '../search/direct/needs_no_search.dart';
 import '../search/search_exceptions.dart';
 import '../search/search_provider.dart';
 import '../search/search_service.dart';
@@ -44,6 +47,8 @@ class SearchAnswerEngine implements AnswerEngine {
     if (await AnswerModels().selected() == null) {
       throw AnswerEngineNotConfiguredException(missingModelMessage);
     }
+    unawaited(_summarizer.warmUp(isNewQuestion: true));
+    if (needsNoSearch(query)) return [];
     final List<Map<String, dynamic>> results;
     try {
       results = await _searchService.search(query, isCancelled: isCancelled);
@@ -69,6 +74,7 @@ class SearchAnswerEngine implements AnswerEngine {
   @override
   Future<String> summarize(String query, List<AnswerSource> sources) async {
     try {
+      if (needsNoSearch(query)) return await _summarizer.chat(query);
       return await _summarizer.summarize(
         content: answerContent(sources),
         query: query,

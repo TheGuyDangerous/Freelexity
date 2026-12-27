@@ -1,14 +1,18 @@
+import 'package:flutter/foundation.dart';
+
 import '../../models/search_result.dart';
 import '../../utils/search_language.dart';
 import '../../utils/ttl_cache.dart';
+import 'result_cache.dart';
 import 'search_provider.dart';
 
 class CachedSearch {
   final SearchProvider provider;
   final TtlCache<String, List<SearchResult>> resultCache;
   final TtlCache<String, List<ImageResult>> imageCache;
+  final ResultCache _disk = ResultCache();
 
-  const CachedSearch({
+  CachedSearch({
     required this.provider,
     required this.resultCache,
     required this.imageCache,
@@ -18,15 +22,31 @@ class CachedSearch {
     String query,
     int count,
     IsCancelled isCancelled,
-  ) => _load(
-    resultCache,
-    _key(query, count),
-    () => provider.search(
-      query.trim(),
-      maxResults: count,
-      isCancelled: isCancelled,
-    ),
-  );
+    ValueChanged<List<SearchResult>>? onFound,
+  ) {
+    final key = _key(query, count);
+
+    void keepPictures(List<SearchResult> found) {
+      if (resultCache.get(key) != null) {
+        resultCache.set(key, found);
+        _disk.put(key, query, found);
+      }
+      onFound?.call(found);
+    }
+
+    return _load(resultCache, key, () async {
+      final kept = await _disk.get(key, query);
+      if (kept != null) return kept;
+      final found = await provider.search(
+        query.trim(),
+        maxResults: count,
+        isCancelled: isCancelled,
+        onFound: keepPictures,
+      );
+      if (found.isNotEmpty) await _disk.put(key, query, found);
+      return found;
+    });
+  }
 
   Future<List<ImageResult>> images(
     String query,

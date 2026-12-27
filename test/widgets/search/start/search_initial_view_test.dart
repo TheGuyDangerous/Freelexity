@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/app/custom_page_route.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/widgets/search/grid_background.dart';
 import 'package:freelexity/widgets/search/sparkle_logo.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,8 +41,8 @@ void main() {
     final route = routes.pushed.single as CustomPageRoute;
     expect(route.transitionDuration, const Duration(milliseconds: 300));
     final page = route.child;
-    expect(page, isA<ThreadLoadingScreen>());
-    expect((page as ThreadLoadingScreen).query, 'Who owns Antarctica?');
+    expect(page, isA<ThreadScreen>());
+    expect((page as ThreadScreen).query, 'Who owns Antarctica?');
 
     await tester.pump(const Duration(seconds: 5));
   });

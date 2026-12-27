@@ -18,6 +18,7 @@ abstract interface class SummarizationProvider {
     required String user,
     int maxTokens = 350,
     double temperature = 0.7,
+    ValueChanged<String>? onText,
   });
 }
 
@@ -34,7 +35,10 @@ class SummarizationPrompt {
   const SummarizationPrompt._();
 
   static const String _instructions =
-      'You are a helpful Search Summarizer Assistant. Summarize the following content concisely, focusing on the user query. Don\'t include the user query in the summary, or act like you are an AI.';
+      'You answer questions from numbered search results. Use only what the '
+      'results say. Start with the answer and keep it short. After each '
+      'sentence write the number of the result it comes from, like [2]. If '
+      'the results do not answer the question, say so.';
 
   static String get system => systemFor(SearchLanguage.code());
 
@@ -52,20 +56,11 @@ class SummarizationPrompt {
         _ => 'English',
       };
 
-  static String user({
-    required String query,
-    required String content,
-    int? maxContentChars,
-  }) {
-    var text = content;
-    if (maxContentChars != null && text.length > maxContentChars) {
-      text = text.substring(0, maxContentChars);
-    }
-    return 'Query: $query\nContent: $text';
-  }
+  static String user({required String query, required String content}) =>
+      'Query: $query\nContent: $content';
 
   static final RegExp _reasoning = RegExp(
-    r'<think>.*?</think>',
+    r'<think>.*?(</think>|$)',
     dotAll: true,
     caseSensitive: false,
   );

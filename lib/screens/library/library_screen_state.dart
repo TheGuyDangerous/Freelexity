@@ -6,7 +6,6 @@ import '../../l10n/l10n.dart';
 import '../../services/history/saved_thread_reader.dart';
 import '../../widgets/library/library_content.dart';
 import '../../widgets/library/toolbar/library_toolbar.dart';
-import '../thread/thread_loading_screen.dart';
 import '../thread/thread_screen.dart';
 import 'library_controller.dart';
 import 'library_screen.dart';
@@ -68,7 +67,7 @@ class LibraryScreenState extends State<LibraryScreen> {
       );
   }
 
-  void _search(String query) => _open(ThreadLoadingScreen(query: query));
+  void _search(String query) => _open(ThreadScreen(query: query));
 
   void _open(Widget screen) {
     unawaited(

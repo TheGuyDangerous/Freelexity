@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/models/search_result.dart';
-import 'package:freelexity/services/search/search_answer_builder.dart';
+import 'package:freelexity/models/search_stage.dart';
 import 'package:freelexity/services/search/search_exceptions.dart';
 import 'package:freelexity/services/search/search_provider.dart';
 import 'package:freelexity/services/search/search_service.dart';
@@ -15,19 +15,26 @@ class FakeSearchService extends Fake implements SearchService {
 
   final List<Completer<List<Map<String, String?>>>> imageSearches = [];
 
-  void answer(String query, {String? model}) =>
-      _searches.remove(query)!.complete({
-        'query': query,
-        'model': model,
-        'searchResults': <Map<String, dynamic>>[],
-        'summary': 'Answer to $query',
-      });
+  void answer(String query, {String? model}) => answerWith(query, {
+    'query': query,
+    'model': model,
+    'searchResults': <Map<String, dynamic>>[],
+    'summary': 'Answer to $query',
+  });
 
-  void fail(String query) => _searches.remove(query)!.complete(null);
+  void answerWith(String query, Map<String, dynamic> answer) =>
+      _searches.remove(query)!.complete(answer);
 
-  void leaveCheck(String query) => _searches
-      .remove(query)!
-      .completeError(const SearchCheckLeftException(SearchProviderType.google));
+  void failWith(String query, Object error) =>
+      _searches.remove(query)!.completeError(error);
+
+  void fail(String query) =>
+      failWith(query, const SearchNetworkException(SearchProviderType.google));
+
+  void leaveCheck(String query) => failWith(
+    query,
+    const SearchCheckLeftException(SearchProviderType.google),
+  );
 
   @override
   Future<List<Map<String, String?>>> searchImages(

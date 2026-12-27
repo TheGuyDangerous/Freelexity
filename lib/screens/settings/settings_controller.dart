@@ -6,6 +6,7 @@ import '../../utils/safe_change_notifier.dart';
 
 class SettingsController extends SafeChangeNotifier {
   bool enableImageSearch = true;
+  bool writeAnswerLive = true;
   bool isIncognitoMode = false;
   bool _hasUnsavedChanges = false;
 
@@ -24,6 +25,7 @@ class SettingsController extends SafeChangeNotifier {
     if (isDisposed) return;
     isIncognitoMode = prefs.getBool('incognitoMode') ?? false;
     enableImageSearch = prefs.getBool('enableImageSearch') ?? true;
+    writeAnswerLive = prefs.getBool('writeAnswerLive') ?? true;
     notifyListeners();
   }
 
@@ -31,6 +33,7 @@ class SettingsController extends SafeChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('incognitoMode', isIncognitoMode);
     await prefs.setBool('enableImageSearch', enableImageSearch);
+    await prefs.setBool('writeAnswerLive', writeAnswerLive);
     _hasUnsavedChanges = false;
     llmChanges.value++;
     notifyListeners();

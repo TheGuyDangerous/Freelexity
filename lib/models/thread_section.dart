@@ -1,11 +1,19 @@
+import '../services/search/direct/needs_no_search.dart';
+import '../utils/merge_sources.dart';
+import 'search_stage.dart';
+import 'thread_part.dart';
+
 class ThreadSection {
   final String query;
+  final Set<ThreadPart> loading = {};
+  final Set<ThreadPart> failed = {};
   String? summary;
   String? model;
   List<Map<String, dynamic>>? searchResults;
   List<String>? relatedQuestions;
   List<Map<String, String?>>? images;
-  bool failed;
+  SearchStage stage = SearchStage.searching;
+  bool isSlow = false;
   String? problem;
 
   ThreadSection({
@@ -15,39 +23,72 @@ class ThreadSection {
     this.searchResults,
     this.relatedQuestions,
     this.images,
-    this.failed = false,
-    this.problem,
   });
 
-  void showAnswer(Map<String, dynamic>? answer) {
-    searchResults = answer?['searchResults'] as List<Map<String, dynamic>>?;
-    summary = answer?['summary'] as String?;
-    model = answer?['model'] as String?;
-  }
-
   factory ThreadSection.fromJson(Map<String, dynamic> json) {
-    return ThreadSection(
+    final section = ThreadSection(
       query: json['query'] as String,
       summary: json['summary'] as String?,
       model: json['model'] as String?,
       searchResults: (json['searchResults'] as List<dynamic>?)
-          ?.map((item) => item as Map<String, dynamic>)
-          .toList(),
+          ?.cast<Map<String, dynamic>>(),
       relatedQuestions: (json['relatedQuestions'] as List<dynamic>?)
-          ?.map((item) => item as String)
-          .toList(),
-      images: (json['images'] as List<dynamic>?)
-          ?.map(
-            (item) => Map<String, String?>.from(item as Map<dynamic, dynamic>),
-          )
-          .toList(),
-      failed: json['summary'] == null,
+          ?.cast<String>(),
+      images: [
+        for (final image in json['images'] as List<dynamic>? ?? [])
+          Map<String, String?>.from(image as Map<dynamic, dynamic>),
+      ],
     );
+    if (section.summary == null) section.fail(null);
+    return section;
+  }
+
+  bool get isSearching => loading.contains(ThreadPart.answer);
+
+  bool get isAnswered => summary != null && !isSearching;
+
+  void start() {
+    summary = null;
+    model = null;
+    images = null;
+    relatedQuestions = null;
+    problem = null;
+    isSlow = false;
+    failed.clear();
+    final isChat = needsNoSearch(query);
+    stage = isChat ? SearchStage.summarizing : SearchStage.searching;
+    loading.addAll(isChat ? {ThreadPart.answer} : ThreadPart.values);
+  }
+
+  void showStage(SearchStage newStage) {
+    stage = newStage;
+    isSlow = false;
+    if (stage != SearchStage.searching) loading.remove(ThreadPart.sources);
+  }
+
+  void showDraft(Map<String, dynamic> draft) {
+    searchResults = mergeSources(
+      searchResults,
+      draft['searchResults'] as List<Map<String, dynamic>>,
+      mayGrow: loading.contains(ThreadPart.sources),
+    );
+    model = draft['model'] as String? ?? model;
+    final questions = draft['relatedQuestions'] as List<String>? ?? const [];
+    if (questions.isNotEmpty) relatedQuestions = questions;
+  }
+
+  void fail(String? problem) {
+    this.problem = problem;
+    summary = null;
+    model = null;
+    loading.clear();
+    final hasSources = searchResults?.isNotEmpty ?? false;
+    failed.add(hasSources ? ThreadPart.answer : ThreadPart.sources);
   }
 
   Map<String, dynamic> toJson() => {
     'query': query,
-    'summary': summary,
+    'summary': isAnswered ? summary : null,
     'model': model,
     'searchResults': searchResults,
     'relatedQuestions': relatedQuestions,

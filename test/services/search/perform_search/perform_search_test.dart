@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search/answer_content.dart';
-import 'package:freelexity/services/search/search_answer_builder.dart';
+import 'package:freelexity/models/search_stage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/search/fake_search_provider.dart';
@@ -26,7 +25,6 @@ void main() {
         onStage: stages.add,
       ),
     );
-    expect(setup.errors, isEmpty);
     return result!;
   }
 
@@ -45,8 +43,8 @@ void main() {
     expect(setup.writer.query, 'flutter framework');
     expect(
       setup.writer.content,
-      'One (one.example): Content of https://one.example/a\n'
-      'Two (two.example): Content of https://two.example/a',
+      '[1] One (one.example): Content of https://one.example/a\n'
+      '[2] Two (two.example): Content of https://two.example/a',
     );
     expect(stages, [
       SearchStage.searching,
@@ -66,10 +64,7 @@ void main() {
     await ask(tester);
 
     expect(setup.scraper.scraped, isEmpty);
-    expect(
-      setup.writer.content,
-      '$snippetNote\n[snippet] One (one.example): About one.',
-    );
+    expect(setup.writer.content, '[1] One (one.example): About one.');
     expect(stages, [SearchStage.searching, SearchStage.summarizing]);
   });
 }

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../utils/search_language.dart';
 import 'llm_settings.dart';
 import 'summarization_provider.dart';
+import 'provider_for.dart';
 import 'summarizer.dart';
 
 class RelatedQuestionsService {
@@ -10,7 +11,7 @@ class RelatedQuestionsService {
     LlmSettingsStore? settings,
     ProviderFactory? createProvider,
   }) : _settings = settings ?? LlmSettingsStore(),
-       _createProvider = createProvider ?? Summarizer.providerFor;
+       _createProvider = createProvider ?? providerFor;
 
   final LlmSettingsStore _settings;
   final ProviderFactory _createProvider;
@@ -26,26 +27,29 @@ class RelatedQuestionsService {
   Future<List<String>> generate({
     required String query,
     required String summary,
+    ValueChanged<List<String>>? onFound,
   }) async {
-    try {
-      final settings = await _settings.load();
-      final provider = await _createProvider(settings);
-      final reply = await provider.complete(
-        system: systemPrompt,
-        user:
-            'Query: $query\n\nSummary: $summary\n\nGenerate 4 thoughtful, '
-            'diverse follow-up questions that would naturally continue this '
-            'conversation:',
-        maxTokens: settings.provider == SummarizationProviderType.onDevice
-            ? 160
-            : 350,
-        temperature: 0.7,
-      );
-      return parseQuestions(reply);
-    } catch (e) {
-      debugPrint('Could not get related questions: $e');
-      return const [];
-    }
+    final settings = await _settings.load();
+    final provider = await _createProvider(settings);
+    final reply = await provider.complete(
+      system: systemPrompt,
+      user:
+          'Query: $query\n\nSummary: $summary\n\nGenerate 4 thoughtful, '
+          'diverse follow-up questions that would naturally continue this '
+          'conversation:',
+      maxTokens: settings.provider == SummarizationProviderType.onDevice
+          ? 160
+          : 350,
+      temperature: 0.7,
+      onText: (text) => onFound?.call(parseQuestions(_wholeLines(text))),
+    );
+    return parseQuestions(reply);
+  }
+
+  static String _wholeLines(String text) {
+    final isThinking = text.contains('<think>') && !text.contains('</think>');
+    final end = text.lastIndexOf('\n');
+    return isThinking || end < 0 ? '' : text.substring(0, end);
   }
 
   static final _numbering = RegExp(r'^\s*(?:\d+[.)]|[-*•])\s*');

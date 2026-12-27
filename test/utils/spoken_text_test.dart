@@ -30,6 +30,13 @@ void main() {
       );
     });
 
+    test('reads a table row by row', () {
+      expect(
+        toSpokenText('| Cat | Speed |\n|---|---|\n| Jaguar | 80 km/h |'),
+        'Cat, Speed. Jaguar, 80 km/h.',
+      );
+    });
+
     test('leaves underscores inside words alone', () {
       expect(toSpokenText('Use my_variable here.'), 'Use my_variable here.');
     });

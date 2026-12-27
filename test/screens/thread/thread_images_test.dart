@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/app/plugin_mocks.dart';
 import '../../helpers/search/fake_search_provider.dart';
+import '../../helpers/thread/live_thread.dart';
 import '../../helpers/thread/thread_page.dart';
 
 void main() {
@@ -22,12 +23,20 @@ void main() {
     );
   });
 
-  testWidgets('shows no images when the search fails', (tester) async {
+  testWidgets('offers to try again when the image search fails', (
+    tester,
+  ) async {
     final provider = FakeSearchProvider()
       ..failure = const SearchLayoutException(SearchProviderType.google);
     await pumpThreadWithImages(tester, provider);
 
     expect(provider.imageQueries, ['jaguar']);
-    expect(shownImages(tester), isEmpty);
+    expect(shownImages(tester), isNull);
+    expect(find.text('The images could not be loaded.'), findsOneWidget);
+
+    provider.failure = null;
+    await tester.tap(find.text('Try again').first);
+    await settleThread(tester);
+    expect(shownImages(tester), hasLength(1));
   });
 }

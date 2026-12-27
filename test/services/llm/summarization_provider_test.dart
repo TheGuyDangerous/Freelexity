@@ -11,17 +11,6 @@ void main() {
         'Query: q\nContent: page text',
       );
     });
-
-    test('cuts content to the given length', () {
-      expect(
-        SummarizationPrompt.user(
-          query: 'q',
-          content: 'abcdefghij',
-          maxContentChars: 4,
-        ),
-        'Query: q\nContent: abcd',
-      );
-    });
   });
 
   group('SummarizationPrompt.cleanReply', () {
@@ -32,6 +21,10 @@ void main() {
         ),
         'Final answer.',
       );
+    });
+
+    test('hides reasoning that is still being written', () {
+      expect(SummarizationPrompt.cleanReply('<think>step 1'), isEmpty);
     });
 
     test('leaves ordinary replies alone', () {
@@ -56,7 +49,7 @@ void main() {
       );
       expect(
         SummarizationPrompt.system,
-        startsWith('You are a helpful Search Summarizer Assistant.'),
+        startsWith('You answer questions from numbered search results.'),
       );
     });
 

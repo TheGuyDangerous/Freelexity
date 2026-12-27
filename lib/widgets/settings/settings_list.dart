@@ -29,7 +29,7 @@ class SettingsList extends StatelessWidget {
           const ApiKeysSection(),
           SearchSection(controller: controller),
           PrivacySection(controller: controller),
-          const SummarizationSection(),
+          SummarizationSection(controller: controller),
           if (defaultTargetPlatform == TargetPlatform.android)
             const AssistantSection(),
           const ThemeSection(),

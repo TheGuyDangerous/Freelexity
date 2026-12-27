@@ -1,18 +1,20 @@
-import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import 'send_button.dart';
 
 class FollowUpInput extends StatelessWidget {
   final Widget? modelButton;
   final TextEditingController controller;
   final ValueChanged<String> onSubmitted;
+  final bool isAnswering;
 
   const FollowUpInput({
     super.key,
     this.modelButton,
     required this.controller,
     required this.onSubmitted,
+    this.isAnswering = false,
   });
 
   @override
@@ -48,8 +50,8 @@ class FollowUpInput extends StatelessWidget {
                   child: modelButton,
                 ),
               ),
-              IconButton(
-                icon: Icon(Iconsax.send_1, color: theme.colorScheme.primary),
+              SendButton(
+                isAnswering: isAnswering,
                 onPressed: () => onSubmitted(controller.text),
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../utils/spoken_text.dart';
 import '../offline_label.dart';
 import 'history_item_icon.dart';
 
@@ -9,13 +10,11 @@ class HistoryItemHeader extends StatelessWidget {
 
   const HistoryItemHeader({super.key, required this.item});
 
-  String _shorten(String text) =>
-      text.length > 100 ? '${text.substring(0, 100)}...' : text;
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
+    final summary = item['summary'] as String?;
     final isSaved = item['isSaved'] == true;
 
     return Padding(
@@ -46,7 +45,9 @@ class HistoryItemHeader extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _shorten(item['summary'] as String? ?? l10n.libraryNoSummary),
+                  summary == null
+                      ? l10n.libraryNoSummary
+                      : toSpokenText(summary, maxChars: 200),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.7),
                   ),

@@ -15,6 +15,7 @@ class FakeResultSearch extends Fake implements SearchService {
     String query, {
     int maxResults = SearchService.resultCount,
     IsCancelled isCancelled = neverCancelled,
+    ValueChanged<List<Map<String, dynamic>>>? onFound,
   }) async {
     queries.add(query);
     if (error case final error?) throw error;
@@ -25,6 +26,9 @@ class FakeResultSearch extends Fake implements SearchService {
 class FakeSummarizer extends Fake implements Summarizer {
   String? content;
   String? query;
+
+  @override
+  Future<void> warmUp({bool isNewQuestion = false}) async {}
 
   @override
   Future<String> summarize({
