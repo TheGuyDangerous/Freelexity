@@ -3,7 +3,7 @@ description: "An open-source answer engine built with Flutter."
 
 publish_to: 'none'
 
-version: 0.28.27+107
+version: 0.28.28+108
 
 environment:
   sdk: ^3.14.0
