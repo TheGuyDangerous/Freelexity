@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../../../l10n/l10n.dart';
-import '../prompt/checked_answer.dart';
+import '../prompt/answer_check.dart';
 import '../prompt/clean_reply.dart';
 import '../prompt/small_model_prompt.dart';
 import '../summarization_provider.dart';
@@ -81,18 +81,16 @@ class OnDeviceProvider implements SummarizationProvider {
       written: written,
       isShort: isShort || (await _conditions.read()).shouldSave,
     );
+    final check = AnswerCheck(query, content, written: written);
     final summary = await complete(
       system: prompt.system,
       user: prompt.user,
       grammar: prompt.grammar,
       maxTokens: 1100,
       temperature: 0.2,
-      onText: onText == null
-          ? null
-          : (text) =>
-                onText(checkedDraft(text, question: query, content: content)),
+      onText: onText == null ? null : (text) => onText(check.draft(text)),
     );
-    final answer = checkedAnswer(summary, question: query, content: content);
+    final answer = check.answer(summary);
     final isNothing = answer.isEmpty && written.isEmpty;
     return isNothing ? L10n.current.answerNotFound : answer;
   }

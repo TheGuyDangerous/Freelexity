@@ -34,4 +34,20 @@ void main() {
       '[5] Hive (c.example): Nectar is about 80 % water, honey only 18 %.',
     );
   });
+
+  test('a title with a bracket does not hide where the source comes from', () {
+    final content = answerContent(const [
+      AnswerSource(
+        title: 'Interface (UPI): How It Works',
+        url: 'https://a.example/1',
+        snippet: 'Money moves between two banks at once.',
+      ),
+    ]);
+
+    expect(
+      content,
+      '[1] Interface (UPI) How It Works (a.example): '
+      'Money moves between two banks at once.',
+    );
+  });
 }

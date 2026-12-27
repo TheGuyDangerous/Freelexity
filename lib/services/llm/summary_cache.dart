@@ -4,6 +4,8 @@ import 'package:crypto/crypto.dart';
 
 import '../../utils/disk_cache.dart';
 
+const int _answerVersion = 2;
+
 class SummaryCache extends DiskCache {
   static const String prefsKey = 'summaryCache';
 
@@ -15,7 +17,9 @@ class SummaryCache extends DiskCache {
     required String query,
     required String content,
   }) {
-    final input = utf8.encode('$providerId\u0000$query\u0000$content');
+    final input = utf8.encode(
+      '$_answerVersion\u0000$providerId\u0000$query\u0000$content',
+    );
     return sha256.convert(input).toString();
   }
 }

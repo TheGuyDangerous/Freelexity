@@ -29,8 +29,10 @@ const Map<String, Set<String>> _commonWords = {
 
 final RegExp _devanagari = RegExp(r'\p{Script=Devanagari}', unicode: true);
 
+bool isHindi(String text) => _devanagari.hasMatch(text);
+
 String languageOf(String question) {
-  if (_devanagari.hasMatch(question)) return 'Hindi';
+  if (isHindi(question)) return 'Hindi';
   final words = wordsOf(question);
   var language = appLanguage();
   var most = _count(words, language);
@@ -42,6 +44,9 @@ String languageOf(String question) {
   }
   return language;
 }
+
+bool isCommonWord(String word) =>
+    _commonWords.values.any((words) => words.contains(word));
 
 int _count(List<String> words, String language) =>
     words.where((_commonWords[language] ?? const {}).contains).length;
