@@ -118,6 +118,7 @@
   "settingsSearchSection": "खोज",
   "settingsImageSearch": "तस्वीरों की खोज चालू करें",
   "settingsImageSearchDescription": "खोज के नतीजों में तस्वीरें दिखाएँ",
+  "settingsMoreInfo": "और जानकारी",
   "settingsImageSearchDialogTitle": "तस्वीरों की खोज",
   "settingsImageSearchDialogBody": "चालू होने पर, Google से मिली संबंधित तस्वीरें खोज के नतीजों में दिखती हैं।\n\nइसे बंद करने पर तस्वीरें न डाउनलोड होंगी, न दिखेंगी। इससे डेटा कम ख़र्च होता है और नतीजे जल्दी लोड हो सकते हैं।",
   "settingsGoogleReset": "Google का डेटा रीसेट करें",

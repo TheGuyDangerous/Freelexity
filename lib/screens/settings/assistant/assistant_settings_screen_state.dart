@@ -4,6 +4,7 @@ import '../../../l10n/l10n.dart';
 import '../../../services/voice_assistant/settings/assistant_setup.dart';
 import '../../../services/voice_assistant/speaking/system_voices.dart';
 import '../../../widgets/settings/assistant/assistant_settings_list.dart';
+import '../../../widgets/settings/common/settings_page.dart';
 import 'assistant_settings_controller.dart';
 import 'assistant_settings_screen.dart';
 import 'eleven_labs_voices_controller.dart';
@@ -51,8 +52,8 @@ class AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.assistantSettingsTitle)),
+    return SettingsPage(
+      title: context.l10n.assistantSettingsTitle,
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) => _controller.isLoaded
@@ -60,7 +61,7 @@ class AssistantSettingsScreenState extends State<AssistantSettingsScreen> {
                 controller: _controller,
                 onOpenPhoneSettings: _openPhoneSettings,
               )
-            : const Center(child: CircularProgressIndicator()),
+            : const Center(child: CircularProgressIndicator.adaptive()),
       ),
     );
   }

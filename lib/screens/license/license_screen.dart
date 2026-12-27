@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../widgets/common/glass/glass_back_button.dart';
+import '../../widgets/common/glass/glass_icon_button.dart';
 import '../../widgets/license/license_contact.dart';
 import '../../widgets/license/license_header.dart';
 import '../../widgets/license/license_text.dart';
@@ -16,6 +18,8 @@ class LicenseScreen extends StatelessWidget {
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surface,
+        leadingWidth: GlassIconButton.barWidth,
+        leading: GlassBackButton.inBar,
         title: Text(
           context.l10n.licenseTitle,
           style: theme.textTheme.titleLarge?.copyWith(

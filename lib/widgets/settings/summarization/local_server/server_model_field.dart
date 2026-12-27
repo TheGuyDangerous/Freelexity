@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
+import '../../common/field_decoration.dart';
 import 'server_model_picker.dart';
 
 class ServerModelField extends StatelessWidget {
@@ -21,10 +22,10 @@ class ServerModelField extends StatelessWidget {
       key: const Key('server-model'),
       controller: controller,
       autocorrect: false,
-      decoration: InputDecoration(
-        labelText: context.l10n.summarizationServerModel,
-        hintText: 'llama3.2:1b',
-        suffixIcon: models.isEmpty
+      decoration: fieldDecoration(
+        context.l10n.summarizationServerModel,
+        hint: 'llama3.2:1b',
+        suffix: models.isEmpty
             ? null
             : ServerModelPicker(
                 models: models,

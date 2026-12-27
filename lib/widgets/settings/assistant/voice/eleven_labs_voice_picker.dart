@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/assistant/assistant_settings_controller.dart';
 import '../../../../services/voice_assistant/speaking/eleven_labs_voice.dart';
+import '../../../common/glass/glass_button.dart';
 
 class ElevenLabsVoicePicker extends StatelessWidget {
   final AssistantSettingsController controller;
@@ -54,10 +55,15 @@ class ElevenLabsVoicePicker extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 8),
-        TextButton(
-          key: const Key('elevenlabs-load'),
+        GlassButton(
+          text: l10n.assistantSettingsElevenLabsLoad,
+          isBusy: elevenLabs.isLoading,
           onPressed: elevenLabs.isLoading ? null : elevenLabs.load,
-          child: Text(l10n.assistantSettingsElevenLabsLoad),
+          fallback: TextButton(
+            key: const Key('elevenlabs-load'),
+            onPressed: elevenLabs.isLoading ? null : elevenLabs.load,
+            child: Text(l10n.assistantSettingsElevenLabsLoad),
+          ),
         ),
       ],
     );

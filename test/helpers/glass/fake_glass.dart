@@ -7,12 +7,18 @@ import '../app/plugin_mocks.dart';
 class FakeGlass {
   final List<MethodCall> _calls = mockChannel(
     'flutter/platform_views',
-    (_) => null,
+    (call) => call.method == 'create' ? _letItShow(call.arguments) : null,
   );
 
   FakeGlass() {
     LiquidGlass.isAvailable = true;
     addTearDown(() => LiquidGlass.isAvailable = false);
+  }
+
+  static Object? _letItShow(Object? part) {
+    final id = (part! as Map<Object?, Object?>)['id'];
+    mockChannel('freelexity/glass/$id', (_) => null);
+    return null;
   }
 
   int count(String method) =>

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/liquid_glass.dart';
+
 class SettingsIcon extends StatelessWidget {
   final IconData icon;
 
@@ -8,6 +10,17 @@ class SettingsIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (LiquidGlass.isAvailable) {
+      return Container(
+        width: 30,
+        height: 30,
+        decoration: BoxDecoration(
+          color: theme.colorScheme.primary,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, color: theme.colorScheme.onPrimary, size: 19),
+      );
+    }
 
     return Container(
       padding: const EdgeInsets.all(8),

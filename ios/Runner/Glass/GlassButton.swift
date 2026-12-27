@@ -30,6 +30,10 @@ final class GlassButton: UIButton, GlassPart {
     shown.preferredSymbolConfigurationForImage = .init(pointSize: size, weight: .medium)
     shown.symbolContentTransition = UISymbolContentTransition(.replace)
     shown.imagePadding = 6
+    shown.showsActivityIndicator = look.flag("isBusy")
+    if look.flag("isDestructive"), look.flag("isEnabled") {
+      shown.baseForegroundColor = .systemRed
+    }
     shown.cornerStyle = .capsule
     shown.contentInsets = .zero
     if let text = look.text("text") {
