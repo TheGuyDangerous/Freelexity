@@ -3,17 +3,17 @@ import 'answer_grammar.dart';
 import 'fit_content.dart';
 import 'question_form.dart';
 import 'question_language.dart';
+import 'retelling_prompt.dart';
+import 'retold_sources.dart';
+import 'small_model_instructions.dart';
+import 'source_line.dart';
+
+export 'small_model_instructions.dart';
 
 const int _contentTokens = 1500;
 const int _contentTokensToContinue = 900;
 const int _lettersToContinue = 1200;
-
-const String smallModelInstructions =
-    'You explain things clearly and correctly to curious people, using the '
-    'facts from numbered search results. You answer the question directly '
-    'first. Then you explain it with concrete details, each fact once. You '
-    'leave out what you are not sure about, you never invent facts and you '
-    'never write about the results themselves.';
+const int _fewestToRetell = 3;
 
 const List<String> closingHeadings = [
   '\n## Conclusion',
@@ -21,8 +21,6 @@ const List<String> closingHeadings = [
   '\n## In Summary',
   '\n## Additional Info',
 ];
-
-final RegExp _title = RegExp(r'^(\[\d+\]) .*? \(([^()]*)\): ', multiLine: true);
 
 const String _factInstructions =
     'You answer questions only from numbered search results. If the results '
@@ -35,8 +33,7 @@ const String _factInstructions =
   String written = '',
   bool isShort = false,
 }) {
-  final asked = languageOf(question);
-  final language = asked == hinglish ? 'English' : asked;
+  final language = answerLanguage(question);
   final isHindi = language == 'Hindi';
   final isNew = written.isEmpty;
   final form = !isNew
@@ -44,8 +41,17 @@ const String _factInstructions =
       : isShort || isHindi
       ? AnswerForm.fact
       : formFor(question);
+  if (form == AnswerForm.fact && !isShort) {
+    final sources = retoldSources(question, content);
+    if (sources.length >= _fewestToRetell) {
+      return retellingPrompt(question, sources, language: language);
+    }
+  }
   final sources = fitContent(
-    content.replaceAllMapped(_title, (line) => '${line[1]} ${line[2]}: '),
+    content.replaceAllMapped(
+      sourceLine,
+      (line) => '[${line[1]}] ${line[3]}: ${line[4]}',
+    ),
     isNew ? _contentTokens : _contentTokensToContinue,
   );
   final start = written.length > _lettersToContinue
@@ -61,6 +67,6 @@ const String _factInstructions =
       if (!isNew) 'The answer so far:\n${written.substring(start)}',
       '${form.task} Write in $language.',
     ].join('\n\n'),
-    grammar: answerGrammar(form, isHindi: isHindi),
+    grammar: answerGrammar(form.grammar, isHindi: isHindi),
   );
 }
