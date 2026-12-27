@@ -10,10 +10,12 @@ import 'services/llm/clean_up_old_settings.dart';
 import 'services/search/remove_brave_settings.dart';
 import 'theme/theme_provider.dart';
 import 'utils/constants.dart';
+import 'utils/liquid_glass.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppConstants.initialize();
+  await LiquidGlass.load();
   await cleanUpOldSettings();
   await removeBraveSettings();
   final localeProvider = await LocaleProvider.load(syncWithAndroid: true);

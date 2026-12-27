@@ -55,6 +55,16 @@ All Dart code must adhere to the official [Dart Style Guide](https://dart.dev/gu
 
 Files have at most 100 lines (50 to 60 is better), `build` methods at most 50, one widget per file and no comments. `dart tool/check_structure.dart` checks this, also on every pull request.
 
+### Liquid Glass on iOS
+
+On iOS 26 and later the widgets in `lib/widgets/common/glass` show Apple's own controls. Each takes the widget for Android and older iOS as `fallback`. Icons in them are SF Symbols, listed in `GlassSymbols`.
+
+Golden tests cannot show these controls, so take pictures on a simulator:
+
+- `tool/pictures/build.sh` builds the app with sample data. It needs CocoaPods.
+- `tool/pictures/take.sh <simulator id> <folder> [screen...]` starts the simulator, stores the pictures in dark, light and with large text, and shuts it down.
+- `integration_test/pictures/screens/screens.dart` lists the screens.
+
 ### Documentation Styleguide
 
 - Use [Markdown](https://daringfireball.net/projects/markdown).

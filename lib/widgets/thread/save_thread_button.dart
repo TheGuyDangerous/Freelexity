@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import '../../screens/thread/thread_controller.dart';
 import '../../services/history/thread_saver.dart';
+import '../common/glass/glass_icon_button.dart';
+import '../common/glass/glass_symbols.dart';
 
 class SaveThreadButton extends StatelessWidget {
   final ThreadController controller;
@@ -27,10 +29,19 @@ class SaveThreadButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: controller,
-      builder: (context, child) => IconButton(
-        icon: const Icon(Iconsax.document_download),
-        onPressed: controller.canSave ? () => _save(context) : null,
-      ),
+      builder: (context, child) {
+        final onPressed = controller.canSave ? () => _save(context) : null;
+
+        return GlassIconButton(
+          symbol: GlassSymbols.save,
+          label: context.l10n.settingsSave,
+          onPressed: onPressed,
+          fallback: IconButton(
+            icon: const Icon(Iconsax.document_download),
+            onPressed: onPressed,
+          ),
+        );
+      },
     );
   }
 }

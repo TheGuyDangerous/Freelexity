@@ -5,6 +5,10 @@ import 'package:freelexity/services/search/search_provider.dart';
 import 'package:freelexity/services/search/search_service.dart';
 
 class InstantSearch extends Fake implements SearchService {
+  final List<Map<String, String?>> images;
+
+  InstantSearch({this.images = const []});
+
   @override
   Future<Map<String, dynamic>?> performSearch(
     BuildContext context,
@@ -28,5 +32,5 @@ class InstantSearch extends Fake implements SearchService {
     String query, {
     int maxResults = 5,
     IsCancelled isCancelled = neverCancelled,
-  }) async => [];
+  }) async => images;
 }

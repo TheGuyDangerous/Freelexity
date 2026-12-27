@@ -1,0 +1,50 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../utils/liquid_glass.dart';
+import 'glass_button_space.dart';
+import 'glass_style.dart';
+import 'native_part.dart';
+
+class GlassButton extends StatelessWidget {
+  final String text;
+  final String? symbol;
+  final VoidCallback? onPressed;
+  final GlassStyle style;
+  final Widget fallback;
+
+  const GlassButton({
+    super.key,
+    required this.text,
+    required this.onPressed,
+    required this.fallback,
+    this.symbol,
+    this.style = GlassStyle.regular,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (!LiquidGlass.isAvailable) return fallback;
+    final textScaler = MediaQuery.textScalerOf(context);
+
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        GlassButtonSpace(text: text, hasSymbol: symbol != null),
+        Positioned.fill(
+          child: NativePart(
+            type: 'button',
+            look: {
+              'text': text,
+              'label': text,
+              'symbol': symbol,
+              'size': textScaler.scale(GlassButtonSpace.fontSize),
+              'style': style.name,
+              'isEnabled': onPressed != null,
+            },
+            onChanged: (_) => onPressed?.call(),
+          ),
+        ),
+      ],
+    );
+  }
+}
