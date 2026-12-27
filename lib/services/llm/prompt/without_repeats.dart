@@ -9,10 +9,11 @@ String withoutRepeats(String answer, {String written = ''}) {
     final words = tellingWords(sentence);
     final isPoint = sentence.startsWith('**');
     if (words.isEmpty || isPoint) return true;
-    final isRepeated = said.any(
-      (earlier) =>
-          words.difference(earlier).length <= words.length * _fewestNewWords,
-    );
+    final isRepeated = said.any((earlier) {
+      final news = words.difference(earlier);
+      return news.length <= words.length * _fewestNewWords &&
+          !news.any((word) => int.tryParse(word) != null);
+    });
     said.add(words);
     return !isRepeated;
   }

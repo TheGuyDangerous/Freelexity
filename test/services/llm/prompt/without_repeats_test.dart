@@ -20,6 +20,13 @@ void main() {
     );
   });
 
+  test('a new number is news', () {
+    const answer =
+        'The 1979 world cup was played in England. '
+        'The 1983 world cup was played in England.';
+    expect(withoutRepeats(answer), answer);
+  });
+
   test('named points stay', () {
     const answer = 'Ghee has less lactose.\n\n- **Lactose:** Ghee has less.';
     expect(withoutRepeats(answer), answer);

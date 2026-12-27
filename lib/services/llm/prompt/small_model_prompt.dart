@@ -33,8 +33,7 @@ const String _factInstructions =
   String written = '',
   bool isShort = false,
 }) {
-  final asked = languageOf(question);
-  final language = asked == hinglish ? 'English' : asked;
+  final language = answerLanguage(question);
   final isHindi = language == 'Hindi';
   final isNew = written.isEmpty;
   final form = !isNew

@@ -45,6 +45,11 @@ String languageOf(String question) {
   return language;
 }
 
+String answerLanguage(String text) {
+  final language = languageOf(text);
+  return language == hinglish ? 'English' : language;
+}
+
 bool isCommonWord(String word) =>
     _commonWords.values.any((words) => words.contains(word));
 

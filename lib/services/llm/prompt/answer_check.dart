@@ -3,6 +3,7 @@ import 'cut_off_answer.dart';
 import 'known_names.dart';
 import 'known_numbers.dart';
 import 'leading_numbers.dart';
+import 'question_language.dart';
 import 'source_numbers.dart';
 import 'without_repeats.dart';
 
@@ -10,8 +11,10 @@ class AnswerCheck {
   final String question;
   final String content;
   final String written;
+  late final bool _hasSameNames =
+      answerLanguage(question) == answerLanguage(content);
 
-  const AnswerCheck(this.question, this.content, {this.written = ''});
+  AnswerCheck(this.question, this.content, {this.written = ''});
 
   String answer(String text) {
     final checked = _checked(withoutCutOffMark(text));
@@ -28,7 +31,7 @@ class AnswerCheck {
   String _checked(String text) {
     final known = '$content $question';
     final numbers = withKnownNumbers(withoutLeadingNumbers(text), known);
-    final facts = withKnownNames(numbers, known);
+    final facts = _hasSameNames ? withKnownNames(numbers, known) : numbers;
     return withSourceNumbers(withoutRepeats(facts, written: written), content);
   }
 }
