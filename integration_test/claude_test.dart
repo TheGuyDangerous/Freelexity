@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/main.dart' as app;
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/services/llm/claude/claude_key_store.dart';
 import 'package:freelexity/widgets/model_picker/model_button.dart';
 import 'package:http/http.dart' as http;
@@ -69,8 +69,7 @@ void _walkThrough() {
     );
     final search = ClaudeSearch();
     final page = MaterialPageRoute<void>(
-      builder: (_) =>
-          ThreadLoadingScreen(query: 'jaguar', searchService: search),
+      builder: (_) => ThreadScreen(query: 'jaguar', searchService: search),
     );
     unawaited(navigator.push(page));
     await settle(tester);

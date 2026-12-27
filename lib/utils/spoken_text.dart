@@ -13,6 +13,10 @@ String toSpokenText(String markdown, {int maxChars = 450}) {
     RegExp(r'(?<![\w*])[*_](\S(?:.*?\S)?)[*_](?![\w*])'),
     (m) => m.group(1) ?? '',
   );
+  text = text
+      .replaceAll(RegExp(r'^[ \t]*\|[ \t|:-]+$', multiLine: true), '')
+      .replaceAll(RegExp(r'^[ \t]*\||\|[ \t]*$', multiLine: true), '')
+      .replaceAll(RegExp(r'[ \t]*\|[ \t]*'), ', ');
   text = text.replaceAll('`', '').replaceAll('*', '');
 
   final lines = <String>[];

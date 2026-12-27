@@ -36,15 +36,34 @@ import background_downloader
   private func registerDeviceChannel(with messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
       name: "com.sannidhya.freelexity/device", binaryMessenger: messenger)
-    channel.setMethodCallHandler { call, result in
-      guard call.method == "freeBytes" else {
+    channel.setMethodCallHandler { [weak self] call, result in
+      switch call.method {
+      case "conditions":
+        result([
+          "thermal": self?.androidThermalStatus ?? 0,
+          "batterySaver": ProcessInfo.processInfo.isLowPowerModeEnabled,
+        ])
+      case "freeBytes":
+        result(self?.freeBytes)
+      default:
         result(FlutterMethodNotImplemented)
-        return
       }
-      let home = URL(fileURLWithPath: NSHomeDirectory())
-      let key = URLResourceKey.volumeAvailableCapacityForImportantUsageKey
-      let values = try? home.resourceValues(forKeys: [key])
-      result(values?.volumeAvailableCapacityForImportantUsage)
+    }
+  }
+
+  private var freeBytes: Int64? {
+    let home = URL(fileURLWithPath: NSHomeDirectory())
+    let key = URLResourceKey.volumeAvailableCapacityForImportantUsageKey
+    let values = try? home.resourceValues(forKeys: [key])
+    return values?.volumeAvailableCapacityForImportantUsage
+  }
+
+  private var androidThermalStatus: Int {
+    switch ProcessInfo.processInfo.thermalState {
+    case .fair: return 1
+    case .serious: return 2
+    case .critical: return 4
+    default: return 0
     }
   }
 

@@ -28,31 +28,19 @@ Future<Map<String, dynamic>?> searchFromCaller(
   String query = 'flutter',
   http.Client? client,
 }) async {
+  Object? failure;
   final result = await tester.runAsync(() async {
     Future<Map<String, dynamic>?> perform() =>
         service.performSearch(context, query);
-    final result = await (client == null
-        ? perform()
-        : http.runWithClient(perform, () => client));
-    if (context.mounted && result == null) {
-      expect(
-        ModalRoute.of(context)!.isCurrent,
-        isTrue,
-        reason: 'performSearch leaves the screens to its caller',
-      );
-      Navigator.of(context).pop();
+    try {
+      return await (client == null
+          ? perform()
+          : http.runWithClient(perform, () => client));
+    } catch (e) {
+      failure = e;
+      return null;
     }
-    return result;
   });
-  await tester.pumpAndSettle();
+  if (failure != null) throw failure!;
   return result;
-}
-
-void expectBackHome() {
-  expect(find.text('caller'), findsNothing);
-  expect(
-    find.text('home'),
-    findsOneWidget,
-    reason: 'only the loading screen closes, not the screen below it',
-  );
 }

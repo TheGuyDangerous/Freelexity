@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/claude/claude_provider.dart';
-import 'package:freelexity/services/llm/summarization_provider.dart';
+import 'package:freelexity/services/llm/prompt/large_model_prompt.dart';
 
 import '../../../helpers/llm/fake_claude.dart';
 
@@ -21,6 +21,10 @@ void main() {
     await ask();
 
     final request = claude.requests.single;
+    final prompt = largeModelPrompt(
+      question: 'capital of France',
+      content: 'Page text',
+    );
     expect('${request.url}', 'https://api.anthropic.com/v1/messages');
     expect(request.headers['x-api-key'], testClaudeKey);
     expect(request.headers['anthropic-version'], '2026-10-21');
@@ -34,12 +38,9 @@ void main() {
       'stream': true,
       'output_config': {'effort': 'low'},
       'fallbacks': 'default',
-      'system': SummarizationPrompt.system,
+      'system': prompt.system,
       'messages': [
-        {
-          'role': 'user',
-          'content': 'Query: capital of France\nContent: Page text',
-        },
+        {'role': 'user', 'content': prompt.user},
       ],
     });
   });
@@ -67,13 +68,10 @@ void main() {
     expect(answer, 'Paris.');
   });
 
-  test('says so when the answer hit the length limit', () async {
-    claude.events = claudeEvents(['Paris is'], stopReason: 'max_tokens');
+  test('ends at the last whole sentence at the length limit', () async {
+    claude.events = claudeEvents(['Paris is it. Th'], stopReason: 'max_tokens');
 
-    expect(
-      await ask(),
-      'Paris is\n\n(The answer got too long and was cut off here.)',
-    );
+    expect(await ask(), 'Paris is it. …');
   });
 
   test('names the model that took over', () async {

@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/search_result.dart';
 import '../../../services/search/web_scraper_service.dart';
+import 'source_details_picture.dart';
 import 'source_title.dart';
 
 class SourceDetails extends StatelessWidget {
@@ -39,7 +40,7 @@ class SourceDetails extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SourceTitle(
-            site: siteOf(source),
+            source: source,
             title: title.isEmpty ? l10n.sourceNoTitle : title,
           ),
           const SizedBox(height: 8),
@@ -50,6 +51,7 @@ class SourceDetails extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
+          if (source['picture'] != null) SourceDetailsPicture(source: source),
           Text(
             content.isEmpty ? l10n.sourceContentUnavailable : content,
             style: theme.textTheme.bodyMedium,

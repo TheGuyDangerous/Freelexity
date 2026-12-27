@@ -109,6 +109,8 @@ Freelexity combines web search, content scraping, and AI-powered summarization t
 7. Related questions are generated based on the query and summary
 8. The search query and results are saved in the user's local history
 
+Greetings, small talk and simple sums are answered without a search. The results of a question stay on the phone for a day, so asking it again needs no search; news, prices, weather and incognito mode are left out, and clearing the history clears them too.
+
 ## File Structure
 
 <details>
@@ -143,10 +145,9 @@ lib/
 ## Workflow
 
 1. **Search Screen**: The main interface where users input their queries.
-2. **Thread Loading Screen**: Displays a loading animation while processing the search.
-3. **Thread Screen**: Shows the search results, summary, and related questions.
-4. **Library Screen**: Displays the user's search history.
-5. **Settings Screen**: Allows users to choose who writes the answers and view app information.
+2. **Thread Screen**: Opens at once and fills in the sources, images, answer, and related questions as they arrive.
+3. **Library Screen**: Displays the user's search history.
+4. **Settings Screen**: Allows users to choose who writes the answers and view app information.
 
 - The main entry point (`main.dart`)
 - Custom route transition (`app/custom_page_route.dart`)

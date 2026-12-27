@@ -25,7 +25,7 @@ void main() {
       'one',
       'two',
     ]);
-    expect(browser.time.sleeps.last, const Duration(milliseconds: 1850));
+    expect(browser.time.sleeps.last, const Duration(milliseconds: 1950));
   });
 
   test('opens the next page only once the last one is closed', () async {

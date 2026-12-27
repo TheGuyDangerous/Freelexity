@@ -6,13 +6,6 @@ import '../../../helpers/thread/sources_page.dart';
 
 class FakeContext extends Fake implements BuildContext {}
 
-List<String> networkImageUrls(WidgetTester tester) {
-  return tester
-      .widgetList<Image>(find.byType(Image))
-      .map((image) => (image.image as NetworkImage).url)
-      .toList();
-}
-
 void main() {
   testWidgets('starts collapsed with favicons for the first two sources', (
     tester,

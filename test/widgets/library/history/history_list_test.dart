@@ -55,13 +55,12 @@ void main() {
     );
   });
 
-  testWidgets('cuts long summaries to 100 characters', (tester) async {
-    final summary = 'a' * 150;
+  testWidgets('shows a summary without its Markdown marks', (tester) async {
     await pumpHistory(tester, [
-      {...historyItem, 'summary': summary},
+      {...historyItem, 'summary': '## Jaguars\n\nThey are **big** cats [1].'},
     ]);
 
-    expect(find.text('${'a' * 100}...'), findsOneWidget);
+    expect(find.text('Jaguars. They are big cats.'), findsOneWidget);
   });
 
   testWidgets('fills in a missing query and summary', (tester) async {

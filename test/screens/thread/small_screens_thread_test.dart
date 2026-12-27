@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/thread/images/image_section.dart';
+import 'package:freelexity/widgets/thread/images/thread_image.dart';
 import 'package:freelexity/widgets/thread/sources/sources_section.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -76,18 +77,15 @@ void main() {
       await tester.pump();
 
       final section = tester.getRect(find.byType(ImageSection));
-      final tiles = find.descendant(
-        of: find.byType(GridView),
-        matching: find.byType(ClipRRect),
-      );
-      expect(tiles, findsNWidgets(4));
-      for (var i = 0; i < 4; i++) {
+      final tiles = find.byType(ThreadImage);
+      expect(tiles, findsNWidgets(5));
+      for (var i = 0; i < 5; i++) {
         final tile = tester.getRect(tiles.at(i));
         expect(section.contains(tile.topLeft), isTrue);
         expect(tile.bottom, lessThanOrEqualTo(section.bottom));
       }
 
-      await tester.drag(find.byType(GridView), const Offset(0, -100));
+      await tester.drag(tiles.last, const Offset(0, -100));
       await tester.pump();
       expect(page.offset, greaterThan(50));
     }

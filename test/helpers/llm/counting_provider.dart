@@ -16,6 +16,8 @@ class CountingProvider implements SummarizationProvider {
   Future<String> summarize({
     required String content,
     required String query,
+    String written = '',
+    bool isShort = false,
     ValueChanged<String>? onText,
   }) async {
     calls++;
@@ -29,5 +31,6 @@ class CountingProvider implements SummarizationProvider {
     required String user,
     int maxTokens = 350,
     double temperature = 0.7,
+    ValueChanged<String>? onText,
   }) => throw UnimplementedError();
 }

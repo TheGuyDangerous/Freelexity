@@ -1,63 +1,78 @@
 import 'package:flutter/foundation.dart';
 
-import '../../utils/search_language.dart';
+import '../../utils/words.dart';
 import 'llm_settings.dart';
-import 'summarization_provider.dart';
+import 'prompt/related_questions_prompt.dart';
+import 'provider_for.dart';
 import 'summarizer.dart';
 
 class RelatedQuestionsService {
-  RelatedQuestionsService({
-    LlmSettingsStore? settings,
-    ProviderFactory? createProvider,
-  }) : _settings = settings ?? LlmSettingsStore(),
-       _createProvider = createProvider ?? Summarizer.providerFor;
+  static const int maxQuestions = 4;
 
   final LlmSettingsStore _settings;
   final ProviderFactory _createProvider;
 
-  static const int maxQuestions = 4;
-
-  static const String _instructions =
-      'Generate 4 thoughtful and engaging follow-up questions based on the given query and summary.ONLY PROVIDE THE QUESTIONS, NO OTHER TEXT. Each question should:\n\n1. Be specific and detailed enough to provide clear context (10-15 words)\n2. Explore a different aspect of the topic to encourage deeper exploration\n3. Use natural, conversational language as if continuing a discussion\n4. Be phrased to elicit informative responses rather than just yes/no answers\n\nMake sure the questions feel like natural extensions of the original topic and would be interesting for the user to explore further.';
-
-  static String get systemPrompt =>
-      '$_instructions ${SummarizationPrompt.languageInstruction(SearchLanguage.code())}';
+  RelatedQuestionsService({
+    LlmSettingsStore? settings,
+    ProviderFactory? createProvider,
+  }) : _settings = settings ?? LlmSettingsStore(),
+       _createProvider = createProvider ?? providerFor;
 
   Future<List<String>> generate({
     required String query,
     required String summary,
+    List<String> found = const [],
+    ValueChanged<List<String>>? onFound,
   }) async {
+    final known = _withNew([], found, query);
+    if (known.length == maxQuestions) return known;
+    onFound?.call(known);
     try {
-      final settings = await _settings.load();
-      final provider = await _createProvider(settings);
-      final reply = await provider.complete(
-        system: systemPrompt,
-        user:
-            'Query: $query\n\nSummary: $summary\n\nGenerate 4 thoughtful, '
-            'diverse follow-up questions that would naturally continue this '
-            'conversation:',
-        maxTokens: settings.provider == SummarizationProviderType.onDevice
-            ? 160
-            : 350,
-        temperature: 0.7,
+      return _withNew(
+        known,
+        await _askModel(
+          query,
+          summary,
+          maxQuestions - known.length,
+          (written) => onFound?.call(_withNew(known, written, query)),
+        ),
+        query,
       );
-      return parseQuestions(reply);
     } catch (e) {
-      debugPrint('Could not get related questions: $e');
-      return const [];
+      if (known.isEmpty) rethrow;
+      debugPrint('Could not get more related questions: $e');
+      return known;
     }
   }
 
-  static final _numbering = RegExp(r'^\s*(?:\d+[.)]|[-*•])\s*');
+  Future<List<String>> _askModel(
+    String query,
+    String summary,
+    int count,
+    ValueChanged<List<String>> onWritten,
+  ) async {
+    final settings = await _settings.load();
+    final provider = await _createProvider(settings);
+    final prompt = relatedQuestionsPrompt(
+      question: query,
+      summary: summary,
+      count: count,
+    );
+    final reply = await provider.complete(
+      system: prompt.system,
+      user: prompt.user,
+      maxTokens: 160,
+      temperature: 0.4,
+      onText: (text) => onWritten(readRelatedQuestions(text)),
+    );
+    return readRelatedQuestions(reply);
+  }
 
-  static List<String> parseQuestions(String reply) =>
-      SummarizationPrompt.cleanReply(reply)
-          .split('\n')
-          .map(
-            (line) =>
-                line.replaceFirst(_numbering, '').replaceAll('**', '').trim(),
-          )
-          .where((line) => line.isNotEmpty)
-          .take(maxQuestions)
-          .toList();
+  List<String> _withNew(List<String> known, List<String> found, String query) {
+    final seen = [query, ...known].map(_simplified).toSet();
+    final fresh = found.where((question) => seen.add(_simplified(question)));
+    return [...known, ...fresh].take(maxQuestions).toList();
+  }
+
+  String _simplified(String question) => wordsOf(question).join(' ');
 }

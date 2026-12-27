@@ -11,6 +11,7 @@ import '../../../helpers/llm/chosen_model.dart';
 import '../../../helpers/photo/image_query.dart';
 import '../../../helpers/thread/fake_search_service.dart';
 import '../../../helpers/thread/follow_up_thread.dart';
+import '../../../helpers/thread/live_thread.dart';
 
 void main() {
   late FakeSearchService service;
@@ -56,14 +57,14 @@ void main() {
       for (final query in ['first', 'second']) {
         await tapAndAnswer(tester, service, query);
       }
-      replies[0].complete(modelAnswer('more about first'));
-      replies[1].complete(modelAnswer('more about second'));
-      await tester.pumpAndSettle();
+      replies[0].complete(modelAnswer('more about first?'));
+      replies[1].complete(modelAnswer('more about second?'));
+      await settleThread(tester);
     }, () => client);
 
-    expect(inSection('first', 'more about first'), findsOneWidget);
-    expect(inSection('second', 'more about second'), findsOneWidget);
-    expect(find.text('more about first'), findsOneWidget);
+    expect(inSection('first', 'more about first?'), findsOneWidget);
+    expect(inSection('second', 'more about second?'), findsOneWidget);
+    expect(find.text('more about first?'), findsOneWidget);
   });
 
   testWidgets('late images stay with the question they are for', (
@@ -84,12 +85,12 @@ void main() {
     service.imageSearches[0].complete([
       {'url': 'https://example.com/first.png'},
     ]);
-    await tester.pumpAndSettle();
+    await settleThread(tester);
     expect(images('first'), ['https://example.com/first.png']);
     expect(images('second'), isNull);
 
     service.imageSearches[1].complete([]);
-    await tester.pumpAndSettle();
+    await settleThread(tester);
     expect(images('first'), ['https://example.com/first.png']);
     expect(images('second'), isEmpty);
   });

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../common/picture/web_picture.dart';
 import 'full_screen_image.dart';
 import 'image_placeholder.dart';
 
@@ -15,6 +16,7 @@ class ThreadImage extends StatelessWidget {
         opaque: false,
         pageBuilder: (context, _, _) => FullScreenImage(
           imageUrl: image['url'] ?? '',
+          thumbnail: image['thumbnail'],
           websiteName: image['websiteName'] ?? context.l10n.imageSourceUnknown,
           favicon: image['favicon'],
         ),
@@ -22,11 +24,6 @@ class ThreadImage extends StatelessWidget {
             FadeTransition(opacity: animation, child: child),
       ),
     );
-  }
-
-  double? _progress(ImageChunkEvent loading) {
-    final total = loading.expectedTotalBytes;
-    return total == null ? null : loading.cumulativeBytesLoaded / total;
   }
 
   @override
@@ -39,19 +36,9 @@ class ThreadImage extends StatelessWidget {
         onTap: () => _openFullScreen(context),
         child: Hero(
           tag: url,
-          child: Image.network(
-            url,
-            fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) {
-              debugPrint('Error loading image: $error');
-              return const ImagePlaceholder();
-            },
-            loadingBuilder: (context, child, loading) {
-              if (loading == null) return child;
-              return ImagePlaceholder(
-                child: CircularProgressIndicator(value: _progress(loading)),
-              );
-            },
+          child: WebPicture(
+            address: image['thumbnail'] ?? url,
+            placeholder: const ImagePlaceholder(),
           ),
         ),
       ),

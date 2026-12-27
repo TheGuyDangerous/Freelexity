@@ -41,6 +41,21 @@ void main() {
     expect(broken.state, ModelLoadState.failed);
   });
 
+  test('an answer that got too long ends with a whole sentence', () async {
+    runtime
+      ..reply = 'It is a cat. It ru'
+      ..isCutOff = true;
+
+    final reply = await host.generate(
+      modelPath: '/models/a.gguf',
+      system: 's',
+      user: 'u',
+      maxTokens: 8,
+    );
+
+    expect(reply, 'It is a cat. …');
+  });
+
   test('generate failures become SummarizationExceptions', () async {
     runtime.generateError = StateError('context full');
 

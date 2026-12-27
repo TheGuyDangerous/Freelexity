@@ -1,19 +1,20 @@
 import 'dart:math';
 
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'full_screen_image_bar.dart';
+import 'full_screen_picture.dart';
 
 class FullScreenImage extends StatefulWidget {
   final String imageUrl;
+  final String? thumbnail;
   final String websiteName;
   final String? favicon;
 
   const FullScreenImage({
     super.key,
     required this.imageUrl,
+    this.thumbnail,
     required this.websiteName,
     this.favicon,
   });
@@ -72,15 +73,9 @@ class _FullScreenImageState extends State<FullScreenImage> {
               transform: Matrix4.translationValues(0, _drag, 0),
               child: Hero(
                 tag: widget.imageUrl,
-                child: Center(
-                  child: CachedNetworkImage(
-                    imageUrl: widget.imageUrl,
-                    fit: BoxFit.contain,
-                    placeholder: (context, url) =>
-                        const CircularProgressIndicator(),
-                    errorWidget: (context, url, error) =>
-                        const Icon(Iconsax.image),
-                  ),
+                child: FullScreenPicture(
+                  imageUrl: widget.imageUrl,
+                  thumbnail: widget.thumbnail,
                 ),
               ),
             ),

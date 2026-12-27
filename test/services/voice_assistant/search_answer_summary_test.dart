@@ -3,7 +3,6 @@ import 'package:freelexity/models/answer_source.dart';
 import 'package:freelexity/services/llm/llm_settings.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 import 'package:freelexity/services/llm/summarizer.dart';
-import 'package:freelexity/services/search/answer_content.dart';
 import 'package:freelexity/services/voice_assistant/answer_engine.dart';
 import 'package:freelexity/services/voice_assistant/search_answer_engine.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,18 +14,18 @@ void main() {
   setUpAnswerEngine();
 
   test('summarize uses page text, falling back to the snippet', () async {
+    const page = 'Jaguars run up to 80 km/h.';
+    const snippet = 'They swim well and hunt at night.';
     final summary = await engine.summarize('jaguar speed', const [
-      AnswerSource(title: 'a', url: 'u1', snippet: 's1', content: 'page one'),
-      AnswerSource(title: 'b', url: 'u2', snippet: 's2'),
+      AnswerSource(title: 'a', url: 'u1', snippet: 's1', content: page),
+      AnswerSource(title: 'b', url: 'u2', snippet: snippet),
       AnswerSource(title: 'c', url: 'u3'),
     ]);
 
     expect(summary, 'A short summary.');
     expect(summarizer.query, 'jaguar speed');
-    expect(
-      summarizer.content,
-      '$snippetNote\na (): page one\n[snippet] b (): s2',
-    );
+    expect(summarizer.isShort, isTrue);
+    expect(summarizer.content, '[1] a (): $page\n[2] b (): $snippet');
   });
 
   test('passes on why the summary failed', () async {

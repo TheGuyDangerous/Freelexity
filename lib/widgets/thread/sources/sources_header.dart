@@ -6,11 +6,13 @@ import 'favicon_stack.dart';
 
 class SourcesHeader extends StatelessWidget {
   final List<Map<String, dynamic>> searchResults;
+  final int missing;
   final bool isExpanded;
 
   const SourcesHeader({
     super.key,
     required this.searchResults,
+    this.missing = 0,
     required this.isExpanded,
   });
 
@@ -25,14 +27,17 @@ class SourcesHeader extends StatelessWidget {
         children: [
           Icon(Iconsax.document, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
-          Text(
-            context.l10n.threadSources,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
+          Expanded(
+            child: Text(
+              context.l10n.threadSources,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-          const Spacer(),
-          FaviconStack(searchResults: searchResults),
+          FaviconStack(searchResults: searchResults, missing: missing),
           const SizedBox(width: 8),
           Icon(
             isExpanded ? Icons.arrow_drop_up : Icons.arrow_drop_down,

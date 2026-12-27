@@ -5,8 +5,13 @@ import 'sources_header.dart';
 
 class SourcesSection extends StatefulWidget {
   final List<Map<String, dynamic>> searchResults;
+  final int missing;
 
-  const SourcesSection({super.key, required this.searchResults});
+  const SourcesSection({
+    super.key,
+    required this.searchResults,
+    this.missing = 0,
+  });
 
   @override
   State<SourcesSection> createState() => SourcesSectionState();
@@ -33,9 +38,14 @@ class SourcesSectionState extends State<SourcesSection> {
           children: [
             SourcesHeader(
               searchResults: widget.searchResults,
+              missing: widget.missing,
               isExpanded: _isExpanded,
             ),
-            if (_isExpanded) SourceList(searchResults: widget.searchResults),
+            if (_isExpanded)
+              SourceList(
+                searchResults: widget.searchResults,
+                missing: widget.missing,
+              ),
           ],
         ),
       ),

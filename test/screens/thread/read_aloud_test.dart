@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/app/plugin_mocks.dart';
+import '../../helpers/thread/live_thread.dart';
 
 void main() {
   final iOS = TargetPlatformVariant.only(TargetPlatform.iOS);
@@ -28,10 +29,10 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    await settleThread(tester);
     tts.clear();
     await tester.tap(find.byIcon(Iconsax.volume_high));
-    await tester.pumpAndSettle();
+    await settleThread(tester);
   }
 
   testWidgets('the speaker button reads the answer', (tester) async {
@@ -48,7 +49,7 @@ void main() {
     await startReading(tester);
 
     await tester.tap(find.byIcon(Iconsax.volume_slash));
-    await tester.pumpAndSettle();
+    await settleThread(tester);
 
     expect(tts.last.method, 'stop');
     expect(session.single.method, 'release');

@@ -1,14 +1,14 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/fake_phone.dart';
 
 final iPhoneOnly = TargetPlatformVariant.only(TargetPlatform.iOS);
 final keyboardField = find.byType(TextField);
-final threadLoading = find.byType(ThreadLoadingScreen, skipOffstage: false);
+final threadLoading = find.byType(ThreadScreen, skipOffstage: false);
 final hideButton = find.byIcon(Icons.keyboard_hide_outlined);
 
 Future<void> scrollWithTrackpad(WidgetTester tester, Finder finder) async {

@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/main.dart' as app;
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
 import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,19 +25,20 @@ void main() {
     await tester.pump();
     await tester.tap(find.byIcon(Iconsax.send_1));
     await settle(tester);
-    expect(find.byType(ThreadLoadingScreen), findsNothing);
+    expect(find.text('Try again'), findsOneWidget);
+    await show(tester, 'a failed search');
+    await tester.tap(find.byIcon(Iconsax.close_square));
+    await settle(tester);
+    expect(find.byType(ThreadScreen), findsNothing);
     expect(find.byType(NavigationBar), findsOneWidget);
-    await show(tester, 'home after a failed search');
 
     unawaited(
       tester
           .state<NavigatorState>(find.byType(Navigator).first)
           .push(
             MaterialPageRoute<void>(
-              builder: (_) => ThreadLoadingScreen(
-                query: 'jaguar',
-                searchService: InstantSearch(),
-              ),
+              builder: (_) =>
+                  ThreadScreen(query: 'jaguar', searchService: InstantSearch()),
             ),
           ),
     );

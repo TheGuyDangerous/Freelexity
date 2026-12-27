@@ -19,6 +19,8 @@ class ReplyingProvider implements SummarizationProvider {
   Future<String> summarize({
     required String content,
     required String query,
+    String written = '',
+    bool isShort = false,
     ValueChanged<String>? onText,
   }) => throw UnimplementedError();
 
@@ -28,11 +30,16 @@ class ReplyingProvider implements SummarizationProvider {
     required String user,
     int maxTokens = 350,
     double temperature = 0.7,
+    ValueChanged<String>? onText,
   }) async {
     this.system = system;
     this.user = user;
     this.maxTokens = maxTokens;
     if (reply is Exception) throw reply;
-    return reply as String;
+    final text = reply as String;
+    for (final (index, _) in text.split(' ').indexed) {
+      onText?.call(text.split(' ').take(index + 1).join(' '));
+    }
+    return text;
   }
 }

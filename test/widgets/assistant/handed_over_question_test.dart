@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/services/voice_assistant/question_handoff.dart';
 import 'package:freelexity/widgets/assistant/assistant_answer_receiver.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,9 +19,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
 
-    final screen = tester.widget<ThreadLoadingScreen>(
-      find.byType(ThreadLoadingScreen),
-    );
+    final screen = tester.widget<ThreadScreen>(find.byType(ThreadScreen));
     expect(screen.query, 'capital of Peru');
     expect(await const QuestionHandoff().take(), isNull);
     await tester.pumpWidget(const SizedBox());

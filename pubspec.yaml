@@ -19,7 +19,6 @@ dependencies:
   iconsax: ^0.0.8
   speech_to_text: ^7.1.0
   flutter_tts: ^4.0.2
-  shimmer: ^4.0.0
   url_launcher: ^6.1.10
   fluttertoast: ^10.0.3
   intl: any
@@ -45,6 +44,7 @@ dependencies:
   background_downloader: ^9.8.1
   connectivity_plus: ^7.3.2
   flutter_secure_storage: ^11.2.0
+  flutter_markdown_plus: ^1.1.0
 
 dev_dependencies:
   flutter_test:

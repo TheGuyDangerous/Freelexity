@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
-import '../../../l10n/l10n.dart';
+import '../prompt/cut_off_answer.dart';
+import '../prompt/large_model_prompt.dart';
 import '../summarization_provider.dart';
 import 'claude_api.dart';
 import 'claude_models.dart';
@@ -22,17 +23,24 @@ class ClaudeProvider implements SummarizationProvider {
   Future<String> summarize({
     required String content,
     required String query,
+    String written = '',
+    bool isShort = false,
     ValueChanged<String>? onText,
   }) async {
+    final prompt = largeModelPrompt(
+      question: query,
+      content: content,
+      written: written,
+      isShort: isShort,
+    );
     final reply = await _api.ask(
       model: model,
-      system: SummarizationPrompt.system,
-      content: SummarizationPrompt.user(query: query, content: content),
+      system: prompt.system,
+      content: prompt.user,
       onText: onText,
     );
     if (reply.model.isNotEmpty) _writer = reply.model;
-    if (!reply.wasCutOff) return reply.text;
-    return '${reply.text}\n\n${L10n.current.claudeCutOff}';
+    return reply.wasCutOff ? endAtLastSentence(reply.text) : reply.text;
   }
 
   @override
@@ -41,8 +49,14 @@ class ClaudeProvider implements SummarizationProvider {
     required String user,
     int maxTokens = 350,
     double temperature = 0.7,
+    ValueChanged<String>? onText,
   }) async {
-    final reply = await _api.ask(model: model, system: system, content: user);
+    final reply = await _api.ask(
+      model: model,
+      system: system,
+      content: user,
+      onText: onText,
+    );
     return reply.text;
   }
 }

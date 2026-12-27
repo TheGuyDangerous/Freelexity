@@ -24,6 +24,13 @@ final class SearchNetworkException extends SearchException {
   String get userMessage => L10n.current.searchUnreachable(provider.label);
 }
 
+final class SearchNothingFoundException extends SearchException {
+  const SearchNothingFoundException(super.provider);
+
+  @override
+  String get userMessage => L10n.current.searchNoResults;
+}
+
 final class SearchLayoutException extends SearchException {
   const SearchLayoutException(super.provider);
 

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/search/search_answer_builder.dart';
+import 'package:freelexity/models/search_stage.dart';
+import 'package:freelexity/services/search/search_provider.dart';
 import 'package:freelexity/services/search/search_service.dart';
 
 class InstantSearch extends Fake implements SearchService {
@@ -21,4 +22,11 @@ class InstantSearch extends Fake implements SearchService {
       },
     ],
   };
+
+  @override
+  Future<List<Map<String, String?>>> searchImages(
+    String query, {
+    int maxResults = 5,
+    IsCancelled isCancelled = neverCancelled,
+  }) async => [];
 }

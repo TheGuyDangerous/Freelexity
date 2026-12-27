@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:freelexity/widgets/search/voice_problem_message.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,7 +25,7 @@ void main() {
     await tester.pump();
     expect(startedSearches, findsOneWidget);
     expect(
-      tester.widget<ThreadLoadingScreen>(startedSearches).query,
+      tester.widget<ThreadScreen>(startedSearches).query,
       'who owns Antarctica',
     );
     await phone.closeApp();
@@ -61,7 +61,7 @@ void main() {
     );
     await tester.pump();
     expect(
-      tester.widget<ThreadLoadingScreen>(startedSearches).query,
+      tester.widget<ThreadScreen>(startedSearches).query,
       'who owns Antarctica',
     );
     await phone.closeApp();

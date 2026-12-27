@@ -211,10 +211,6 @@
   "@suggestionOpenSource": {
     "description": "A suggested search on the home screen; tapping it searches for exactly this text, so write it the way someone would search for it."
   },
-  "threadSearching": "Searching...",
-  "@threadSearching": {
-    "description": "Title while a search runs."
-  },
   "threadTitle": "Thread",
   "@threadTitle": {
     "description": "Title of the page with the answer, its sources and follow-up questions (a thread of questions and answers)."
@@ -231,9 +227,21 @@
   "@threadQuestionFailed": {
     "description": "In a thread: under a follow-up question whose search failed, above the button that repeats it."
   },
+  "threadContinueAnswer": "Continue",
+  "@threadContinueAnswer": {
+    "description": "Button under an answer that got too long and stops early; the model writes the rest."
+  },
   "threadTryAgain": "Try again",
   "@threadTryAgain": {
     "description": "In a thread: button that repeats the search for a question that failed."
+  },
+  "threadImagesFailed": "The images could not be loaded.",
+  "@threadImagesFailed": {
+    "description": "Thread screen: shown in place of the images when they could not be loaded, above a Try again button."
+  },
+  "threadRelatedFailed": "No further questions could be found.",
+  "@threadRelatedFailed": {
+    "description": "Thread screen: shown in place of the related questions when none could be written, above a Try again button."
   },
   "threadAnswer": "Answer",
   "@threadAnswer": {
@@ -577,6 +585,14 @@
   "settingsSummarizationSection": "Summarization",
   "@settingsSummarizationSection": {
     "description": "Settings section about what writes the answer summaries."
+  },
+  "settingsWriteLive": "Write the answer live",
+  "@settingsWriteLive": {
+    "description": "Settings: switch that shows the answer while it is being written."
+  },
+  "settingsWriteLiveDescription": "Show the answer word by word while it is being written. Off: it appears all at once.",
+  "@settingsWriteLiveDescription": {
+    "description": "Settings: explains the switch for writing the answer live."
   },
   "settingsThemeSection": "Theme",
   "@settingsThemeSection": {
@@ -1447,10 +1463,6 @@
       }
     }
   },
-  "claudeCutOff": "(The answer got too long and was cut off here.)",
-  "@claudeCutOff": {
-    "description": "Added at the end of an answer that stopped at the length limit."
-  },
   "onDeviceNoModel": "No on-device model is selected. Download or import one in Settings > Summarization.",
   "@onDeviceNoModel": {
     "description": "Error: no on-device model is chosen. Settings > Summarization must match those screens' names."
@@ -1463,6 +1475,10 @@
         "type": "String"
       }
     }
+  },
+  "answerNotFound": "The search results do not answer this question. Try asking it in a different way.",
+  "@answerNotFound": {
+    "description": "Shown as the answer when nothing the on-device model wrote is supported by the results."
   },
   "onDeviceEmptySummary": "The on-device model returned an empty summary.",
   "@onDeviceEmptySummary": {

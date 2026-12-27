@@ -19,7 +19,7 @@ void main() {
       'https://one.example/a',
       'https://two.example/a',
     ]);
-    expect(results.first['description'], 'About one.');
+    expect(results.first['description'], 'About one and what it is good for.');
   });
 
   test('repeated queries skip the network', () async {
@@ -29,6 +29,16 @@ void main() {
     await service.search('  flutter   FRAMEWORK ');
 
     expect(setup.provider.queries, hasLength(1));
+  });
+
+  test('a question from before the restart skips the network', () async {
+    await setup.build().search('why is the sky blue');
+    await setup.build().search('why is the sky blue');
+    expect(setup.provider.queries, hasLength(1));
+
+    await setup.build().search('news today');
+    await setup.build().search('news today');
+    expect(setup.provider.queries, hasLength(3));
   });
 
   test('cached results come back as fresh maps', () async {

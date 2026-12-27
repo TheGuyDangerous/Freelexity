@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/screens/thread/thread_loading_screen.dart';
+import 'package:freelexity/screens/thread/thread_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/app/plugin_mocks.dart';
@@ -37,7 +37,7 @@ void main() {
     await tester.pump();
 
     final page = routes.pages.single;
-    expect((page as ThreadLoadingScreen).query, '¿Qué es la hormona del amor?');
+    expect((page as ThreadScreen).query, '¿Qué es la hormona del amor?');
 
     await tester.pump(const Duration(seconds: 5));
   });

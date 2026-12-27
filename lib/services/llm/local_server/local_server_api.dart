@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show SocketException, TlsException;
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../l10n/l10n.dart';
 import '../summarization_provider.dart';
+import 'local_server_stream.dart';
 
 class LocalServerApi {
   final Uri base;
@@ -25,11 +27,13 @@ class LocalServerApi {
     String path,
     Map<String, Object> body, {
     required Duration timeout,
-  }) => _send(
-    (client) =>
-        client.post(_url(path), headers: _headers, body: jsonEncode(body)),
-    timeout,
-  );
+    ValueChanged<String>? onText,
+  }) => _send((client) async {
+    final request = http.Request('POST', _url(path))
+      ..headers.addAll(_headers)
+      ..body = jsonEncode(body);
+    return readServerStream(await client.send(request), onText);
+  }, timeout);
 
   Uri _url(String path) => base.replace(path: '${base.path}$path');
 
@@ -56,6 +60,8 @@ class LocalServerApi {
       throw _unreachable();
     } on http.ClientException {
       throw _unreachable();
+    } on FormatException {
+      throw SummarizationException(L10n.current.localServerUnreadable);
     } finally {
       if (_client == null) client.close();
     }

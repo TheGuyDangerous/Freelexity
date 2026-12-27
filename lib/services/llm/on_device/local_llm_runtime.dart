@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+
 abstract interface class LocalLlmRuntime {
   Future<void> load(String modelPath, {required int contextSize});
 
@@ -6,17 +8,28 @@ abstract interface class LocalLlmRuntime {
     required String user,
     required int maxTokens,
     required double temperature,
+    String? grammar,
+    ValueChanged<String>? onText,
   });
+
+  void stop();
 
   Future<void> unload();
 }
 
 class LocalLlmReply {
-  const LocalLlmReply(this.text, {this.completionTokens, this.generationTime});
+  const LocalLlmReply(
+    this.text, {
+    this.completionTokens,
+    this.generationTime,
+    this.isCutOff = false,
+  });
 
   final String text;
 
   final int? completionTokens;
 
   final Duration? generationTime;
+
+  final bool isCutOff;
 }

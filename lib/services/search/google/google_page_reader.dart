@@ -3,76 +3,75 @@ import 'package:flutter/foundation.dart';
 import '../../../models/search_result.dart';
 import '../../../utils/rate_limiter.dart';
 import '../search_exceptions.dart';
-import '../search_provider.dart';
 import 'google_browser.dart';
 import 'google_checks.dart';
+import 'google_links.dart';
 import 'google_page.dart';
+import 'google_request.dart';
+import 'late_pictures.dart';
 
 class GooglePageReader {
   static const Duration timeLimit = Duration(seconds: 12);
-  static const Duration _pause = Duration(milliseconds: 150);
-  static const int _looksAtAnEmptyPage = 10;
+  static const Duration _pause = Duration(milliseconds: 50);
+  static const int _looksAtAnEmptyPage = 30;
 
   final GoogleBrowser _browser;
   final GoogleChecks _checks;
   final Clock _clock;
   final Sleep _sleep;
-  Future<void>? _closing;
+
+  late final LatePictures _latePictures = LatePictures(_browser, _sleep);
+  bool _isWarm = false;
 
   GooglePageReader(this._browser, this._checks, this._clock, this._sleep);
 
-  Future<GooglePage> read(
-    Uri address,
-    String scriptName, {
-    required int wanted,
-    required IsCancelled isCancelled,
-  }) async {
-    await _closing;
-    if (isCancelled()) throw const SearchCancelledException();
+  Future<void> warmUp() async {
+    if (_isWarm) return;
+    _isWarm = true;
     try {
-      await _browser.open(address);
+      await _browser.open(googleStartPage);
+    } on Object catch (e) {
+      debugPrint('Could not open Google early: $e');
+    }
+  }
+
+  Future<GooglePage> read(GoogleRequest request) async {
+    if (request.isCancelled()) throw const SearchCancelledException();
+    await _latePictures.stop();
+    _isWarm = true;
+    try {
+      await _browser.open(request.address);
     } on Object {
       throw const SearchNetworkException(SearchProviderType.google);
     }
+    GooglePage? page;
     try {
-      return await _waitForResults(address, scriptName, wanted, isCancelled);
+      return page = await _waitForResults(request);
     } finally {
-      _closing = _close();
+      _latePictures.leaveAfter(page, request);
     }
   }
 
-  Future<void> _close() async {
-    try {
-      await _browser.leave();
-    } on Object catch (e) {
-      debugPrint('Could not close the Google page: $e');
-    }
-  }
-
-  Future<GooglePage> _waitForResults(
-    Uri address,
-    String scriptName,
-    int wanted,
-    IsCancelled isCancelled,
-  ) async {
+  Future<GooglePage> _waitForResults(GoogleRequest request) async {
     Future<GooglePage?> look() async =>
-        GooglePage.tryParse(await _browser.run(scriptName));
+        GooglePage.tryParse(await _browser.run(request.scriptName));
 
     var end = _clock().add(timeLimit);
     var emptyLooks = 0;
     GooglePage? shown;
     while (_clock().isBefore(end)) {
-      if (isCancelled()) throw const SearchCancelledException();
+      if (request.isCancelled()) throw const SearchCancelledException();
       final page = await look();
-      if (page != null && !page.isLeft) {
+      if (page != null && !page.isLeft && !page.isOutsideSearch) {
         shown = page;
         if (page.isCheck) {
           final opened = _clock();
-          await _checks.solve(address, page, look);
+          await _checks.solve(request.address, page, look);
           end = end.add(_clock().difference(opened));
           continue;
         }
-        if (page.hasEnough(wanted)) return page;
+        if (request.isAnsweredBy(page)) return page;
+        if (page.results.isNotEmpty) request.onPage?.call(page);
         if (page.isFinished && ++emptyLooks == _looksAtAnEmptyPage) return page;
       }
       if (_browser.hasFailed) break;

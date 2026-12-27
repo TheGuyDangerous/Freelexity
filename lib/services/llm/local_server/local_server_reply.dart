@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import '../../../l10n/l10n.dart';
 import '../../../utils/format/short_text.dart';
 import '../chat_completion.dart';
+import '../prompt/clean_reply.dart';
+import '../prompt/cut_off_answer.dart';
 import '../summarization_provider.dart';
 
 String readServerReply(
@@ -24,20 +26,29 @@ String readServerReply(
     );
   }
 
-  final text = _readText(response.body);
+  final data = _readJson(response.body);
+  final text = _readText(data);
   if (text == null) {
     throw SummarizationException(L10n.current.localServerUnreadable);
   }
-  final reply = SummarizationPrompt.cleanReply(text);
+  final reply = cleanReply(text);
   if (reply.isEmpty) {
     throw SummarizationException(L10n.current.localServerEmptySummary);
   }
-  return reply;
+  return isCutOffCompletion(data) ? endAtLastSentence(reply) : reply;
 }
 
-String? _readText(String body) {
+Object? _readJson(String body) {
   try {
-    final text = chatCompletionContent(jsonDecode(body));
+    return jsonDecode(body);
+  } on FormatException {
+    return null;
+  }
+}
+
+String? _readText(Object? data) {
+  try {
+    final text = chatCompletionContent(data);
     return text is String ? text : null;
   } on FormatException {
     return null;

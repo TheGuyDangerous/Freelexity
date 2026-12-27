@@ -57,7 +57,7 @@ void main() {
     expect(phone.keyboardOpen, isFalse);
 
     await phone.openKeyboard(keyboardField);
-    await scrollWithTrackpad(tester, find.byType(ListView).first);
+    await scrollWithTrackpad(tester, find.byType(SingleChildScrollView).last);
     await phone.settle();
     expect(phone.keyboardOpen, isFalse);
     await phone.closeApp();
