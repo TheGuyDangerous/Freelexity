@@ -87,7 +87,7 @@ class SearchService {
       return await _answerBuilder.build(
         query,
         results,
-        questions: _search.questionsAbout(query),
+        questions: await _search.questionsAbout(query, resultCount),
         onStage: onStage,
         onDraft: onDraft,
       );

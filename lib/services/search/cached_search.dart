@@ -1,9 +1,9 @@
 import 'package:flutter/foundation.dart';
 
 import '../../models/search_result.dart';
-import '../../utils/search_language.dart';
 import '../../utils/ttl_cache.dart';
 import 'result_cache.dart';
+import 'search_key.dart';
 import 'search_provider.dart';
 
 class CachedSearch {
@@ -43,27 +43,38 @@ class CachedSearch {
         isCancelled: isCancelled,
         onFound: keepPictures,
       );
-      if (found.isNotEmpty) await _disk.put(key, query, found);
+      await _disk.put(key, query, found);
+      final asked = provider.questionsAbout(query.trim());
+      await _disk.putQuestions(key, query, asked);
       return found;
     });
   }
 
-  List<String> questionsAbout(String query) =>
-      provider.questionsAbout(query.trim());
+  Future<List<String>> questionsAbout(String query, int count) async {
+    final asked = provider.questionsAbout(query.trim());
+    if (asked.isNotEmpty) return asked;
+    return await _disk.questions(_key(query, count), query) ?? const [];
+  }
 
   Future<List<ImageResult>> images(
     String query,
     int count,
     IsCancelled isCancelled,
-  ) => _load(
-    imageCache,
-    _key(query, count),
-    () => provider.searchImages(
-      query.trim(),
-      maxResults: count,
-      isCancelled: isCancelled,
-    ),
-  );
+  ) {
+    final key = _key(query, count);
+
+    return _load(imageCache, key, () async {
+      final kept = await _disk.images(key, query);
+      if (kept != null) return kept;
+      final found = await provider.searchImages(
+        query.trim(),
+        maxResults: count,
+        isCancelled: isCancelled,
+      );
+      await _disk.putImages(key, query, found);
+      return found;
+    });
+  }
 
   Future<List<T>> _load<T>(
     TtlCache<String, List<T>> cache,
@@ -78,8 +89,6 @@ class CachedSearch {
     return found;
   }
 
-  String _key(String query, int count) {
-    final text = query.trim().toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
-    return '${provider.type.name}|${SearchLanguage.code()}|$count|$text';
-  }
+  String _key(String query, int count) =>
+      searchKey(provider.type, query, count);
 }
