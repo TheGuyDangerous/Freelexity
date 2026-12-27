@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../common/glass/glass_backstop.dart';
 import '../../common/picture/web_picture.dart';
 import 'full_screen_image.dart';
 import 'image_placeholder.dart';
@@ -14,11 +15,14 @@ class ThreadImage extends StatelessWidget {
     Navigator.of(context).push(
       PageRouteBuilder<void>(
         opaque: false,
-        pageBuilder: (context, _, _) => FullScreenImage(
-          imageUrl: image['url'] ?? '',
-          thumbnail: image['thumbnail'],
-          websiteName: image['websiteName'] ?? context.l10n.imageSourceUnknown,
-          favicon: image['favicon'],
+        pageBuilder: (context, _, _) => GlassBackstop(
+          child: FullScreenImage(
+            imageUrl: image['url'] ?? '',
+            thumbnail: image['thumbnail'],
+            websiteName:
+                image['websiteName'] ?? context.l10n.imageSourceUnknown,
+            favicon: image['favicon'],
+          ),
         ),
         transitionsBuilder: (context, animation, secondaryAnimation, child) =>
             FadeTransition(opacity: animation, child: child),
