@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:freelexity/screens/settings/settings_screen.dart';
+import 'package:freelexity/widgets/common/glass/glass_back_button.dart';
+import 'package:freelexity/widgets/common/glass/glass_icon_button.dart';
 import 'package:freelexity/widgets/settings/common/settings_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,6 +50,29 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  testWidgets('has a back button only on a page of its own', (tester) async {
+    await pumpSettings(tester);
+    final navigator = Navigator.of(tester.element(find.byType(SettingsScreen)));
+    expect(find.byType(GlassBackButton), findsNothing);
+
+    navigator.push(
+      MaterialPageRoute<void>(builder: (_) => const SettingsScreen()),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassBackButton, skipOffstage: false), findsOneWidget);
+
+    tester
+        .widget<GlassIconButton>(
+          find.descendant(
+            of: find.byType(GlassBackButton),
+            matching: find.byType(GlassIconButton),
+          ),
+        )
+        .onPressed!();
+    await tester.pumpAndSettle();
+    expect(find.byType(GlassBackButton), findsNothing);
   });
 
   testWidgets('icons have the colour of the switches', (tester) async {

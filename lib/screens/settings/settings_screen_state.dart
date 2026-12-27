@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../utils/liquid_glass.dart';
+import '../../widgets/common/glass/glass_back_button.dart';
+import '../../widgets/common/glass/glass_icon_button.dart';
 import '../../widgets/common/glass/soft_top_edge.dart';
 import '../../widgets/settings/common/settings_theme.dart';
 import '../../widgets/settings/settings_list.dart';
@@ -40,14 +42,22 @@ class SettingsScreenState extends State<SettingsScreen> {
       );
   }
 
+  bool get _canGoBack => LiquidGlass.isAvailable
+      ? ModalRoute.canPopOf(context) ?? false
+      : Navigator.of(context).canPop();
+
   @override
   Widget build(BuildContext context) {
     return SettingsTheme(
       child: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) => Scaffold(
-          appBar: !LiquidGlass.isAvailable && Navigator.of(context).canPop()
-              ? AppBar()
+          extendBodyBehindAppBar: LiquidGlass.isAvailable,
+          appBar: _canGoBack
+              ? AppBar(
+                  leadingWidth: GlassIconButton.barWidth,
+                  leading: GlassBackButton.inBar,
+                )
               : null,
           body: SoftTopEdge(
             child: SafeArea(

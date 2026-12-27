@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/license/license_screen.dart';
 import 'package:freelexity/screens/settings/assistant/assistant_settings_screen.dart';
+import 'package:freelexity/screens/settings/settings_screen.dart';
 import 'package:freelexity/widgets/common/glass/glass_slider.dart';
 import 'package:freelexity/widgets/common/glass/glass_switch.dart';
 import 'package:freelexity/widgets/home/home_tabs.dart';
@@ -48,6 +49,11 @@ Future<void> showSettingsTouched(Stage stage) async {
   final save = find.byType(SettingsSaveButton);
   await stage.touch('tap', stage.tester.getCenter(save));
   await stage.rest();
+}
+
+Future<void> showSettingsPage(Stage stage) async {
+  await stage.open(const SettingsScreen());
+  await stage.picture('settings_page');
 }
 
 Future<void> showAssistantSettings(Stage stage) async {

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils/liquid_glass.dart';
-
 import '../../common/muted_style.dart';
 
 class ModelStatusRow extends StatelessWidget {

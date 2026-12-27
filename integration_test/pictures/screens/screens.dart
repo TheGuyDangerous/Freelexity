@@ -14,6 +14,7 @@ final Map<String, Future<void> Function(Stage)> screens = {
   },
   'settings': showSettings,
   'settings_touched': showSettingsTouched,
+  'settings_page': showSettingsPage,
   'answer_settings': showAnswerSettings,
   'models': showModels,
   'assistant_settings': showAssistantSettings,
