@@ -1,0 +1,4 @@
+class GlassSymbols {
+  static const String close = 'xmark';
+  static const String save = 'bookmark';
+}
