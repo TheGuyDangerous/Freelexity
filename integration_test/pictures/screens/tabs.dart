@@ -47,12 +47,6 @@ Future<void> showTabEnds(Stage stage) async {
   await stage.picture('settings_end');
 }
 
-Future<void> showSaveBar(Stage stage) async {
-  await stage.showTab(HomeTabs.settings);
-  await stage.tap(find.text('Incognito Mode'));
-  await stage.picture('settings_changed');
-}
-
 Future<void> showKeyboard(Stage stage) async {
   await stage.tap(find.byType(TextField));
   await stage.picture('keyboard');

@@ -9,12 +9,12 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final glass = FakeGlass();
     await pumpSettings(tester);
-    await tester.tap(find.text('Incognito Mode'));
+    await glass.change('switch', true, 1);
     await tester.pumpAndSettle();
     expect(glass.look('surface')['radius'], isNull);
-    expect(glass.look('button')['text'], 'Save');
+    expect(glass.look('button', 3)['text'], 'Save');
 
-    await glass.change('button', null);
+    await glass.change('button', null, 3);
     await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();

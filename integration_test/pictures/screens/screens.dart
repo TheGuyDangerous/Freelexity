@@ -22,7 +22,6 @@ final Map<String, Future<void> Function(Stage)> screens = {
   'about': showAbout,
   'tabs': showTouchedTabs,
   'tab_ends': showTabEnds,
-  'settings_changed': showSaveBar,
   'tabs_covered': showTabsCovered,
   'keyboard': showKeyboard,
   'thread': showThread,

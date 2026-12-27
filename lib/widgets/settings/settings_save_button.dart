@@ -12,7 +12,6 @@ class SettingsSaveButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-
     final text = context.l10n.settingsSave;
 
     return GlassButton(
