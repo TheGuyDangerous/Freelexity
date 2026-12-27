@@ -36,6 +36,11 @@ Future<void> showSettingsTouched(Stage stage) async {
   field.text = 'a key';
   await stage.rest();
   final incognito = find.byType(GlassSwitch).at(1);
+  await Scrollable.ensureVisible(
+    stage.tester.element(incognito),
+    alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+  );
+  await stage.rest();
   await stage.touch('tap', stage.tester.getCenter(incognito));
   await stage.rest();
   await stage.picture('settings_unsaved');
