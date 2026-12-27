@@ -58,7 +58,7 @@ class ModelLibrary extends SafeChangeNotifier {
     final speeds = await speedStore.all();
     final partialBytes = {
       for (final model in curatedModels)
-        model.fileName: await store.partialBytes(model.fileName),
+        model.fileName: (await store.partsOf(model)).receivedBytes,
     };
 
     _storedModels = storedModels;

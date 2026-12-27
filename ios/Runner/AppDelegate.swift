@@ -1,6 +1,7 @@
 import AVFoundation
 import Flutter
 import UIKit
+import background_downloader
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -17,19 +18,44 @@ import UIKit
     registerDeviceChannel(with: engineBridge.applicationRegistrar.messenger())
   }
 
+  override func application(
+    _ application: UIApplication,
+    handleEventsForBackgroundURLSession identifier: String,
+    completionHandler: @escaping () -> Void
+  ) {
+    if BDPlugin.handleEventsForBackgroundURLSession(
+      identifier: identifier, completionHandler: completionHandler)
+    {
+      return
+    }
+    super.application(
+      application, handleEventsForBackgroundURLSession: identifier,
+      completionHandler: completionHandler)
+  }
+
   private func registerDeviceChannel(with messenger: FlutterBinaryMessenger) {
     let channel = FlutterMethodChannel(
       name: "com.sannidhya.freelexity/device", binaryMessenger: messenger)
     channel.setMethodCallHandler { [weak self] call, result in
-      guard call.method == "conditions" else {
+      switch call.method {
+      case "conditions":
+        result([
+          "thermal": self?.androidThermalStatus ?? 0,
+          "batterySaver": ProcessInfo.processInfo.isLowPowerModeEnabled,
+        ])
+      case "freeBytes":
+        result(self?.freeBytes)
+      default:
         result(FlutterMethodNotImplemented)
-        return
       }
-      result([
-        "thermal": self?.androidThermalStatus ?? 0,
-        "batterySaver": ProcessInfo.processInfo.isLowPowerModeEnabled,
-      ])
     }
+  }
+
+  private var freeBytes: Int64? {
+    let home = URL(fileURLWithPath: NSHomeDirectory())
+    let key = URLResourceKey.volumeAvailableCapacityForImportantUsageKey
+    let values = try? home.resourceValues(forKeys: [key])
+    return values?.volumeAvailableCapacityForImportantUsage
   }
 
   private var androidThermalStatus: Int {

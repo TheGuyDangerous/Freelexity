@@ -897,9 +897,13 @@
   "@modelsTitle": {
     "description": "Title of the on-device model manager."
   },
-  "modelsKeepOpen": "Downloads go on while Freelexity is open, also after you leave this screen. An interrupted download resumes where it stopped.",
+  "modelsKeepOpen": "Downloads go on when you leave the app or lock the phone.",
   "@modelsKeepOpen": {
-    "description": "Note in the model manager about downloads: they go on in the app after the screen is closed."
+    "description": "Note in the model manager on Android: downloads go on in the background."
+  },
+  "modelsKeepOpenIos": "Downloads go on when you leave the app or lock the phone. If you swipe the app away, iOS stops them until you open Freelexity again.",
+  "@modelsKeepOpenIos": {
+    "description": "The same note on an iPhone, where iOS stops downloads when the app is swiped away in the app switcher."
   },
   "modelsDownloadHeading": "Download a model",
   "@modelsDownloadHeading": {
@@ -1056,6 +1060,55 @@
       }
     }
   },
+  "modelsPaused": "Paused at {percent}",
+  "@modelsPaused": {
+    "description": "Status of a paused download; percent is how much is already in.",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsPause": "Pause",
+  "@modelsPause": {
+    "description": "Button that pauses a download."
+  },
+  "modelsContinue": "Resume",
+  "@modelsContinue": {
+    "description": "Button that continues a paused download."
+  },
+  "modelsWaitingWifi": "Waiting for Wi-Fi",
+  "@modelsWaitingWifi": {
+    "description": "Status of a download that goes on as soon as there is Wi-Fi."
+  },
+  "modelsWaitingNetwork": "Waiting for a connection",
+  "@modelsWaitingNetwork": {
+    "description": "Status of a download that goes on as soon as the phone is online again."
+  },
+  "modelsMobileTitle": "Use mobile data?",
+  "@modelsMobileTitle": {
+    "description": "Title of the question before a model is downloaded over mobile data."
+  },
+  "modelsMobileBody": "You are not on Wi-Fi. {name} is {size}.",
+  "@modelsMobileBody": {
+    "description": "Question before a model is downloaded over mobile data; size is its file size.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "modelsMobileWait": "Wait for Wi-Fi",
+  "@modelsMobileWait": {
+    "description": "Button: start the download as soon as there is Wi-Fi."
+  },
+  "modelsMobileUse": "Use mobile data",
+  "@modelsMobileUse": {
+    "description": "Button: download now over mobile data."
+  },
   "modelsResume": "Resume ({percent})",
   "@modelsResume": {
     "description": "Button that continues an interrupted download; percent is how much is already in.",
@@ -1144,19 +1197,6 @@
     "description": "Snack bar after a model downloaded.",
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "modelsDownloadPaused": "Download paused. Tap Resume to continue.",
-  "@modelsDownloadPaused": {
-    "description": "Snack bar after a download was cancelled. Resume is the name of the Resume button."
-  },
-  "modelsDownloadFailed": "Download failed: {error}",
-  "@modelsDownloadFailed": {
-    "description": "Snack bar when a download failed; error is the technical reason.",
-    "placeholders": {
-      "error": {
         "type": "String"
       }
     }
@@ -1475,10 +1515,6 @@
       }
     }
   },
-  "downloadNoAnswer": "The download server did not answer. Check your connection and try again.",
-  "@downloadNoAnswer": {
-    "description": "Error: the download server did not answer."
-  },
   "downloadHttpFailed": "The download failed (HTTP {status}). Try again later.",
   "@downloadHttpFailed": {
     "description": "Error: the download failed; status is an HTTP status code.",
@@ -1487,10 +1523,6 @@
         "type": "String"
       }
     }
-  },
-  "downloadStalled": "The download stalled. Tap Download to resume where it stopped.",
-  "@downloadStalled": {
-    "description": "Error: the download stopped receiving data. Download is the name of the Download button."
   },
   "downloadInterrupted": "The download was interrupted. Check your connection and tap Download to resume.",
   "@downloadInterrupted": {
@@ -1520,6 +1552,27 @@
   "downloadCorrupt": "The downloaded file was corrupt and has been deleted. Please download it again.",
   "@downloadCorrupt": {
     "description": "Error: the downloaded file failed its checksum."
+  },
+  "downloadNoSpace": "Not enough storage. {size} of free space is needed.",
+  "@downloadNoSpace": {
+    "description": "Error before a download starts: the phone has too little free storage; size is what all running downloads need together.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadPaused": "Paused",
+  "@downloadPaused": {
+    "description": "Text of the Android notification of a paused download."
+  },
+  "downloadDone": "Downloaded. Open Freelexity to use it.",
+  "@downloadDone": {
+    "description": "Text of the notification after a model was downloaded; the app checks the file when it opens."
+  },
+  "downloadFailed": "Download failed. Open Freelexity to go on from where it stopped.",
+  "@downloadFailed": {
+    "description": "Text of the notification after a download failed."
   },
   "photoSearchReading": "Looking at your photo...",
   "@photoSearchReading": {

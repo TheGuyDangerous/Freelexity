@@ -1,0 +1,26 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/l10n.dart';
+import '../../../../screens/settings/models/download_commands.dart';
+import '../../../../screens/settings/models/model_manager_controller.dart';
+import '../../../../services/llm/on_device/catalog/curated_model.dart';
+
+class CancelDownloadButton extends StatelessWidget {
+  final CuratedModel model;
+  final ModelManagerController controller;
+
+  const CancelDownloadButton({
+    super.key,
+    required this.model,
+    required this.controller,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton(
+      key: Key('cancel-${model.id}'),
+      onPressed: () => controller.cancelDownload(model),
+      child: Text(context.l10n.dialogCancel),
+    );
+  }
+}

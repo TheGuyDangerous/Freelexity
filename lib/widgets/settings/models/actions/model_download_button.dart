@@ -2,31 +2,43 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
+import '../../../../screens/settings/models/download_commands.dart';
+import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../../services/llm/on_device/catalog/curated_model.dart';
 import '../../../../utils/format/byte_format.dart';
 import '../../../../utils/format/number_formatter.dart';
+import 'mobile_data_dialog.dart';
 
 class ModelDownloadButton extends StatelessWidget {
   final CuratedModel model;
-  final int partialBytes;
-  final VoidCallback onPressed;
+  final ModelManagerController controller;
 
   const ModelDownloadButton({
     super.key,
     required this.model,
-    required this.partialBytes,
-    required this.onPressed,
+    required this.controller,
   });
+
+  Future<void> _download(BuildContext context) async {
+    if (!controller.isOnMobileData) return controller.download(model);
+    final useMobileData = await showDialog<bool>(
+      context: context,
+      builder: (_) => MobileDataDialog(model: model),
+    );
+    if (useMobileData == null) return;
+    await controller.download(model, requiresWifi: !useMobileData);
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final partialBytes = controller.partialBytesOf(model);
 
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: FilledButton.icon(
         key: Key('download-${model.id}'),
-        onPressed: onPressed,
+        onPressed: () => _download(context),
         icon: const Icon(Iconsax.document_download, size: 18),
         label: Text(
           partialBytes > 0

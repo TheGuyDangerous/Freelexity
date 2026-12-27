@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:freelexity/services/llm/on_device/storage/model_parts.dart';
 import 'package:freelexity/services/llm/on_device/storage/model_store.dart';
 import 'package:path/path.dart' as p;
 
@@ -19,6 +20,12 @@ class ModelFolder {
 
   Future<File> writeModel(String name, List<int> bytes) =>
       File(p.join(models.path, name)).writeAsBytes(bytes);
+
+  Future<File> writePart(String name, int index, List<int> bytes) async {
+    final file = File(p.join(models.path, '$name$partsSuffix', '$index'));
+    await file.create(recursive: true);
+    return file.writeAsBytes(bytes);
+  }
 
   Future<String> writeSource(String name, List<int> bytes) async {
     final file = File(p.join(root.path, name));

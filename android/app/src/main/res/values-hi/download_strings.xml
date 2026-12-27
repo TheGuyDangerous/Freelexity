@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bg_downloader_cancel">रद्द करें</string>
+    <string name="bg_downloader_pause">रोकें</string>
+    <string name="bg_downloader_resume">फिर शुरू करें</string>
+    <string name="bg_downloader_notification_channel_name">डाउनलोड</string>
+    <string name="bg_downloader_notification_channel_description">मॉडल डाउनलोड की प्रगति</string>
+</resources>

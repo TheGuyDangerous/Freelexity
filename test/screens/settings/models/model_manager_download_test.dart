@@ -1,28 +1,23 @@
-import 'dart:async';
-import 'dart:io';
-
+import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/settings/models/model_manager_controller.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/app/pump.dart';
-import '../../../helpers/llm/model_manager_fakes.dart';
+import '../../../helpers/llm/empty_part.dart';
 import '../../../helpers/llm/model_manager_page.dart';
 import '../../../helpers/llm/model_manager_setup.dart';
 
 void main() {
+  final qwen = catalogModel('qwen2.5-0.5b');
   late ModelManagerSetup setup;
   late ModelManagerController controller;
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     setup = ModelManagerSetup();
-    controller = setup.createController(
-      totalRam: 4000000000,
-      freeRam: 1500000000,
-    );
+    controller = setup.createController();
   });
 
   tearDown(() {
@@ -30,71 +25,63 @@ void main() {
     setup.deleteFiles();
   });
 
-  testWidgets('shows download progress and can pause and resume', (
-    tester,
-  ) async {
-    final qwen = catalogModel('qwen2.5-0.5b');
-    setup.server.body = StreamController<List<int>>();
+  testWidgets('pauses, resumes and cancels a download', (tester) async {
     await showModelManager(tester, controller);
-
-    await tester.tap(find.byKey(Key('download-${qwen.id}')));
-    await pumpUntil(
-      tester,
-      () => find.byKey(Key('progress-${qwen.id}')).evaluate().isNotEmpty,
-    );
+    await tapAndSettle(tester, find.byKey(Key('download-${qwen.id}')));
     expect(find.textContaining('of 491 MB (0%)'), findsOneWidget);
 
-    setup.server.body!.add(fakeGgufBytes.sublist(0, 1200));
-    final part = File(p.join(setup.modelsDir.path, '${qwen.fileName}.part'));
-    await pumpUntil(
-      tester,
-      () => part.existsSync() && part.lengthSync() == 1200,
-    );
-    await tester.tap(find.byKey(Key('cancel-${qwen.id}')));
-    await pumpUntil(
-      tester,
-      () => find.text('Resume (0%)').evaluate().isNotEmpty,
-    );
+    setup.fakes.progress(qwen, 0.25);
+    await tester.pump();
+    expect(find.text('123 MB of 491 MB (25%)'), findsOneWidget);
 
-    expect(
-      find.text('Download paused. Tap Resume to continue.'),
-      findsOneWidget,
-    );
-    expect(find.byKey(Key('progress-${qwen.id}')), findsNothing);
-    await tester.runAsync(() => setup.server.body!.close());
+    await tapAndSettle(tester, find.byKey(Key('pause-${qwen.id}')));
+    await setup.fakes.report(qwen, TaskStatus.paused);
+    await tester.pump();
+    expect(find.text('Paused at 25%'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('Resume'));
+    await setup.fakes.report(qwen, TaskStatus.running);
+    await tester.pump();
+    expect(find.text('123 MB of 491 MB (25%)'), findsOneWidget);
+
+    await tester.tap(find.byKey(Key('cancel-${qwen.id}')));
+    final download = find.byKey(Key('download-${qwen.id}'));
+    await pumpUntil(tester, () => download.evaluate().isNotEmpty);
+    expect(setup.fakes.downloader.calls, [
+      'enqueue ${qwen.id} on Wi-Fi',
+      'pause ${qwen.id}',
+      'resume ${qwen.id} on Wi-Fi',
+      'cancel ${qwen.id}',
+    ]);
   });
 
-  testWidgets('shows download progress and the pause message in Spanish', (
-    tester,
-  ) async {
-    final qwen = catalogModel('qwen2.5-0.5b');
-    setup.server.body = StreamController<List<int>>();
+  testWidgets('offers to go on after a failure', (tester) async {
     await showModelManager(tester, controller, locale: const Locale('es'));
+    await tapAndSettle(tester, find.byKey(Key('download-${qwen.id}')));
+    await tester.runAsync(() async {
+      final parts = await setup.store.partsOf(qwen);
+      for (var i = 0; i < 16; i++) {
+        writeEmptyPart(parts, i);
+      }
+      await setup.fakes.report(qwen, TaskStatus.failed);
+    });
+    await tapAndSettle(tester, find.byType(Scaffold));
 
-    await tester.tap(find.byKey(Key('download-${qwen.id}')));
-    await pumpUntil(
-      tester,
-      () => find.byKey(Key('progress-${qwen.id}')).evaluate().isNotEmpty,
-    );
-    expect(find.textContaining('de 491 MB (0\u00A0%)'), findsOneWidget);
-    expect(find.text('Cancelar'), findsOneWidget);
+    expect(find.textContaining('La descarga se interrumpió.'), findsOneWidget);
+    expect(find.text('Reanudar (52\u00A0%)'), findsOneWidget);
+  });
 
-    setup.server.body!.add(fakeGgufBytes.sublist(0, 1200));
-    final part = File(p.join(setup.modelsDir.path, '${qwen.fileName}.part'));
-    await pumpUntil(
-      tester,
-      () => part.existsSync() && part.lengthSync() == 1200,
-    );
-    await tester.tap(find.byKey(Key('cancel-${qwen.id}')));
-    await pumpUntil(
-      tester,
-      () => find.text('Reanudar (0\u00A0%)').evaluate().isNotEmpty,
+  testWidgets('a page opened later shows what happened', (tester) async {
+    await tester.runAsync(
+      () => setup.fakes.report(
+        qwen,
+        TaskStatus.failed,
+        TaskHttpException('', 503),
+      ),
     );
 
-    expect(
-      find.text('Descarga en pausa. Toca Reanudar para continuar.'),
-      findsOneWidget,
-    );
-    await tester.runAsync(() => setup.server.body!.close());
+    await showModelManager(tester, controller);
+
+    expect(find.textContaining('HTTP 503'), findsOneWidget);
   });
 }

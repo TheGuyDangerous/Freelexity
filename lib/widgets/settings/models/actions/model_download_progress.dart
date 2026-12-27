@@ -1,57 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../l10n/l10n.dart';
+import '../../../../screens/settings/models/download_commands.dart';
+import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../../services/llm/on_device/catalog/curated_model.dart';
 import '../../../../services/llm/on_device/downloads/download_state.dart';
-import '../../../../utils/format/byte_format.dart';
-import '../../../../utils/format/number_formatter.dart';
+import 'cancel_download_button.dart';
+import 'model_download_status.dart';
+import 'pause_download_button.dart';
 
 class ModelDownloadProgress extends StatelessWidget {
   final CuratedModel model;
   final DownloadState download;
-  final VoidCallback onCancel;
+  final ModelManagerController controller;
 
   const ModelDownloadProgress({
     super.key,
     required this.model,
     required this.download,
-    required this.onCancel,
+    required this.controller,
   });
-
-  String _status(AppLocalizations l10n) {
-    if (download.verifying) return l10n.modelsChecking;
-    return l10n.modelsProgress(
-      formatBytes(download.receivedBytes, l10n),
-      formatBytes(download.totalBytes, l10n),
-      formatPercent(download.fraction, l10n),
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = context.l10n;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         LinearProgressIndicator(
           key: Key('progress-${model.id}'),
-          value: download.verifying ? null : download.fraction,
+          value: download.isChecking ? null : download.fraction,
         ),
-        const SizedBox(height: 6),
-        Row(
-          children: [
-            Expanded(
-              child: Text(_status(l10n), style: theme.textTheme.bodySmall),
-            ),
-            TextButton(
-              key: Key('cancel-${model.id}'),
-              onPressed: download.verifying ? null : onCancel,
-              child: Text(l10n.dialogCancel),
-            ),
-          ],
+        const SizedBox(height: 8),
+        ModelDownloadStatus(
+          download: download,
+          isOffline: controller.isOffline,
+          isOnMobileData: controller.isOnMobileData,
         ),
+        if (!download.isChecking)
+          Wrap(
+            alignment: WrapAlignment.end,
+            children: [
+              PauseDownloadButton(
+                model: model,
+                isPaused: download.isPaused,
+                controller: controller,
+              ),
+              CancelDownloadButton(model: model, controller: controller),
+            ],
+          ),
       ],
     );
   }

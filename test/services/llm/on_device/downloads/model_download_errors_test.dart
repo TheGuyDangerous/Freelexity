@@ -1,60 +1,30 @@
-import 'dart:async';
 import 'dart:io';
 
+import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:http/http.dart' as http;
-
-import '../../../../helpers/app/failures.dart';
-import '../../../../helpers/llm/download_setup.dart';
+import 'package:freelexity/services/llm/on_device/downloads/model_download_errors.dart';
 
 void main() {
-  late DownloadSetup setup;
-
-  setUp(() async => setup = await DownloadSetup.create());
-
-  tearDown(() => setup.delete());
-
-  test('explains a connection that drops mid-download', () async {
-    Stream<List<int>> broken() async* {
-      yield payload.sublist(0, 500);
-      throw http.ClientException('Connection reset by peer');
-    }
-
-    final downloader = setup.downloader(
-      (_) async => http.StreamedResponse(broken(), 200),
+  test('explains every kind of failure', () {
+    const full = FileSystemException(
+      'Write failed',
+      '/models/a.gguf.part',
+      OSError('No space left on device', 28),
     );
 
-    await expectLater(
-      downloader.download(testModel()),
-      downloadFailsWith(contains('interrupted')),
+    expect(downloadErrorMessage(TaskHttpException('', 503)), contains('503'));
+    expect(
+      downloadErrorMessage(full),
+      contains('(No space left on device). Free up some storage'),
     );
-    expect(await setup.part.length(), 500);
-  });
-
-  test('explains a partial file that cannot be opened', () async {
-    final downloader = setup.downloader(
-      (_) async => http.StreamedResponse(chunksOf(payload), 200),
-      openPart: (file, _) async => throw FileSystemException(
-        'Cannot open file',
-        file.path,
-        const OSError('Read-only file system', 30),
-      ),
+    expect(
+      downloadErrorMessage(TaskFileSystemException('disk full')),
+      contains('(disk full)'),
     );
-
-    await expectLater(
-      downloader.download(testModel()),
-      downloadFailsWith(contains('Read-only file system')),
+    expect(
+      downloadErrorMessage(TaskConnectionException('timed out')),
+      contains('interrupted'),
     );
-  });
-
-  test('reports HTTP errors', () async {
-    final downloader = setup.downloader(
-      (_) async => http.StreamedResponse(Stream.value('gone'.codeUnits), 404),
-    );
-
-    await expectLater(
-      downloader.download(testModel()),
-      downloadFailsWith(contains('HTTP 404')),
-    );
+    expect(downloadErrorMessage(null), contains('interrupted'));
   });
 }

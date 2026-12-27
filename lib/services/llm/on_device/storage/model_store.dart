@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../catalog/curated_model.dart';
 import '../catalog/model_catalog.dart';
 import 'gguf_import.dart';
+import 'model_parts.dart';
 import 'stored_model.dart';
 
 class ModelStore {
@@ -52,23 +54,23 @@ class ModelStore {
   Future<int> usedBytes() async {
     final dir = await directory();
     var total = 0;
-    await for (final entity in dir.list()) {
-      if (entity is File) total += await entity.length();
+    final entities = dir
+        .list(recursive: true)
+        .handleError((_) {}, test: (e) => e is PathNotFoundException);
+    await for (final entity in entities) {
+      final stat = await entity.stat();
+      if (stat.type == FileSystemEntityType.file) total += stat.size;
     }
     return total;
   }
 
-  Future<int> partialBytes(String fileName) async {
-    final part = File('${await pathFor(fileName)}$partSuffix');
-    if (!await part.exists()) return 0;
-    return part.length();
-  }
+  Future<ModelParts> partsOf(CuratedModel model) async =>
+      ModelParts(await pathFor(model.fileName), totalBytes: model.sizeBytes);
 
   Future<void> delete(String fileName) async {
-    final path = await pathFor(fileName);
-    for (final file in [File(path), File('$path$partSuffix')]) {
-      if (await file.exists()) await file.delete();
-    }
+    final file = File(await pathFor(fileName));
+    if (await file.exists()) await file.delete();
+    await ModelParts(file.path, totalBytes: 0).delete();
   }
 
   Future<StoredModel> import(

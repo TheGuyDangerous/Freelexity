@@ -1,78 +1,81 @@
-import 'dart:async';
-import 'dart:io';
-
+import 'package:background_downloader/background_downloader.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/llm/llm_settings.dart';
-import 'package:freelexity/services/llm/on_device/downloads/model_downloader.dart';
+import 'package:freelexity/services/llm/on_device/downloads/download_controls.dart';
 import 'package:freelexity/services/llm/on_device/downloads/model_downloads.dart';
-import 'package:freelexity/services/llm/on_device/storage/model_store.dart';
-import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../helpers/llm/fake_downloads.dart';
+import '../../../../helpers/llm/model_folder.dart';
 import '../../../../helpers/llm/model_manager_fakes.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-  late Directory root;
-  late ModelStore store;
-  late FakeModelServer server;
+  final model = fakeCuratedModel();
+  final other = fakeCuratedModel(id: 'small');
+  late ModelFolder folder;
+  late FakeDownloads fakes;
   late ModelDownloads downloads;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    root = await Directory.systemTemp.createTemp('model_downloads_test');
-    store = ModelStore(
-      directory: () async => Directory(p.join(root.path, 'm')),
-    );
-    server = FakeModelServer();
-    downloads = ModelDownloads(
-      downloader: ModelDownloader(store: store, client: server.client),
-    );
+    folder = await ModelFolder.create();
+    fakes = FakeDownloads(folder.store);
+    downloads = fakes.downloads;
   });
 
-  tearDown(() => root.delete(recursive: true));
+  tearDown(() => folder.delete());
 
-  test('downloads, verifies and selects the first model', () async {
-    final model = fakeCuratedModel();
+  test('starts a download and asks for notifications only once', () async {
+    await downloads.start(model, requiresWifi: true);
+    await downloads.start(other, requiresWifi: false);
 
-    final outcome = await downloads.start(model);
-
-    expect(outcome.succeeded, isTrue);
-    expect(outcome.stored!.fileName, model.fileName);
-    expect(outcome.message, '${model.name} is ready.');
-    expect((await LlmSettingsStore().load()).onDeviceModelFile, model.fileName);
-    expect(downloads.isEmpty, isTrue);
+    expect(fakes.downloader.calls, ['enqueue tiny on Wi-Fi', 'enqueue small']);
+    expect(downloads.stateOf(model)!.requiresWifi, isTrue);
+    expect(downloads.activeCount, 2);
+    expect(fakes.permission.requests, 1);
   });
 
-  test('a second start waits for the running download', () async {
-    final model = fakeCuratedModel();
-    server.body = StreamController<List<int>>();
+  test('keeps to Wi-Fi after a pause', () async {
+    await downloads.start(model, requiresWifi: true);
 
-    final first = downloads.start(model);
-    final second = downloads.start(model);
-    server.body!.add(fakeGgufBytes);
-    await server.body!.close();
+    await downloads.resume(model);
+    fakes.downloader.records.clear();
+    await downloads.resume(model);
 
-    expect(await second, same(await first));
-    expect(server.requests, 1);
+    expect(fakes.downloader.calls, [
+      'enqueue tiny on Wi-Fi',
+      'resume tiny on Wi-Fi',
+      'resume tiny on Wi-Fi',
+      'enqueue tiny on Wi-Fi',
+    ]);
   });
 
-  test('pausing keeps what was downloaded for later', () async {
-    final model = fakeCuratedModel();
-    server.body = StreamController<List<int>>();
-    final download = downloads.start(model);
-    server.body!.add(fakeGgufBytes.sublist(0, 900));
-    while (downloads.stateOf(model)?.receivedBytes != 900) {
-      await Future<void>.delayed(const Duration(milliseconds: 5));
-    }
+  test('explains a download the system does not take', () async {
+    fakes.downloader.accepts = false;
 
-    downloads.pause(model);
-    final outcome = await download;
+    await downloads.start(model, requiresWifi: true);
 
-    expect(outcome.paused, isTrue);
-    expect(outcome.succeeded, isFalse);
     expect(downloads.stateOf(model), isNull);
-    expect(await store.partialBytes(model.fileName), 900);
-    await server.body!.close();
+    expect(downloads.takeMessage(), contains('interrupted'));
+  });
+
+  test('cancel deletes what was downloaded', () async {
+    await downloads.start(model, requiresWifi: true);
+    await fakes.writeParts(model);
+
+    await downloads.cancel(model);
+    await fakes.report(model, TaskStatus.canceled);
+
+    expect(downloads.stateOf(model), isNull);
+    expect(await folder.store.usedBytes(), 0);
+  });
+
+  test('a late cancel does not touch a download that runs again', () async {
+    await downloads.start(model, requiresWifi: true);
+    await fakes.writeParts(model);
+
+    await downloads.discard(model);
+
+    expect(downloads.stateOf(model), isNotNull);
+    expect(await folder.store.usedBytes(), model.sizeBytes);
   });
 }

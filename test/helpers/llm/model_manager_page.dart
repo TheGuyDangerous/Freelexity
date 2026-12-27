@@ -28,3 +28,13 @@ Future<void> showModelManager(
   await pumpUntil(tester, () => controller.isLoaded);
   await tester.pump();
 }
+
+Future<void> tapAndSettle(WidgetTester tester, Finder target) async {
+  await tester.tap(target);
+  for (var i = 0; i < 5; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
