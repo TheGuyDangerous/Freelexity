@@ -16,6 +16,9 @@ import background_downloader
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     registerAudioSessionChannel(with: engineBridge.applicationRegistrar.messenger())
     registerDeviceChannel(with: engineBridge.applicationRegistrar.messenger())
+    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "GlassParts") {
+      GlassParts.register(with: registrar)
+    }
   }
 
   override func application(
