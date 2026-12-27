@@ -5,7 +5,13 @@ final class GlassSlider: UISlider, GlassPart {
   init(send: @escaping GlassFactory.Send) {
     super.init(frame: .zero)
     addAction(
-      UIAction { action in send((action.sender as? UISlider)?.value) }, for: .valueChanged)
+      UIAction { [unowned self] _ in
+        send(value)
+        if !isTracking { send(["end": value]) }
+      }, for: .valueChanged)
+    addAction(
+      UIAction { [unowned self] _ in send(["end": value]) },
+      for: [.touchUpInside, .touchUpOutside, .touchCancel])
   }
 
   required init?(coder: NSCoder) { nil }

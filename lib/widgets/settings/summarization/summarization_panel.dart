@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/liquid_glass.dart';
+import '../common/settings_heading.dart';
 import '../common/settings_panel.dart';
 
 class SummarizationPanel extends StatelessWidget {
@@ -15,6 +17,12 @@ class SummarizationPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (LiquidGlass.isAvailable) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [SettingsHeading(title), ...children],
+      );
+    }
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),

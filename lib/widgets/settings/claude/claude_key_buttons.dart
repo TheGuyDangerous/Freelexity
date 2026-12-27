@@ -5,11 +5,18 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/l10n.dart';
 import '../../../screens/settings/claude_key_controller.dart';
 import '../../../services/llm/claude/claude_key.dart';
+import '../../../utils/liquid_glass.dart';
+import '../../common/glass/glass_button.dart';
+import '../../common/glass/glass_symbols.dart';
+import 'check_key_button.dart';
 
 class ClaudeKeyButtons extends StatelessWidget {
   final ClaudeKeyController controller;
 
   const ClaudeKeyButtons({super.key, required this.controller});
+
+  void _openKeysPage() =>
+      launchUrl(claudeKeysPage, mode: LaunchMode.externalApplication);
 
   @override
   Widget build(BuildContext context) {
@@ -20,29 +27,34 @@ class ClaudeKeyButtons extends StatelessWidget {
 
     return Wrap(
       spacing: 8,
+      runSpacing: LiquidGlass.isAvailable ? 8 : 0,
       children: [
-        FilledButton.tonalIcon(
+        CheckKeyButton(
+          isChecking: controller.isChecking,
           onPressed: canCheck ? controller.check : null,
-          icon: controller.isChecking
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(Iconsax.tick_circle, size: 18),
-          label: Text(l10n.claudeKeyCheck),
         ),
         if (controller.hasKey)
-          TextButton.icon(
+          GlassButton(
+            text: l10n.claudeKeyRemove,
+            symbol: GlassSymbols.delete,
+            isDestructive: true,
             onPressed: controller.isChecking ? null : controller.remove,
-            icon: const Icon(Iconsax.trash, size: 18),
-            label: Text(l10n.claudeKeyRemove),
+            fallback: TextButton.icon(
+              onPressed: controller.isChecking ? null : controller.remove,
+              icon: const Icon(Iconsax.trash, size: 18),
+              label: Text(l10n.claudeKeyRemove),
+            ),
           )
         else
-          TextButton.icon(
-            onPressed: () =>
-                launchUrl(claudeKeysPage, mode: LaunchMode.externalApplication),
-            icon: const Icon(Iconsax.export_1, size: 18),
-            label: Text(l10n.claudeKeyGet),
+          GlassButton(
+            text: l10n.claudeKeyGet,
+            symbol: GlassSymbols.openPage,
+            onPressed: _openKeysPage,
+            fallback: TextButton.icon(
+              onPressed: _openKeysPage,
+              icon: const Icon(Iconsax.export_1, size: 18),
+              label: Text(l10n.claudeKeyGet),
+            ),
           ),
       ],
     );

@@ -7,6 +7,8 @@ import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../../services/llm/on_device/catalog/curated_model.dart';
 import '../../../../utils/format/byte_format.dart';
 import '../../../../utils/format/number_formatter.dart';
+import '../../../common/glass/glass_button.dart';
+import '../../../common/glass/glass_symbols.dart';
 import 'mobile_data_dialog.dart';
 
 class ModelDownloadButton extends StatelessWidget {
@@ -34,18 +36,21 @@ class ModelDownloadButton extends StatelessWidget {
     final l10n = context.l10n;
     final partialBytes = controller.partialBytesOf(model);
 
+    final text = partialBytes > 0
+        ? l10n.modelsResume(formatPercent(partialBytes / model.sizeBytes, l10n))
+        : l10n.modelsDownload(formatBytes(model.sizeBytes, l10n));
+
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: FilledButton.icon(
-        key: Key('download-${model.id}'),
+      child: GlassButton(
+        text: text,
+        symbol: GlassSymbols.download,
         onPressed: () => _download(context),
-        icon: const Icon(Iconsax.document_download, size: 18),
-        label: Text(
-          partialBytes > 0
-              ? l10n.modelsResume(
-                  formatPercent(partialBytes / model.sizeBytes, l10n),
-                )
-              : l10n.modelsDownload(formatBytes(model.sizeBytes, l10n)),
+        fallback: FilledButton.icon(
+          key: Key('download-${model.id}'),
+          onPressed: () => _download(context),
+          icon: const Icon(Iconsax.document_download, size: 18),
+          label: Text(text),
         ),
       ),
     );

@@ -23,7 +23,10 @@ class SettingsList extends StatelessWidget {
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding:
           const EdgeInsets.symmetric(horizontal: 20, vertical: 24) +
-          EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+          EdgeInsets.only(
+            top: MediaQuery.paddingOf(context).top,
+            bottom: MediaQuery.paddingOf(context).bottom,
+          ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

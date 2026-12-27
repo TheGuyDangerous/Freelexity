@@ -4,6 +4,7 @@ import '../../../../screens/settings/models/download_commands.dart';
 import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../../services/llm/on_device/catalog/curated_model.dart';
 import '../../../../services/llm/on_device/downloads/download_state.dart';
+import '../../../../utils/liquid_glass.dart';
 import 'cancel_download_button.dart';
 import 'model_download_status.dart';
 import 'pause_download_button.dart';
@@ -38,6 +39,8 @@ class ModelDownloadProgress extends StatelessWidget {
         if (!download.isChecking)
           Wrap(
             alignment: WrapAlignment.end,
+            spacing: LiquidGlass.isAvailable ? 8 : 0,
+            runSpacing: LiquidGlass.isAvailable ? 8 : 0,
             children: [
               PauseDownloadButton(
                 model: model,

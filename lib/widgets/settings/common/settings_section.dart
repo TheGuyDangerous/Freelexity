@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/liquid_glass.dart';
+import 'settings_heading.dart';
+
 class SettingsSection extends StatelessWidget {
   final String title;
   final IconData icon;
@@ -15,6 +18,12 @@ class SettingsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (LiquidGlass.isAvailable) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [SettingsHeading(title), ...children],
+      );
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

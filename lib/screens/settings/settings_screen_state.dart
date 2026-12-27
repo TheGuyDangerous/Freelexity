@@ -2,6 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../utils/liquid_glass.dart';
+import '../../widgets/common/glass/glass_back_button.dart';
+import '../../widgets/common/glass/glass_icon_button.dart';
+import '../../widgets/common/glass/soft_top_edge.dart';
+import '../../widgets/settings/common/settings_theme.dart';
 import '../../widgets/settings/settings_list.dart';
 import '../../widgets/settings/settings_save_bar.dart';
 import 'settings_controller.dart';
@@ -38,20 +42,35 @@ class SettingsScreenState extends State<SettingsScreen> {
       );
   }
 
+  bool get _canGoBack => LiquidGlass.isAvailable
+      ? ModalRoute.canPopOf(context) ?? false
+      : Navigator.of(context).canPop();
+
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _controller,
-      builder: (context, _) => Scaffold(
-        appBar: Navigator.of(context).canPop() ? AppBar() : null,
-        extendBody: LiquidGlass.isAvailable,
-        body: SafeArea(
-          bottom: !LiquidGlass.isAvailable,
-          child: SettingsList(controller: _controller),
+    return SettingsTheme(
+      child: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) => Scaffold(
+          extendBody: LiquidGlass.isAvailable,
+          extendBodyBehindAppBar: LiquidGlass.isAvailable,
+          appBar: _canGoBack
+              ? AppBar(
+                  leadingWidth: GlassIconButton.barWidth,
+                  leading: GlassBackButton.inBar,
+                )
+              : null,
+          body: SoftTopEdge(
+            child: SafeArea(
+              top: !LiquidGlass.isAvailable,
+              bottom: !LiquidGlass.isAvailable,
+              child: SettingsList(controller: _controller),
+            ),
+          ),
+          bottomNavigationBar: _controller.hasUnsavedChanges
+              ? SettingsSaveBar(onSave: _save)
+              : null,
         ),
-        bottomNavigationBar: _controller.hasUnsavedChanges
-            ? SettingsSaveBar(onSave: _save)
-            : null,
       ),
     );
   }

@@ -10,6 +10,8 @@ class GlassButton extends StatelessWidget {
   final String? symbol;
   final VoidCallback? onPressed;
   final GlassStyle style;
+  final bool isBusy;
+  final bool isDestructive;
   final Widget fallback;
 
   const GlassButton({
@@ -19,6 +21,8 @@ class GlassButton extends StatelessWidget {
     required this.fallback,
     this.symbol,
     this.style = GlassStyle.regular,
+    this.isBusy = false,
+    this.isDestructive = false,
   });
 
   @override
@@ -40,6 +44,8 @@ class GlassButton extends StatelessWidget {
               'size': textScaler.scale(GlassButtonSpace.fontSize),
               'style': style.name,
               'isEnabled': onPressed != null,
+              'isBusy': isBusy,
+              'isDestructive': isDestructive,
             },
             onChanged: (_) => onPressed?.call(),
           ),

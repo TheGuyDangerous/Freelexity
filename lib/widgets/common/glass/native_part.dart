@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTheme;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,7 +35,7 @@ class _NativePartState extends State<NativePart> {
     return {
       'isDark': theme.brightness == Brightness.dark,
       'isRightToLeft': Directionality.of(context) == TextDirection.rtl,
-      'tint': theme.colorScheme.primary.toARGB32(),
+      'tint': CupertinoTheme.of(context).primaryColor.toARGB32(),
       ...widget.look,
     };
   }
