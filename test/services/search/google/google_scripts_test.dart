@@ -49,6 +49,14 @@ void main() {
     );
   }, skip: skip);
 
+  test('finds what people also ask', () async {
+    final page = await readInChrome('web_results', 'results');
+    expect(page['questions'], ['Is Flutter a framework or language?']);
+
+    final without = await readInChrome('no_results', 'results');
+    expect(without['questions'], isEmpty);
+  }, skip: skip);
+
   test('finds the icon, the picture and the play mark of a video', () async {
     final results = await rows('video_results', 'results');
 

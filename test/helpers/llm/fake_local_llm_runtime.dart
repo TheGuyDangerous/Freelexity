@@ -23,6 +23,8 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
   String? lastUser;
   int? lastMaxTokens;
   double? lastTemperature;
+  String? lastGrammar;
+  bool isCutOff = false;
 
   @override
   Future<void> load(String modelPath, {required int contextSize}) async {
@@ -39,6 +41,7 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
     required String user,
     required int maxTokens,
     required double temperature,
+    String? grammar,
     ValueChanged<String>? onText,
   }) async {
     events.add('generate');
@@ -46,6 +49,7 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
     lastUser = user;
     lastMaxTokens = maxTokens;
     lastTemperature = temperature;
+    lastGrammar = grammar;
     if (generateGate != null) await generateGate!.future;
     if (generateError != null) throw generateError!;
     onText?.call(reply);
@@ -53,6 +57,7 @@ class FakeLocalLlmRuntime implements LocalLlmRuntime {
       reply,
       completionTokens: replyTokens,
       generationTime: replyTime,
+      isCutOff: isCutOff,
     );
   }
 

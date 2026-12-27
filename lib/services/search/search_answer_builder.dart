@@ -9,6 +9,7 @@ import 'web_scraper_service.dart';
 
 class SearchAnswerBuilder {
   static const Duration _readingLimit = Duration(seconds: 2);
+  static const int _pageLength = 1200;
 
   final WebScraperService scraper;
   final Summarizer summarizer;
@@ -18,19 +19,20 @@ class SearchAnswerBuilder {
   Future<Map<String, dynamic>> build(
     String query,
     List<Map<String, dynamic>> searchResults, {
+    List<String> questions = const [],
     ValueChanged<SearchStage>? onStage,
     ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     final found = searchResults.map(AnswerSource.fromSearchResult).toList();
     AnswerTiming.mark('results');
-    onDraft?.call(_answer(query, found));
+    onDraft?.call(_answer(query, found, questions));
     if (found.any((source) => !source.isLinkHidden)) {
       onStage?.call(SearchStage.reading);
     }
     final sources = await Future.wait(found.map(_readPage));
 
     onStage?.call(SearchStage.summarizing);
-    final answer = _answer(query, sources);
+    final answer = _answer(query, sources, questions);
     answer['summary'] = await summarizer.summarize(
       content: answerContent(sources),
       query: query,
@@ -53,8 +55,13 @@ class SearchAnswerBuilder {
     return answer;
   }
 
-  Map<String, dynamic> _answer(String query, List<AnswerSource> sources) => {
+  Map<String, dynamic> _answer(
+    String query,
+    List<AnswerSource> sources, [
+    List<String> questions = const [],
+  ]) => {
     'query': query,
+    'relatedQuestions': questions,
     'searchResults': [for (final source in sources) source.toSearchResult()],
     'summary': '',
   };
@@ -70,6 +77,6 @@ class SearchAnswerBuilder {
 
   String _firstPart(String content) {
     final text = content.replaceAll(RegExp(r'\s+'), ' ').trim();
-    return text.length < 500 ? text : text.substring(0, 500);
+    return text.length < _pageLength ? text : text.substring(0, _pageLength);
   }
 }

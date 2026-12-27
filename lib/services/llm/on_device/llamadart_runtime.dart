@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:llamadart/llamadart.dart';
 
+import '../prompt/small_model_prompt.dart';
 import 'local_llm_runtime.dart';
 
 class LlamadartRuntime implements LocalLlmRuntime {
@@ -21,6 +22,7 @@ class LlamadartRuntime implements LocalLlmRuntime {
     required String user,
     required int maxTokens,
     required double temperature,
+    String? grammar,
     ValueChanged<String>? onText,
   }) async {
     final engine = _engine;
@@ -35,14 +37,19 @@ class LlamadartRuntime implements LocalLlmRuntime {
       params: GenerationParams(
         maxTokens: maxTokens,
         temp: temperature,
+        penalty: 1.05,
+        grammar: grammar,
+        stopSequences: closingHeadings,
         streamBatchTokenThreshold: 1,
       ),
       enableThinking: false,
     );
     final text = StringBuffer();
     LlamaGenerationUsage? usage;
+    var isCutOff = false;
     await for (final chunk in chunks) {
       usage = chunk.usage ?? usage;
+      isCutOff = isCutOff || chunk.finishReason == LlamaFinishReason.length;
       final piece = chunk.choices.firstOrNull?.delta.content ?? '';
       if (piece.isEmpty) continue;
       text.write(piece);
@@ -52,6 +59,7 @@ class LlamadartRuntime implements LocalLlmRuntime {
       '$text',
       completionTokens: usage?.completionTokens,
       generationTime: generationTime(usage?.duration, usage?.timeToFirstToken),
+      isCutOff: isCutOff,
     );
   }
 

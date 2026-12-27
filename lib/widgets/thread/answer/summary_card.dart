@@ -7,6 +7,7 @@ import 'answer_header.dart';
 class SummaryCard extends StatelessWidget {
   final ThreadSection section;
   final VoidCallback? onRetry;
+  final VoidCallback? onContinue;
   final ValueChanged<String> onSpeakPressed;
   final bool isSpeaking;
 
@@ -14,6 +15,7 @@ class SummaryCard extends StatelessWidget {
     super.key,
     required this.section,
     required this.onRetry,
+    required this.onContinue,
     required this.onSpeakPressed,
     required this.isSpeaking,
   });
@@ -37,7 +39,11 @@ class SummaryCard extends StatelessWidget {
               onSpeakPressed: onSpeakPressed,
             ),
             const SizedBox(height: 8),
-            AnswerBody(section: section, onRetry: onRetry),
+            AnswerBody(
+              section: section,
+              onRetry: onRetry,
+              onContinue: onContinue,
+            ),
           ],
         ),
       ),

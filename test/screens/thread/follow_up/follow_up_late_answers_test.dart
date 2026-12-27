@@ -57,14 +57,14 @@ void main() {
       for (final query in ['first', 'second']) {
         await tapAndAnswer(tester, service, query);
       }
-      replies[0].complete(modelAnswer('more about first'));
-      replies[1].complete(modelAnswer('more about second'));
+      replies[0].complete(modelAnswer('more about first?'));
+      replies[1].complete(modelAnswer('more about second?'));
       await settleThread(tester);
     }, () => client);
 
-    expect(inSection('first', 'more about first'), findsOneWidget);
-    expect(inSection('second', 'more about second'), findsOneWidget);
-    expect(find.text('more about first'), findsOneWidget);
+    expect(inSection('first', 'more about first?'), findsOneWidget);
+    expect(inSection('second', 'more about second?'), findsOneWidget);
+    expect(find.text('more about first?'), findsOneWidget);
   });
 
   testWidgets('late images stay with the question they are for', (

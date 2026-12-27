@@ -8,7 +8,7 @@ import 'related_question_tile.dart';
 class RelatedQuestions extends StatelessWidget {
   final List<String> questions;
   final int missing;
-  final ValueChanged<String> onQuestionSelected;
+  final ValueChanged<String>? onQuestionSelected;
 
   const RelatedQuestions({
     super.key,
@@ -22,6 +22,7 @@ class RelatedQuestions extends StatelessWidget {
     final theme = Theme.of(context);
 
     final count = questions.length;
+    final select = onQuestionSelected;
     if (count + missing == 0) return const SizedBox.shrink();
 
     return Column(
@@ -46,7 +47,7 @@ class RelatedQuestions extends StatelessWidget {
             child: i < count
                 ? RelatedQuestionTile(
                     question: questions[i],
-                    onTap: () => onQuestionSelected(questions[i]),
+                    onTap: select == null ? null : () => select(questions[i]),
                   )
                 : const RelatedQuestionSkeleton(),
           ),

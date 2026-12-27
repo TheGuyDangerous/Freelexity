@@ -12,28 +12,21 @@ void main() {
 
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-  test('reads the temperature and the battery from Android', () async {
+  test('reads the temperature and the battery saver', () async {
     messenger.setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'conditions');
-      return {
-        'thermal': 2,
-        'batterySaver': true,
-        'batteryLevel': 42,
-        'charging': false,
-      };
+      return {'thermal': 2, 'batterySaver': true};
     });
 
     final now = await DeviceConditionsReader().read();
 
     expect(now.thermal, ThermalStatus.moderate);
     expect(now.batterySaver, isTrue);
-    expect(now.batteryLevel, 42);
-    expect(now.charging, isFalse);
     expect(now.shouldSave, isTrue);
     expect(now.tooHot, isFalse);
   });
 
-  test('knows nothing without Android, and sets no limits', () async {
+  test('knows nothing without the phone, and sets no limits', () async {
     final now = await DeviceConditionsReader().read();
 
     expect(now, same(DeviceConditions.unknown));
@@ -42,16 +35,21 @@ void main() {
   });
 
   test('ignores odd values', () async {
-    messenger.setMockMethodCallHandler(
-      channel,
-      (_) async => {'thermal': 99, 'batteryLevel': -1},
-    );
+    messenger.setMockMethodCallHandler(channel, (_) async => {'thermal': 99});
 
     final now = await DeviceConditionsReader().read();
 
     expect(now.thermal, ThermalStatus.none);
-    expect(now.batteryLevel, isNull);
     expect(now.shouldSave, isFalse);
+  });
+
+  test('the iPhone answers on the same channel', () {
+    final delegate = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+
+    expect(delegate, contains('"${DeviceConditionsReader.channelName}"'));
+    expect(delegate, contains('"conditions"'));
+    expect(delegate, contains('isLowPowerModeEnabled'));
+    expect(delegate, contains('thermalState'));
   });
 
   test('both activities answer on the same channel', () {

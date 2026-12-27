@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../../l10n/l10n.dart';
+import '../prompt/cut_off_answer.dart';
 import '../summarization_provider.dart';
 import 'local_llm_runtime.dart';
 import 'model_loader.dart';
@@ -46,7 +47,7 @@ class ModelWriter {
       final reply = await generate();
       checkTurn(turn);
       unawaited(_speed.record(modelPath, reply, stopwatch.elapsed));
-      return reply.text;
+      return reply.isCutOff ? endAtLastSentence(reply.text) : reply.text;
     } on AnswerStoppedException {
       rethrow;
     } catch (e) {

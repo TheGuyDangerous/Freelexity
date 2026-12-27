@@ -16,8 +16,6 @@ class DeviceConditions {
   const DeviceConditions({
     this.thermal = ThermalStatus.none,
     this.batterySaver = false,
-    this.batteryLevel,
-    this.charging = false,
   });
 
   static const DeviceConditions unknown = DeviceConditions();
@@ -25,17 +23,10 @@ class DeviceConditions {
   final ThermalStatus thermal;
   final bool batterySaver;
 
-  final int? batteryLevel;
-  final bool charging;
-
   bool get tooHot => thermal.index >= ThermalStatus.severe.index;
 
   bool get shouldSave =>
-      thermal.index >= ThermalStatus.moderate.index ||
-      batterySaver ||
-      (!charging && (batteryLevel ?? 100) <= lowBattery);
-
-  static const int lowBattery = 20;
+      batterySaver || thermal.index >= ThermalStatus.moderate.index;
 }
 
 class DeviceConditionsReader {
@@ -53,7 +44,6 @@ class DeviceConditionsReader {
       );
       if (data == null) return DeviceConditions.unknown;
       final thermal = data['thermal'];
-      final level = data['batteryLevel'];
       return DeviceConditions(
         thermal:
             thermal is int &&
@@ -62,8 +52,6 @@ class DeviceConditionsReader {
             ? ThermalStatus.values[thermal]
             : ThermalStatus.none,
         batterySaver: data['batterySaver'] == true,
-        batteryLevel: level is int && level >= 0 ? level : null,
-        charging: data['charging'] == true,
       );
     } on MissingPluginException {
       return DeviceConditions.unknown;

@@ -51,14 +51,24 @@ class ThreadSectionWidget extends StatelessWidget {
           SummaryCard(
             section: section,
             onRetry: retry,
+            onContinue: controller.isLoading
+                ? null
+                : () => _withModel(
+                    context,
+                    () => controller.extras.continueWriting(section),
+                  ),
             onSpeakPressed: onSpeakPressed,
             isSpeaking: isSpeaking,
           ),
         RelatedPart(
           section: section,
           onRetry: () => controller.extras.loadRelated(section),
-          onQuestionSelected: (question) =>
-              _withModel(context, () => controller.ask(context, question)),
+          onQuestionSelected: controller.isLoading
+              ? null
+              : (question) => _withModel(
+                  context,
+                  () => controller.ask(context, question),
+                ),
         ),
       ],
     );

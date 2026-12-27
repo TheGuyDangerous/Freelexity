@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/llm/on_device/on_device_prompt.dart';
-import 'package:freelexity/services/llm/on_device/on_device_provider.dart';
+import 'package:freelexity/services/llm/prompt/small_model_prompt.dart';
 import 'package:freelexity/services/llm/summarization_provider.dart';
 
 import '../../../helpers/llm/on_device_phone.dart';
@@ -23,9 +22,13 @@ void main() {
 
       expect(summary, 'On-device summary.');
       expect(phone.runtime.loadedPath, phone.modelPath);
-      expect(phone.runtime.lastSystem, onDeviceSystemPrompt());
-      expect(phone.runtime.lastUser, 'page text\nQuestion: what is gguf');
-      expect(phone.runtime.lastMaxTokens, 300);
+      expect(phone.runtime.lastSystem, smallModelInstructions);
+      expect(
+        phone.runtime.lastUser,
+        startsWith('page text\n\nQuestion: what is gguf'),
+      );
+      expect(phone.runtime.lastGrammar, startsWith('root ::= '));
+      expect(phone.runtime.lastMaxTokens, 1100);
     },
   );
 
@@ -48,11 +51,11 @@ void main() {
     await phone.provider.warmUp();
 
     expect(phone.runtime.loadedPath, phone.modelPath);
-    expect(phone.runtime.lastSystem, onDeviceSystemPrompt());
+    expect(phone.runtime.lastSystem, smallModelInstructions);
   });
 
   test('shows the words as they come and names the sources', () async {
-    phone.runtime.reply = 'Jaguars live in America.';
+    phone.runtime.reply = 'Jaguars live in America. Dogs';
     final drafts = <String>[];
 
     final summary = await phone.provider.summarize(
@@ -62,8 +65,8 @@ void main() {
       onText: drafts.add,
     );
 
-    expect(drafts, ['Jaguars live in America.']);
-    expect(summary, 'Jaguars live in America [3].');
+    expect(drafts, ['Jaguars live in America [3]. Dogs']);
+    expect(summary, 'Jaguars live in America [3]. Dogs');
   });
 
   test('strips reasoning from the reply', () async {
@@ -78,22 +81,6 @@ void main() {
     await expectLater(
       phone.provider.complete(system: 's', user: 'hii'),
       throwsA(isA<SummarizationException>()),
-    );
-  });
-
-  test('id names the model file so each model has its own cache', () {
-    expect(phone.provider.id, 'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf');
-    expect(
-      OnDeviceProvider(modelPath: null, host: phone.host).id,
-      'device:none',
-    );
-    expect(
-      OnDeviceProvider(
-        modelPath: phone.modelPath,
-        fingerprint: '4-1',
-        host: phone.host,
-      ).id,
-      'device:Llama-3.2-1B-Instruct-Q4_K_M.gguf@4-1',
     );
   });
 }

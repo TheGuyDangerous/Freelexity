@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:freelexity/services/llm/on_device/source_numbers.dart';
+import 'package:freelexity/services/llm/prompt/source_numbers.dart';
 
 void main() {
   const results =
@@ -23,6 +23,21 @@ void main() {
       withSourceNumbers('भारत का संविधान 1950 में लागू हुआ।\n\nBye', results),
       'भारत का संविधान 1950 में लागू हुआ [4]।\n\nBye',
     );
+  });
+
+  test('a title is not the end of a sentence', () {
+    expect(
+      withSourceNumbers('The repo rate of Dr. Das is stable.', results),
+      isNot(contains('Dr [')),
+    );
+  });
+
+  test('headings, tables and code stay as they are', () {
+    const answer =
+        '## Repo rate raised to 6.00%.\n'
+        '| **Repo rate** | raised to 6.00%. |\n'
+        '```\nrepo rate raised to 6.00%.\n```';
+    expect(withSourceNumbers(answer, results), answer);
   });
 
   test('a sentence that fits no result gets no number', () {

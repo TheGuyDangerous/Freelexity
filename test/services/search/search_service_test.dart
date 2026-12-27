@@ -19,7 +19,7 @@ void main() {
       'https://one.example/a',
       'https://two.example/a',
     ]);
-    expect(results.first['description'], 'About one.');
+    expect(results.first['description'], 'About one and what it is good for.');
   });
 
   test('repeated queries skip the network', () async {

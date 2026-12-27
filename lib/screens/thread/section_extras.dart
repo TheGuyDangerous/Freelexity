@@ -5,9 +5,11 @@ import '../../models/thread_part.dart';
 import '../../models/thread_section.dart';
 import '../../services/llm/on_device/model_writer.dart';
 import '../../services/llm/related_questions_service.dart';
+import '../../services/llm/summarizer.dart';
 import '../../services/search/search_exceptions.dart';
 import '../../services/search/search_provider.dart';
 import '../../services/search/search_service.dart';
+import 'continued_answer.dart';
 
 class SectionExtras {
   final SearchService searchService;
@@ -27,11 +29,15 @@ class SectionExtras {
     return prefs.getBool('enableImageSearch') ?? true;
   }
 
+  Future<void> continueWriting(ThreadSection section) =>
+      continueAnswer(section, summarizer: Summarizer(), update: update);
+
   Future<void> loadRelated(ThreadSection section) =>
       _load(section, ThreadPart.related, () async {
         final questions = await relatedQuestions.generate(
           query: section.query,
           summary: section.summary ?? '',
+          found: section.relatedQuestions ?? const [],
           onFound: (questions) => update(() {
             final shown = section.relatedQuestions ?? const [];
             if (questions.length > shown.length) {

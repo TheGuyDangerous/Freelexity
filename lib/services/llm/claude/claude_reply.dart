@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import '../summarization_provider.dart';
+import '../prompt/clean_reply.dart';
 import 'claude_error_reply.dart';
 import 'claude_exception.dart';
 
@@ -57,7 +57,7 @@ Map<String, dynamic> _part(Map<String, dynamic> event, String name) =>
 ClaudeReply _finished(String text, String model, String? stopReason) {
   if (stopReason == null) throw ClaudeException(ClaudeProblem.offline);
   if (stopReason == 'refusal') throw ClaudeException(ClaudeProblem.refused);
-  final reply = SummarizationPrompt.cleanReply(text);
+  final reply = cleanReply(text);
   if (reply.isEmpty) throw ClaudeException(ClaudeProblem.empty);
   return ClaudeReply(
     text: reply,

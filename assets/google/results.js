@@ -96,6 +96,9 @@
     });
   }
 
+  const asked = [...document.querySelectorAll('.related-question-pair[data-q]')];
+  const questions = [...new Set(asked.map((box) => clean(box.getAttribute('data-q'))))];
+
   const isNew = !window.freelexitySeen;
   window.freelexitySeen = true;
   const hasSearchPage = !!document.querySelector('#rso, #search, #topstuff, #botstuff');
@@ -107,5 +110,6 @@
     links: list ? list.querySelectorAll('a[href]').length : 0,
     hasSearchPage,
     results,
+    questions: questions.slice(0, 4),
   });
 })()

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/services/llm/local_server/local_server_provider.dart';
-import 'package:freelexity/services/llm/summarization_provider.dart';
+import 'package:freelexity/services/llm/prompt/large_model_prompt.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
@@ -28,8 +28,9 @@ void main() {
     expect(body['model'], 'llama3.2:1b');
     expect(body['stream'], isFalse);
     final messages = sentMessages(body);
-    expect(messages.first['content'], SummarizationPrompt.system);
-    expect(messages.last['content'], 'Query: q\nContent: page');
+    final prompt = largeModelPrompt(question: 'q', content: 'page');
+    expect(messages.first['content'], prompt.system);
+    expect(messages.last['content'], prompt.user);
   });
 
   test('complete sends any prompt with its own limits', () async {

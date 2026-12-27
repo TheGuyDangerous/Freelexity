@@ -14,15 +14,18 @@ void main() {
   setUpAnswerEngine();
 
   test('summarize uses page text, falling back to the snippet', () async {
+    const page = 'Jaguars run up to 80 km/h.';
+    const snippet = 'They swim well and hunt at night.';
     final summary = await engine.summarize('jaguar speed', const [
-      AnswerSource(title: 'a', url: 'u1', snippet: 's1', content: 'page one'),
-      AnswerSource(title: 'b', url: 'u2', snippet: 's2'),
+      AnswerSource(title: 'a', url: 'u1', snippet: 's1', content: page),
+      AnswerSource(title: 'b', url: 'u2', snippet: snippet),
       AnswerSource(title: 'c', url: 'u3'),
     ]);
 
     expect(summary, 'A short summary.');
     expect(summarizer.query, 'jaguar speed');
-    expect(summarizer.content, '[1] a (): page one\n[2] b (): s2');
+    expect(summarizer.isShort, isTrue);
+    expect(summarizer.content, '[1] a (): $page\n[2] b (): $snippet');
   });
 
   test('passes on why the summary failed', () async {

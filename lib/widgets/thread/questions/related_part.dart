@@ -13,7 +13,7 @@ import 'related_questions.dart';
 class RelatedPart extends StatelessWidget {
   final ThreadSection section;
   final VoidCallback onRetry;
-  final ValueChanged<String> onQuestionSelected;
+  final ValueChanged<String>? onQuestionSelected;
 
   const RelatedPart({
     super.key,

@@ -17,6 +17,8 @@ class FakeWriter extends Fake implements SummarizationProvider {
   Future<String> summarize({
     required String content,
     required String query,
+    String written = '',
+    bool isShort = false,
     ValueChanged<String>? onText,
   }) async {
     this.content = content;

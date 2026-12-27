@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
+import '../chat_completion.dart';
+
 Future<http.Response> readServerStream(
   http.StreamedResponse response,
   ValueChanged<String>? onText,
@@ -12,6 +14,7 @@ Future<http.Response> readServerStream(
     return http.Response.fromStream(response);
   }
   final text = StringBuffer();
+  var isCutOff = false;
   final lines = response.stream
       .transform(utf8.decoder)
       .transform(const LineSplitter());
@@ -21,6 +24,7 @@ Future<http.Response> readServerStream(
     if (data == '[DONE]') break;
     final event = jsonDecode(data) as Map<String, dynamic>;
     if (event['error'] != null) return _response(500, event);
+    isCutOff = isCutOff || isCutOffCompletion(event);
     final piece = _pieceOf(event);
     if (piece.isEmpty) continue;
     text.write(piece);
@@ -30,6 +34,7 @@ Future<http.Response> readServerStream(
     'choices': [
       {
         'message': {'content': '$text'},
+        if (isCutOff) 'finish_reason': 'length',
       },
     ],
   });

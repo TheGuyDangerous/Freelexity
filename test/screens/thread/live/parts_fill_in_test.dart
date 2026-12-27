@@ -3,6 +3,7 @@ import 'package:freelexity/models/search_stage.dart';
 import 'package:freelexity/widgets/thread/images/image_section.dart';
 import 'package:freelexity/widgets/thread/images/image_section_skeleton.dart';
 import 'package:freelexity/widgets/thread/questions/related_question_skeleton.dart';
+import 'package:freelexity/widgets/thread/questions/related_question_tile.dart';
 import 'package:freelexity/widgets/thread/sources/source_card.dart';
 import 'package:freelexity/widgets/thread/sources/source_card_skeleton.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -77,9 +78,12 @@ void main() {
     await settleThread(tester);
     expect(find.text('How fast is it?'), findsOneWidget);
     expect(find.byType(RelatedQuestionSkeleton), findsNWidgets(3));
+    final first = find.byType(RelatedQuestionTile).first;
+    expect(tester.widget<RelatedQuestionTile>(first).onTap, isNull);
 
     service.answer('jaguar');
     await settleThread(tester);
+    expect(tester.widget<RelatedQuestionTile>(first).onTap, isNotNull);
     related.onFound!(['How fast is it?', 'What does it eat?']);
     await settleThread(tester);
     expect(find.byType(RelatedQuestionSkeleton), findsNWidgets(2));

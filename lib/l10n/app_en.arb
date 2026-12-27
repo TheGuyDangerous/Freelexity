@@ -227,6 +227,10 @@
   "@threadQuestionFailed": {
     "description": "In a thread: under a follow-up question whose search failed, above the button that repeats it."
   },
+  "threadContinueAnswer": "Continue",
+  "@threadContinueAnswer": {
+    "description": "Button under an answer that got too long and stops early; the model writes the rest."
+  },
   "threadTryAgain": "Try again",
   "@threadTryAgain": {
     "description": "In a thread: button that repeats the search for a question that failed."
@@ -1419,10 +1423,6 @@
       }
     }
   },
-  "claudeCutOff": "(The answer got too long and was cut off here.)",
-  "@claudeCutOff": {
-    "description": "Added at the end of an answer that stopped at the length limit."
-  },
   "onDeviceNoModel": "No on-device model is selected. Download or import one in Settings > Summarization.",
   "@onDeviceNoModel": {
     "description": "Error: no on-device model is chosen. Settings > Summarization must match those screens' names."
@@ -1435,6 +1435,10 @@
         "type": "String"
       }
     }
+  },
+  "answerNotFound": "The search results do not answer this question. Try asking it in a different way.",
+  "@answerNotFound": {
+    "description": "Shown as the answer when nothing the on-device model wrote is supported by the results."
   },
   "onDeviceEmptySummary": "The on-device model returned an empty summary.",
   "@onDeviceEmptySummary": {

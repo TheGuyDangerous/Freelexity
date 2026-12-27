@@ -6,3 +6,8 @@ Object? chatCompletionContent(Object? response) {
   }
   throw const FormatException('Not a chat completion');
 }
+
+bool isCutOffCompletion(Object? response) => switch (response) {
+  {'choices': [{'finish_reason': 'length'}, ...]} => true,
+  _ => false,
+};
