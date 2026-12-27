@@ -8,8 +8,8 @@ if [ $# -lt 2 ]; then
 fi
 
 device=$1
-trap 'xcrun simctl shutdown "$device"' EXIT
 xcrun simctl boot "$device"
+trap 'xcrun simctl shutdown "$device"' EXIT
 xcrun simctl bootstatus "$device" > /dev/null
 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100
 xcrun simctl ui "$device" content_size large

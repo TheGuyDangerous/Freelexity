@@ -32,7 +32,6 @@ final class GlassButton: UIButton, GlassPart {
     shown.imagePadding = 6
     shown.cornerStyle = .capsule
     shown.contentInsets = .zero
-    shown.baseForegroundColor = look.color("foreground")
     if let text = look.text("text") {
       let font = UIFont.systemFont(ofSize: size, weight: .semibold)
       shown.attributedTitle = AttributedString(text, attributes: .init([.font: font]))
