@@ -6,6 +6,7 @@ import '../../../screens/settings/summarization/summarization_settings_controlle
 import '../../../services/llm/llm_settings.dart';
 import '../claude/claude_key_card.dart';
 import '../common/muted_style.dart';
+import '../common/settings_group.dart';
 import 'local_server/local_server_panel.dart';
 import 'on_device_panel.dart';
 import 'on_device_unsupported.dart';
@@ -41,14 +42,18 @@ class SummarizationSettingsList extends StatelessWidget {
           style: mutedStyle(theme, theme.textTheme.bodyMedium),
         ),
         const SizedBox(height: 16),
-        for (final type in SummarizationProviderType.values) ...[
-          SummarizationProviderOption(
-            type: type,
-            isSelected: type == provider,
-            onTap: () => controller.setProvider(type),
-          ),
-          const SizedBox(height: 12),
-        ],
+        SettingsGroup(
+          spacing: 12,
+          children: [
+            for (final type in SummarizationProviderType.values)
+              SummarizationProviderOption(
+                type: type,
+                isSelected: type == provider,
+                onTap: () => controller.setProvider(type),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
         if (provider == SummarizationProviderType.claude)
           SummarizationPanel(
             title: context.l10n.claudeKeyLabel,

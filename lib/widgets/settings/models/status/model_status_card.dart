@@ -5,6 +5,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../../screens/settings/models/stored_model_commands.dart';
 import '../../../../services/llm/on_device/model_loader.dart';
+import '../../../common/glass/glass_button.dart';
 import '../../common/muted_style.dart';
 import '../../common/settings_panel.dart';
 import 'model_status_rows.dart';
@@ -30,11 +31,15 @@ class ModelStatusCard extends StatelessWidget {
         if (controller.loadState == ModelLoadState.loaded)
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: TextButton.icon(
-              key: const Key('unload'),
+            child: GlassButton(
+              text: l10n.modelsUnload,
               onPressed: controller.isGenerating ? null : controller.unload,
-              icon: const Icon(Iconsax.stop, size: 18),
-              label: Text(l10n.modelsUnload),
+              fallback: TextButton.icon(
+                key: const Key('unload'),
+                onPressed: controller.isGenerating ? null : controller.unload,
+                icon: const Icon(Iconsax.stop, size: 18),
+                label: Text(l10n.modelsUnload),
+              ),
             ),
           ),
         const SizedBox(height: 8),

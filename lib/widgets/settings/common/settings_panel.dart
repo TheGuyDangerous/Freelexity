@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'settings_card.dart';
+
 class SettingsPanel extends StatelessWidget {
   final List<Widget> children;
   final CrossAxisAlignment crossAxisAlignment;
@@ -18,7 +20,7 @@ class SettingsPanel extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(SettingsCard.radius),
         border: Border.all(
           color: theme.colorScheme.outline.withValues(alpha: 0.1),
         ),

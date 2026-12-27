@@ -118,6 +118,7 @@
   "settingsSearchSection": "Búsqueda",
   "settingsImageSearch": "Activar búsqueda de imágenes",
   "settingsImageSearchDescription": "Mostrar imágenes en los resultados",
+  "settingsMoreInfo": "Más información",
   "settingsImageSearchDialogTitle": "Búsqueda de imágenes",
   "settingsImageSearchDialogBody": "Si está activada, los resultados de búsqueda muestran imágenes relacionadas de Google.\n\nSi la desactivas, no se descargan ni se muestran imágenes, lo que puede reducir el consumo de datos y acelerar la carga.",
   "settingsGoogleReset": "Restablecer datos de Google",

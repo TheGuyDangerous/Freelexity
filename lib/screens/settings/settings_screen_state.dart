@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../utils/liquid_glass.dart';
+import '../../widgets/common/glass/soft_top_edge.dart';
+import '../../widgets/settings/common/settings_theme.dart';
 import '../../widgets/settings/settings_list.dart';
 import '../../widgets/settings/settings_save_bar.dart';
 import 'settings_controller.dart';
@@ -39,14 +42,23 @@ class SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: _controller,
-      builder: (context, _) => Scaffold(
-        appBar: Navigator.of(context).canPop() ? AppBar() : null,
-        body: SafeArea(child: SettingsList(controller: _controller)),
-        bottomNavigationBar: _controller.hasUnsavedChanges
-            ? SettingsSaveBar(onSave: _save)
-            : null,
+    return SettingsTheme(
+      child: ListenableBuilder(
+        listenable: _controller,
+        builder: (context, _) => Scaffold(
+          appBar: !LiquidGlass.isAvailable && Navigator.of(context).canPop()
+              ? AppBar()
+              : null,
+          body: SoftTopEdge(
+            child: SafeArea(
+              top: !LiquidGlass.isAvailable,
+              child: SettingsList(controller: _controller),
+            ),
+          ),
+          bottomNavigationBar: _controller.hasUnsavedChanges
+              ? SettingsSaveBar(onSave: _save)
+              : null,
+        ),
       ),
     );
   }

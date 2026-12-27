@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../utils/liquid_glass.dart';
+
 import '../../common/muted_style.dart';
 
 class ModelStatusRow extends StatelessWidget {
@@ -28,7 +30,9 @@ class ModelStatusRow extends StatelessWidget {
           Icon(icon, size: 18, color: theme.colorScheme.primary),
           const SizedBox(width: 8),
           SizedBox(
-            width: 104,
+            width: LiquidGlass.isAvailable
+                ? MediaQuery.textScalerOf(context).scale(108)
+                : 104,
             child: Text(label, style: theme.textTheme.bodyMedium),
           ),
           Expanded(
