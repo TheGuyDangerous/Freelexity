@@ -36,8 +36,9 @@ class GooglePageReader {
   }
 
   Future<GooglePage> read(GoogleRequest request) async {
+    final isSearch = request.scriptName == 'results';
+    await _latePictures.stopWhen(() => isSearch || request.isCancelled());
     if (request.isCancelled()) throw const SearchCancelledException();
-    await _latePictures.stop();
     _isWarm = true;
     try {
       await _browser.open(request.address);

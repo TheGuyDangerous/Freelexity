@@ -99,6 +99,10 @@
   const asked = [...document.querySelectorAll('.related-question-pair[data-q]')];
   const questions = [...new Set(asked.map((box) => clean(box.getAttribute('data-q'))))];
 
+  const after = document.querySelector('#botstuff');
+  const isListComplete =
+    !!root && !!after && root.compareDocumentPosition(after) === Node.DOCUMENT_POSITION_FOLLOWING;
+
   const isNew = !window.freelexitySeen;
   window.freelexitySeen = true;
   const hasSearchPage = !!document.querySelector('#rso, #search, #topstuff, #botstuff');
@@ -109,6 +113,7 @@
     isNew,
     links: list ? list.querySelectorAll('a[href]').length : 0,
     hasSearchPage,
+    isListComplete,
     results,
     questions: questions.slice(0, 4),
   });

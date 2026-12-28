@@ -1,3 +1,5 @@
+export 'image_result.dart';
+
 enum SearchProviderType {
   google('Google');
 
@@ -55,30 +57,6 @@ class SearchResult {
 
   @override
   String toString() => 'SearchResult($title, $url)';
-}
-
-class ImageResult {
-  const ImageResult({
-    required this.url,
-    this.thumbnail,
-    this.websiteName,
-    this.favicon,
-  });
-
-  final String url;
-  final String? thumbnail;
-  final String? websiteName;
-  final String? favicon;
-
-  Map<String, String?> toMap() => {
-    'url': url,
-    'thumbnail': ?thumbnail,
-    'websiteName': websiteName,
-    'favicon': favicon,
-  };
-
-  @override
-  String toString() => 'ImageResult($url, $websiteName)';
 }
 
 String hostWithoutWww(String url) {
