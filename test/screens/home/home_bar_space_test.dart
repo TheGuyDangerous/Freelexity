@@ -55,9 +55,7 @@ void main() {
     await phone.closeApp();
   });
 
-  testWidgets('the end of the settings can be scrolled above the tabs', (
-    tester,
-  ) async {
+  testWidgets('the settings can be scrolled above the tabs', (tester) async {
     final phone = await open(tester, tab: 2);
 
     await expectEndAboveBar(tester, find.byType(SingleChildScrollView).last);
@@ -71,9 +69,7 @@ void main() {
     await phone.closeApp();
   });
 
-  testWidgets('the message of an empty library is above the tabs', (
-    tester,
-  ) async {
+  testWidgets('an empty library stays above the tabs', (tester) async {
     final phone = await open(tester, tab: 1);
 
     final button = tester.getRect(find.byType(LibraryMessageButton));
