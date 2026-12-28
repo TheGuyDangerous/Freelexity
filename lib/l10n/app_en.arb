@@ -486,6 +486,38 @@
   "@libraryAddedToSaved": {
     "description": "Snack bar after the bookmark of a history item was tapped."
   },
+  "libraryMore": "More",
+  "@libraryMore": {
+    "description": "Name of the button on iPhone that opens the menu of the library, read by VoiceOver."
+  },
+  "librarySearch": "Search the library",
+  "@librarySearch": {
+    "description": "Name of the button on iPhone that opens the search field of the library, read by VoiceOver."
+  },
+  "librarySearchClose": "Close the search",
+  "@librarySearchClose": {
+    "description": "Name of the button on iPhone that closes the search field of the library, read by VoiceOver."
+  },
+  "libraryFilter": "Filter",
+  "@libraryFilter": {
+    "description": "Entry in the menu of the library on iPhone."
+  },
+  "libraryExport": "Export or import",
+  "@libraryExport": {
+    "description": "Entry in the menu of the library on iPhone."
+  },
+  "libraryDeleteTitle": "Delete from the library?",
+  "@libraryDeleteTitle": {
+    "description": "Title of the question before one item is deleted. The text below is the name of the item."
+  },
+  "libraryClearTitle": "Clear all history?",
+  "@libraryClearTitle": {
+    "description": "Title of the question before the whole library is deleted."
+  },
+  "libraryClearBody": "Your saved threads are deleted too.",
+  "@libraryClearBody": {
+    "description": "Text of the question before the whole library is deleted."
+  },
   "dialogClose": "Close",
   "@dialogClose": {
     "description": "Button that closes an information dialog."

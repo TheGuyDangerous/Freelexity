@@ -20,6 +20,14 @@ final Map<String, Object> sampleSettings = {
   ...chosenModel,
   'localServerEndpoint': 'http://127.0.0.1:1',
   AppConstants.kFirstLaunchKey: false,
+  'saved_threads': [
+    jsonEncode({
+      'query': 'Which jaguar is the biggest?',
+      'summary': 'The largest jaguars live in the Pantanal in Brazil.',
+      'timestamp': DateTime.now().toIso8601String(),
+      'path': '/missing/thread.json',
+    }),
+  ],
   SearchHistory.prefsKey: [
     for (final (index, question) in _questions.indexed)
       jsonEncode({

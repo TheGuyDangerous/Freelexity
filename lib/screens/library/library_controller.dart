@@ -53,6 +53,13 @@ class LibraryController extends SafeChangeNotifier {
     await _save();
   }
 
+  Future<void> deleteItem(Map<String, dynamic> item) async {
+    final index = _shownItems.indexWhere(
+      (other) => LibraryStore.isSameItem(other, item),
+    );
+    if (index != -1) await delete(index);
+  }
+
   Future<void> clear() async {
     _items = [];
     _shownItems = [];
