@@ -10,6 +10,7 @@ class GooglePage {
   final bool isNew;
   final int links;
   final bool hasSearchPage;
+  final bool isListComplete;
   final List<Map<String, dynamic>> results;
   final List<String> questions;
 
@@ -19,6 +20,7 @@ class GooglePage {
     required this.isNew,
     required this.links,
     required this.hasSearchPage,
+    this.isListComplete = false,
     required this.results,
     this.questions = const [],
   });
@@ -33,6 +35,7 @@ class GooglePage {
         isNew: page['isNew'] as bool,
         links: page['links'] as int,
         hasSearchPage: page['hasSearchPage'] as bool,
+        isListComplete: page['isListComplete'] == true,
         results: (page['results'] as List).cast<Map<String, dynamic>>(),
         questions: (page['questions'] as List? ?? const []).cast<String>(),
       );
@@ -57,6 +60,8 @@ class GooglePage {
   bool get hasUnknownLayout =>
       state == 'complete' && results.isEmpty && links >= linksOfARealPage;
 
+  bool get hasAllResults => state != 'loading' || isListComplete;
+
   bool hasEnough(int wanted) =>
-      results.length > wanted || (results.isNotEmpty && state != 'loading');
+      results.length > wanted || (results.isNotEmpty && hasAllResults);
 }

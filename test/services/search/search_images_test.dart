@@ -1,11 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../helpers/search/search_service_setup.dart';
 
 void main() {
   late SearchServiceSetup setup;
 
-  setUp(() => setup = SearchServiceSetup());
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+    setup = SearchServiceSetup();
+  });
 
   test('images keep the url, websiteName and favicon keys', () async {
     final images = await setup.build().searchImages('flutter logo');

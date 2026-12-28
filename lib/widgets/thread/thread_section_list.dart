@@ -2,8 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../screens/thread/answer_reader.dart';
 import '../../screens/thread/thread_controller.dart';
+import '../../utils/search_times/search_times.dart';
 import '../common/skeleton/shimmer.dart';
 import 'scroll_to_new_question.dart';
+import 'search_times/search_times_card.dart';
 import 'thread_section_widget.dart';
 
 class ThreadSectionList extends StatelessWidget {
@@ -30,6 +32,8 @@ class ThreadSectionList extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (SearchTimes.isBuiltIn)
+                SearchTimesCard(controller: controller),
               for (final section in controller.sections) ...[
                 if (section != controller.sections.first)
                   Divider(color: theme.dividerColor, thickness: 1, height: 32),

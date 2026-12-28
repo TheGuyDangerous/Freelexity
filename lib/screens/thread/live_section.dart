@@ -63,6 +63,7 @@ class LiveSection {
     _slowTimer?.cancel();
     _slowTimer = Timer(slowAfter, () => update(() => section.isSlow = true));
     update(() => section.showStage(stage));
+    if (stage == SearchStage.summarizing) _startImages();
   }
 
   void _showDraft(Map<String, dynamic> draft) {

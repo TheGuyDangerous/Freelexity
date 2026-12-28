@@ -2071,5 +2071,37 @@
   "assistantSettingsPositionReset": "Back to the bottom",
   "@assistantSettingsPositionReset": {
     "description": "Voice assistant settings: button that puts the voice circle back at the bottom of the screen."
+  },
+  "searchTimesTitle": "Seconds since asking",
+  "@searchTimesTitle": {
+    "description": "Test build only: title of the card with the times of the last questions."
+  },
+  "searchTimesPage": "Google has results",
+  "@searchTimesPage": {
+    "description": "Test build only: name of a step in the card with the times of the last questions."
+  },
+  "searchTimesResults": "Results are read",
+  "@searchTimesResults": {
+    "description": "Test build only: name of a step in the card with the times of the last questions."
+  },
+  "searchTimesSource": "First source",
+  "@searchTimesSource": {
+    "description": "Test build only: name of a step in the card with the times of the last questions."
+  },
+  "searchTimesWord": "First word",
+  "@searchTimesWord": {
+    "description": "Test build only: name of a step in the card with the times of the last questions."
+  },
+  "searchTimesAnswer": "Whole answer",
+  "@searchTimesAnswer": {
+    "description": "Test build only: name of a step in the card with the times of the last questions."
+  },
+  "searchTimesImages": "Images",
+  "@searchTimesImages": {
+    "description": "Test build only: name of a step in the card with the times of the last questions."
+  },
+  "searchTimesRelated": "Related questions",
+  "@searchTimesRelated": {
+    "description": "Test build only: name of a step in the card with the times of the last questions."
   }
 }

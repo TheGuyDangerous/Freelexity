@@ -27,4 +27,20 @@ void main() {
 
     expect(merged.map((source) => source['url']), ['a', 'b', 'c']);
   });
+
+  test('a source keeps its place when its link was renewed', () {
+    final merged = mergeSources(
+      [
+        {'url': 'goto?1', 'title': 'A', 'description': 'About a.'},
+        {'url': 'goto?2', 'title': 'B', 'description': 'About b.'},
+      ],
+      [
+        {'url': 'goto?3', 'title': 'B', 'description': 'About b.', 'icon': 'b'},
+      ],
+      mayGrow: false,
+    );
+
+    expect(merged.map((source) => source['url']), ['goto?1', 'goto?3']);
+    expect(merged.last['icon'], 'b');
+  });
 }
