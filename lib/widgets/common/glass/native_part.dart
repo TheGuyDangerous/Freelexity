@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTheme;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'native_look.dart';
 import 'native_touches.dart';
 
 class NativePart extends StatefulWidget {
@@ -29,16 +29,7 @@ class _NativePartState extends State<NativePart> {
   MethodChannel? _channel;
   String _shown = '';
 
-  Map<String, Object?> _look() {
-    final theme = Theme.of(context);
-
-    return {
-      'isDark': theme.brightness == Brightness.dark,
-      'isRightToLeft': Directionality.of(context) == TextDirection.rtl,
-      'tint': CupertinoTheme.of(context).primaryColor.toARGB32(),
-      ...widget.look,
-    };
-  }
+  Map<String, Object?> _look() => {...nativeLook(context), ...widget.look};
 
   void _onCreated(int id) {
     _channel = MethodChannel('freelexity/glass/$id')

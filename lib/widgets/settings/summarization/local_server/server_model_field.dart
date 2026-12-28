@@ -29,6 +29,7 @@ class ServerModelField extends StatelessWidget {
             ? null
             : ServerModelPicker(
                 models: models,
+                selected: controller.text,
                 onSelected: (model) {
                   controller.text = model;
                   onChanged(model);

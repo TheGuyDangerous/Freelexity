@@ -7,21 +7,23 @@ import 'glass_style.dart';
 import 'native_part.dart';
 
 class GlassMenuButton<T> extends StatelessWidget {
-  final String symbol;
+  final IconData? icon;
   final String label;
   final List<GlassMenuItem<T>> items;
   final ValueChanged<T> onSelected;
   final GlassStyle style;
+  final double inset;
   final Widget fallback;
 
   const GlassMenuButton({
     super.key,
-    required this.symbol,
     required this.label,
     required this.items,
     required this.onSelected,
     required this.fallback,
+    this.icon,
     this.style = GlassStyle.regular,
+    this.inset = 0,
   });
 
   @override
@@ -36,9 +38,10 @@ class GlassMenuButton<T> extends StatelessWidget {
         child: NativePart(
           type: 'button',
           look: {
-            'symbol': symbol,
+            'icon': icon?.codePoint,
             'label': label,
             'style': style.name,
+            'inset': inset,
             'isEnabled': true,
             'menu': [for (final item in items) item.look],
           },

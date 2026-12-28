@@ -1,1 +1,1 @@
-enum GlassStyle { regular, prominent, plain }
+enum GlassStyle { regular, prominent, plain, row }

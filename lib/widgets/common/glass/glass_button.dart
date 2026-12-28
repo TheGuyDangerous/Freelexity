@@ -7,7 +7,7 @@ import 'native_part.dart';
 
 class GlassButton extends StatelessWidget {
   final String text;
-  final String? symbol;
+  final IconData? icon;
   final VoidCallback? onPressed;
   final GlassStyle style;
   final bool isBusy;
@@ -19,7 +19,7 @@ class GlassButton extends StatelessWidget {
     required this.text,
     required this.onPressed,
     required this.fallback,
-    this.symbol,
+    this.icon,
     this.style = GlassStyle.regular,
     this.isBusy = false,
     this.isDestructive = false,
@@ -33,14 +33,14 @@ class GlassButton extends StatelessWidget {
     return Stack(
       fit: StackFit.passthrough,
       children: [
-        GlassButtonSpace(text: text, hasSymbol: symbol != null),
+        GlassButtonSpace(text: text, hasIcon: icon != null),
         Positioned.fill(
           child: NativePart(
             type: 'button',
             look: {
               'text': text,
               'label': text,
-              'symbol': symbol,
+              'icon': icon?.codePoint,
               'size': textScaler.scale(GlassButtonSpace.fontSize),
               'style': style.name,
               'isEnabled': onPressed != null,

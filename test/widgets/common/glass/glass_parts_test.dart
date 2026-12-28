@@ -13,7 +13,6 @@ void main() {
   final changes = <Object>[];
   const old = Text('old');
   final menu = GlassMenuButton<String>(
-    symbol: 'camera',
     label: 'Photo',
     items: const [
       GlassMenuItem(value: 'a', title: 'Camera'),

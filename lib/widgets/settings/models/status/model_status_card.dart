@@ -6,6 +6,7 @@ import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../../screens/settings/models/stored_model_commands.dart';
 import '../../../../services/llm/on_device/model_loader.dart';
 import '../../../common/glass/glass_button.dart';
+import '../../../common/glass/glass_progress.dart';
 import '../../common/muted_style.dart';
 import '../../common/settings_panel.dart';
 import 'model_status_rows.dart';
@@ -26,7 +27,10 @@ class ModelStatusCard extends StatelessWidget {
         if (controller.loadState == ModelLoadState.loading)
           const Padding(
             padding: EdgeInsets.only(top: 8),
-            child: LinearProgressIndicator(),
+            child: GlassProgress(
+              value: null,
+              fallback: LinearProgressIndicator(),
+            ),
           ),
         if (controller.loadState == ModelLoadState.loaded)
           Align(

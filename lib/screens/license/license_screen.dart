@@ -1,11 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
-import '../../widgets/common/glass/glass_back_button.dart';
-import '../../widgets/common/glass/glass_icon_button.dart';
-import '../../widgets/license/license_contact.dart';
-import '../../widgets/license/license_header.dart';
-import '../../widgets/license/license_text.dart';
+import '../../utils/liquid_glass.dart';
+import '../../widgets/license/license_body.dart';
+import '../../widgets/settings/common/settings_page.dart';
 
 class LicenseScreen extends StatelessWidget {
   const LicenseScreen({super.key});
@@ -13,35 +11,23 @@ class LicenseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final title = context.l10n.licenseTitle;
+    if (LiquidGlass.isAvailable) {
+      return SettingsPage(title: title, body: const LicenseBody());
+    }
 
     return Scaffold(
       backgroundColor: theme.colorScheme.surface,
       appBar: AppBar(
         backgroundColor: theme.colorScheme.surface,
-        leadingWidth: GlassIconButton.barWidth,
-        leading: GlassBackButton.inBar,
         title: Text(
-          context.l10n.licenseTitle,
+          title,
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
           ),
         ),
       ),
-      body: SingleChildScrollView(
-        padding:
-            const EdgeInsets.all(16) +
-            MediaQuery.paddingOf(context).copyWith(top: 0),
-        child: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            LicenseHeader(),
-            SizedBox(height: 24),
-            LicenseText(),
-            SizedBox(height: 24),
-            LicenseContact(),
-          ],
-        ),
-      ),
+      body: const LicenseBody(),
     );
   }
 }

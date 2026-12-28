@@ -15,7 +15,8 @@ class GlassIconButton extends StatelessWidget {
       ? const EdgeInsetsDirectional.only(end: _margin)
       : null;
 
-  final String symbol;
+  final String? symbol;
+  final IconData? icon;
   final String label;
   final VoidCallback? onPressed;
   final GlassStyle style;
@@ -23,10 +24,11 @@ class GlassIconButton extends StatelessWidget {
 
   const GlassIconButton({
     super.key,
-    required this.symbol,
     required this.label,
     required this.onPressed,
     required this.fallback,
+    this.symbol,
+    this.icon,
     this.style = GlassStyle.regular,
   });
 
@@ -43,6 +45,7 @@ class GlassIconButton extends StatelessWidget {
           type: 'button',
           look: {
             'symbol': symbol,
+            'icon': icon?.codePoint,
             'label': label,
             'style': style.name,
             'isEnabled': onPressed != null,
