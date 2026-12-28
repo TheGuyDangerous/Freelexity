@@ -2,13 +2,12 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/custom_page_route.dart';
-import '../../l10n/l10n.dart';
 import '../../services/llm/summarizer.dart';
 import '../../services/photo/picked_image.dart';
 import '../../services/quick_actions/quick_action_router.dart';
 import '../../utils/audio_helpers.dart';
-import '../../utils/constants.dart';
-import '../../utils/share_helper.dart';
+import '../../utils/liquid_glass.dart';
+import '../../utils/share_app.dart';
 import '../../widgets/common/keyboard_dismisser.dart';
 import '../../widgets/quick_actions/quick_action_host.dart';
 import '../../widgets/quick_actions/quick_action_listener.dart';
@@ -66,20 +65,14 @@ class SearchScreenState extends State<SearchScreen> with VoiceSearch {
     });
   }
 
-  void _shareApp(Rect button) {
-    final l10n = context.l10n;
-    shareText(
-      l10n.shareAppText(AppConstants.appName, AppConstants.githubUrl),
-      origin: button,
-      copiedMessage: l10n.shareLinkCopied,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: LiquidGlass.isAvailable,
       backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: SearchAppBar(onSharePressed: _shareApp),
+      appBar: SearchAppBar(
+        onSharePressed: (button) => shareApp(context, button),
+      ),
       body: SearchLayout(
         input: QuickActionListener(
           onFocusSearch: _searchFocusNode.requestFocus,

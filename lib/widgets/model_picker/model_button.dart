@@ -5,6 +5,8 @@ import '../../l10n/l10n.dart';
 import '../../models/answer_model.dart';
 import '../../services/llm/answer_models.dart';
 import '../../services/llm/llm_changes.dart';
+import '../../utils/liquid_glass.dart';
+import 'glass_model_button.dart';
 import 'model_sheet.dart';
 
 class ModelButton extends StatefulWidget {
@@ -43,6 +45,13 @@ class _ModelButtonState extends State<ModelButton> {
   @override
   Widget build(BuildContext context) {
     if (!_isLoaded) return const SizedBox(height: kMinInteractiveDimension);
+
+    if (LiquidGlass.isAvailable) {
+      return GlassModelButton(
+        modelName: _model?.name,
+        onPressed: () => ModelSheet.show(context),
+      );
+    }
 
     final theme = Theme.of(context);
     final l10n = context.l10n;
