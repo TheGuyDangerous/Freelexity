@@ -47,8 +47,10 @@ void main() {
     final phone = FakePhone(tester);
     await phone.openApp();
 
-    await tester.tapAt(const Offset(20, 910));
-    await tester.pump();
+    for (final beside in [60.0, 370.0]) {
+      await tester.tapAt(Offset(beside, 910));
+      await tester.pump();
+    }
     expect(glass.count('acceptGesture'), 0);
 
     final finger = await tester.startGesture(const Offset(215, 910));
