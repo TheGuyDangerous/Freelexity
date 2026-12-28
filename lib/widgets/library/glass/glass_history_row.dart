@@ -45,7 +45,15 @@ class GlassHistoryRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 HistoryItemHeader(item: item),
-                HistoryItemImages(images: item['images']),
+                HistoryItemImages(
+                  images: item['images'],
+                  margin: const EdgeInsetsDirectional.fromSTEB(
+                    _textStart,
+                    4,
+                    16,
+                    12,
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsetsDirectional.fromSTEB(
                     _textStart,

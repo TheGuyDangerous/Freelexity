@@ -24,10 +24,14 @@ class LibraryLayout extends StatelessWidget {
     if (LiquidGlass.isAvailable) {
       return SettingsTheme(
         child: Scaffold(
-          body: GlassLibrary(
-            controller: controller,
-            onItemTap: onItemTap,
-            onSearch: onSearch,
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: GlassLibrary(
+              controller: controller,
+              onItemTap: onItemTap,
+              onSearch: onSearch,
+            ),
           ),
         ),
       );
