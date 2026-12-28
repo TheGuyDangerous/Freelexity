@@ -20,6 +20,7 @@ class GlassIconButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final GlassStyle style;
+  final Color? color;
   final Widget fallback;
 
   const GlassIconButton({
@@ -30,6 +31,7 @@ class GlassIconButton extends StatelessWidget {
     this.symbol,
     this.icon,
     this.style = GlassStyle.regular,
+    this.color,
   });
 
   @override
@@ -48,6 +50,7 @@ class GlassIconButton extends StatelessWidget {
             'icon': icon?.codePoint,
             'label': label,
             'style': style.name,
+            'color': color?.toARGB32(),
             'isEnabled': onPressed != null,
           },
           onChanged: (_) => onPressed?.call(),

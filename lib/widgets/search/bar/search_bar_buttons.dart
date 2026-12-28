@@ -1,9 +1,12 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoColors;
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../services/photo/picked_image.dart';
+import '../../../utils/liquid_glass.dart';
 import 'photo_search_button.dart';
+import 'search_bar_button.dart';
 import 'transcribing_indicator.dart';
 
 class SearchBarButtons extends StatelessWidget {
@@ -36,22 +39,28 @@ class SearchBarButtons extends StatelessWidget {
         if (isEmpty && onPhotoSearch != null)
           PhotoSearchButton(onSelected: onPhotoSearch!),
         if (isListening)
-          IconButton(
-            tooltip: l10n.searchStopListening,
-            icon: Icon(Iconsax.stop_circle, color: theme.colorScheme.error),
+          SearchBarButton(
+            label: l10n.searchStopListening,
+            icon: Iconsax.stop_circle,
+            color: LiquidGlass.isAvailable
+                ? CupertinoColors.systemRed.resolveFrom(context)
+                : theme.colorScheme.error,
             onPressed: onListenPressed,
           ),
         if (isProcessingVoice && !isListening) const TranscribingIndicator(),
         if (hasText)
-          IconButton(
-            tooltip: l10n.searchSend,
-            icon: Icon(Iconsax.send_1, color: theme.colorScheme.primary),
+          SearchBarButton(
+            label: l10n.searchSend,
+            icon: Iconsax.send_1,
+            color: theme.colorScheme.primary,
+            isFilled: true,
             onPressed: onSend,
           ),
         if (isEmpty)
-          IconButton(
-            tooltip: l10n.searchByVoice,
-            icon: Icon(Iconsax.microphone, color: theme.colorScheme.onSurface),
+          SearchBarButton(
+            label: l10n.searchByVoice,
+            icon: Iconsax.microphone,
+            color: theme.colorScheme.onSurface,
             onPressed: onListenPressed,
           ),
       ],

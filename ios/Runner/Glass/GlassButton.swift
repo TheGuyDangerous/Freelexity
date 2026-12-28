@@ -3,6 +3,7 @@ import UIKit
 @available(iOS 26.0, *)
 final class GlassButton: UIButton, GlassPart {
   private let send: GlassFactory.Send
+  private var icon: Int?
 
   init(send: @escaping GlassFactory.Send) {
     self.send = send
@@ -15,7 +16,15 @@ final class GlassButton: UIButton, GlassPart {
   required init?(coder: NSCoder) { nil }
 
   func show(_ look: GlassLook) {
-    configuration = configuration(for: look)
+    let changed = icon != nil && icon != look.whole("icon") && window != nil
+    icon = look.whole("icon")
+    let update = { [self] in configuration = configuration(for: look) }
+    if changed {
+      UIView.transition(
+        with: self, duration: 0.2, options: .transitionCrossDissolve, animations: update)
+    } else {
+      update()
+    }
     isEnabled = look.flag("isEnabled")
     accessibilityLabel = look.text("label")
     accessibilityValue = look.text("value")
@@ -34,6 +43,7 @@ final class GlassButton: UIButton, GlassPart {
     shown.symbolContentTransition = UISymbolContentTransition(.replace)
     shown.imagePadding = 6
     shown.showsActivityIndicator = look.flag("isBusy")
+    if let color = look.color("color") { shown.baseForegroundColor = color }
     if look.flag("isDestructive"), look.flag("isEnabled") {
       shown.baseForegroundColor = .systemRed
     }
@@ -67,7 +77,14 @@ final class GlassButton: UIButton, GlassPart {
     switch name {
     case "prominent": return .prominentGlass()
     case "plain": return .plain()
+    case "filled": return filled()
     default: return .glass()
     }
+  }
+
+  private func filled() -> UIButton.Configuration {
+    var shown = UIButton.Configuration.filled()
+    shown.background.backgroundInsets = .init(top: 4, leading: 4, bottom: 4, trailing: 4)
+    return shown
   }
 }

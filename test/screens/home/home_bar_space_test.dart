@@ -55,9 +55,7 @@ void main() {
     await phone.closeApp();
   });
 
-  testWidgets('the end of the settings can be scrolled above the tabs', (
-    tester,
-  ) async {
+  testWidgets('the settings can be scrolled above the tabs', (tester) async {
     final phone = await open(tester, tab: 2);
 
     await expectEndAboveBar(tester, find.byType(SingleChildScrollView).last);
@@ -71,9 +69,7 @@ void main() {
     await phone.closeApp();
   });
 
-  testWidgets('the message of an empty library is above the tabs', (
-    tester,
-  ) async {
+  testWidgets('an empty library stays above the tabs', (tester) async {
     final phone = await open(tester, tab: 1);
 
     final button = tester.getRect(find.byType(LibraryMessageButton));
@@ -86,15 +82,18 @@ void main() {
   ) async {
     final phone = await open(tester, tab: 0);
     final field = find.byType(TextField);
+    final tabs = find.byWidgetPredicate(
+      (widget) => widget is NativePart && widget.type == 'tabs',
+    );
     expect(tester.getRect(field).bottom, lessThan(barTop(tester)));
 
     await phone.openKeyboard(field);
     expect(phone.isInView(field), isTrue);
-    expect(find.byType(NativePart), findsNothing);
+    expect(tabs, findsNothing);
 
     phone.tester.testTextInput.hide();
     await phone.settle();
-    expect(find.byType(NativePart), findsOneWidget);
+    expect(tabs, findsOneWidget);
     await phone.closeApp();
   });
 }
