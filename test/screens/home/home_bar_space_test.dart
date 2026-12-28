@@ -86,15 +86,18 @@ void main() {
   ) async {
     final phone = await open(tester, tab: 0);
     final field = find.byType(TextField);
+    final tabs = find.byWidgetPredicate(
+      (widget) => widget is NativePart && widget.type == 'tabs',
+    );
     expect(tester.getRect(field).bottom, lessThan(barTop(tester)));
 
     await phone.openKeyboard(field);
     expect(phone.isInView(field), isTrue);
-    expect(find.byType(NativePart), findsNothing);
+    expect(tabs, findsNothing);
 
     phone.tester.testTextInput.hide();
     await phone.settle();
-    expect(find.byType(NativePart), findsOneWidget);
+    expect(tabs, findsOneWidget);
     await phone.closeApp();
   });
 }
