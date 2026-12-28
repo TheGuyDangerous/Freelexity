@@ -1,7 +1,7 @@
 import UIKit
 
 final class GlassTabs: UIView, UITabBarDelegate, GlassPart {
-  private static let barSize = CGSize(width: 360, height: 64)
+  private static let barWidth: CGFloat = 320
   private let bar = UITabBar()
   private let send: GlassFactory.Send
   private var titles: [String] = []
@@ -9,7 +9,8 @@ final class GlassTabs: UIView, UITabBarDelegate, GlassPart {
   init(send: @escaping GlassFactory.Send) {
     self.send = send
     super.init(frame: .zero)
-    if #available(iOS 17, *) { bar.traitOverrides.horizontalSizeClass = .regular }
+    if #available(iOS 17, *) { bar.traitOverrides.horizontalSizeClass = .compact }
+    bar.tintColor = .label
     bar.delegate = self
     addSubview(bar)
   }
@@ -18,8 +19,8 @@ final class GlassTabs: UIView, UITabBarDelegate, GlassPart {
 
   override func layoutSubviews() {
     super.layoutSubviews()
-    let left = (bounds.width - Self.barSize.width) / 2
-    bar.frame = CGRect(origin: CGPoint(x: left, y: 0), size: Self.barSize)
+    let left = (bounds.width - Self.barWidth) / 2
+    bar.frame = CGRect(x: left, y: 0, width: Self.barWidth, height: bounds.height)
   }
 
   func show(_ look: GlassLook) {
@@ -30,36 +31,16 @@ final class GlassTabs: UIView, UITabBarDelegate, GlassPart {
       titles = newTitles
       bar.items = tabs.enumerated().map { index, tab in item(tab, tag: index) }
     }
-    if let selected = look.whole("selected"), selected != bar.selectedItem?.tag { open(selected) }
+    let selected = bar.items?.first { $0.tag == look.whole("selected") }
+    if bar.selectedItem != selected { bar.selectedItem = selected }
   }
 
   private func item(_ tab: GlassLook, tag: Int) -> UITabBarItem {
-    let item = UITabBarItem(
-      title: nil, image: tab.whole("icon").flatMap { GlassIcon.image($0) },
-      selectedImage: tab.whole("selectedIcon").flatMap { GlassIcon.image($0) })
-    item.tag = tag
+    let image = tab.whole("icon").flatMap { GlassIcon.image($0, size: 28) }
+    let item = UITabBarItem(title: nil, image: image, tag: tag)
+    item.accessibilityLabel = tab.text("title")
     return item
   }
 
-  private func open(_ index: Int) {
-    bar.selectedItem = bar.items?.first { $0.tag == index }
-    let isStill = window == nil || UIAccessibility.isReduceMotionEnabled
-    guard #available(iOS 17, *), !isStill else { return nameOnly(index) }
-    UIView.animate(springDuration: 0.45, bounce: 0.15) {
-      nameOnly(index)
-      bar.layoutIfNeeded()
-    }
-  }
-
-  private func nameOnly(_ index: Int) {
-    for item in bar.items ?? [] {
-      item.title = item.tag == index ? titles[index] : nil
-      item.accessibilityLabel = titles[item.tag]
-    }
-  }
-
-  func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
-    open(item.tag)
-    send(item.tag)
-  }
+  func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) { send(item.tag) }
 }
