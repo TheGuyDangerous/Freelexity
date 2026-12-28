@@ -25,12 +25,12 @@ class PhotoSearchButton extends StatelessWidget {
       items: [
         GlassMenuItem(
           value: ImagePickSource.camera,
-          title: l10n.photoSearchCamera,
+          title: l10n.photoMenuCamera,
           icon: Iconsax.camera,
         ),
         GlassMenuItem(
           value: ImagePickSource.gallery,
-          title: l10n.photoSearchGallery,
+          title: l10n.photoMenuPhotos,
           icon: Iconsax.gallery,
         ),
       ],

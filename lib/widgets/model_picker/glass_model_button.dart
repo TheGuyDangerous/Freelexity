@@ -1,5 +1,7 @@
-import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoButton, CupertinoTheme;
 import 'package:iconsax/iconsax.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 
@@ -19,7 +21,7 @@ class GlassModelButton extends StatelessWidget {
     final name = modelName;
     final color = name == null
         ? CupertinoTheme.of(context).primaryColor
-        : CupertinoColors.secondaryLabel.resolveFrom(context);
+        : Theme.of(context).colorScheme.onSurfaceVariant;
 
     return CupertinoButton(
       padding: const EdgeInsets.symmetric(horizontal: 12),

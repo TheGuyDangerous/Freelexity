@@ -17,7 +17,7 @@ void main() {
     final menu = glass.look('button')['menu']! as List<Object?>;
     expect(
       [for (final item in menu) (item! as Map<Object?, Object?>)['title']],
-      ['Search with the camera', 'Search with a photo'],
+      ['Camera', 'Photos'],
     );
     await glass.change('button', 0);
     await glass.change('button', 1);

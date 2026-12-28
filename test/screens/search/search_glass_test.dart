@@ -19,7 +19,7 @@ void main() {
     await phone.openApp();
 
     final page = tester.getRect(find.byType(SearchInitialView));
-    expect(page, const Offset(0, 0) & const Size(430, 932));
+    expect(page, Offset.zero & const Size(430, 932));
     expect(
       tester.getRect(box).bottom,
       lessThan(tester.getRect(find.byType(HomeNavigationBar)).top),

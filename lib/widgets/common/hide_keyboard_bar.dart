@@ -2,6 +2,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../../utils/liquid_glass.dart';
 import 'glass/glass_icon_button.dart';
 import 'keyboard_dismisser.dart';
 
@@ -23,9 +24,11 @@ class HideKeyboardBar extends StatelessWidget {
             top: false,
             bottom: false,
             child: Align(
-              alignment: AlignmentDirectional.centerEnd,
+              alignment: AlignmentDirectional.topEnd,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
+                padding: EdgeInsets.symmetric(
+                  horizontal: LiquidGlass.isAvailable ? 16 : 8,
+                ),
                 child: GlassIconButton(
                   icon: Iconsax.arrow_down_1,
                   label: context.l10n.keyboardHide,
