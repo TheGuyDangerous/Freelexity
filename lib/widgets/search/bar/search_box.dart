@@ -24,11 +24,20 @@ class SearchBox extends StatelessWidget {
         ),
         child: child,
       ),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTap: onTap,
-        child: Padding(padding: const EdgeInsets.all(8), child: child),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(
+            child: TextFieldTapRegion(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: onTap,
+              ),
+            ),
+          ),
+          Padding(padding: const EdgeInsets.all(8), child: child),
+        ],
       ),
     );
   }

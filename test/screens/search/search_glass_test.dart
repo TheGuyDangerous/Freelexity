@@ -42,6 +42,22 @@ void main() {
     await phone.closeApp();
   });
 
+  testWidgets('a tap beside the text keeps the keyboard', (tester) async {
+    final phone = FakePhone(tester);
+    await phone.openApp();
+    await phone.openKeyboard(find.byType(TextField));
+
+    final beside = tester.getRect(box).topCenter + const Offset(0, 3);
+    final finger = await tester.startGesture(beside);
+    await tester.pump();
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.focusNode!.hasFocus, isTrue);
+    await finger.up();
+    await phone.settle();
+    expect(phone.keyboardOpen, isTrue);
+    await phone.closeApp();
+  });
+
   for (final (screen, keyboard) in [
     (const Size(375, 667), 260.0),
     (const Size(844, 390), 209.0),
