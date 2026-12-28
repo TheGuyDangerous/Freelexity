@@ -24,7 +24,7 @@ Future<void> showTypedQuestion(Stage stage) async {
   await stage.rest();
   await stage.picture('typed');
   final field = stage.tester.getRect(find.byType(TextField));
-  await stage.touch('hold', field.topLeft + const Offset(60, 20));
+  await stage.touch('hold', field.topLeft + const Offset(60, 20), [1.0]);
   await stage.rest();
   await stage.picture('typed_held');
   final box = stage.tester.getRect(find.byType(SearchBox));

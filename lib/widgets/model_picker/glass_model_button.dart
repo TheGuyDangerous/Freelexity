@@ -24,7 +24,7 @@ class GlassModelButton extends StatelessWidget {
         : Theme.of(context).colorScheme.onSurfaceVariant;
 
     return CupertinoButton(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsetsDirectional.only(end: 8),
       onPressed: onPressed,
       child: Row(
         mainAxisSize: MainAxisSize.min,
