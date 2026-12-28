@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../services/photo/picked_image.dart';
 import 'bar/search_bar_buttons.dart';
+import 'bar/search_box.dart';
 import 'bar/search_field.dart';
 
 class CustomSearchBar extends StatelessWidget {
@@ -30,14 +31,8 @@ class CustomSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(30),
-      ),
+    return SearchBox(
+      onTap: focusNode?.requestFocus,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

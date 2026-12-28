@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/liquid_glass.dart';
+import 'glass_search_layout.dart';
 import 'search_initial_view.dart';
 
 class SearchLayout extends StatelessWidget {
@@ -9,6 +11,8 @@ class SearchLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (LiquidGlass.isAvailable) return GlassSearchLayout(input: input);
+
     return SafeArea(
       top: false,
       child: LayoutBuilder(

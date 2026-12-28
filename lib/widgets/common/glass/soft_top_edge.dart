@@ -5,13 +5,14 @@ import 'native_part.dart';
 
 class SoftTopEdge extends StatelessWidget {
   final Widget child;
+  final Color? color;
 
-  const SoftTopEdge({super.key, required this.child});
+  const SoftTopEdge({super.key, required this.child, this.color});
 
   @override
   Widget build(BuildContext context) {
     if (!LiquidGlass.isAvailable) return child;
-    final page = Theme.of(context).scaffoldBackgroundColor;
+    final page = color ?? Theme.of(context).scaffoldBackgroundColor;
 
     return Stack(
       fit: StackFit.expand,

@@ -1,7 +1,9 @@
-import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../utils/constants.dart';
+import '../../utils/liquid_glass.dart';
+import '../common/glass/glass_icon_button.dart';
+import 'share_app_button.dart';
 
 class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
   final ValueChanged<Rect> onSharePressed;
@@ -11,9 +13,12 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final surface = theme.colorScheme.surface;
+    final isGlass = LiquidGlass.isAvailable;
 
     return AppBar(
-      backgroundColor: theme.colorScheme.surface,
+      backgroundColor: isGlass ? surface.withValues(alpha: 0) : surface,
+      actionsPadding: GlassIconButton.barPadding,
       elevation: 0,
       centerTitle: true,
       title: Text(
@@ -24,16 +29,8 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       ),
       actions: [
-        Builder(
-          builder: (context) => IconButton(
-            icon: const Icon(Iconsax.export),
-            onPressed: () {
-              final button = context.findRenderObject()! as RenderBox;
-              onSharePressed(button.localToGlobal(Offset.zero) & button.size);
-            },
-          ),
-        ),
-        const SizedBox(width: 8),
+        ShareAppButton(onPressed: onSharePressed),
+        if (!isGlass) const SizedBox(width: 8),
       ],
     );
   }

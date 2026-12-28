@@ -25,6 +25,7 @@
   "modelHintSonnet": "ज़्यादा तेज़ और सस्ता",
   "modelHintHaiku": "सबसे तेज़ और सबसे सस्ता",
   "modelHintFable": "सबसे काबिल, पर धीमा और सबसे महँगा",
+  "shareApp": "ऐप शेयर करें",
   "shareAppText": "{appName} आज़माकर देखें:\n{url}",
   "shareLinkCopied": "शेयर करने का लिंक क्लिपबोर्ड पर कॉपी हो गया",
   "copiedToClipboard": "क्लिपबोर्ड पर कॉपी हो गया",

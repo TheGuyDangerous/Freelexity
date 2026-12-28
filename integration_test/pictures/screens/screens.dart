@@ -3,12 +3,16 @@ import 'package:freelexity/widgets/home/home_tabs.dart';
 import '../stage.dart';
 import 'answer_settings.dart';
 import 'parts.dart';
+import 'search.dart';
 import 'settings.dart';
 import 'tabs.dart';
 import 'thread.dart';
 
 final Map<String, Future<void> Function(Stage)> screens = {
   'search': (stage) => stage.picture('search'),
+  'photo_menu': showPhotoMenu,
+  'typed': showTypedQuestion,
+  'search_boxes': showSearchBoxes,
   'library': (stage) async {
     await stage.showTab(HomeTabs.library);
     await stage.picture('library');

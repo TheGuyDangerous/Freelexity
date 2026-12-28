@@ -121,6 +121,10 @@
   "@modelHintFable": {
     "description": "Short hint for the Fable models."
   },
+  "shareApp": "Share the app",
+  "@shareApp": {
+    "description": "Name of the share button at the top of the search page, read by VoiceOver."
+  },
   "shareAppText": "Try {appName}:\n{url}",
   "@shareAppText": {
     "description": "Text copied when the user shares the app; appName is the app's name and url its download page.",

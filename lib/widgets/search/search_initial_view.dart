@@ -27,18 +27,20 @@ class SearchInitialView extends StatelessWidget {
           slivers: [
             SliverFillRemaining(
               hasScrollBody: false,
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 600),
-                  child: const Column(
-                    children: [
-                      Spacer(flex: 2),
-                      SearchWelcome(),
-                      Spacer(flex: 2),
-                      SearchSuggestions(),
-                      Spacer(),
-                      SizedBox(height: 80),
-                    ],
+              child: SafeArea(
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 600),
+                    child: const Column(
+                      children: [
+                        Spacer(flex: 2),
+                        SearchWelcome(),
+                        Spacer(flex: 2),
+                        SearchSuggestions(),
+                        Spacer(),
+                        SizedBox(height: 80),
+                      ],
+                    ),
                   ),
                 ),
               ),

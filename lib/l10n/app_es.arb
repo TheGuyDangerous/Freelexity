@@ -25,6 +25,7 @@
   "modelHintSonnet": "Más rápido y más barato",
   "modelHintHaiku": "El más rápido y barato",
   "modelHintFable": "El más capaz, más lento y el más caro",
+  "shareApp": "Compartir la app",
   "shareAppText": "Prueba {appName}:\n{url}",
   "shareLinkCopied": "Enlace copiado al portapapeles",
   "copiedToClipboard": "Copiado al portapapeles",

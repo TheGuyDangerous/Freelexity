@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../utils/liquid_glass.dart';
 
 class SearchField extends StatelessWidget {
   final TextEditingController controller;
@@ -19,16 +20,23 @@ class SearchField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final style = TextStyle(color: theme.colorScheme.onSurface);
+    final isGlass = LiquidGlass.isAvailable;
 
     return TextField(
       controller: controller,
       focusNode: focusNode,
-      style: TextStyle(color: theme.colorScheme.onSurface),
+      style: isGlass
+          ? style.copyWith(fontSize: 17, letterSpacing: -0.4)
+          : style,
       decoration: InputDecoration(
         hintText: context.l10n.searchHint,
         hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
         border: InputBorder.none,
-        contentPadding: const EdgeInsets.symmetric(vertical: 8),
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: isGlass ? 12 : 0,
+          vertical: 8,
+        ),
         isDense: true,
       ),
       keyboardType: TextInputType.multiline,

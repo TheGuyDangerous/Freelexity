@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/search_suggestion.dart';
+import '../../../utils/liquid_glass.dart';
 
 class SuggestionChip extends StatelessWidget {
   final SearchSuggestion suggestion;
@@ -40,6 +41,7 @@ class SuggestionChip extends StatelessWidget {
                 suggestion.text,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
+                  letterSpacing: LiquidGlass.isAvailable ? -0.2 : null,
                 ),
               ),
             ],
