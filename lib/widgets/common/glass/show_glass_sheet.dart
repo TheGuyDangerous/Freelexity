@@ -9,7 +9,7 @@ Future<T?> showGlassSheet<T>({
   required BuildContext context,
   required Widget child,
 }) => showModalBottomSheet<T>(
-  context: context,
+  context: Navigator.of(context).context,
   isScrollControlled: true,
   useSafeArea: true,
   elevation: 0,
