@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import '../../models/answer_model.dart';
 import '../../services/llm/llm_settings.dart';
+import '../common/glass/glass_dividers.dart';
 import '../settings/common/settings_card.dart';
 import '../settings/summarization/summarization_provider_labels.dart';
 import 'claude_model_list.dart';
@@ -38,7 +39,7 @@ class ModelGroup extends StatelessWidget {
             title: provider.label(context.l10n),
           ),
           SettingsCard(
-            child: Column(
+            child: GlassDividers(
               children: [
                 if (models.isEmpty)
                   ModelSetupTile(provider: provider)

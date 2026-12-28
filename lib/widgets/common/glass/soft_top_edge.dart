@@ -23,7 +23,10 @@ class SoftTopEdge extends StatelessWidget {
           left: 0,
           right: 0,
           height: MediaQuery.paddingOf(context).top + 16,
-          child: NativePart(type: 'topEdge', look: {'color': page.toARGB32()}),
+          child: NativePart(
+            type: 'edge',
+            look: {'color': page.toARGB32(), 'solid': 0.78},
+          ),
         ),
       ],
     );

@@ -14,7 +14,9 @@ class HideKeyboardBar extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Material(
-      color: theme.colorScheme.surface,
+      color: LiquidGlass.isAvailable
+          ? Colors.transparent
+          : theme.colorScheme.surface,
       child: ClipRect(
         child: OverflowBox(
           alignment: Alignment.topCenter,

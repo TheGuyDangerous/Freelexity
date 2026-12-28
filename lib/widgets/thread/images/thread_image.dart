@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../utils/liquid_glass.dart';
 import '../../common/glass/glass_backstop.dart';
 import '../../common/picture/web_picture.dart';
 import 'full_screen_image.dart';
@@ -35,7 +36,7 @@ class ThreadImage extends StatelessWidget {
     final url = image['url'] ?? '';
 
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(LiquidGlass.isAvailable ? 18 : 12),
       child: GestureDetector(
         onTap: () => _openFullScreen(context),
         child: Hero(

@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../services/photo/picked_image.dart';
 import '../../utils/liquid_glass.dart';
+import '../common/question/question_box.dart';
 import 'bar/search_bar_buttons.dart';
-import 'bar/search_box.dart';
 import 'bar/search_field.dart';
 
 class CustomSearchBar extends StatelessWidget {
@@ -32,7 +32,7 @@ class CustomSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SearchBox(
+    return QuestionBox(
       onTap: focusNode?.requestFocus,
       child: Column(
         mainAxisSize: MainAxisSize.min,

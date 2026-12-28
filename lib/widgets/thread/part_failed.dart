@@ -2,6 +2,8 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
+import '../common/glass/glass_button.dart';
+import '../common/glass/glass_style.dart';
 
 class PartFailed extends StatelessWidget {
   final String problem;
@@ -23,10 +25,16 @@ class PartFailed extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        FilledButton.tonalIcon(
+        GlassButton(
+          text: context.l10n.threadTryAgain,
+          icon: Iconsax.refresh,
+          style: GlassStyle.tinted,
           onPressed: onRetry,
-          icon: const Icon(Iconsax.refresh, size: 18),
-          label: Text(context.l10n.threadTryAgain),
+          fallback: FilledButton.tonalIcon(
+            onPressed: onRetry,
+            icon: const Icon(Iconsax.refresh, size: 18),
+            label: Text(context.l10n.threadTryAgain),
+          ),
         ),
       ],
     );

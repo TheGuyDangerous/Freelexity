@@ -2,6 +2,7 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/answer_model.dart';
+import '../../utils/liquid_glass.dart';
 import '../settings/common/muted_style.dart';
 
 class ModelTile extends StatelessWidget {
@@ -26,7 +27,9 @@ class ModelTile extends StatelessWidget {
     return ListTile(
       key: Key('model-${model.id}'),
       selected: isSelected,
-      selectedTileColor: scheme.primary.withValues(alpha: 0.08),
+      selectedTileColor: LiquidGlass.isAvailable
+          ? null
+          : scheme.primary.withValues(alpha: 0.08),
       title: Text(
         model.name,
         style: theme.textTheme.titleMedium?.copyWith(color: scheme.onSurface),

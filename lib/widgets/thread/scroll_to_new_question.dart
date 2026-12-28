@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../utils/reduced_motion.dart';
@@ -27,9 +28,15 @@ class _ScrollToNewQuestionState extends State<ScrollToNewQuestion> {
 
   void _scrollHere() {
     if (!mounted) return;
-    Scrollable.ensureVisible(
-      context,
-      duration: Duration(milliseconds: isMotionReduced(context) ? 0 : 400),
+    final question = context.findRenderObject()!;
+    final position = Scrollable.of(context).position;
+    final place = RenderAbstractViewport.of(question)
+        .getOffsetToReveal(question, 0)
+        .offset;
+    final barHeight = MediaQuery.paddingOf(context).top;
+    position.animateTo(
+      (place - barHeight).clamp(0, position.maxScrollExtent),
+      duration: Duration(milliseconds: isMotionReduced(context) ? 1 : 400),
       curve: Curves.easeOutCubic,
     );
   }

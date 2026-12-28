@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../thread_card.dart';
 import 'source_list.dart';
 import 'sources_header.dart';
 
@@ -28,12 +29,9 @@ class SourcesSectionState extends State<SourcesSection> {
       onTap: () => setState(() => _isExpanded = !_isExpanded),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
-        height: _isExpanded ? null : 80,
+        height: _isExpanded ? null : SourcesHeader.height,
         margin: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(12),
-        ),
+        decoration: threadCard(context, theme.colorScheme.surfaceContainerHigh),
         child: Column(
           children: [
             SourcesHeader(

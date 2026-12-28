@@ -239,6 +239,14 @@
   "@threadTryAgain": {
     "description": "In a thread: button that repeats the search for a question that failed."
   },
+  "threadReadAloud": "Read aloud",
+  "@threadReadAloud": {
+    "description": "Name of the button that reads the answer out loud, read by VoiceOver."
+  },
+  "threadStopReading": "Stop reading aloud",
+  "@threadStopReading": {
+    "description": "Name of the same button while the answer is read out loud, read by VoiceOver."
+  },
   "threadImagesFailed": "The images could not be loaded.",
   "@threadImagesFailed": {
     "description": "Thread screen: shown in place of the images when they could not be loaded, above a Try again button."

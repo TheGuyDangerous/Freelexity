@@ -52,6 +52,8 @@
   "threadQuestionFailed": "Impossible de répondre à cette question.",
   "threadContinueAnswer": "Continuer",
   "threadTryAgain": "Réessayer",
+  "threadReadAloud": "Lire à voix haute",
+  "threadStopReading": "Arrêter la lecture",
   "threadImagesFailed": "Impossible de charger les images.",
   "threadRelatedFailed": "Impossible de trouver d'autres questions.",
   "threadAnswer": "Réponse",

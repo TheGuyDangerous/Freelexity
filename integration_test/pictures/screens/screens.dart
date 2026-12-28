@@ -5,11 +5,13 @@ import 'alerts.dart';
 import 'answer_settings.dart';
 import 'library.dart';
 import 'menus.dart';
+import 'model_sheets.dart';
 import 'parts.dart';
 import 'search.dart';
 import 'settings.dart';
 import 'tabs.dart';
 import 'thread.dart';
+import 'thread_live.dart';
 
 final Map<String, Future<void> Function(Stage)> screens = {
   'search': (stage) => stage.picture('search'),
@@ -42,6 +44,10 @@ final Map<String, Future<void> Function(Stage)> screens = {
   'tabs_covered': showTabsCovered,
   'keyboard': showKeyboard,
   'thread': showThread,
+  'writing': showWrittenAnswer,
+  'follow_up': showFollowUp,
+  'failed': showFailedAnswer,
+  'model_sheet': showModelSheet,
   'source': showSource,
   'image': showImage,
   'page_change': showPageChange,

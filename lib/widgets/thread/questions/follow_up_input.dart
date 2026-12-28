@@ -1,11 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../l10n/l10n.dart';
+import '../../../utils/liquid_glass.dart';
+import '../../common/question/question_box.dart';
+import 'follow_up_field.dart';
 import 'send_button.dart';
 
 class FollowUpInput extends StatelessWidget {
   final Widget? modelButton;
   final TextEditingController controller;
+  final FocusNode? focusNode;
   final ValueChanged<String> onSubmitted;
   final bool isAnswering;
 
@@ -13,46 +16,41 @@ class FollowUpInput extends StatelessWidget {
     super.key,
     this.modelButton,
     required this.controller,
+    this.focusNode,
     required this.onSubmitted,
     this.isAnswering = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(30),
-      ),
+    return QuestionBox(
+      onTap: focusNode?.requestFocus,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          TextField(
-            controller: controller,
-            style: TextStyle(color: theme.colorScheme.onSurface),
-            decoration: InputDecoration(
-              hintText: context.l10n.threadFollowUpHint,
-              hintStyle: TextStyle(color: theme.colorScheme.onSurfaceVariant),
-              border: InputBorder.none,
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(vertical: 8),
+          Flexible(
+            child: FollowUpField(
+              controller: controller,
+              focusNode: focusNode,
+              onSubmitted: onSubmitted,
             ),
-            onSubmitted: (_) => onSubmitted(controller.text),
           ),
           Row(
             children: [
+              if (LiquidGlass.isAvailable) const SizedBox(width: 12),
               Expanded(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: modelButton,
                 ),
               ),
-              SendButton(
-                isAnswering: isAnswering,
-                onPressed: () => onSubmitted(controller.text),
+              ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) => SendButton(
+                  isAnswering: isAnswering,
+                  hasText: controller.text.isNotEmpty,
+                  onPressed: () => onSubmitted(controller.text),
+                ),
               ),
             ],
           ),

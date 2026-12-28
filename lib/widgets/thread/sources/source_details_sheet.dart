@@ -1,8 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/liquid_glass.dart';
+import '../../common/glass/show_glass_sheet.dart';
 import 'source_details.dart';
 
 void showSourceDetails(BuildContext context, Map<String, dynamic> source) {
+  if (LiquidGlass.isAvailable) {
+    showGlassSheet<void>(
+      context: context,
+      child: SingleChildScrollView(child: SourceDetails(source: source)),
+    );
+    return;
+  }
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,

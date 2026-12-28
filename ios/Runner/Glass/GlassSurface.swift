@@ -10,7 +10,9 @@ final class GlassSurface: UIVisualEffectView, GlassPart {
   required init?(coder: NSCoder) { nil }
 
   func show(_ look: GlassLook) {
-    if effect == nil { effect = UIGlassEffect(style: .regular) }
+    let glass = UIGlassEffect(style: .regular)
+    glass.tintColor = look.color("color")
+    effect = glass
     if let radius = look.number("radius") {
       cornerConfiguration = .corners(radius: .fixed(radius))
     } else {
