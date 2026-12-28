@@ -24,6 +24,7 @@ class ServerModelPicker extends StatelessWidget {
     return GlassMenuButton<String>(
       label: label,
       style: GlassStyle.row,
+      inset: 16,
       items: [
         for (final model in models)
           GlassMenuItem(

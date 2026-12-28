@@ -12,6 +12,7 @@ class GlassMenuButton<T> extends StatelessWidget {
   final List<GlassMenuItem<T>> items;
   final ValueChanged<T> onSelected;
   final GlassStyle style;
+  final double inset;
   final Widget fallback;
 
   const GlassMenuButton({
@@ -22,6 +23,7 @@ class GlassMenuButton<T> extends StatelessWidget {
     required this.fallback,
     this.icon,
     this.style = GlassStyle.regular,
+    this.inset = 0,
   });
 
   @override
@@ -39,6 +41,7 @@ class GlassMenuButton<T> extends StatelessWidget {
             'icon': icon?.codePoint,
             'label': label,
             'style': style.name,
+            'inset': inset,
             'isEnabled': true,
             'menu': [for (final item in items) item.look],
           },
