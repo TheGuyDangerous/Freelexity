@@ -31,6 +31,7 @@ class LibrarySearchField extends StatelessWidget {
           icon: Iconsax.close_circle,
           label: context.l10n.librarySearchClose,
           style: GlassStyle.plain,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
           onPressed: onClosed,
           fallback: IconButton(
             icon: const Icon(Iconsax.close_circle),
