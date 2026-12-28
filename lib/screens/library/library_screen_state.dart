@@ -4,8 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
 import '../../services/history/saved_thread_reader.dart';
-import '../../widgets/library/library_content.dart';
-import '../../widgets/library/toolbar/library_toolbar.dart';
+import '../../widgets/library/library_layout.dart';
 import '../thread/thread_screen.dart';
 import 'library_controller.dart';
 import 'library_screen.dart';
@@ -78,22 +77,10 @@ class LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            LibraryToolbar(controller: _controller),
-            Expanded(
-              child: LibraryContent(
-                controller: _controller,
-                onItemTap: _openItem,
-              ),
-            ),
-          ],
-        ),
-      ),
+    return LibraryLayout(
+      controller: _controller,
+      onItemTap: _openItem,
+      onSearch: _search,
     );
   }
 }

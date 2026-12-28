@@ -49,7 +49,7 @@ void main() {
       },
     );
 
-    await expectEndAboveBar(tester, find.byType(ListView));
+    await expectEndAboveBar(tester, find.byType(CustomScrollView));
     final last = tester.getRect(find.text('question 19'));
     expect(last.bottom, lessThan(barTop(tester)));
     await phone.closeApp();
