@@ -60,6 +60,8 @@ class Stage {
   Future<void> touch(String kind, Offset at, [List<Object> more = const []]) =>
       desk.ask('touch', [kind, at.dx, at.dy, ...more]);
 
+  Future<void> answer(int button) => desk.ask('touch', ['answer', button]);
+
   Future<void> backHome() async {
     navigator.popUntil((route) => route.isFirst);
     await showTab(0);

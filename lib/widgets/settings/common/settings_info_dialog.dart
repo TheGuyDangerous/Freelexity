@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../common/glass/glass_alert_action.dart';
+import '../../common/glass/show_glass_alert.dart';
 
 class SettingsInfoDialog extends StatelessWidget {
   final String title;
@@ -17,9 +19,12 @@ class SettingsInfoDialog extends StatelessWidget {
     required String title,
     required String text,
   }) {
-    return showDialog<void>(
+    return showGlassAlert<void>(
       context: context,
-      builder: (_) => SettingsInfoDialog(title: title, text: text),
+      title: title,
+      text: text,
+      actions: [GlassAlertAction(value: null, title: context.l10n.dialogClose)],
+      fallback: (_) => SettingsInfoDialog(title: title, text: text),
     );
   }
 

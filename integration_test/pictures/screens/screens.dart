@@ -1,7 +1,9 @@
 import 'package:freelexity/widgets/home/home_tabs.dart';
 
 import '../stage.dart';
+import 'alerts.dart';
 import 'answer_settings.dart';
+import 'menus.dart';
 import 'parts.dart';
 import 'settings.dart';
 import 'thread.dart';
@@ -19,6 +21,12 @@ final Map<String, Future<void> Function(Stage)> screens = {
   'models': showModels,
   'assistant_settings': showAssistantSettings,
   'about': showAbout,
+  'accent_colors': showAccentColors,
+  'languages': showLanguages,
+  'voices': showVoices,
+  'server_models': showServerModels,
+  'info': showInfo,
+  'model_alerts': showModelAlerts,
   'thread': showThread,
   'source': showSource,
   'image': showImage,

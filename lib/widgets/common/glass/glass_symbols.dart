@@ -10,5 +10,6 @@ class GlassSymbols {
   static const String model = 'cpu';
   static const String download = 'arrow.down.circle';
   static const String importFile = 'square.and.arrow.down';
+  static const String choose = 'chevron.up.chevron.down';
   static const String phoneSettings = 'gearshape';
 }

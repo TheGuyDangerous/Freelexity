@@ -18,12 +18,14 @@ final class GlassButton: UIButton, GlassPart {
     configuration = configuration(for: look)
     isEnabled = look.flag("isEnabled")
     accessibilityLabel = look.text("label")
+    accessibilityValue = look.text("value")
     largeContentTitle = look.text("label")
     menu = look.parts("menu").isEmpty ? nil : UIMenu(items: look.parts("menu"), send: send)
     showsMenuAsPrimaryAction = menu != nil
   }
 
   private func configuration(for look: GlassLook) -> UIButton.Configuration {
+    if look.text("style") == "row" { return rowConfiguration(inset: look.number("inset") ?? 0) }
     var shown = style(look.text("style"))
     let size = look.number("size") ?? 17
     shown.image = look.text("symbol").flatMap { UIImage(systemName: $0) }
@@ -41,6 +43,14 @@ final class GlassButton: UIButton, GlassPart {
       shown.attributedTitle = AttributedString(text, attributes: .init([.font: font]))
       shown.titleLineBreakMode = .byTruncatingTail
     }
+    return shown
+  }
+
+  private func rowConfiguration(inset: Double) -> UIButton.Configuration {
+    var shown = UIButton.Configuration.plain()
+    shown.indicator = .popup
+    shown.contentInsets = .init(top: 0, leading: 0, bottom: 0, trailing: inset)
+    contentHorizontalAlignment = .trailing
     return shown
   }
 

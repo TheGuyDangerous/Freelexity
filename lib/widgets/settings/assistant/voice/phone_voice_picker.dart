@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/assistant/assistant_settings_controller.dart';
 import '../../../../services/voice_assistant/speaking/system_voices.dart';
+import '../../../common/glass/glass_menu_item.dart';
+import '../../../common/glass/glass_menu_row.dart';
+import 'picked_voice.dart';
 
 class PhoneVoicePicker extends StatelessWidget {
   final AssistantSettingsController controller;
@@ -27,21 +30,40 @@ class PhoneVoicePicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButton<SystemVoice?>(
-      key: const Key('assistant-voice'),
-      isExpanded: true,
-      value: _pickedVoice(),
+    final l10n = context.l10n;
+    final standard = l10n.assistantSettingsVoiceDefault;
+    final picked = _pickedVoice();
+    final name = picked?.name ?? standard;
+
+    return GlassMenuRow<SystemVoice?>(
+      label: l10n.assistantSettingsVoice,
+      value: name,
       items: [
-        DropdownMenuItem(
-          child: Text(context.l10n.assistantSettingsVoiceDefault),
-        ),
+        GlassMenuItem(value: null, title: standard, isSelected: picked == null),
         for (final voice in controller.voices)
-          DropdownMenuItem(
+          GlassMenuItem(
             value: voice,
-            child: Text('$voice', overflow: TextOverflow.ellipsis),
+            title: voice.name,
+            locale: voice.locale,
+            isSelected: voice == picked,
           ),
       ],
-      onChanged: _pick,
+      onSelected: _pick,
+      fallback: DropdownButton<SystemVoice?>(
+        key: const Key('assistant-voice'),
+        isExpanded: true,
+        value: picked,
+        items: [
+          DropdownMenuItem(child: Text(standard)),
+          for (final voice in controller.voices)
+            DropdownMenuItem(
+              value: voice,
+              child: Text('$voice', overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: _pick,
+      ),
+      child: PickedVoice(name),
     );
   }
 }

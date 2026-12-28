@@ -4,6 +4,7 @@ import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/assistant/assistant_settings_controller.dart';
 import '../../../../services/voice_assistant/speaking/eleven_labs_voice.dart';
 import '../../../common/glass/glass_button.dart';
+import 'eleven_labs_voice_menu.dart';
 
 class ElevenLabsVoicePicker extends StatelessWidget {
   final AssistantSettingsController controller;
@@ -33,25 +34,14 @@ class ElevenLabsVoicePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final elevenLabs = controller.elevenLabs;
-    final voices = _voices();
 
     return Row(
       children: [
         Expanded(
-          child: DropdownButton<String>(
-            key: const Key('elevenlabs-voice'),
-            isExpanded: true,
-            value: controller.settings.elevenLabsVoiceId,
-            hint: Text(l10n.assistantSettingsElevenLabsPick),
-            items: [
-              for (final voice in voices)
-                DropdownMenuItem(
-                  value: voice.id,
-                  child: Text(voice.name, overflow: TextOverflow.ellipsis),
-                ),
-            ],
-            onChanged: (id) =>
-                _pick(voices.firstWhere((voice) => voice.id == id)),
+          child: ElevenLabsVoiceMenu(
+            voices: _voices(),
+            pickedId: controller.settings.elevenLabsVoiceId,
+            onPicked: _pick,
           ),
         ),
         const SizedBox(width: 8),

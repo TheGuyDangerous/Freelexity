@@ -9,7 +9,7 @@ import '../../../../utils/format/byte_format.dart';
 import '../../../../utils/format/number_formatter.dart';
 import '../../../common/glass/glass_button.dart';
 import '../../../common/glass/glass_symbols.dart';
-import 'mobile_data_dialog.dart';
+import 'ask_for_mobile_data.dart';
 
 class ModelDownloadButton extends StatelessWidget {
   final CuratedModel model;
@@ -23,10 +23,7 @@ class ModelDownloadButton extends StatelessWidget {
 
   Future<void> _download(BuildContext context) async {
     if (!controller.isOnMobileData) return controller.download(model);
-    final useMobileData = await showDialog<bool>(
-      context: context,
-      builder: (_) => MobileDataDialog(model: model),
-    );
+    final useMobileData = await askForMobileData(context, model);
     if (useMobileData == null) return;
     await controller.download(model, requiresWifi: !useMobileData);
   }
