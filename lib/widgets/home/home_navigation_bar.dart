@@ -21,21 +21,9 @@ class HomeNavigationBar extends StatelessWidget {
 
     return GlassTabs(
       tabs: [
-        GlassTab(
-          title: l10n.navSearch,
-          icon: Iconsax.search_normal,
-          selectedIcon: Iconsax.search_normal5,
-        ),
-        GlassTab(
-          title: l10n.navLibrary,
-          icon: Iconsax.book_1,
-          selectedIcon: Iconsax.book_15,
-        ),
-        GlassTab(
-          title: l10n.navSettings,
-          icon: Iconsax.setting_2,
-          selectedIcon: Iconsax.setting_25,
-        ),
+        GlassTab(title: l10n.navSearch, icon: Iconsax.search_normal),
+        GlassTab(title: l10n.navLibrary, icon: Iconsax.book_1),
+        GlassTab(title: l10n.navSettings, icon: Iconsax.setting_2),
       ],
       selected: currentIndex,
       onChanged: onTabSelected,
