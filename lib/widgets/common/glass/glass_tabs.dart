@@ -2,11 +2,12 @@ import 'package:flutter/widgets.dart';
 
 import '../../../utils/liquid_glass.dart';
 import 'glass_tab.dart';
+import 'glass_tabs_width.dart';
 import 'native_part.dart';
 import 'native_touches.dart';
 
 class GlassTabs extends StatelessWidget {
-  static const Size _size = Size(360, 72);
+  static const double _height = 72;
 
   final List<GlassTab> tabs;
   final int selected;
@@ -26,11 +27,12 @@ class GlassTabs extends StatelessWidget {
     if (!LiquidGlass.isAvailable) return fallback;
 
     return Offstage(
-      offstage: MediaQuery.viewInsetsOf(context).bottom > _size.height,
+      offstage: MediaQuery.viewInsetsOf(context).bottom > _height,
       child: Align(
         heightFactor: 1,
-        child: SizedBox.fromSize(
-          size: _size,
+        child: SizedBox(
+          width: glassTabsWidth(context, tabs.map((tab) => tab.title)),
+          height: _height,
           child: NativePart(
             type: 'tabs',
             touches: NativeTouches.all,
