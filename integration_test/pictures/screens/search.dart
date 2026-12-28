@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/widgets/search/bar/photo_search_button.dart';
+import 'package:freelexity/widgets/search/bar/search_box.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../stage.dart';
@@ -22,9 +23,15 @@ Future<void> showTypedQuestion(Stage stage) async {
   question.text = 'Who owns Antarctica, and who decides what happens there?';
   await stage.rest();
   await stage.picture('typed');
-  question.clear();
-  FocusManager.instance.primaryFocus?.unfocus();
+  final field = stage.tester.getRect(find.byType(TextField));
+  await stage.touch('hold', field.topLeft + const Offset(60, 20));
   await stage.rest();
+  await stage.picture('typed_held');
+  final box = stage.tester.getRect(find.byType(SearchBox));
+  await stage.touch('tap', box.bottomRight - const Offset(30, 30));
+  await stage.rest();
+  await stage.picture('typed_sent');
+  question.clear();
 }
 
 Future<void> showSearchBoxes(Stage stage) async {

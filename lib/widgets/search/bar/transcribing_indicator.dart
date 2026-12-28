@@ -12,7 +12,7 @@ class TranscribingIndicator extends StatelessWidget {
     final label = context.l10n.searchTranscribing;
 
     return Padding(
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(LiquidGlass.isAvailable ? 12 : 14),
       child: SizedBox.square(
         dimension: 20,
         child: LiquidGlass.isAvailable
