@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../models/search_result.dart';
 import '../../models/search_stage.dart';
-import '../../utils/answer_timing.dart';
+import '../../utils/search_times/search_times.dart';
 import '../../utils/ttl_cache.dart';
 import '../llm/on_device/model_writer.dart';
 import '../llm/summarizer.dart';
@@ -69,7 +69,7 @@ class SearchService {
     ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     if (query.trim().isEmpty) return null;
-    AnswerTiming.start();
+    searchTimes.start();
     unawaited(_answerBuilder.summarizer.warmUp(isNewQuestion: true));
     try {
       if (needsNoSearch(query)) return await _answerBuilder.chat(query);
@@ -87,7 +87,7 @@ class SearchService {
       return await _answerBuilder.build(
         query,
         results,
-        questions: _search.questionsAbout(query),
+        questions: await _search.questionsAbout(query, resultCount),
         onStage: onStage,
         onDraft: onDraft,
       );

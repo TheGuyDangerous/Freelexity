@@ -2,7 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../../models/answer_source.dart';
 import '../../models/search_stage.dart';
-import '../../utils/answer_timing.dart';
+import '../../utils/search_times/search_step.dart';
+import '../../utils/search_times/search_times.dart';
 import '../llm/summarizer.dart';
 import 'answer_content.dart';
 import 'web_scraper_service.dart';
@@ -24,7 +25,7 @@ class SearchAnswerBuilder {
     ValueChanged<Map<String, dynamic>>? onDraft,
   }) async {
     final found = searchResults.map(AnswerSource.fromSearchResult).toList();
-    AnswerTiming.mark('results');
+    searchTimes.mark(SearchStep.results);
     onDraft?.call(_answer(query, found, questions));
     if (found.any((source) => !source.isLinkHidden)) {
       onStage?.call(SearchStage.reading);
@@ -37,12 +38,8 @@ class SearchAnswerBuilder {
       content: answerContent(sources),
       query: query,
       onModel: (model) => answer['model'] = model,
-      onText: (text) {
-        AnswerTiming.mark('first words');
-        onDraft?.call({...answer, 'summary': text});
-      },
+      onText: (text) => onDraft?.call({...answer, 'summary': text}),
     );
-    AnswerTiming.mark('last word');
     return answer;
   }
 
