@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../screens/thread/answer_reader.dart';
 import '../../screens/thread/thread_controller.dart';
+import '../../utils/liquid_glass.dart';
 import '../../utils/search_times/search_times.dart';
 import '../common/skeleton/shimmer.dart';
 import 'scroll_to_new_question.dart';
@@ -28,7 +29,12 @@ class ThreadSectionList extends StatelessWidget {
         isActive: controller.hasSkeletons,
         child: SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.only(top: 8, bottom: 80),
+          padding:
+              MediaQuery.paddingOf(context) +
+              EdgeInsets.only(
+                top: 8,
+                bottom: LiquidGlass.isAvailable ? 24 : 80,
+              ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

@@ -4,6 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/search_result.dart';
 import '../../../services/search/web_scraper_service.dart';
+import '../../common/glass/glass_button.dart';
+import '../../common/glass/glass_style.dart';
 import 'source_details_picture.dart';
 import 'source_title.dart';
 
@@ -59,9 +61,14 @@ class SourceDetails extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 16),
-          FilledButton.tonal(
+          GlassButton(
+            text: l10n.sourceVisitWebsite,
+            style: GlassStyle.tinted,
             onPressed: _visitWebsite,
-            child: Text(l10n.sourceVisitWebsite),
+            fallback: FilledButton.tonal(
+              onPressed: _visitWebsite,
+              child: Text(l10n.sourceVisitWebsite),
+            ),
           ),
         ],
       ),

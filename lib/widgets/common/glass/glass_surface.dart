@@ -5,6 +5,7 @@ import 'native_part.dart';
 
 class GlassSurface extends StatelessWidget {
   final double? radius;
+  final Color? color;
   final Widget child;
   final Widget fallback;
 
@@ -13,6 +14,7 @@ class GlassSurface extends StatelessWidget {
     required this.child,
     required this.fallback,
     this.radius,
+    this.color,
   });
 
   @override
@@ -23,7 +25,10 @@ class GlassSurface extends StatelessWidget {
       fit: StackFit.passthrough,
       children: [
         Positioned.fill(
-          child: NativePart(type: 'surface', look: {'radius': radius}),
+          child: NativePart(
+            type: 'surface',
+            look: {'radius': radius, 'color': color?.toARGB32()},
+          ),
         ),
         child,
       ],

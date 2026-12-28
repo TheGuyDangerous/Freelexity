@@ -4,6 +4,7 @@ import '../../../l10n/l10n.dart';
 import '../../../screens/thread/thread_controller.dart';
 import '../../../utils/search_times/search_step.dart';
 import '../../../utils/search_times/search_times.dart';
+import '../thread_card.dart';
 import 'mark_shown_steps.dart';
 import 'search_step_name.dart';
 import 'search_times_row.dart';
@@ -32,9 +33,9 @@ class SearchTimesCard extends StatelessWidget {
         return Container(
           margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(12),
+          decoration: threadCard(
+            context,
+            theme.colorScheme.surfaceContainerHighest,
           ),
           child: Column(
             children: [

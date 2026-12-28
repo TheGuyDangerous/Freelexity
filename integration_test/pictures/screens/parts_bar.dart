@@ -2,7 +2,6 @@ import 'package:freelexity/widgets/common/glass/glass_button.dart';
 import 'package:freelexity/widgets/common/glass/glass_icon_button.dart';
 import 'package:freelexity/widgets/common/glass/glass_menu_button.dart';
 import 'package:freelexity/widgets/common/glass/glass_menu_item.dart';
-import 'package:freelexity/widgets/common/glass/glass_symbols.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,7 +15,7 @@ class PartsBar extends StatelessWidget {
     return Row(
       children: [
         GlassIconButton(
-          symbol: GlassSymbols.close,
+          icon: Iconsax.close_square,
           label: 'Close',
           onPressed: () => Navigator.of(context).pop(),
           fallback: nothing,

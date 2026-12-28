@@ -6,6 +6,8 @@ import '../../services/llm/claude/claude_models.dart';
 import '../../services/llm/llm_changes.dart';
 import '../../services/llm/llm_settings.dart';
 import '../../services/llm/on_device/on_device_support.dart';
+import '../../utils/liquid_glass.dart';
+import '../common/glass/show_glass_sheet.dart';
 import 'model_group.dart';
 import 'model_sheet_title.dart';
 
@@ -14,13 +16,15 @@ class ModelSheet extends StatefulWidget {
 
   const ModelSheet({super.key, this.onDeviceSupported});
 
-  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    showDragHandle: true,
-    builder: (_) => const ModelSheet(),
-  );
+  static Future<void> show(BuildContext context) => LiquidGlass.isAvailable
+      ? showGlassSheet(context: context, child: const ModelSheet())
+      : showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          useSafeArea: true,
+          showDragHandle: true,
+          builder: (_) => const ModelSheet(),
+        );
 
   @override
   State<ModelSheet> createState() => _ModelSheetState();

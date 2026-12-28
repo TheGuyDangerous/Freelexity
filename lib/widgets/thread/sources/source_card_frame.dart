@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/liquid_glass.dart';
+
 class SourceCardFrame extends StatelessWidget {
   final int number;
   final Widget icon;
@@ -25,7 +27,7 @@ class SourceCardFrame extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(LiquidGlass.isAvailable ? 16 : 12),
       ),
       child: Row(
         children: [

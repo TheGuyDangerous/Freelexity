@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../../models/thread_section.dart';
 import 'answer_status.dart';
+import 'read_aloud_button.dart';
 
 class AnswerHeader extends StatelessWidget {
   final ThreadSection section;
@@ -39,11 +40,8 @@ class AnswerHeader extends StatelessWidget {
             ],
           ),
         ),
-        IconButton(
-          icon: Icon(
-            isSpeaking ? Iconsax.volume_slash : Iconsax.volume_high,
-            size: 20,
-          ),
+        ReadAloudButton(
+          isSpeaking: isSpeaking,
           onPressed: section.isAnswered
               ? () => onSpeakPressed(section.summary!)
               : null,

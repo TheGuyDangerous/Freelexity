@@ -6,7 +6,7 @@ import '../../../l10n/l10n.dart';
 import '../../../services/photo/picked_image.dart';
 import '../../../utils/liquid_glass.dart';
 import 'photo_search_button.dart';
-import 'search_bar_button.dart';
+import '../../common/question/question_button.dart';
 import 'transcribing_indicator.dart';
 
 class SearchBarButtons extends StatelessWidget {
@@ -39,7 +39,7 @@ class SearchBarButtons extends StatelessWidget {
         if (isEmpty && onPhotoSearch != null)
           PhotoSearchButton(onSelected: onPhotoSearch!),
         if (isListening)
-          SearchBarButton(
+          QuestionButton(
             label: l10n.searchStopListening,
             icon: Iconsax.stop_circle,
             color: LiquidGlass.isAvailable
@@ -49,7 +49,7 @@ class SearchBarButtons extends StatelessWidget {
           ),
         if (isProcessingVoice && !isListening) const TranscribingIndicator(),
         if (hasText)
-          SearchBarButton(
+          QuestionButton(
             label: l10n.searchSend,
             icon: Iconsax.send_1,
             color: theme.colorScheme.primary,
@@ -57,7 +57,7 @@ class SearchBarButtons extends StatelessWidget {
             onPressed: onSend,
           ),
         if (isEmpty)
-          SearchBarButton(
+          QuestionButton(
             label: l10n.searchByVoice,
             icon: Iconsax.microphone,
             color: theme.colorScheme.onSurface,

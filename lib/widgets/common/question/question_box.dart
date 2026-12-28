@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../common/glass/glass_surface.dart';
+import '../glass/glass_surface.dart';
 
-class SearchBox extends StatelessWidget {
+class QuestionBox extends StatelessWidget {
   static const double _radius = 30;
 
   final Widget child;
   final VoidCallback? onTap;
 
-  const SearchBox({super.key, required this.child, required this.onTap});
+  const QuestionBox({super.key, required this.child, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

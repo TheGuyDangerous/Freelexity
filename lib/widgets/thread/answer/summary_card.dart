@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../models/thread_section.dart';
+import '../../../utils/liquid_glass.dart';
+import '../thread_card.dart';
 import 'answer_body.dart';
 import 'answer_header.dart';
 
@@ -24,10 +26,13 @@ class SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
+    final card = threadCard(context, theme.colorScheme.surfaceContainerHighest);
+
     return Card(
-      color: theme.colorScheme.surfaceContainerHighest,
+      color: card.color,
+      elevation: LiquidGlass.isAvailable ? 0 : null,
       margin: const EdgeInsets.all(16),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(borderRadius: card.borderRadius!),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(

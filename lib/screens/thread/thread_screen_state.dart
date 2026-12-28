@@ -5,6 +5,7 @@ import '../../services/history/thread_saver.dart';
 import '../../widgets/model_picker/ask_for_model.dart';
 import '../../widgets/thread/questions/follow_up_bar.dart';
 import '../../widgets/thread/thread_app_bar.dart';
+import '../../widgets/thread/thread_layout.dart';
 import '../../widgets/thread/thread_section_list.dart';
 import 'answer_reader.dart';
 import 'thread_controller.dart';
@@ -71,29 +72,17 @@ class ThreadScreenState extends State<ThreadScreen>
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) _reader.stop();
       },
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        body: SafeArea(
-          child: Column(
-            children: [
-              ThreadAppBar(
-                controller: _controller,
-                onClose: _close,
-                saver: _saver,
-              ),
-              Expanded(
-                child: FadeTransition(
-                  opacity: _fade,
-                  child: ThreadSectionList(
-                    controller: _controller,
-                    reader: _reader,
-                  ),
-                ),
-              ),
-              FollowUpBar(controller: _controller),
-            ],
-          ),
+      child: ThreadLayout(
+        appBar: ThreadAppBar(
+          controller: _controller,
+          onClose: _close,
+          saver: _saver,
         ),
+        sections: FadeTransition(
+          opacity: _fade,
+          child: ThreadSectionList(controller: _controller, reader: _reader),
+        ),
+        input: FollowUpBar(controller: _controller),
       ),
     );
   }

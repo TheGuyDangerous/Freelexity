@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/l10n.dart';
 import '../../models/answer_model.dart';
 import '../../services/llm/claude/claude_models.dart';
+import '../common/glass/glass_dividers.dart';
 import 'model_tile.dart';
 
 class ClaudeModelList extends StatelessWidget {
@@ -45,7 +46,7 @@ class ClaudeModelList extends StatelessWidget {
       );
     }
 
-    return Column(
+    return GlassDividers(
       children: [
         ...shown,
         if (older.isNotEmpty)

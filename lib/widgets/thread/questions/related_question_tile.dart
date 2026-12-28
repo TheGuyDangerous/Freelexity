@@ -1,6 +1,8 @@
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/liquid_glass.dart';
+
 class RelatedQuestionTile extends StatelessWidget {
   final String question;
   final VoidCallback? onTap;
@@ -14,11 +16,14 @@ class RelatedQuestionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isGlass = LiquidGlass.isAvailable;
 
     return ListTile(
       title: Text(
         question,
-        style: theme.textTheme.bodyMedium,
+        style: isGlass
+            ? theme.textTheme.titleMedium
+            : theme.textTheme.bodyMedium,
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
       ),
@@ -29,7 +34,10 @@ class RelatedQuestionTile extends StatelessWidget {
         ),
         size: 18,
       ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: 16,
+        vertical: isGlass ? 0 : 8,
+      ),
       dense: true,
       onTap: onTap,
     );

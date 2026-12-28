@@ -78,6 +78,7 @@ final class GlassButton: UIButton, GlassPart {
     case "prominent": return .prominentGlass()
     case "plain": return .plain()
     case "filled": return filled()
+    case "tinted": return .tinted()
     default: return .glass()
     }
   }

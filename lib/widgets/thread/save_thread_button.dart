@@ -5,7 +5,6 @@ import '../../l10n/l10n.dart';
 import '../../screens/thread/thread_controller.dart';
 import '../../services/history/thread_saver.dart';
 import '../common/glass/glass_icon_button.dart';
-import '../common/glass/glass_symbols.dart';
 
 class SaveThreadButton extends StatelessWidget {
   final ThreadController controller;
@@ -33,7 +32,7 @@ class SaveThreadButton extends StatelessWidget {
         final onPressed = controller.canSave ? () => _save(context) : null;
 
         return GlassIconButton(
-          symbol: GlassSymbols.save,
+          icon: Iconsax.document_download,
           label: context.l10n.settingsSave,
           onPressed: onPressed,
           fallback: IconButton(
