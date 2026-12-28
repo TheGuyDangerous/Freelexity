@@ -18,6 +18,7 @@ final Map<String, Future<void> Function(Stage)> screens = {
   },
   'library_controls': showLibraryControls,
   'library_rows': showLibraryRows,
+  'library_delete': showLibraryDelete,
   'library_empty': showEmptyLibrary,
   'settings': showSettings,
   'settings_touched': showSettingsTouched,

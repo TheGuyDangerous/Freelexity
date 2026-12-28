@@ -66,6 +66,20 @@ Future<void> showLibraryRows(Stage stage) async {
   await stage.picture('library_kept');
 }
 
+Future<void> showLibraryDelete(Stage stage) async {
+  if (stage.look == 'large_text') return;
+  await stage.showTab(HomeTabs.library);
+  final row = stage.tester.getRect(_row);
+  await stage.touch('hold', row.center, [1.0]);
+  await stage.rest();
+  await stage.touch('tap', row.bottomLeft + const Offset(168, 74));
+  await stage.rest();
+  await stage.picture('library_menu_delete');
+  await stage.answer(1);
+  await stage.rest();
+  await stage.picture('library_deleted');
+}
+
 Future<void> showEmptyLibrary(Stage stage) async {
   await stage.open(
     LibraryLayout(
