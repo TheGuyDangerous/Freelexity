@@ -6,7 +6,7 @@ import 'native_part.dart';
 import 'native_touches.dart';
 
 class GlassTabs extends StatelessWidget {
-  static const Size _size = Size(320, 83);
+  static const Size _size = Size(290, 83);
 
   final List<GlassTab> tabs;
   final int selected;
