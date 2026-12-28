@@ -4,12 +4,12 @@ class GlassButtonSpace extends StatelessWidget {
   static const double fontSize = 17;
 
   final String text;
-  final bool hasSymbol;
+  final bool hasIcon;
 
   const GlassButtonSpace({
     super.key,
     required this.text,
-    required this.hasSymbol,
+    required this.hasIcon,
   });
 
   @override
@@ -18,7 +18,7 @@ class GlassButtonSpace extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 44),
         padding: EdgeInsets.symmetric(
-          horizontal: hasSymbol ? 34 : 20,
+          horizontal: hasIcon ? 34 : 20,
           vertical: 10,
         ),
         child: Center(

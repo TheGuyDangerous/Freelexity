@@ -7,7 +7,6 @@ import '../../../screens/settings/claude_key_controller.dart';
 import '../../../services/llm/claude/claude_key.dart';
 import '../../../utils/liquid_glass.dart';
 import '../../common/glass/glass_button.dart';
-import '../../common/glass/glass_symbols.dart';
 import 'check_key_button.dart';
 
 class ClaudeKeyButtons extends StatelessWidget {
@@ -36,7 +35,7 @@ class ClaudeKeyButtons extends StatelessWidget {
         if (controller.hasKey)
           GlassButton(
             text: l10n.claudeKeyRemove,
-            symbol: GlassSymbols.delete,
+            icon: Iconsax.trash,
             isDestructive: true,
             onPressed: controller.isChecking ? null : controller.remove,
             fallback: TextButton.icon(
@@ -48,7 +47,7 @@ class ClaudeKeyButtons extends StatelessWidget {
         else
           GlassButton(
             text: l10n.claudeKeyGet,
-            symbol: GlassSymbols.openPage,
+            icon: Iconsax.export_1,
             onPressed: _openKeysPage,
             fallback: TextButton.icon(
               onPressed: _openKeysPage,

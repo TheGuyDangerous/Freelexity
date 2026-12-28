@@ -5,9 +5,16 @@ enum GlassParts {
   static func register(with registrar: FlutterPluginRegistrar) {
     let messenger = registrar.messenger()
     let channel = FlutterMethodChannel(name: "freelexity/glass", binaryMessenger: messenger)
-    channel.setMethodCallHandler { call, result in
-      guard call.method == "isAvailable" else { return result(FlutterMethodNotImplemented) }
-      if #available(iOS 26.0, *) { result(true) } else { result(false) }
+    channel.setMethodCallHandler { [weak registrar] call, result in
+      switch call.method {
+      case "isAvailable":
+        if #available(iOS 26.0, *) { result(true) } else { result(false) }
+      case "alert":
+        GlassAlert.show(
+          GlassLook(call.arguments), over: registrar?.viewController, done: { result($0) })
+      default:
+        result(FlutterMethodNotImplemented)
+      }
     }
     if #available(iOS 26.0, *) { registerViews(with: registrar) }
   }
@@ -17,6 +24,8 @@ enum GlassParts {
     let parts: [String: GlassFactory.Make] = [
       "backstop": { _ in GlassBackstop() },
       "button": GlassButton.init(send:),
+      "colors": GlassColors.init(send:),
+      "progress": { _ in GlassProgress() },
       "segments": GlassSegments.init(send:),
       "slider": GlassSlider.init(send:),
       "surface": { _ in GlassSurface() },

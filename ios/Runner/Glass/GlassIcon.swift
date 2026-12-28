@@ -3,23 +3,23 @@ import Flutter
 import UIKit
 
 enum GlassIcon {
-  private static let size: CGFloat = 24
   private static let asset = "packages/iconsax/lib/assets/fonts/iconsax.ttf"
 
-  private static let font: CTFont? = {
+  private static let descriptor: CTFontDescriptor? = {
     let key = FlutterDartProject.lookupKey(forAsset: asset)
     guard
       let url = Bundle.main.url(forResource: key, withExtension: nil),
-      let found = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor],
-      let first = found.first
+      let found = CTFontManagerCreateFontDescriptorsFromURL(url as CFURL) as? [CTFontDescriptor]
     else { return nil }
-    return CTFontCreateWithFontDescriptor(first, size, nil)
+    return found.first
   }()
 
-  static func image(_ code: Int) -> UIImage? {
+  static func image(_ code: Int, size: CGFloat = 24) -> UIImage? {
+    guard let descriptor else { return nil }
+    let font = CTFontCreateWithFontDescriptor(descriptor, size, nil)
     var letter = UniChar(truncatingIfNeeded: code)
     var glyph = CGGlyph()
-    guard let font, CTFontGetGlyphsForCharacters(font, &letter, &glyph, 1),
+    guard CTFontGetGlyphsForCharacters(font, &letter, &glyph, 1),
       let shape = CTFontCreatePathForGlyph(font, glyph, nil)
     else { return nil }
     let box = shape.boundingBoxOfPath

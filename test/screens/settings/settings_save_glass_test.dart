@@ -12,9 +12,9 @@ void main() {
     await glass.change('switch', true, 1);
     await tester.pumpAndSettle();
     expect(glass.look('surface')['radius'], isNull);
-    expect(glass.look('button', 3)['text'], 'Save');
+    expect(glass.look('button', 4)['text'], 'Save');
 
-    await glass.change('button', null, 3);
+    await glass.change('button', null, 4);
     await tester.pumpAndSettle();
 
     final prefs = await SharedPreferences.getInstance();

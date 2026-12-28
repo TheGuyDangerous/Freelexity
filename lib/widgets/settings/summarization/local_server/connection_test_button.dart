@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../common/glass/glass_button.dart';
 import '../../../common/glass/glass_style.dart';
-import '../../../common/glass/glass_symbols.dart';
 
 class ConnectionTestButton extends StatelessWidget {
   final bool isTesting;
@@ -20,7 +19,7 @@ class ConnectionTestButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassButton(
       text: context.l10n.summarizationTestConnection,
-      symbol: GlassSymbols.network,
+      icon: Iconsax.wifi,
       style: GlassStyle.prominent,
       isBusy: isTesting,
       onPressed: isTesting ? null : onPressed,

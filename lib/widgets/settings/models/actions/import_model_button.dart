@@ -5,7 +5,6 @@ import '../../../../l10n/l10n.dart';
 import '../../../../screens/settings/models/model_import.dart';
 import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../common/glass/glass_button.dart';
-import '../../../common/glass/glass_symbols.dart';
 
 class ImportModelButton extends StatelessWidget {
   final ModelManagerController controller;
@@ -21,7 +20,7 @@ class ImportModelButton extends StatelessWidget {
 
     return GlassButton(
       text: text,
-      symbol: GlassSymbols.importFile,
+      icon: Iconsax.import,
       isBusy: isImporting,
       onPressed: isImporting ? null : controller.importModel,
       fallback: OutlinedButton.icon(

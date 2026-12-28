@@ -5,6 +5,7 @@ import '../../../../screens/settings/models/model_manager_controller.dart';
 import '../../../../services/llm/on_device/catalog/curated_model.dart';
 import '../../../../services/llm/on_device/downloads/download_state.dart';
 import '../../../../utils/liquid_glass.dart';
+import '../../../common/glass/glass_progress.dart';
 import 'cancel_download_button.dart';
 import 'model_download_status.dart';
 import 'pause_download_button.dart';
@@ -23,12 +24,17 @@ class ModelDownloadProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final progress = download.isChecking ? null : download.fraction;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        LinearProgressIndicator(
-          key: Key('progress-${model.id}'),
-          value: download.isChecking ? null : download.fraction,
+        GlassProgress(
+          value: progress,
+          fallback: LinearProgressIndicator(
+            key: Key('progress-${model.id}'),
+            value: progress,
+          ),
         ),
         const SizedBox(height: 8),
         ModelDownloadStatus(

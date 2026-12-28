@@ -35,8 +35,8 @@ final class GlassTabs: UIView, UITabBarDelegate, GlassPart {
 
   private func item(_ tab: GlassLook, tag: Int) -> UITabBarItem {
     let item = UITabBarItem(
-      title: nil, image: tab.whole("icon").flatMap(GlassIcon.image),
-      selectedImage: tab.whole("selectedIcon").flatMap(GlassIcon.image))
+      title: nil, image: tab.whole("icon").flatMap { GlassIcon.image($0) },
+      selectedImage: tab.whole("selectedIcon").flatMap { GlassIcon.image($0) })
     item.tag = tag
     return item
   }

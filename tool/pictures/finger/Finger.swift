@@ -18,6 +18,7 @@ final class Finger: XCTestCase {
 
   @MainActor
   private func touch(_ kind: String, at places: [Double]) {
+    if kind == "answer" { return app.alerts.buttons.element(boundBy: Int(places[0])).tap() }
     let start = point(places[0], places[1])
     switch kind {
     case "tap":

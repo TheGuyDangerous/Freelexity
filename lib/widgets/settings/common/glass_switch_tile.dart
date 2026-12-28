@@ -1,3 +1,4 @@
+import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
@@ -5,7 +6,6 @@ import '../../../utils/liquid_glass.dart';
 import '../../common/glass/glass_icon_button.dart';
 import '../../common/glass/glass_style.dart';
 import '../../common/glass/glass_switch.dart';
-import '../../common/glass/glass_symbols.dart';
 import 'settings_row.dart';
 
 class GlassSwitchTile extends StatelessWidget {
@@ -43,7 +43,7 @@ class GlassSwitchTile extends StatelessWidget {
         children: [
           if (onInfoPressed != null)
             GlassIconButton(
-              symbol: GlassSymbols.info,
+              icon: Iconsax.info_circle,
               label: context.l10n.settingsMoreInfo,
               style: GlassStyle.plain,
               onPressed: onInfoPressed,

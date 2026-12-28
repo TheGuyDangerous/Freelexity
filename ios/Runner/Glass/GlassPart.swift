@@ -25,8 +25,14 @@ struct GlassLook {
     (values[name] as? [Any] ?? []).map(GlassLook.init)
   }
 
-  func color(_ name: String) -> UIColor? {
-    guard let argb = whole(name) else { return nil }
+  func color(_ name: String) -> UIColor? { color(from: values[name]) }
+
+  func colors(_ name: String) -> [UIColor] {
+    (values[name] as? [Any] ?? []).compactMap(color(from:))
+  }
+
+  private func color(from value: Any?) -> UIColor? {
+    guard let argb = (value as? NSNumber)?.intValue else { return nil }
     func channel(_ shift: Int) -> CGFloat { CGFloat((argb >> shift) & 0xff) / 255 }
     return UIColor(
       red: channel(16), green: channel(8), blue: channel(0), alpha: channel(24))

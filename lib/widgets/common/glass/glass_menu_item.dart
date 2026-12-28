@@ -4,6 +4,7 @@ class GlassMenuItem<T> {
   final T value;
   final String title;
   final IconData? icon;
+  final String? locale;
   final bool isSelected;
   final bool isDestructive;
 
@@ -11,6 +12,7 @@ class GlassMenuItem<T> {
     required this.value,
     required this.title,
     this.icon,
+    this.locale,
     this.isSelected = false,
     this.isDestructive = false,
   });
@@ -18,6 +20,7 @@ class GlassMenuItem<T> {
   Map<String, Object?> get look => {
     'title': title,
     'icon': icon?.codePoint,
+    'locale': locale,
     'isSelected': isSelected,
     'isDestructive': isDestructive,
   };

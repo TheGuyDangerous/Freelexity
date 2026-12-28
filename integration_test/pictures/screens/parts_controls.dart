@@ -3,6 +3,7 @@ import 'package:freelexity/widgets/common/glass/glass_segments.dart';
 import 'package:freelexity/widgets/common/glass/glass_slider.dart';
 import 'package:freelexity/widgets/common/glass/glass_style.dart';
 import 'package:freelexity/widgets/common/glass/glass_switch.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PartsControls extends StatefulWidget {
@@ -52,7 +53,7 @@ class _PartsControlsState extends State<PartsControls> {
             ),
             GlassButton(
               text: 'Check key',
-              symbol: 'key',
+              icon: Iconsax.key,
               style: GlassStyle.prominent,
               onPressed: () {},
               fallback: nothing,

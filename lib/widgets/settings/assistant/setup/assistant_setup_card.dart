@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/l10n.dart';
 import '../../../../utils/constants.dart';
 import '../../../common/glass/glass_button.dart';
-import '../../../common/glass/glass_symbols.dart';
 import '../../common/settings_card.dart';
 import 'assistant_setup_hints.dart';
 import 'default_assistant_status.dart';
@@ -43,7 +42,7 @@ class AssistantSetupCard extends StatelessWidget {
             const SizedBox(height: 12),
             GlassButton(
               text: text,
-              symbol: GlassSymbols.phoneSettings,
+              icon: Iconsax.setting_2,
               onPressed: onOpenPhoneSettings,
               fallback: FilledButton.tonalIcon(
                 key: const Key('assistant-open-system-settings'),

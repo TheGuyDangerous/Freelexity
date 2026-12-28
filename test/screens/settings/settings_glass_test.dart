@@ -6,6 +6,7 @@ import 'package:freelexity/widgets/settings/common/settings_icon.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../helpers/glass/fake_alert.dart';
 import '../../helpers/glass/fake_glass.dart';
 import '../../helpers/llm/fake_claude.dart';
 import '../../helpers/settings/settings_page.dart';
@@ -43,13 +44,16 @@ void main() {
   });
 
   testWidgets('explains the image search', (tester) async {
+    final alert = FakeAlert(answer: 0);
     await pumpSettings(tester);
 
     expect(glass.look('button', 2)['label'], 'More info');
     await glass.change('button', null, 2);
     await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(alert.look['title'], 'Image Search');
+    expect(alert.titles, ['Close']);
   });
 
   testWidgets('has a back button only on a page of its own', (tester) async {

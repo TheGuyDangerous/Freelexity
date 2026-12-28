@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../common/glass/glass_button.dart';
 import '../../common/glass/glass_style.dart';
-import '../../common/glass/glass_symbols.dart';
 
 class CheckKeyButton extends StatelessWidget {
   final bool isChecking;
@@ -22,7 +21,7 @@ class CheckKeyButton extends StatelessWidget {
 
     return GlassButton(
       text: text,
-      symbol: GlassSymbols.check,
+      icon: Iconsax.tick_circle,
       style: GlassStyle.prominent,
       isBusy: isChecking,
       onPressed: onPressed,
