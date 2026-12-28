@@ -12,6 +12,10 @@ enum GlassParts {
       case "alert":
         GlassAlert.show(
           GlassLook(call.arguments), over: registrar?.viewController, done: { result($0) })
+      case "menu":
+        guard #available(iOS 26.0, *) else { return result(nil) }
+        GlassMenuAnchor.show(
+          GlassLook(call.arguments), over: registrar?.viewController?.view, done: { result($0) })
       default:
         result(FlutterMethodNotImplemented)
       }
@@ -24,6 +28,7 @@ enum GlassParts {
     let parts: [String: GlassFactory.Make] = [
       "backstop": { _ in GlassBackstop() },
       "button": GlassButton.init(send:),
+      "buttonBar": GlassButtonBar.init(send:),
       "colors": GlassColors.init(send:),
       "edge": { _ in GlassEdge() },
       "progress": { _ in GlassProgress() },

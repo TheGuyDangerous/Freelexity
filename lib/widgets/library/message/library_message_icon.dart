@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/liquid_glass.dart';
+
 class LibraryMessageIcon extends StatelessWidget {
   final IconData icon;
 
@@ -8,6 +10,10 @@ class LibraryMessageIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
+    if (LiquidGlass.isAvailable) {
+      return Icon(icon, size: 56, color: theme.hintColor);
+    }
 
     return Container(
       width: 120,

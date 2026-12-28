@@ -3,6 +3,7 @@ import 'package:freelexity/widgets/home/home_tabs.dart';
 import '../stage.dart';
 import 'alerts.dart';
 import 'answer_settings.dart';
+import 'library.dart';
 import 'menus.dart';
 import 'model_sheets.dart';
 import 'parts.dart';
@@ -21,6 +22,10 @@ final Map<String, Future<void> Function(Stage)> screens = {
     await stage.showTab(HomeTabs.library);
     await stage.picture('library');
   },
+  'library_controls': showLibraryControls,
+  'library_rows': showLibraryRows,
+  'library_delete': showLibraryDelete,
+  'library_empty': showEmptyLibrary,
   'settings': showSettings,
   'settings_touched': showSettingsTouched,
   'settings_page': showSettingsPage,

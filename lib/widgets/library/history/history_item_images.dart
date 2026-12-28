@@ -4,8 +4,13 @@ import 'history_thumbnail.dart';
 
 class HistoryItemImages extends StatelessWidget {
   final Object? images;
+  final EdgeInsetsGeometry margin;
 
-  const HistoryItemImages({super.key, required this.images});
+  const HistoryItemImages({
+    super.key,
+    required this.images,
+    this.margin = const EdgeInsets.symmetric(horizontal: 16),
+  });
 
   List<String> _urls() {
     final images = this.images;
@@ -25,7 +30,7 @@ class HistoryItemImages extends StatelessWidget {
 
     return Container(
       height: 120,
-      margin: const EdgeInsets.symmetric(horizontal: 16),
+      margin: margin,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12),
         child: ListView.builder(
