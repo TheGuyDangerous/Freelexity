@@ -11,6 +11,8 @@
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
 		352ED66A00AD251B161423CE /* GlassSlider.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCE3F9953020BEAE9BC90AEF /* GlassSlider.swift */; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		4E1C0A6D52B94F7E8A3B7C11 /* GlassIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E1C0A6D52B94F7E8A3B7C12 /* GlassIcon.swift */; };
+		3D2144C7783555EFA58F154D /* GlassTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89682180628D4E084BC93357 /* GlassTabs.swift */; };
 		73A5942CBB6B72FF25430CFB /* GlassPart.swift in Sources */ = {isa = PBXBuildFile; fileRef = 210B04A7FD34B0370468593F /* GlassPart.swift */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7884E8682EC3CC0700C636F2 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */; };
@@ -78,6 +80,8 @@
 		7884E8672EC3CC0400C636F2 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
+		4E1C0A6D52B94F7E8A3B7C12 /* GlassIcon.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlassIcon.swift; sourceTree = "<group>"; };
+		89682180628D4E084BC93357 /* GlassTabs.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GlassTabs.swift; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
 		97C146EE1CF9000F007C117D /* Runner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Runner.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -216,6 +220,8 @@
 				CCE3F9953020BEAE9BC90AEF /* GlassSlider.swift */,
 				C30F67B2C6712BC7E9BEAECF /* GlassSurface.swift */,
 				F1B347BC92E4C894D85DA9C4 /* GlassSwitch.swift */,
+				4E1C0A6D52B94F7E8A3B7C12 /* GlassIcon.swift */,
+				89682180628D4E084BC93357 /* GlassTabs.swift */,
 				1B06E990C3FF9F220701D464 /* GlassTopEdge.swift */,
 			);
 			name = Glass;
@@ -440,6 +446,8 @@
 				352ED66A00AD251B161423CE /* GlassSlider.swift in Sources */,
 				9F400C88B2331F2FEE434AC8 /* GlassSurface.swift in Sources */,
 				F31CCAF4EFBF024F7F83F11C /* GlassSwitch.swift in Sources */,
+				4E1C0A6D52B94F7E8A3B7C11 /* GlassIcon.swift in Sources */,
+				3D2144C7783555EFA58F154D /* GlassTabs.swift in Sources */,
 				82FAB417377F29695561D2A7 /* GlassTopEdge.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

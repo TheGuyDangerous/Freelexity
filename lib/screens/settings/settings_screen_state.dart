@@ -52,6 +52,7 @@ class SettingsScreenState extends State<SettingsScreen> {
       child: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) => Scaffold(
+          extendBody: LiquidGlass.isAvailable,
           extendBodyBehindAppBar: LiquidGlass.isAvailable,
           appBar: _canGoBack
               ? AppBar(
@@ -62,6 +63,7 @@ class SettingsScreenState extends State<SettingsScreen> {
           body: SoftTopEdge(
             child: SafeArea(
               top: !LiquidGlass.isAvailable,
+              bottom: !LiquidGlass.isAvailable,
               child: SettingsList(controller: _controller),
             ),
           ),

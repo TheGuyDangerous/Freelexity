@@ -4,6 +4,7 @@ import '../stage.dart';
 import 'answer_settings.dart';
 import 'parts.dart';
 import 'settings.dart';
+import 'tabs.dart';
 import 'thread.dart';
 
 final Map<String, Future<void> Function(Stage)> screens = {
@@ -19,6 +20,10 @@ final Map<String, Future<void> Function(Stage)> screens = {
   'models': showModels,
   'assistant_settings': showAssistantSettings,
   'about': showAbout,
+  'tabs': showTouchedTabs,
+  'tab_ends': showTabEnds,
+  'tabs_covered': showTabsCovered,
+  'keyboard': showKeyboard,
   'thread': showThread,
   'source': showSource,
   'image': showImage,
