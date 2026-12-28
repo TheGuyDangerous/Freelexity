@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../l10n/l10n.dart';
 import '../../../services/photo/picked_image.dart';
 import '../../../utils/liquid_glass.dart';
-import 'photo_search_button.dart';
 import '../../common/question/question_button.dart';
+import 'photo_search_button.dart';
 import 'transcribing_indicator.dart';
 
 class SearchBarButtons extends StatelessWidget {

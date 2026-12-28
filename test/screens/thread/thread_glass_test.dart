@@ -52,6 +52,22 @@ void main() {
     );
   });
 
+  testWidgets('a long question fits above the keyboard in landscape', (
+    tester,
+  ) async {
+    await openLongThread(tester);
+    tester.view
+      ..physicalSize = const Size(844, 390)
+      ..viewInsets = const FakeViewPadding(bottom: 272);
+    await tester.enterText(find.byType(TextField), 'puma ' * 200);
+    await tester.pump();
+
+    final box = tester.getRect(find.byType(QuestionBox));
+    expect(tester.takeException(), isNull);
+    expect(box.top, greaterThanOrEqualTo(0));
+    expect(box.bottom, lessThanOrEqualTo(390 - 272));
+  });
+
   testWidgets('a new question stops below the title bar', (tester) async {
     await openLongThread(tester);
 

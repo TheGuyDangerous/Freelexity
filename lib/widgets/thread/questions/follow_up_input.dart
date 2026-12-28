@@ -28,10 +28,12 @@ class FollowUpInput extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FollowUpField(
-            controller: controller,
-            focusNode: focusNode,
-            onSubmitted: onSubmitted,
+          Flexible(
+            child: FollowUpField(
+              controller: controller,
+              focusNode: focusNode,
+              onSubmitted: onSubmitted,
+            ),
           ),
           Row(
             children: [
