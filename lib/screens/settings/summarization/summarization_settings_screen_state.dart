@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../../widgets/settings/common/settings_page.dart';
 import '../../../widgets/settings/summarization/summarization_settings_list.dart';
 import '../models/model_manager_screen.dart';
 import 'local_server_form.dart';
@@ -52,8 +53,8 @@ class SummarizationSettingsScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.summarizationTitle)),
+    return SettingsPage(
+      title: context.l10n.summarizationTitle,
       body: ListenableBuilder(
         listenable: _controller,
         builder: (context, _) => _controller.isLoaded
@@ -63,7 +64,7 @@ class SummarizationSettingsScreenState
                 onTestConnection: _testConnection,
                 onManageModels: _openModelManager,
               )
-            : const Center(child: CircularProgressIndicator()),
+            : const Center(child: CircularProgressIndicator.adaptive()),
       ),
     );
   }

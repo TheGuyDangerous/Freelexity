@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
 import '../../../services/llm/llm_settings.dart';
+import '../common/choice_mark.dart';
 import '../common/muted_style.dart';
 import '../common/settings_card.dart';
 import '../common/settings_icon.dart';
@@ -40,10 +41,7 @@ class SummarizationProviderOption extends StatelessWidget {
           type.description(l10n),
           style: mutedStyle(theme, theme.textTheme.bodyMedium),
         ),
-        trailing: Icon(
-          isSelected ? Icons.check_circle : Icons.radio_button_unchecked,
-          color: isSelected ? scheme.primary : scheme.outline,
-        ),
+        trailing: ChoiceMark(isSelected: isSelected),
       ),
     );
   }

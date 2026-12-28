@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../common/field_card.dart';
+
 class ApiKeyInput extends StatelessWidget {
   final String label;
   final TextEditingController controller;
@@ -20,12 +22,7 @@ class ApiKeyInput extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
+    return FieldCard(
       child: ListTile(
         leading: Icon(icon, color: theme.colorScheme.onSurfaceVariant),
         title: TextField(

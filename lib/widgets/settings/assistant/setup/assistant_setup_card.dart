@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/l10n.dart';
 import '../../../../utils/constants.dart';
+import '../../../common/glass/glass_button.dart';
+import '../../../common/glass/glass_symbols.dart';
 import '../../common/settings_card.dart';
 import 'assistant_setup_hints.dart';
 import 'default_assistant_status.dart';
@@ -22,6 +24,9 @@ class AssistantSetupCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
     final isDefault = isDefaultAssistant ?? false;
+    final text = isDefault
+        ? l10n.assistantSettingsChangeDefault
+        : l10n.assistantSettingsSetDefault;
 
     return SettingsCard(
       child: Padding(
@@ -36,14 +41,15 @@ class AssistantSetupCard extends StatelessWidget {
             if (isDefaultAssistant != null)
               DefaultAssistantStatus(isDefault: isDefault),
             const SizedBox(height: 12),
-            FilledButton.tonalIcon(
-              key: const Key('assistant-open-system-settings'),
+            GlassButton(
+              text: text,
+              symbol: GlassSymbols.phoneSettings,
               onPressed: onOpenPhoneSettings,
-              icon: const Icon(Iconsax.setting_2),
-              label: Text(
-                isDefault
-                    ? l10n.assistantSettingsChangeDefault
-                    : l10n.assistantSettingsSetDefault,
+              fallback: FilledButton.tonalIcon(
+                key: const Key('assistant-open-system-settings'),
+                onPressed: onOpenPhoneSettings,
+                icon: const Icon(Iconsax.setting_2),
+                label: Text(text),
               ),
             ),
             AssistantSetupHints(isDefault: isDefault),

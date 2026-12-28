@@ -10,6 +10,7 @@ class GlassSlider extends StatelessWidget {
   final int? divisions;
   final String label;
   final ValueChanged<double>? onChanged;
+  final ValueChanged<double>? onChangeEnd;
   final Widget fallback;
 
   const GlassSlider({
@@ -21,6 +22,7 @@ class GlassSlider extends StatelessWidget {
     this.min = 0,
     this.max = 1,
     this.divisions,
+    this.onChangeEnd,
   });
 
   double _onStep(double value) {
@@ -46,7 +48,13 @@ class GlassSlider extends StatelessWidget {
           'label': label,
           'isEnabled': onChanged != null,
         },
-        onChanged: (value) => onChanged?.call(_onStep(value! as double)),
+        onChanged: (change) {
+          if (change case {'end': final double value}) {
+            onChangeEnd?.call(_onStep(value));
+          } else {
+            onChanged?.call(_onStep(change! as double));
+          }
+        },
       ),
     );
   }

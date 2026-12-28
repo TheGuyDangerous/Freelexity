@@ -1,9 +1,9 @@
 import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'muted_style.dart';
+import '../../../utils/liquid_glass.dart';
 import 'settings_card.dart';
-import 'settings_icon.dart';
+import 'settings_row.dart';
 
 class SettingsLinkTile extends StatelessWidget {
   final String title;
@@ -26,22 +26,15 @@ class SettingsLinkTile extends StatelessWidget {
     final theme = Theme.of(context);
 
     return SettingsCard(
-      child: ListTile(
-        title: Text(
-          title,
-          style: theme.textTheme.titleMedium?.copyWith(
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        subtitle: Text(
-          description,
-          style: mutedStyle(theme, theme.textTheme.bodyMedium),
-        ),
-        leading: SettingsIcon(icon),
+      child: SettingsRow(
+        title: title,
+        description: description,
+        icon: icon,
         trailing:
             trailing ??
             Icon(
               Iconsax.arrow_right_3,
+              size: LiquidGlass.isAvailable ? 16 : null,
               color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
             ),
         onTap: onTap,

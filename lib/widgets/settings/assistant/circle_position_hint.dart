@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../../common/glass/glass_button.dart';
 
 class CirclePositionHint extends StatelessWidget {
   final bool isMoved;
@@ -28,10 +29,14 @@ class CirclePositionHint extends StatelessWidget {
             ),
           ),
           if (isMoved)
-            TextButton(
-              key: const Key('assistant-position-reset'),
+            GlassButton(
+              text: l10n.assistantSettingsPositionReset,
               onPressed: onReset,
-              child: Text(l10n.assistantSettingsPositionReset),
+              fallback: TextButton(
+                key: const Key('assistant-position-reset'),
+                onPressed: onReset,
+                child: Text(l10n.assistantSettingsPositionReset),
+              ),
             ),
         ],
       ),

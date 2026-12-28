@@ -1,7 +1,9 @@
 import 'package:freelexity/widgets/home/home_tabs.dart';
 
 import '../stage.dart';
+import 'answer_settings.dart';
 import 'parts.dart';
+import 'settings.dart';
 import 'thread.dart';
 
 final Map<String, Future<void> Function(Stage)> screens = {
@@ -10,10 +12,13 @@ final Map<String, Future<void> Function(Stage)> screens = {
     await stage.showTab(HomeTabs.library);
     await stage.picture('library');
   },
-  'settings': (stage) async {
-    await stage.showTab(HomeTabs.settings);
-    await stage.picture('settings');
-  },
+  'settings': showSettings,
+  'settings_touched': showSettingsTouched,
+  'settings_page': showSettingsPage,
+  'answer_settings': showAnswerSettings,
+  'models': showModels,
+  'assistant_settings': showAssistantSettings,
+  'about': showAbout,
   'thread': showThread,
   'source': showSource,
   'image': showImage,

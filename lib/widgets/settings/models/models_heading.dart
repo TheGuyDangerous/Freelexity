@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../utils/liquid_glass.dart';
+import '../common/settings_heading.dart';
+
 class ModelsHeading extends StatelessWidget {
   final String text;
 
@@ -7,6 +10,7 @@ class ModelsHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (LiquidGlass.isAvailable) return SettingsHeading(text);
     final theme = Theme.of(context);
 
     return Padding(

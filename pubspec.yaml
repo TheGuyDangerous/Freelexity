@@ -41,6 +41,7 @@ dependencies:
   webview_flutter: ^4.14.1
   audioplayers: ^6.8.1
   material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
   background_downloader: ^9.8.1
   connectivity_plus: ^7.3.2
   flutter_secure_storage: ^11.2.0

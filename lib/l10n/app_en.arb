@@ -546,6 +546,10 @@
   "@settingsImageSearchDescription": {
     "description": "Under the image search switch."
   },
+  "settingsMoreInfo": "More info",
+  "@settingsMoreInfo": {
+    "description": "Read out for the button that explains a setting."
+  },
   "settingsImageSearchDialogTitle": "Image Search",
   "@settingsImageSearchDialogTitle": {
     "description": "Title of the dialog about image search."
