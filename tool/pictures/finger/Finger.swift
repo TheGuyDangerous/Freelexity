@@ -28,7 +28,7 @@ final class Finger: XCTestCase {
     default:
       start.press(
         forDuration: 0, thenDragTo: point(places[2], places[3]),
-        withVelocity: 300, thenHoldForDuration: 0.2)
+        withVelocity: XCUIGestureVelocity(places.count > 4 ? places[4] : 300), thenHoldForDuration: 0.2)
     }
   }
 

@@ -5,6 +5,7 @@ import 'package:freelexity/widgets/home/home_tabs.dart';
 import 'package:freelexity/widgets/settings/models/actions/delete_model_button.dart';
 import 'package:freelexity/widgets/settings/models/actions/model_download_button.dart';
 import 'package:freelexity/widgets/settings/sections/search_section.dart';
+import 'package:freelexity/widgets/settings/settings_list.dart';
 
 import '../../../test/helpers/llm/model_manager_fakes.dart';
 import '../../../test/helpers/llm/model_manager_page.dart';
@@ -26,6 +27,8 @@ Future<void> _showAlert(
 
 Future<void> showInfo(Stage stage) async {
   await stage.showTab(HomeTabs.settings);
+  await stage.tester.drag(find.byType(SettingsList), const Offset(0, 4000));
+  await stage.rest();
   final info = find.descendant(
     of: find.byType(SearchSection),
     matching: find.byType(GlassIconButton),

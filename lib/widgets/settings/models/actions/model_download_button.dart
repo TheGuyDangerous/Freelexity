@@ -8,7 +8,6 @@ import '../../../../services/llm/on_device/catalog/curated_model.dart';
 import '../../../../utils/format/byte_format.dart';
 import '../../../../utils/format/number_formatter.dart';
 import '../../../common/glass/glass_button.dart';
-import '../../../common/glass/glass_symbols.dart';
 import 'ask_for_mobile_data.dart';
 
 class ModelDownloadButton extends StatelessWidget {
@@ -41,7 +40,7 @@ class ModelDownloadButton extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: GlassButton(
         text: text,
-        symbol: GlassSymbols.download,
+        icon: Iconsax.document_download,
         onPressed: () => _download(context),
         fallback: FilledButton.icon(
           key: Key('download-${model.id}'),

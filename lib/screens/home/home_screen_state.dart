@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../utils/liquid_glass.dart';
 import '../../widgets/assistant/assistant_answer_receiver.dart';
 import '../../widgets/home/home_navigation_bar.dart';
 import '../../widgets/home/home_tabs.dart';
@@ -27,6 +28,7 @@ class HomeScreenState extends State<HomeScreen> {
         child: QuickActionHost(
           onAction: (_) => setCurrentIndex(HomeTabs.search),
           child: Scaffold(
+            extendBody: LiquidGlass.isAvailable,
             body: WarmStart(
               child: HomeTabs(
                 currentIndex: _currentIndex,

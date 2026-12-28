@@ -6,7 +6,6 @@ import '../../../services/llm/on_device/storage/stored_model.dart';
 import '../../../utils/format/byte_format.dart';
 import '../../common/glass/glass_button.dart';
 import '../../common/glass/glass_style.dart';
-import '../../common/glass/glass_symbols.dart';
 import '../common/muted_style.dart';
 import '../common/panel_card.dart';
 import 'summarization_panel.dart';
@@ -68,7 +67,7 @@ class OnDevicePanel extends StatelessWidget {
         const SizedBox(height: 16),
         GlassButton(
           text: l10n.summarizationManageModels,
-          symbol: GlassSymbols.model,
+          icon: Iconsax.cpu,
           style: GlassStyle.prominent,
           onPressed: onManageModels,
           fallback: FilledButton.icon(

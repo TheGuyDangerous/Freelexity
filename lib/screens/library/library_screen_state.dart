@@ -81,6 +81,7 @@ class LibraryScreenState extends State<LibraryScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
+        bottom: false,
         child: Column(
           children: [
             LibraryToolbar(controller: _controller),

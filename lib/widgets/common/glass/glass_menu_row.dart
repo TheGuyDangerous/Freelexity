@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../utils/liquid_glass.dart';
 import 'glass_menu_item.dart';
+import 'glass_style.dart';
 import 'native_part.dart';
 
 class GlassMenuRow<T> extends StatelessWidget {
@@ -38,7 +39,7 @@ class GlassMenuRow<T> extends StatelessWidget {
             look: {
               'label': label,
               'value': value,
-              'style': 'row',
+              'style': GlassStyle.row.name,
               'inset': inset,
               'isEnabled': items.isNotEmpty,
               'menu': [for (final item in items) item.look],

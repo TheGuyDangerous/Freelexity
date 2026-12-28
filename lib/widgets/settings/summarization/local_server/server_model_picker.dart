@@ -4,7 +4,6 @@ import '../../../../l10n/l10n.dart';
 import '../../../common/glass/glass_menu_button.dart';
 import '../../../common/glass/glass_menu_item.dart';
 import '../../../common/glass/glass_style.dart';
-import '../../../common/glass/glass_symbols.dart';
 
 class ServerModelPicker extends StatelessWidget {
   final List<String> models;
@@ -23,9 +22,8 @@ class ServerModelPicker extends StatelessWidget {
     final label = context.l10n.summarizationServerModelsTooltip;
 
     return GlassMenuButton<String>(
-      symbol: GlassSymbols.choose,
       label: label,
-      style: GlassStyle.plain,
+      style: GlassStyle.row,
       items: [
         for (final model in models)
           GlassMenuItem(

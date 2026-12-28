@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/main.dart' as app;
+import 'package:freelexity/screens/home/home_screen.dart';
+import 'package:freelexity/screens/home/home_screen_state.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
+import 'package:freelexity/widgets/home/home_tabs.dart';
 import 'package:freelexity/widgets/search/search_bar.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:integration_test/integration_test.dart';
@@ -61,7 +64,9 @@ void main() {
     await keyboard.expectClosed();
     await showStep(tester, '7-closed-by-button');
 
-    await tester.tap(find.text('Library'));
+    tester
+        .state<HomeScreenState>(find.byType(HomeScreen))
+        .setCurrentIndex(HomeTabs.library);
     await waitUntil(
       tester,
       'the library opens',
