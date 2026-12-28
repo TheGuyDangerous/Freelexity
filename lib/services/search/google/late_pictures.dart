@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../utils/rate_limiter.dart';
+import '../search_provider.dart';
 import 'google_browser.dart';
 import 'google_page.dart';
 import 'google_request.dart';
@@ -12,14 +13,14 @@ class LatePictures {
   final GoogleBrowser _browser;
   final Sleep _sleep;
   Future<void> _watching = Future.value();
-  bool _isStopped = false;
+  IsCancelled _isOver = neverCancelled;
 
   LatePictures(this._browser, this._sleep);
 
-  Future<void> stop() async {
-    _isStopped = true;
+  Future<void> stopWhen(IsCancelled isOver) async {
+    _isOver = isOver;
     await _watching;
-    _isStopped = false;
+    _isOver = neverCancelled;
   }
 
   void leaveAfter(GooglePage? page, GoogleRequest request) {
@@ -42,7 +43,7 @@ class LatePictures {
   ) async {
     for (var look = 0; look < _mostLooks; look++) {
       await _sleep(_pause);
-      if (_isStopped || request.isCancelled()) break;
+      if (_isOver() || request.isCancelled()) break;
       final reply = await _browser.run(request.scriptName);
       final page = GooglePage.tryParse(reply);
       if (page == null || page.isLeft || page.isCheck) break;
