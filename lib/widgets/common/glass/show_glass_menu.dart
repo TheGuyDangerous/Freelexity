@@ -13,6 +13,7 @@ Future<T?> showGlassMenu<T>({
   final index = await LiquidGlass.channel.invokeMethod<int>('menu', {
     ...nativeLook(context),
     'left': place.left,
+    'top': place.top,
     'bottom': place.bottom,
     'width': place.width,
     'items': [for (final item in items) item.look],
