@@ -2,7 +2,6 @@ import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/l10n.dart';
-import '../common/glass/glass_symbols.dart';
 import '../common/glass/glass_tab.dart';
 import '../common/glass/glass_tabs.dart';
 
@@ -22,9 +21,21 @@ class HomeNavigationBar extends StatelessWidget {
 
     return GlassTabs(
       tabs: [
-        GlassTab(title: l10n.navSearch, symbol: GlassSymbols.search),
-        GlassTab(title: l10n.navLibrary, symbol: GlassSymbols.library),
-        GlassTab(title: l10n.navSettings, symbol: GlassSymbols.settings),
+        GlassTab(
+          title: l10n.navSearch,
+          icon: Iconsax.search_normal,
+          selectedIcon: Iconsax.search_normal5,
+        ),
+        GlassTab(
+          title: l10n.navLibrary,
+          icon: Iconsax.book_1,
+          selectedIcon: Iconsax.book_15,
+        ),
+        GlassTab(
+          title: l10n.navSettings,
+          icon: Iconsax.setting_2,
+          selectedIcon: Iconsax.setting_25,
+        ),
       ],
       selected: currentIndex,
       onChanged: onTabSelected,

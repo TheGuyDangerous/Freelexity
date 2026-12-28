@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:freelexity/screens/library/library_screen.dart';
 import 'package:freelexity/screens/settings/settings_screen.dart';
+import 'package:iconsax/iconsax.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/app/fake_phone.dart';
@@ -15,7 +16,19 @@ void main() {
     await phone.openApp();
 
     expect(find.byType(NavigationBar), findsNothing);
-    expect(glass.look('tabs')['titles'], ['Search', 'Library', 'Settings']);
+    final tabs = glass.look('tabs')['tabs']! as List<Object?>;
+    expect(
+      [for (final tab in tabs) (tab! as Map<Object?, Object?>)['title']],
+      ['Search', 'Library', 'Settings'],
+    );
+    expect(
+      [for (final tab in tabs) (tab! as Map<Object?, Object?>)['icon']],
+      [
+        Iconsax.search_normal.codePoint,
+        Iconsax.book_1.codePoint,
+        Iconsax.setting_2.codePoint,
+      ],
+    );
     expect(glass.look('tabs')['selected'], 0);
 
     final sent = glass.listen('tabs');

@@ -7,22 +7,47 @@ final class GlassTabs: UITabBar, UITabBarDelegate, GlassPart {
   init(send: @escaping GlassFactory.Send) {
     self.send = send
     super.init(frame: .zero)
+    if #available(iOS 17, *) { traitOverrides.horizontalSizeClass = .regular }
     delegate = self
   }
 
   required init?(coder: NSCoder) { nil }
 
   func show(_ look: GlassLook) {
-    let newTitles = look.texts("titles")
+    let tabs = look.parts("tabs")
+    let newTitles = tabs.map { $0.text("title") ?? "" }
     if newTitles != titles {
       titles = newTitles
-      items = zip(titles, look.texts("symbols")).enumerated().map { index, tab in
-        UITabBarItem(title: tab.0, image: UIImage(systemName: tab.1), tag: index)
-      }
+      items = tabs.enumerated().map { index, tab in item(tab, tag: index) }
     }
-    let selected = items?.first { $0.tag == look.whole("selected") }
-    if selectedItem != selected { selectedItem = selected }
+    if let selected = look.whole("selected"), selected != selectedItem?.tag { open(selected) }
   }
 
-  func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) { send(item.tag) }
+  private func item(_ tab: GlassLook, tag: Int) -> UITabBarItem {
+    let item = UITabBarItem(
+      title: nil, image: tab.whole("icon").flatMap(GlassIcon.image),
+      selectedImage: tab.whole("selectedIcon").flatMap(GlassIcon.image))
+    item.tag = tag
+    item.accessibilityLabel = tab.text("title")
+    return item
+  }
+
+  private func open(_ index: Int) {
+    selectedItem = items?.first { $0.tag == index }
+    let isStill = window == nil || UIAccessibility.isReduceMotionEnabled
+    guard #available(iOS 17, *), !isStill else { return nameOnly(index) }
+    UIView.animate(springDuration: 0.45, bounce: 0.15) {
+      nameOnly(index)
+      layoutIfNeeded()
+    }
+  }
+
+  private func nameOnly(_ index: Int) {
+    for item in items ?? [] { item.title = item.tag == index ? titles[index] : nil }
+  }
+
+  func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
+    open(item.tag)
+    send(item.tag)
+  }
 }

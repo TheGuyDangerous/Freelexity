@@ -6,8 +6,7 @@ import 'native_part.dart';
 import 'native_touches.dart';
 
 class GlassTabs extends StatelessWidget {
-  static const Size _stacked = Size(320, 83);
-  static const Size _inOneLine = Size(480, 64);
+  static const Size _size = Size(360, 72);
 
   final List<GlassTab> tabs;
   final int selected;
@@ -26,21 +25,17 @@ class GlassTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!LiquidGlass.isAvailable) return fallback;
 
-    final isNarrow = MediaQuery.sizeOf(context).width < 600;
-    final size = isNarrow ? _stacked : _inOneLine;
-
     return Offstage(
-      offstage: MediaQuery.viewInsetsOf(context).bottom > size.height,
+      offstage: MediaQuery.viewInsetsOf(context).bottom > _size.height,
       child: Align(
         heightFactor: 1,
         child: SizedBox.fromSize(
-          size: size,
+          size: _size,
           child: NativePart(
             type: 'tabs',
             touches: NativeTouches.all,
             look: {
-              'titles': [for (final tab in tabs) tab.title],
-              'symbols': [for (final tab in tabs) tab.symbol],
+              'tabs': [for (final tab in tabs) tab.look],
               'selected': selected,
             },
             onChanged: (index) => onChanged(index! as int),
