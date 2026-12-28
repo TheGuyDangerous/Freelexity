@@ -15,7 +15,7 @@ void main() {
   testWidgets('a voice of the phone is picked from the menu', (tester) async {
     await AssistantSettingsPage().show(tester);
     expect(find.bySubtype<DropdownButton<Object?>>(), findsNothing);
-    final look = glass.look('button', 1);
+    final look = glass.look('button', 2);
     final items = (look['menu']! as List<Object?>)
         .cast<Map<Object?, Object?>>();
     expect(look['value'], 'Default voice');
@@ -25,13 +25,13 @@ void main() {
       'en-x-two',
     ]);
 
-    await glass.change('button', 2, 1);
+    await glass.change('button', 2, 2);
     await tester.pumpAndSettle();
 
     expect((await savedAssistantSettings()).voiceName, 'en-x-two');
     expect(find.text('en-x-two'), findsOneWidget);
 
-    await glass.change('button', 0, 1);
+    await glass.change('button', 0, 2);
     await tester.pumpAndSettle();
     expect((await savedAssistantSettings()).voiceName, isNull);
   });

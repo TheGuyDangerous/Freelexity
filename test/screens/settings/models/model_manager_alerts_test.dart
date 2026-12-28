@@ -6,6 +6,7 @@ import 'package:freelexity/widgets/common/glass/glass_button.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/app/pump.dart';
 import '../../../helpers/glass/fake_alert.dart';
 import '../../../helpers/glass/fake_glass.dart';
 import '../../../helpers/llm/model_manager_fakes.dart';
@@ -65,9 +66,9 @@ void main() {
 
       await press(tester, 'Delete');
 
-      expect(alert.look['title'], 'Delete mine?');
+      expect(alert.look['title'], 'Delete mine.gguf?');
       expect(alert.titles, ['Cancel', 'Delete']);
-      expect(controller.importedModels, hasLength(left));
+      await pumpUntil(tester, () => controller.importedModels.length == left);
     });
   }
 }
